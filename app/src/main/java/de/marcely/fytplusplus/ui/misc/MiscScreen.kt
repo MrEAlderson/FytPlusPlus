@@ -1,0 +1,557 @@
+package de.marcely.fytplusplus.ui.misc
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.BrightnessMedium
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.ui.theme.AppThemeMode
+import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
+import de.marcely.fytplusplus.util.SleepCleanupExemption
+
+@Composable
+fun MiscScreen(
+    viewModel: MiscViewModel = viewModel(),
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // The exemption can change outside the app (firmware, DUDU settings, another tool):
+    // re-read the real value whenever this tab comes to the foreground.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshKeepAliveStatus()
+        onPauseOrDispose { }
+    }
+
+    MiscScreenContent(
+        uiState = uiState,
+        onThemeModeSelected = viewModel::setThemeMode,
+        onWifiWithBluetoothEnabledChanged = viewModel::setWifiWithBluetoothEnabled,
+        onWifiWithBluetoothSsidChanged = viewModel::setWifiWithBluetoothSsid,
+        onCarLinkDisabledChanged = viewModel::setCarLinkDisabled,
+        onExtraDimFixEnabledChanged = viewModel::setExtraDimFixEnabled,
+        onKeepAliveDuringSleepChanged = viewModel::setKeepAliveDuringSleep,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun MiscScreenContent(
+    uiState: MiscUiState,
+    onThemeModeSelected: (AppThemeMode) -> Unit,
+    onWifiWithBluetoothEnabledChanged: (Boolean) -> Unit = {},
+    onWifiWithBluetoothSsidChanged: (String) -> Unit = {},
+    onCarLinkDisabledChanged: (Boolean) -> Unit = {},
+    onExtraDimFixEnabledChanged: (Boolean) -> Unit = {},
+    onKeepAliveDuringSleepChanged: (Boolean) -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Miscellaneous Settings",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        // Appearance Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            ),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Palette,
+                        contentDescription = "Appearance",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Column {
+                        Text(
+                            text = "Appearance",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Choose your preferred application theme",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                AppThemeOption.entries.forEach { option ->
+                    ThemeOptionRow(
+                        title = option.title,
+                        subtitle = option.subtitle,
+                        icon = option.icon,
+                        isSelected = uiState.themeMode == option.mode,
+                        onSelect = { onThemeModeSelected(option.mode) }
+                    )
+                }
+            }
+        }
+
+        // WiFi with Bluetooth Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            ),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Bluetooth,
+                        contentDescription = "Wi-Fi with Bluetooth",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Wi-Fi with Bluetooth",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Automatically enable Wi-Fi and connect to a specified SSID when a phone connects via Bluetooth",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = uiState.isWifiWithBluetoothEnabled,
+                        onCheckedChange = onWifiWithBluetoothEnabledChanged
+                    )
+                }
+
+                AnimatedVisibility(visible = uiState.isWifiWithBluetoothEnabled) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = uiState.wifiWithBluetoothSsid,
+                            onValueChange = onWifiWithBluetoothSsidChanged,
+                            label = { Text("Wi-Fi SSID") },
+                            placeholder = { Text("e.g. MyHotspot") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Wifi,
+                                    contentDescription = null
+                                )
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        }
+
+        // CarLink Control Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            ),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                val isEnabled = uiState.isCarLinkInstalled
+                val alpha = if (isEnabled) 1f else 0.38f
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .let {
+                            if (isEnabled) {
+                                it.clickable {
+                                    onCarLinkDisabledChanged(!uiState.isCarLinkDisabled)
+                                }
+                            } else {
+                                it
+                            }
+                        }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Android,
+                        contentDescription = "CarLink",
+                        tint = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Disable CarLink",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+                        )
+                        Text(
+                            text = "Useful to remove the \"Android Auto is ready\" notification on your phone",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Checkbox(
+                        checked = uiState.isCarLinkDisabled,
+                        onCheckedChange = onCarLinkDisabledChanged,
+                        enabled = isEnabled && !uiState.isCarLinkLoading
+                    )
+                }
+
+                if (!uiState.isCarLinkInstalled) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "CarLink (com.syu.carlink) is not installed on this device",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                if (uiState.actionMessage != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = uiState.actionMessage,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        // Extra Dim Desync Fix Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            ),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onExtraDimFixEnabledChanged(!uiState.isExtraDimFixEnabled)
+                        }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.BrightnessMedium,
+                        contentDescription = "Extra Dim Fix",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Fix: Extra Dim Desync",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Disables extra dim being kept on after a reboot, which can cause a desync with dudu's internal state. I.a. dudu says in its settings it's on, while it's factually inactive",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = uiState.isExtraDimFixEnabled,
+                        onCheckedChange = onExtraDimFixEnabledChanged,
+                        enabled = !uiState.isExtraDimFixLoading
+                    )
+                }
+            }
+        }
+
+        KeepAliveDuringSleepCard(
+            uiState = uiState,
+            onCheckedChange = onKeepAliveDuringSleepChanged
+        )
+    }
+}
+
+@Composable
+private fun KeepAliveDuringSleepCard(
+    uiState: MiscUiState,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val status = uiState.keepAliveStatus
+    // The switch shows the firmware's actual state. Unknown or unsupported states are never shown as "on".
+    val isChecked = status?.isExempt == true
+    val canToggle = uiState.isAccessActive &&
+        !uiState.isKeepAliveLoading &&
+        status != null &&
+        status.isAvailable != false &&
+        status.isExempt != null
+    val alpha = if (canToggle) 1f else 0.6f
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .let { if (canToggle) it.clickable { onCheckedChange(!isChecked) } else it }
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Bedtime,
+                    contentDescription = "Keep alive during sleep",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Keep FYT++ alive during sleep",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+                    )
+                    Text(
+                        text = "Adds FYT++ to the firmware's sleep cleanup exemption list (persist.lsec.appid_ignore). " +
+                            "Without it, the unit may force-stop FYT++ when the car is switched off; then ACC ON auto-start, " +
+                            "the BOOT_COMPLETED broadcast and Wi-Fi with Bluetooth stop working until the app is opened again. Requires root.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                if (uiState.isKeepAliveLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                } else {
+                    Switch(
+                        checked = isChecked,
+                        onCheckedChange = onCheckedChange,
+                        enabled = canToggle
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = keepAliveStatusText(uiState),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            if (uiState.isKeepAliveRequested && status?.isExempt == false) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "You enabled this, but the entry is currently missing. FYT++ re-adds it on the next app start, boot or ACC ON while Root access is active.",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            uiState.keepAliveMessage?.let { message ->
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = message,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+    }
+}
+
+private fun keepAliveStatusText(uiState: MiscUiState): String {
+    val status = uiState.keepAliveStatus ?: return "Reading firmware state..."
+    if (status.isAvailable == false) {
+        return "This firmware has no sleep cleanup list, so this setting is not needed."
+    }
+    if (status.isExempt == null) {
+        return if (uiState.isAccessActive) {
+            "Current state could not be read (unexpected format of ${SleepCleanupExemption.PROP_EXEMPT_LIST})."
+        } else {
+            "Current state unknown: grant access in the Access tab to read it."
+        }
+    }
+    val cleanup = when (status.isCleanupEnabled) {
+        true -> "on"
+        false -> "off"
+        null -> "unknown"
+    }
+    val exempt = if (status.isExempt) "yes" else "no"
+    return "Firmware sleep cleanup: $cleanup | FYT++ exempt: $exempt"
+}
+
+private enum class AppThemeOption(
+    val mode: AppThemeMode,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector
+) {
+    SYSTEM(
+        mode = AppThemeMode.SYSTEM,
+        title = "System default",
+        subtitle = "Follow system theme settings",
+        icon = Icons.Rounded.BrightnessAuto
+    ),
+    LIGHT(
+        mode = AppThemeMode.LIGHT,
+        title = "Light theme",
+        subtitle = "Always use light mode",
+        icon = Icons.Rounded.LightMode
+    ),
+    DARK(
+        mode = AppThemeMode.DARK,
+        title = "Dark theme",
+        subtitle = "Always use dark mode",
+        icon = Icons.Rounded.DarkMode
+    )
+}
+
+@Composable
+private fun ThemeOptionRow(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    isSelected: Boolean,
+    onSelect: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onSelect() }
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(
+            selected = isSelected,
+            onClick = onSelect
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun MiscScreenPreview() {
+    FytPlusPlusTheme {
+        MiscScreenContent(
+            uiState = MiscUiState(
+                themeMode = AppThemeMode.SYSTEM,
+                isWifiWithBluetoothEnabled = true,
+                wifiWithBluetoothSsid = "MyCarHotspot"
+            ),
+            onThemeModeSelected = {}
+        )
+    }
+}

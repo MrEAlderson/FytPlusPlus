@@ -1,0 +1,59 @@
+package de.marcely.fytplusplus
+
+import android.app.Application
+import android.content.pm.ApplicationInfo
+import android.os.StrictMode
+import com.topjohnwu.superuser.Shell
+import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
+import de.marcely.fytplusplus.util.AppScope
+import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.SleepCleanupExemption
+import kotlinx.coroutines.launch
+
+class FytApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+
+        // Debug builds: log main-thread disk/network access and leaked closeables (log only, no crash).
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build())
+            StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().detectLeakedRegistrationObjects().penaltyLog().build())
+        }
+
+        // Must run before the first Shell is created. Bounds how long a root request may wait for
+        // su (e.g. an unanswered prompt at boot) so callers are never stuck on it.
+        try {
+            Shell.setDefaultBuilder(Shell.Builder.create().setTimeout(ROOT_SHELL_TIMEOUT_SECONDS))
+        } catch (_: Throwable) {
+            // A shell already exists (should not happen this early); keep libsu defaults.
+        }
+
+        SUExecutor.init(this)
+
+        val prefs = PreferenceManager.getInstance(this)
+
+        // Every cold start (full boot, process restarted after sleep cleanup, app opened):
+        // re-add the sleep cleanup exemption if the user opted in and the firmware dropped it.
+        if (prefs.isKeepAliveDuringSleepRequested) {
+            AppScope.scope.launch {
+                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                    SleepCleanupExemption.ensureRequestedState(this@FytApplication)
+                }
+            }
+        }
+
+        if (prefs.isAutoStartPeriodicEnabled) {
+            AutoStartReceiver.schedulePeriodicCheck(
+                this,
+                prefs.autoStartPeriodicIntervalSeconds,
+                true
+            )
+        }
+    }
+
+    private companion object {
+        const val ROOT_SHELL_TIMEOUT_SECONDS = 10L
+        const val KEEP_ALIVE_ACCESS_WAIT_MS = 45_000L
+    }
+}

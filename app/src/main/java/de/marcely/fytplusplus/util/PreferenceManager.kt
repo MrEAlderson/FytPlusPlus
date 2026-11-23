@@ -1,0 +1,209 @@
+package de.marcely.fytplusplus.util
+
+import android.content.Context
+import android.content.SharedPreferences
+import de.marcely.fytplusplus.shell.AccessMode
+
+/**
+ * Manages persistent storage of application configurations including active access mode,
+ * ADB connection endpoint (host and port), preferred launcher preferences, and auto-start configurations.
+ */
+class PreferenceManager(context: Context?) {
+    // Written concurrently from receivers, ViewModels and SUExecutor (IO threads). A plain HashMap
+    // can corrupt under concurrent puts; synchronizedMap keeps null-value support (ConcurrentHashMap doesn't).
+    private val memoryStore: MutableMap<String, Any?> = java.util.Collections.synchronizedMap(HashMap())
+
+    private val prefs: SharedPreferences? = try {
+        val appContext = try { context?.applicationContext } catch (_: Exception) { context }
+        appContext?.getSharedPreferences("fyt_plus_plus_prefs", Context.MODE_PRIVATE)
+    } catch (_: Exception) {
+        null
+    }
+
+    var activeAccessMode: AccessMode?
+        get() {
+            val name = if (prefs != null) prefs.getString("active_access_mode", null) else memoryStore["active_access_mode"] as? String
+            return name?.let { try { AccessMode.valueOf(it) } catch (_: Exception) { null } }
+        }
+        set(value) {
+            try {
+                prefs?.edit()?.putString("active_access_mode", value?.name)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["active_access_mode"] = value?.name
+        }
+
+    var adbHost: String
+        get() = (if (prefs != null) prefs.getString("adb_host", "127.0.0.1") else memoryStore["adb_host"] as? String) ?: "127.0.0.1"
+        set(value) {
+            try {
+                prefs?.edit()?.putString("adb_host", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["adb_host"] = value
+        }
+
+    var adbPort: Int
+        get() = (if (prefs != null) prefs.getInt("adb_port", 5555) else memoryStore["adb_port"] as? Int) ?: 5555
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("adb_port", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["adb_port"] = value
+        }
+
+    var preferredLauncherComponent: String?
+        get() = if (prefs != null) prefs.getString("preferred_launcher_component", null) else memoryStore["preferred_launcher_component"] as? String
+        set(value) {
+            try {
+                prefs?.edit()?.putString("preferred_launcher_component", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["preferred_launcher_component"] = value
+        }
+
+    var autoStartItemsJson: String
+        get() = (if (prefs != null) prefs.getString("auto_start_items_json", "[]") else memoryStore["auto_start_items_json"] as? String) ?: "[]"
+        set(value) {
+            try {
+                prefs?.edit()?.putString("auto_start_items_json", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["auto_start_items_json"] = value
+        }
+
+    var isBroadcastBootOnAccEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("broadcast_boot_on_acc_enabled", false) else memoryStore["broadcast_boot_on_acc_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("broadcast_boot_on_acc_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["broadcast_boot_on_acc_enabled"] = value
+        }
+
+    var isBroadcastBootOnAccConfiguredAppsOnly: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("broadcast_boot_on_acc_configured_apps_only", false) else memoryStore["broadcast_boot_on_acc_configured_apps_only"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("broadcast_boot_on_acc_configured_apps_only", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["broadcast_boot_on_acc_configured_apps_only"] = value
+        }
+
+    var lastAccOnTimestamp: Long
+        get() = (if (prefs != null) prefs.getLong("last_acc_on_timestamp", 0L) else memoryStore["last_acc_on_timestamp"] as? Long) ?: 0L
+        set(value) {
+            try {
+                prefs?.edit()?.putLong("last_acc_on_timestamp", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["last_acc_on_timestamp"] = value
+        }
+
+    var lastAccOnBootCompletedSuccess: Boolean?
+        get() {
+            if (prefs != null) {
+                if (!prefs.contains("last_acc_on_success")) return null
+                return prefs.getBoolean("last_acc_on_success", false)
+            }
+            return memoryStore["last_acc_on_success"] as? Boolean
+        }
+        set(value) {
+            try {
+                if (value == null) {
+                    prefs?.edit()?.remove("last_acc_on_success")?.apply()
+                } else {
+                    prefs?.edit()?.putBoolean("last_acc_on_success", value)?.apply()
+                }
+            } catch (_: Exception) {}
+            memoryStore["last_acc_on_success"] = value
+        }
+
+    var lastAccOnStatusMessage: String?
+        get() = if (prefs != null) prefs.getString("last_acc_on_status_message", null) else memoryStore["last_acc_on_status_message"] as? String
+        set(value) {
+            try {
+                prefs?.edit()?.putString("last_acc_on_status_message", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["last_acc_on_status_message"] = value
+        }
+
+    var isAutoStartPeriodicEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("auto_start_periodic_enabled", false) else memoryStore["auto_start_periodic_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("auto_start_periodic_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["auto_start_periodic_enabled"] = value
+        }
+
+    var autoStartPeriodicIntervalSeconds: Int
+        get() = (if (prefs != null) prefs.getInt("auto_start_periodic_interval_seconds", 30) else memoryStore["auto_start_periodic_interval_seconds"] as? Int) ?: 30
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("auto_start_periodic_interval_seconds", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["auto_start_periodic_interval_seconds"] = value
+        }
+
+    var appThemeMode: de.marcely.fytplusplus.ui.theme.AppThemeMode
+        get() {
+            val name = if (prefs != null) prefs.getString("app_theme_mode", de.marcely.fytplusplus.ui.theme.AppThemeMode.SYSTEM.name) else memoryStore["app_theme_mode"] as? String
+            return name?.let { try { de.marcely.fytplusplus.ui.theme.AppThemeMode.valueOf(it) } catch (_: Exception) { de.marcely.fytplusplus.ui.theme.AppThemeMode.SYSTEM } } ?: de.marcely.fytplusplus.ui.theme.AppThemeMode.SYSTEM
+        }
+        set(value) {
+            try {
+                prefs?.edit()?.putString("app_theme_mode", value.name)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["app_theme_mode"] = value.name
+        }
+
+    var isWifiWithBluetoothEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("wifi_with_bluetooth_enabled", false) else memoryStore["wifi_with_bluetooth_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("wifi_with_bluetooth_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["wifi_with_bluetooth_enabled"] = value
+        }
+
+    /**
+     * The user's opt-in for the sleep-cleanup exemption (what they asked for). The UI never shows
+     * this as the switch state; it shows the actual property, see [SleepCleanupExemption.readStatus].
+     * Used to re-apply the exemption if the firmware drops it.
+     */
+    var isKeepAliveDuringSleepRequested: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("keep_alive_during_sleep_requested", false) else memoryStore["keep_alive_during_sleep_requested"] as? Boolean) ?: false
+        set(value) {
+            try {
+                // commit(): written synchronously so a power cut right after toggling cannot lose it.
+                prefs?.edit()?.putBoolean("keep_alive_during_sleep_requested", value)?.commit()
+            } catch (_: Exception) {}
+            memoryStore["keep_alive_during_sleep_requested"] = value
+        }
+
+    var wifiWithBluetoothSsid: String
+        get() = (if (prefs != null) prefs.getString("wifi_with_bluetooth_ssid", "") else memoryStore["wifi_with_bluetooth_ssid"] as? String) ?: ""
+        set(value) {
+            try {
+                prefs?.edit()?.putString("wifi_with_bluetooth_ssid", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["wifi_with_bluetooth_ssid"] = value
+        }
+
+    companion object {
+        @Volatile
+        private var instance: PreferenceManager? = null
+
+        /** Tests only: drops the process-wide instance so each test starts with fresh preferences. */
+        @androidx.annotation.VisibleForTesting
+        fun resetForTesting() {
+            instance = null
+        }
+
+        fun getInstance(context: Context?): PreferenceManager {
+            if (context == null) {
+                return instance ?: PreferenceManager(null)
+            }
+            return instance ?: synchronized(this) {
+                val appContext = try { context.applicationContext } catch (_: Exception) { context }
+                instance ?: PreferenceManager(appContext).also { instance = it }
+            }
+        }
+    }
+}

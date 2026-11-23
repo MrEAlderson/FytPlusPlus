@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup rules for Android 11 and lower (Android 12+ uses data_extraction_rules.xml).
+   The app's preferences hold device-specific state (active access mode, ADB endpoint,
+   last ACC status). Restoring them onto another unit or a reinstall would bring back a stale
+   access mode, so they are excluded.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="fyt_plus_plus_prefs.xml" />
+</full-backup-content>
