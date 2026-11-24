@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
  * @param onDefaultLauncherTabSelected Custom logic hook callback triggered when Default Launcher tab is selected.
  * @param onLauncherSelected Custom logic hook callback triggered when a launcher item is clicked.
  * @param accessViewModel AccessViewModel instance.
- * @param launcherViewModel LauncherViewModel instance.
+ * @param launcherViewModel LauncherViewModel instance; null = created lazily on the Launcher tab.
  * @param miscViewModel MiscViewModel instance.
  */
 @Composable
@@ -46,7 +46,9 @@ fun MainScreen(
     onDefaultLauncherTabSelected: () -> Unit = {},
     onLauncherSelected: (LauncherApp) -> Unit = {},
     accessViewModel: AccessViewModel = viewModel(),
-    launcherViewModel: LauncherViewModel = viewModel(),
+    // Null = created when the Launcher tab is first shown. Creating it here eagerly listed every
+    // home app and loaded their icons on each app open, while the Access tab is what's visible.
+    launcherViewModel: LauncherViewModel? = null,
     miscViewModel: MiscViewModel = viewModel(),
 ) {
     val accessUiState by accessViewModel.uiState.collectAsStateWithLifecycle()
@@ -114,7 +116,8 @@ fun MainScreen(
                     }
                     AppTab.DEFAULT_LAUNCHER -> {
                         DefaultLauncherScreen(
-                            viewModel = launcherViewModel,
+                            // Activity-scoped like before: the same instance on every visit.
+                            viewModel = launcherViewModel ?: viewModel(),
                         )
                     }
                     AppTab.AUTO_START -> {
