@@ -64,7 +64,9 @@ class AccessViewModel : ViewModel() {
                 _uiState.update { it.copy(modeStatuses = statuses) }
             }
         }
-        refreshStatuses()
+        // Same check MainActivity.onResume asks for: shares its in-flight guard and is skipped while
+        // the startup check is running, so opening the app probes the access mode once, not 3 times.
+        SUExecutor.refreshOnResume()
     }
 
     fun selectAccessMode(mode: AccessMode) {

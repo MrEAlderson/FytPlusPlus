@@ -544,6 +544,8 @@ object SUExecutor {
      */
     fun refreshOnResume() {
         if (_activeMode.value == null) return
+        // The startup check from init() is still running; a second probe would only repeat it.
+        if (!_isInitialCheckDone.value) return
         if (!resumeRefreshInFlight.compareAndSet(false, true)) return
         AppScope.scope.launch {
             try {
