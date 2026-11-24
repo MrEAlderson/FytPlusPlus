@@ -31,6 +31,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -70,6 +71,7 @@ fun MiscScreen(
         onThemeModeSelected = viewModel::setThemeMode,
         onWifiWithBluetoothEnabledChanged = viewModel::setWifiWithBluetoothEnabled,
         onWifiWithBluetoothSsidChanged = viewModel::setWifiWithBluetoothSsid,
+        onConnectWifiNow = viewModel::connectWifiNow,
         onCarLinkDisabledChanged = viewModel::setCarLinkDisabled,
         onExtraDimFixEnabledChanged = viewModel::setExtraDimFixEnabled,
         onKeepAliveDuringSleepChanged = viewModel::setKeepAliveDuringSleep,
@@ -83,6 +85,7 @@ fun MiscScreenContent(
     onThemeModeSelected: (AppThemeMode) -> Unit,
     onWifiWithBluetoothEnabledChanged: (Boolean) -> Unit = {},
     onWifiWithBluetoothSsidChanged: (String) -> Unit = {},
+    onConnectWifiNow: () -> Unit = {},
     onCarLinkDisabledChanged: (Boolean) -> Unit = {},
     onExtraDimFixEnabledChanged: (Boolean) -> Unit = {},
     onKeepAliveDuringSleepChanged: (Boolean) -> Unit = {},
@@ -185,7 +188,7 @@ fun MiscScreenContent(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Automatically enable Wi-Fi and connect to a specified SSID when a phone connects via Bluetooth",
+                            text = "Switch Wi-Fi on and connect to your hotspot as soon as a phone connects via Bluetooth. Also speeds up the reconnect after ACC ON.",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -217,6 +220,48 @@ fun MiscScreenContent(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "The hotspot must be saved in Android's Wi-Fi settings: connect to it once by hand. " +
+                                "FYT++ then scans with shell rights, which Android does not throttle, so it doesn't wait for Android's 20-160 s scan cycle. " +
+                                "If Android keeps ignoring the visible hotspot (a temporary block after failed attempts), FYT++ resets Wi-Fi once.",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        if (!uiState.isAccessActive) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Without access (Access tab) FYT++ can't switch Wi-Fi on or scan unthrottled.",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedButton(
+                                onClick = onConnectWifiNow,
+                                enabled = uiState.wifiWithBluetoothSsid.isNotBlank() && !uiState.isWifiFastConnectRunning
+                            ) {
+                                Text("Connect now")
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            if (uiState.isWifiFastConnectRunning) {
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            }
+                        }
+
+                        uiState.wifiFastConnectStatus?.let { status ->
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = status,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }

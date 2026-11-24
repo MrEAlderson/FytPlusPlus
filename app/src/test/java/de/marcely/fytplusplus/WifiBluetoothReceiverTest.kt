@@ -1,13 +1,111 @@
 package de.marcely.fytplusplus
 
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.os.PowerManager
+import androidx.test.core.app.ApplicationProvider
+import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
 import de.marcely.fytplusplus.ui.misc.WifiBluetoothReceiver
+import de.marcely.fytplusplus.ui.misc.WifiFastConnect
+import de.marcely.fytplusplus.util.DeviceState
+import de.marcely.fytplusplus.util.PreferenceManager
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 
+@RunWith(RobolectricTestRunner::class)
 class WifiBluetoothReceiverTest {
 
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private val powerManager get() = app.getSystemService(Context.POWER_SERVICE) as PowerManager
+
+    @Before
+    fun setUp() {
+        PreferenceManager.resetForTesting()
+        DeviceState.resetForTesting()
+        shadowOf(powerManager).setIsInteractive(true)
+    }
+
+    @After
+    fun tearDown() {
+        DeviceState.resetForTesting()
+    }
+
+    private fun enableFeature(ssid: String = "MyHotspot") {
+        val prefs = PreferenceManager.getInstance(app)
+        prefs.isWifiWithBluetoothEnabled = true
+        prefs.wifiWithBluetoothSsid = ssid
+    }
+
     @Test
-    fun wifiBluetoothReceiver_actionConstant_isCorrect() {
+    fun actionConstant_isCorrect() {
         assertEquals("com.fyt.launcher.systemui.bt", WifiBluetoothReceiver.ACTION_FYT_BT)
+    }
+
+    @Test
+    fun fastConnect_doesNotStartWhenFeatureDisabledOrNoSsid() {
+        assertNull(WifiFastConnect.start(app, WifiFastConnect.Trigger.BLUETOOTH))
+        enableFeature(ssid = "   ")
+        assertNull(WifiFastConnect.start(app, WifiFastConnect.Trigger.BLUETOOTH))
+    }
+
+    @Test
+    fun fastConnect_doesNotStartWithDisplayOff() {
+        enableFeature()
+        shadowOf(powerManager).setIsInteractive(false)
+        // Car off: never switch Wi-Fi on or scan (car battery).
+        assertNull(WifiFastConnect.start(app, WifiFastConnect.Trigger.BLUETOOTH))
+    }
+
+    @Test
+    fun fastConnect_doesNotStartAfterAccOffEvenWithDisplayStillOn() {
+        enableFeature()
+        // The phone drops Bluetooth while the car is being switched off; the panel may still be on.
+        AutoStartReceiver().onReceive(app, Intent(AutoStartReceiver.ACTION_ACC_OFF))
+        assertTrue(DeviceState.isAccOff())
+        assertNull(WifiFastConnect.start(app, WifiFastConnect.Trigger.BLUETOOTH))
+    }
+
+    @Test
+    fun accOff_isClearedByAccOn() {
+        DeviceState.onAccOff()
+        assertFalse(DeviceState.isCarOn(app))
+        DeviceState.onAccOn()
+        assertTrue(DeviceState.isCarOn(app))
+    }
+
+    @Test
+    fun accOff_expiresIfAccOnIsNeverDelivered() {
+        DeviceState.onAccOff()
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(16))
+        // A missed ACC ON broadcast must not disable the features for good.
+        assertFalse(DeviceState.isAccOff())
+    }
+
+    @Test
+    fun receiver_ignoresEventWhileCarIsOff() {
+        enableFeature()
+        shadowOf(powerManager).setIsInteractive(false)
+        WifiBluetoothReceiver().onReceive(app, Intent(WifiBluetoothReceiver.ACTION_FYT_BT).putExtra("state", 2))
+        assertNull(PreferenceManager.getInstance(app).wifiFastConnectLastStatus)
+    }
+
+    @Test
+    fun describeExtras_listsKeysForDeviceDiagnostics() {
+        val intent = Intent(WifiBluetoothReceiver.ACTION_FYT_BT)
+            .putExtra("state", 2)
+            .putExtra("address", "00:11:22:33:44:55")
+        assertEquals("{address=00:11:22:33:44:55, state=2}", WifiBluetoothReceiver.describeExtras(intent))
+        assertEquals("no extras", WifiBluetoothReceiver.describeExtras(Intent(WifiBluetoothReceiver.ACTION_FYT_BT)))
     }
 }

@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.ui.misc.WifiFastConnect
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
@@ -31,6 +32,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
         private const val PERIODIC_REQUEST_CODE = 1002
 
         private const val ACTION_ACC_ON = "com.glsx.boot.ACCON"
+        internal const val ACTION_ACC_OFF = "com.glsx.boot.ACCOFF"
 
         /**
          * While the display is off (car switched off) the periodic check does no work and re-arms
@@ -123,15 +125,26 @@ open class AutoStartReceiver : BroadcastReceiver() {
     /** Actions this receiver handles. The exported receiver only accepts system actions. */
     protected open val acceptedActions: Set<String> get() = SYSTEM_ACTIONS
 
+    /** Only the exported receiver gets the firmware's ACC OFF. */
+    protected open val handlesAccOff: Boolean get() = true
+
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         Log.i(TAG, "Received broadcast action: $action")
+
+        if (action == ACTION_ACC_OFF && handlesAccOff) {
+            // Car is being switched off: stop anything that costs power before the unit sleeps.
+            // Nothing else runs here (no shell, no alarms): the unit is about to suspend.
+            DeviceState.onAccOff()
+            WifiFastConnect.abort("ACC OFF")
+            return
+        }
 
         if (action != null && action in acceptedActions) {
             val appContext = context.applicationContext ?: context
             val prefs = PreferenceManager.getInstance(appContext)
 
-            if (action == ACTION_PERIODIC_CHECK && !DeviceState.isScreenOn(appContext)) {
+            if (action == ACTION_PERIODIC_CHECK && !DeviceState.isCarOn(appContext)) {
                 // Car is off: no shell commands, no dumpsys, no wake lock. Just re-arm with a long
                 // non-wakeup alarm (or stop if the feature was disabled meanwhile).
                 schedulePeriodicCheck(
@@ -143,6 +156,14 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 return
             }
             val isWakeOrBoot = action != ACTION_PERIODIC_CHECK
+
+            if (isWakeOrBoot) {
+                DeviceState.onAccOn()
+                // The firmware restores Wi-Fi after sleep (ro.fyt.sleep_airplane=1), and Android then
+                // scans only every 20-160 s. Search for the hotspot right away instead (no-op unless
+                // "Wi-Fi with Bluetooth" is configured; never switches Wi-Fi on by itself).
+                WifiFastConnect.start(appContext, WifiFastConnect.Trigger.WAKE)
+            }
 
             // Reschedule next exact alarm if periodic check is enabled
             if (prefs.isAutoStartPeriodicEnabled) {
@@ -290,4 +311,5 @@ open class AutoStartReceiver : BroadcastReceiver() {
  */
 class AutoStartAlarmReceiver : AutoStartReceiver() {
     override val acceptedActions: Set<String> get() = setOf(ACTION_PERIODIC_CHECK)
+    override val handlesAccOff: Boolean get() = false
 }

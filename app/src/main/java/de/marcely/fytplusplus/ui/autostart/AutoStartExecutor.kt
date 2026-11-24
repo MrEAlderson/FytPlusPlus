@@ -77,8 +77,8 @@ object AutoStartExecutor {
                     Log.i(TAG, "Wi-Fi not ready yet; waiting up to ${waitForWifiMs}ms for it to reconnect.")
                     val deadline = System.nanoTime() + waitForWifiMs * 1_000_000L
                     while (!wifiReady && System.nanoTime() < deadline) {
-                        if (!DeviceState.isScreenOn(context)) {
-                            Log.i(TAG, "Display went off while waiting for Wi-Fi; giving up to save power.")
+                        if (!DeviceState.isCarOn(context)) {
+                            Log.i(TAG, "Car switched off (display off or ACC OFF) while waiting for Wi-Fi; giving up to save power.")
                             break
                         }
                         delay(WIFI_POLL_MS)

@@ -186,6 +186,26 @@ class PreferenceManager(context: Context?) {
             memoryStore["wifi_with_bluetooth_ssid"] = value
         }
 
+    /** Outcome of the last Wi-Fi fast-connect attempt, shown in the Misc tab. */
+    var wifiFastConnectLastStatus: String?
+        get() = if (prefs != null) prefs.getString("wifi_fast_connect_last_status", null) else memoryStore["wifi_fast_connect_last_status"] as? String
+        set(value) {
+            try {
+                prefs?.edit()?.putString("wifi_fast_connect_last_status", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["wifi_fast_connect_last_status"] = value
+        }
+
+    /** Wall-clock time (ms) of [wifiFastConnectLastStatus]; 0 = never. */
+    var wifiFastConnectLastAt: Long
+        get() = (if (prefs != null) prefs.getLong("wifi_fast_connect_last_at", 0L) else memoryStore["wifi_fast_connect_last_at"] as? Long) ?: 0L
+        set(value) {
+            try {
+                prefs?.edit()?.putLong("wifi_fast_connect_last_at", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["wifi_fast_connect_last_at"] = value
+        }
+
     companion object {
         @Volatile
         private var instance: PreferenceManager? = null

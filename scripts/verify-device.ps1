@@ -190,10 +190,27 @@ if (($alarmLines | Where-Object { $_ -match "ELAPSED_WAKEUP|RTC_WAKEUP" }).Count
     Add-Verdict "INFO  No FYT++ alarm registered (periodic check disabled, or the app was force-stopped)."
 }
 
+# ---------------------------------------------------------------- Wi-Fi fast connect
+$wifiStatus = Invoke-Shell "cmd wifi status"
+Add-Section "cmd wifi status" $wifiStatus
+$savedNetworks = Invoke-Shell "cmd wifi list-networks"
+Add-Section "Saved Wi-Fi networks (cmd wifi list-networks)" $savedNetworks
+$country = (Invoke-Shell "cmd wifi get-country-code").Trim()
+$throttle = (Invoke-Shell "settings get global wifi_scan_throttle_enabled").Trim()
+$airplane = (Invoke-Shell "settings get global airplane_mode_on").Trim()
+Add-Section "Wi-Fi settings" "country code: $country`nwifi_scan_throttle_enabled: $throttle`nairplane_mode_on: $airplane"
+if ($savedNetworks -match "Exception") {
+    Add-Verdict "WARN  'cmd wifi list-networks' failed over adb; FYT++ then skips its 'is the hotspot saved?' check."
+}
+if ($country -match "code:\s*(00)?\s*$" -or $country -match "null") {
+    Add-Verdict "INFO  No Wi-Fi country code set ($country): 5 GHz channels are scanned passively (slower) and some may be unusable. A 2.4 GHz phone hotspot is found faster."
+}
+Add-Verdict "INFO  App Wi-Fi scan throttling: $(if ($throttle -eq '0') { 'off' } else { 'on (default)' }). FYT++ scans via 'cmd wifi start-scan', which is exempt either way."
+
 # ---------------------------------------------------------------- logs
 $log = Invoke-Adb @("logcat", "-d", "-v", "time", "-s",
     "AutoStartReceiver:*", "AutoStartExecutor:*", "AutoStartCoordinator:*",
-    "WifiBluetoothReceiver:*", "AppScope:*")
+    "WifiBluetoothReceiver:*", "WifiFastConnect:*", "AppScope:*")
 $logLines = ($log -split "`n") | Select-Object -Last 200
 Add-Section "FYT++ logcat (last 200 lines)" ($logLines -join "`n")
 if (($logLines | Where-Object { $_ -match "Received broadcast action: com\.glsx\.boot\.ACCON" }).Count -gt 0) {
@@ -201,6 +218,20 @@ if (($logLines | Where-Object { $_ -match "Received broadcast action: com\.glsx\
 }
 if (($logLines | Where-Object { $_ -match "Uncaught exception in background job" }).Count -gt 0) {
     Add-Verdict "FAIL  Uncaught background exception logged by AppScope. See the logcat section."
+}
+$btEvents = $logLines | Where-Object { $_ -match "Bluetooth event: " }
+if ($btEvents.Count -gt 0) {
+    Add-Verdict "OK    FYT Bluetooth event received $($btEvents.Count)x. Its extras (for telling connect from disconnect) are logged: $(($btEvents | Select-Object -Last 1) -replace '^.*Bluetooth event: ', '')"
+} else {
+    Add-Verdict "INFO  No FYT Bluetooth event logged yet. Connect the phone via Bluetooth with the display on and run again."
+}
+$fastConnect = $logLines | Where-Object { $_ -match "WifiFastConnect" -and $_ -match "Connected to Wi-Fi|not found|not saved|visible but|Stopped|Failed|Wi-Fi is off" } | Select-Object -Last 1
+if ($fastConnect) { Add-Verdict "INFO  Last Wi-Fi fast connect: $($fastConnect -replace '^.*WifiFastConnect\(\s*\d+\):\s*', '')" }
+if (($logLines | Where-Object { $_ -match "Privileged scan failed" }).Count -gt 0) {
+    Add-Verdict "WARN  'cmd wifi start-scan' failed in the selected access mode; FYT++ fell back to throttled app scans. See the logcat section."
+}
+if (($logLines | Where-Object { $_ -match "Received broadcast action: com\.glsx\.boot\.ACCOFF" }).Count -gt 0) {
+    Add-Verdict "OK    AutoStartReceiver received ACCOFF (fast connect stops and never re-enables Wi-Fi while the car switches off)."
 }
 if (($logLines | Where-Object { $_ -match "Skipping auto-start from" }).Count -gt 0) {
     Add-Verdict "INFO  Duplicate auto-start triggers were coalesced (expected on cold boot: BOOT + ACCON)."

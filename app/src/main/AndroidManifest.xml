@@ -52,6 +52,8 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="com.glsx.boot.ACCON" />
+                <!-- Only marks the car as off (stops Wi-Fi fast connect); runs no work. -->
+                <action android:name="com.glsx.boot.ACCOFF" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>

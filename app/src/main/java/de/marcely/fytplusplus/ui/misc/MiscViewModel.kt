@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
 
 data class MiscUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
@@ -31,7 +33,10 @@ data class MiscUiState(
     /** What the user opted into; shown only to explain a mismatch with [keepAliveStatus]. */
     val isKeepAliveRequested: Boolean = false,
     val isKeepAliveLoading: Boolean = false,
-    val keepAliveMessage: String? = null
+    val keepAliveMessage: String? = null,
+    /** Progress or outcome of the latest Wi-Fi fast-connect attempt ("14:02 · Connected ..."). */
+    val wifiFastConnectStatus: String? = null,
+    val isWifiFastConnectRunning: Boolean = false
 )
 
 class MiscViewModel(application: Application) : AndroidViewModel(application) {
@@ -43,12 +48,28 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
             themeMode = preferenceManager.appThemeMode,
             isWifiWithBluetoothEnabled = preferenceManager.isWifiWithBluetoothEnabled,
             wifiWithBluetoothSsid = preferenceManager.wifiWithBluetoothSsid,
-            isKeepAliveRequested = preferenceManager.isKeepAliveDuringSleepRequested
+            isKeepAliveRequested = preferenceManager.isKeepAliveDuringSleepRequested,
+            wifiFastConnectStatus = formatStatus(
+                preferenceManager.wifiFastConnectLastStatus,
+                preferenceManager.wifiFastConnectLastAt
+            )
         )
     )
     val uiState: StateFlow<MiscUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            WifiFastConnect.status.collect { status ->
+                if (status == null) return@collect
+                _uiState.update {
+                    it.copy(
+                        wifiFastConnectStatus = formatStatus(status.message, status.atMillis),
+                        isWifiFastConnectRunning = status.isRunning
+                    )
+                }
+            }
+        }
+
         // The StateFlow emits its current value immediately, so this one collector covers startup too.
         // Previously the same checks also ran unconditionally right after, i.e. 2-3x on start.
         viewModelScope.launch {
@@ -112,6 +133,19 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
     fun setWifiWithBluetoothSsid(ssid: String) {
         preferenceManager.wifiWithBluetoothSsid = ssid
         _uiState.update { it.copy(wifiWithBluetoothSsid = ssid) }
+    }
+
+    /** Runs the same search a Bluetooth event would (switches Wi-Fi on if needed). */
+    fun connectWifiNow() {
+        if (_uiState.value.wifiWithBluetoothSsid.isBlank()) return
+        WifiFastConnect.start(getApplication(), WifiFastConnect.Trigger.MANUAL)
+    }
+
+    private fun formatStatus(message: String?, atMillis: Long): String? {
+        if (message.isNullOrBlank()) return null
+        if (atMillis <= 0L) return message
+        val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(atMillis))
+        return "$time · $message"
     }
 
     fun refreshCarLinkStatus() {
@@ -224,12 +258,17 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch(Dispatchers.IO) {
             val settingValue = if (enabled) "0" else "1"
-            SUExecutor.execute("settings put secure reduce_bright_colors_persist_across_reboots $settingValue")
+            val write = SUExecutor.execute("settings put secure reduce_bright_colors_persist_across_reboots $settingValue")
+            // Show what the system really has now, not what was requested.
+            val readBack = SUExecutor.execute("settings get secure reduce_bright_colors_persist_across_reboots")
+            val isEnabledNow = if (readBack.isSuccess) readBack.stdout.trim() == "0" else (enabled && write.isSuccess)
 
             _uiState.update {
                 it.copy(
-                    isExtraDimFixEnabled = enabled,
-                    isExtraDimFixLoading = false
+                    isExtraDimFixEnabled = isEnabledNow,
+                    isExtraDimFixLoading = false,
+                    actionMessage = if (isEnabledNow == enabled) it.actionMessage
+                    else "Could not change the Extra Dim setting (exit code ${write.exitCode})."
                 )
             }
         }
