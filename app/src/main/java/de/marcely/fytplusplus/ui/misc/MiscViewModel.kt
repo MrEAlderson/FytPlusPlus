@@ -36,7 +36,11 @@ data class MiscUiState(
     val keepAliveMessage: String? = null,
     /** Progress or outcome of the latest Wi-Fi fast-connect attempt ("14:02 · Connected ..."). */
     val wifiFastConnectStatus: String? = null,
-    val isWifiFastConnectRunning: Boolean = false
+    val isWifiFastConnectRunning: Boolean = false,
+    val isExtraDimResyncEnabled: Boolean = false,
+    /** Progress or outcome of the latest Extra Dim re-apply ("14:02 · Extra Dim re-applied ..."). */
+    val extraDimResyncStatus: String? = null,
+    val isExtraDimResyncRunning: Boolean = false
 )
 
 class MiscViewModel(application: Application) : AndroidViewModel(application) {
@@ -52,6 +56,11 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
             wifiFastConnectStatus = formatStatus(
                 preferenceManager.wifiFastConnectLastStatus,
                 preferenceManager.wifiFastConnectLastAt
+            ),
+            isExtraDimResyncEnabled = preferenceManager.isExtraDimResyncEnabled,
+            extraDimResyncStatus = formatStatus(
+                preferenceManager.extraDimResyncLastStatus,
+                preferenceManager.extraDimResyncLastAt
             )
         )
     )
@@ -65,6 +74,18 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         wifiFastConnectStatus = formatStatus(status.message, status.atMillis),
                         isWifiFastConnectRunning = status.isRunning
+                    )
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            ExtraDimResync.status.collect { status ->
+                if (status == null) return@collect
+                _uiState.update {
+                    it.copy(
+                        extraDimResyncStatus = formatStatus(status.message, status.atMillis),
+                        isExtraDimResyncRunning = status.isRunning
                     )
                 }
             }
@@ -139,6 +160,18 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
     fun connectWifiNow() {
         if (_uiState.value.wifiWithBluetoothSsid.isBlank()) return
         WifiFastConnect.start(getApplication(), WifiFastConnect.Trigger.MANUAL)
+    }
+
+    fun setExtraDimResyncEnabled(enabled: Boolean) {
+        preferenceManager.isExtraDimResyncEnabled = enabled
+        // Nothing recorded yet for the next wake-up: start from "unknown" rather than a stale value.
+        if (!enabled) preferenceManager.extraDimStateAtSleep = ExtraDimResync.SLEEP_STATE_NONE
+        _uiState.update { it.copy(isExtraDimResyncEnabled = enabled) }
+    }
+
+    /** Pushes the current Extra Dim state to the display right away (works with the option off too). */
+    fun resyncExtraDimNow() {
+        ExtraDimResync.start(getApplication(), ExtraDimResync.Trigger.MANUAL)
     }
 
     private fun formatStatus(message: String?, atMillis: Long): String? {

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -74,6 +75,8 @@ fun MiscScreen(
         onConnectWifiNow = viewModel::connectWifiNow,
         onCarLinkDisabledChanged = viewModel::setCarLinkDisabled,
         onExtraDimFixEnabledChanged = viewModel::setExtraDimFixEnabled,
+        onExtraDimResyncEnabledChanged = viewModel::setExtraDimResyncEnabled,
+        onResyncExtraDimNow = viewModel::resyncExtraDimNow,
         onKeepAliveDuringSleepChanged = viewModel::setKeepAliveDuringSleep,
         modifier = modifier
     )
@@ -88,6 +91,8 @@ fun MiscScreenContent(
     onConnectWifiNow: () -> Unit = {},
     onCarLinkDisabledChanged: (Boolean) -> Unit = {},
     onExtraDimFixEnabledChanged: (Boolean) -> Unit = {},
+    onExtraDimResyncEnabledChanged: (Boolean) -> Unit = {},
+    onResyncExtraDimNow: () -> Unit = {},
     onKeepAliveDuringSleepChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -395,10 +400,112 @@ fun MiscScreenContent(
             }
         }
 
+        ExtraDimResyncCard(
+            uiState = uiState,
+            onEnabledChange = onExtraDimResyncEnabledChanged,
+            onResyncNow = onResyncExtraDimNow
+        )
+
         KeepAliveDuringSleepCard(
             uiState = uiState,
             onCheckedChange = onKeepAliveDuringSleepChanged
         )
+    }
+}
+
+@Composable
+private fun ExtraDimResyncCard(
+    uiState: MiscUiState,
+    onEnabledChange: (Boolean) -> Unit,
+    onResyncNow: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onEnabledChange(!uiState.isExtraDimResyncEnabled) }
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Refresh,
+                    contentDescription = "Re-apply Extra Dim",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Re-apply Extra Dim after wake-up",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "The display can lose Extra Dim during sleep or a reboot, and Android never sends it again by itself. " +
+                            "Then the setting says on while the screen stays bright, or off while it stays dim. " +
+                            "After ACC ON or a boot, FYT++ sends the current state to the display again.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Switch(
+                    checked = uiState.isExtraDimResyncEnabled,
+                    onCheckedChange = onEnabledChange
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Runs 4 s after the display comes on, with a change too small to see " +
+                    "(intensity one step down and back). Works together with apps that switch Extra Dim by time of day.",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            if (!uiState.isAccessActive) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Needs Root, Shizuku or ADB (Access tab).",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(
+                    onClick = onResyncNow,
+                    enabled = !uiState.isExtraDimResyncRunning
+                ) {
+                    Text("Re-apply now")
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                if (uiState.isExtraDimResyncRunning) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+            }
+
+            uiState.extraDimResyncStatus?.let { status ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = status,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

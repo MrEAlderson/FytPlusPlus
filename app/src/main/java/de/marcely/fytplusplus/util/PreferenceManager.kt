@@ -206,6 +206,47 @@ class PreferenceManager(context: Context?) {
             memoryStore["wifi_fast_connect_last_at"] = value
         }
 
+    /** Re-apply Extra Dim to the display after ACC ON / boot (see ExtraDimResync). */
+    var isExtraDimResyncEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("extra_dim_resync_enabled", false) else memoryStore["extra_dim_resync_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("extra_dim_resync_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["extra_dim_resync_enabled"] = value
+        }
+
+    /** Extra Dim state recorded at ACC OFF (ExtraDimResync.SLEEP_STATE_*); -1 = none since the last re-apply. */
+    var extraDimStateAtSleep: Int
+        get() = (if (prefs != null) prefs.getInt("extra_dim_state_at_sleep", -1) else memoryStore["extra_dim_state_at_sleep"] as? Int) ?: -1
+        set(value) {
+            try {
+                // commit(): written right before the unit suspends, and the process may be killed in sleep.
+                prefs?.edit()?.putInt("extra_dim_state_at_sleep", value)?.commit()
+            } catch (_: Exception) {}
+            memoryStore["extra_dim_state_at_sleep"] = value
+        }
+
+    /** Outcome of the last Extra Dim re-apply, shown in the Misc tab. */
+    var extraDimResyncLastStatus: String?
+        get() = if (prefs != null) prefs.getString("extra_dim_resync_last_status", null) else memoryStore["extra_dim_resync_last_status"] as? String
+        set(value) {
+            try {
+                prefs?.edit()?.putString("extra_dim_resync_last_status", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["extra_dim_resync_last_status"] = value
+        }
+
+    /** Wall-clock time (ms) of [extraDimResyncLastStatus]; 0 = never. */
+    var extraDimResyncLastAt: Long
+        get() = (if (prefs != null) prefs.getLong("extra_dim_resync_last_at", 0L) else memoryStore["extra_dim_resync_last_at"] as? Long) ?: 0L
+        set(value) {
+            try {
+                prefs?.edit()?.putLong("extra_dim_resync_last_at", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["extra_dim_resync_last_at"] = value
+        }
+
     companion object {
         @Volatile
         private var instance: PreferenceManager? = null

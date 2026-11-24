@@ -207,10 +207,34 @@ if ($country -match "code:\s*(00)?\s*$" -or $country -match "null") {
 }
 Add-Verdict "INFO  App Wi-Fi scan throttling: $(if ($throttle -eq '0') { 'off' } else { 'on (default)' }). FYT++ scans via 'cmd wifi start-scan', which is exempt either way."
 
+# ---------------------------------------------------------------- Extra Dim
+# Run this right when the screen does not match the Extra Dim setting: it shows which layer is out of step.
+$rbcActivated = (Invoke-Shell "settings get secure reduce_bright_colors_activated").Trim()
+$rbcLevel = (Invoke-Shell "settings get secure reduce_bright_colors_level").Trim()
+$rbcPersist = (Invoke-Shell "settings get secure reduce_bright_colors_persist_across_reboots").Trim()
+$setupComplete = (Invoke-Shell "settings get secure user_setup_complete").Trim()
+Add-Section "Extra Dim settings" "reduce_bright_colors_activated: $rbcActivated`nreduce_bright_colors_level: $rbcLevel`nreduce_bright_colors_persist_across_reboots: $rbcPersist`nuser_setup_complete: $setupComplete"
+$colorDisplay = Invoke-Shell "dumpsys color_display"
+Add-Section "dumpsys color_display" $colorDisplay
+Add-Section "SurfaceFlinger color matrix" (Invoke-Shell "dumpsys SurfaceFlinger | grep -i colorTransformMatrix")
+if ($setupComplete -ne "1") {
+    Add-Verdict "WARN  user_setup_complete is '$setupComplete' (not 1): Android's ColorDisplayService waits for it and applies no Extra Dim change until then."
+}
+$rbcService = $null
+if ($colorDisplay -match "(?s)Reduce bright colors:\s*Activated:\s*(true|false)") { $rbcService = $Matches[1] }
+$rbcWanted = if ($rbcActivated -eq "1") { "true" } else { "false" }
+if ($null -eq $rbcService) {
+    Add-Verdict "INFO  Could not read Extra Dim from 'dumpsys color_display' (see that section)."
+} elseif ($rbcService -ne $rbcWanted) {
+    Add-Verdict "WARN  Extra Dim setting is $rbcActivated but ColorDisplayService has Activated: $rbcService. Android missed a change; 'Re-apply now' in FYT++ fixes it."
+} else {
+    Add-Verdict "INFO  Extra Dim: setting and ColorDisplayService agree (Activated: $rbcService). If the screen does not match right now, the display hardware lost the tint; 'Re-apply now' in FYT++ fixes it."
+}
+
 # ---------------------------------------------------------------- logs
 $log = Invoke-Adb @("logcat", "-d", "-v", "time", "-s",
     "AutoStartReceiver:*", "AutoStartExecutor:*", "AutoStartCoordinator:*",
-    "WifiBluetoothReceiver:*", "WifiFastConnect:*", "AppScope:*")
+    "WifiBluetoothReceiver:*", "WifiFastConnect:*", "ExtraDimResync:*", "AppScope:*")
 $logLines = ($log -split "`n") | Select-Object -Last 200
 Add-Section "FYT++ logcat (last 200 lines)" ($logLines -join "`n")
 if (($logLines | Where-Object { $_ -match "Received broadcast action: com\.glsx\.boot\.ACCON" }).Count -gt 0) {
@@ -233,6 +257,8 @@ if (($logLines | Where-Object { $_ -match "Privileged scan failed" }).Count -gt 
 if (($logLines | Where-Object { $_ -match "Received broadcast action: com\.glsx\.boot\.ACCOFF" }).Count -gt 0) {
     Add-Verdict "OK    AutoStartReceiver received ACCOFF (fast connect stops and never re-enables Wi-Fi while the car switches off)."
 }
+$extraDim = $logLines | Where-Object { $_ -match "ExtraDimResync" -and $_ -match "re-applied|Re-sent|re-apply|Skipped|Could not|Failed|another app|not available" } | Select-Object -Last 1
+if ($extraDim) { Add-Verdict "INFO  Last Extra Dim re-apply: $($extraDim -replace '^.*ExtraDimResync\(\s*\d+\):\s*', '')" }
 if (($logLines | Where-Object { $_ -match "Skipping auto-start from" }).Count -gt 0) {
     Add-Verdict "INFO  Duplicate auto-start triggers were coalesced (expected on cold boot: BOOT + ACCON)."
 }

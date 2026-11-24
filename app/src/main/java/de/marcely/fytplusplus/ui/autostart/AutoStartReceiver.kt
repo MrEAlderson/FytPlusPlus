@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.ui.misc.ExtraDimResync
 import de.marcely.fytplusplus.ui.misc.WifiFastConnect
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
@@ -134,9 +135,11 @@ open class AutoStartReceiver : BroadcastReceiver() {
 
         if (action == ACTION_ACC_OFF && handlesAccOff) {
             // Car is being switched off: stop anything that costs power before the unit sleeps.
-            // Nothing else runs here (no shell, no alarms): the unit is about to suspend.
+            // Nothing waits here (no access wait, no alarms): the unit is about to suspend.
             DeviceState.onAccOff()
             WifiFastConnect.abort("ACC OFF")
+            // Remembers whether Extra Dim was on as the display goes dark (one quick read, if enabled).
+            ExtraDimResync.onAccOff(context)
             return
         }
 
@@ -163,6 +166,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 // scans only every 20-160 s. Search for the hotspot right away instead (no-op unless
                 // "Wi-Fi with Bluetooth" is configured; never switches Wi-Fi on by itself).
                 WifiFastConnect.start(appContext, WifiFastConnect.Trigger.WAKE)
+                // The display hardware can lose (or never get) Extra Dim across sleep and boot, and
+                // Android never re-sends it by itself (no-op unless the option is switched on).
+                ExtraDimResync.start(appContext, ExtraDimResync.Trigger.WAKE)
             }
 
             // Reschedule next exact alarm if periodic check is enabled
