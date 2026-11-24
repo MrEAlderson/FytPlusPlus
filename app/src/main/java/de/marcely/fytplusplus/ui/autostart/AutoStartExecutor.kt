@@ -46,7 +46,16 @@ object AutoStartExecutor {
         } catch (_: Exception) {}
 
         try {
-            val initialFgApp = withContext(Dispatchers.IO) { getForegroundApp(context) }
+            // The app in front before FYT++ launches anything, for the focus restore at the end.
+            // Looked up only right before the first launch: most periodic runs launch nothing,
+            // and the lookup is a dumpsys through the shell.
+            var initialFgApp: ForegroundApp? = null
+            var isFgAppCaptured = false
+            suspend fun captureForegroundAppOnce() {
+                if (isFgAppCaptured) return
+                isFgAppCaptured = true
+                initialFgApp = withContext(Dispatchers.IO) { getForegroundApp(context) }
+            }
 
             val immediate = items.filter { !it.requireWifi }
             val wifiRequired = items.filter { it.requireWifi }
@@ -57,6 +66,7 @@ object AutoStartExecutor {
                 immediate.filter { shouldLaunchItem(context, it) }
             }
 
+            if (immediateToStart.isNotEmpty()) captureForegroundAppOnce()
             for (item in immediateToStart) {
                 try {
                     val launched = launchItem(context, item)
@@ -87,6 +97,7 @@ object AutoStartExecutor {
                 }
                 if (wifiReady) {
                     Log.i(TAG, "Wi-Fi connected and internet reachable. Launching Wi-Fi dependent items.")
+                    captureForegroundAppOnce()
                     for (item in wifiRequiredToStart) {
                         try {
                             val launched = launchItem(context, item)
@@ -101,13 +112,14 @@ object AutoStartExecutor {
                 }
             }
 
-            if (launchedAnyUi && initialFgApp != null) {
+            val restoreTo = initialFgApp
+            if (launchedAnyUi && restoreTo != null) {
                 withContext(Dispatchers.IO) {
                     delay(1000)
                     val currentFg = getForegroundApp(context)
-                    if (currentFg != null && currentFg.packageName != initialFgApp.packageName) {
-                        Log.i(TAG, "Auto-start batch completed. Restoring focus back to ${initialFgApp.packageName}.")
-                        bringToForeground(context, initialFgApp)
+                    if (currentFg != null && currentFg.packageName != restoreTo.packageName) {
+                        Log.i(TAG, "Auto-start batch completed. Restoring focus back to ${restoreTo.packageName}.")
+                        bringToForeground(context, restoreTo)
                     }
                 }
             }
@@ -120,9 +132,12 @@ object AutoStartExecutor {
         }
     }
 
+    /** Keeps only the lines the window parser looks at, so the full dump never crosses the shell. */
+    private const val WINDOW_FOCUS_FILTER = " | grep -E 'mFocusedApp|mCurrentFocus'"
+
     fun getForegroundApp(context: Context): ForegroundApp? {
         try {
-            val shellResult = SUExecutor.execute("dumpsys window displays")
+            val shellResult = SUExecutor.execute("dumpsys window displays$WINDOW_FOCUS_FILTER")
             if (shellResult.isSuccess && shellResult.stdout.isNotEmpty()) {
                 val app = parseForegroundFromDumpsysWindow(shellResult.stdout)
                 if (app != null) return app
@@ -130,7 +145,7 @@ object AutoStartExecutor {
         } catch (_: Exception) {}
 
         try {
-            val shellResult = SUExecutor.execute("dumpsys window")
+            val shellResult = SUExecutor.execute("dumpsys window$WINDOW_FOCUS_FILTER")
             if (shellResult.isSuccess && shellResult.stdout.isNotEmpty()) {
                 val app = parseForegroundFromDumpsysWindow(shellResult.stdout)
                 if (app != null) return app
