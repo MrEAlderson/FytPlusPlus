@@ -3,7 +3,7 @@ package de.marcely.fytplusplus;
 import android.text.TextUtils;
 import android.util.Log;
 
-import java.io.DataOutputStream;
+import java.lang.reflect.Method;
 
 /**
  * Gives access to the system properties store. The system properties store contains a list of
@@ -13,12 +13,20 @@ public class SystemProperties {
 
     private static final Class<?> SP = getSystemPropertiesClass();
 
+    // Looked up once instead of on every call. Null if unavailable: invoking it then throws,
+    // which every caller already catches and answers with its fallback value, as before.
+    private static final Method GET = findMethod("get", String.class);
+    private static final Method GET_DEF = findMethod("get", String.class, String.class);
+    private static final Method GET_BOOLEAN = findMethod("getBoolean", String.class, boolean.class);
+    private static final Method GET_INT = findMethod("getInt", String.class, int.class);
+    private static final Method GET_LONG = findMethod("getLong", String.class, long.class);
+
     /**
      * Get the value for the given key.
      */
     public static String get(String key) {
         try {
-            return (String) SP.getMethod("get", String.class).invoke(null, key);
+            return (String) GET.invoke(null, key);
         } catch (Exception e) {
             return null;
         }
@@ -37,7 +45,7 @@ public class SystemProperties {
      */
     public static String get(String key, String def) {
         try {
-            return (String) SP.getMethod("get", String.class, String.class).invoke(null, key, def);
+            return (String) GET_DEF.invoke(null, key, def);
         } catch (Exception e) {
             return def;
         }
@@ -58,7 +66,7 @@ public class SystemProperties {
      */
     public static boolean getBoolean(String key, boolean def) {
         try {
-            return (Boolean) SP.getMethod("getBoolean", String.class, boolean.class)
+            return (Boolean) GET_BOOLEAN
                     .invoke(null, key, def);
         } catch (Exception e) {
             return def;
@@ -76,7 +84,7 @@ public class SystemProperties {
      */
     public static int getInt(String key, int def) {
         try {
-            return (Integer) SP.getMethod("getInt", String.class, int.class).invoke(null, key, def);
+            return (Integer) GET_INT.invoke(null, key, def);
         } catch (Exception e) {
             return def;
         }
@@ -93,9 +101,18 @@ public class SystemProperties {
      */
     public static long getLong(String key, long def) {
         try {
-            return (Long) SP.getMethod("getLong", String.class, long.class).invoke(null, key, def);
+            return (Long) GET_LONG.invoke(null, key, def);
         } catch (Exception e) {
             return def;
+        }
+    }
+
+    private static Method findMethod(String name, Class<?>... parameterTypes) {
+        if (SP == null) return null;
+        try {
+            return SP.getMethod(name, parameterTypes);
+        } catch (Exception e) {
+            return null;
         }
     }
 
