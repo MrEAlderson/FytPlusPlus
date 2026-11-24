@@ -46,36 +46,16 @@ object AutoStartExecutor {
         } catch (_: Exception) {}
 
         try {
-            // The app in front before FYT++ launches anything, for the focus restore at the end.
-            // Looked up only right before the first launch: most periodic runs launch nothing,
-            // and the lookup is a dumpsys through the shell.
-            var initialFgApp: ForegroundApp? = null
-            var isFgAppCaptured = false
-            suspend fun captureForegroundAppOnce() {
-                if (isFgAppCaptured) return
-                isFgAppCaptured = true
-                initialFgApp = withContext(Dispatchers.IO) { getForegroundApp(context) }
-            }
-
             val immediate = items.filter { !it.requireWifi }
             val wifiRequired = items.filter { it.requireWifi }
-
-            var launchedAnyUi = false
 
             val immediateToStart = withContext(Dispatchers.IO) {
                 immediate.filter { shouldLaunchItem(context, it) }
             }
 
-            if (immediateToStart.isNotEmpty()) captureForegroundAppOnce()
-            for (item in immediateToStart) {
-                try {
-                    val launched = launchItem(context, item, alreadyChecked = true)
-                    if (launched) launchedAnyUi = true
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error launching immediate auto-start item ${item.appName}", e)
-                }
-                delay(300)
-            }
+            // Each batch restores the app that was in front right before it, as soon as it is done.
+            // Previously focus came back only after the Wi-Fi batch, i.e. up to a minute later.
+            launchBatchInBackground(context, immediateToStart, alreadyChecked = true, label = "immediate")
 
             val wifiRequiredToStart = withContext(Dispatchers.IO) {
                 wifiRequired.filter { shouldLaunchItem(context, it) }
@@ -99,30 +79,9 @@ object AutoStartExecutor {
                 }
                 if (wifiReady) {
                     Log.i(TAG, "Wi-Fi connected and internet reachable. Launching Wi-Fi dependent items.")
-                    captureForegroundAppOnce()
-                    for (item in wifiRequiredToStart) {
-                        try {
-                            val launched = launchItem(context, item, alreadyChecked = !waitedForWifi)
-                            if (launched) launchedAnyUi = true
-                        } catch (e: Exception) {
-                            Log.e(TAG, "Error launching wifi auto-start item ${item.appName}", e)
-                        }
-                        delay(300)
-                    }
+                    launchBatchInBackground(context, wifiRequiredToStart, alreadyChecked = !waitedForWifi, label = "Wi-Fi")
                 } else {
                     Log.i(TAG, "Wi-Fi not connected or internet unreachable. Skipping Wi-Fi dependent items for current check cycle.")
-                }
-            }
-
-            val restoreTo = initialFgApp
-            if (launchedAnyUi && restoreTo != null) {
-                withContext(Dispatchers.IO) {
-                    delay(1000)
-                    val currentFg = getForegroundApp(context)
-                    if (currentFg != null && currentFg.packageName != restoreTo.packageName) {
-                        Log.i(TAG, "Auto-start batch completed. Restoring focus back to ${restoreTo.packageName}.")
-                        bringToForeground(context, restoreTo)
-                    }
                 }
             }
         } finally {
@@ -131,6 +90,59 @@ object AutoStartExecutor {
                     wakeLock.release()
                 }
             } catch (_: Exception) {}
+        }
+    }
+
+    /** How long a launched app stays in front so it can initialize before the previous app returns. */
+    private const val RESTORE_DELAY_MS = 1_000L
+
+    /**
+     * `am start` flags for auto-start launches: no transition animation (less visible flicker) and
+     * no "user leaving" callback for the app in front, so it is not paused into PiP etc.
+     */
+    private const val QUIET_START_FLAGS = "--activity-no-animation --activity-no-user-action"
+
+    /** FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_RESET_TASK_IF_NEEDED, what a launcher icon tap uses. */
+    private const val LAUNCHER_TAP_FLAGS = "0x10200000"
+
+    /**
+     * Launches [items] and puts the app that was in front before them back on top. Android has no
+     * public way to start another app's activity behind the current one, so "background" means:
+     * start it (so it initializes exactly as if opened by hand), then return focus right away.
+     */
+    private suspend fun launchBatchInBackground(
+        context: Context,
+        items: List<AutoStartItem>,
+        alreadyChecked: Boolean,
+        label: String
+    ) {
+        if (items.isEmpty()) return
+
+        // Looked up only when something will be launched: the lookup is a dumpsys through the shell.
+        val previousApp = withContext(Dispatchers.IO) { getForegroundApp(context) }
+
+        var launchedAnyUi = false
+        for (item in items) {
+            try {
+                if (launchItem(context, item, alreadyChecked)) launchedAnyUi = true
+            } catch (e: Exception) {
+                Log.e(TAG, "Error launching $label auto-start item ${item.appName}", e)
+            }
+            delay(300)
+        }
+        if (!launchedAnyUi) return
+
+        withContext(Dispatchers.IO) {
+            delay(RESTORE_DELAY_MS)
+            val currentFg = getForegroundApp(context)
+            if (previousApp == null) {
+                // Unknown what was in front (lookup failed): the home screen is the least surprising.
+                Log.i(TAG, "Auto-start ($label) done; previous app unknown, returning to the home screen.")
+                bringToForeground(context, null)
+            } else if (currentFg == null || currentFg.packageName != previousApp.packageName) {
+                Log.i(TAG, "Auto-start ($label) done. Restoring focus back to ${previousApp.packageName}.")
+                bringToForeground(context, previousApp)
+            }
         }
     }
 
@@ -244,48 +256,91 @@ object AutoStartExecutor {
         return homeActivities.any { it.activityInfo?.packageName == packageName }
     }
 
+    /**
+     * Brings [targetApp] (or the home screen if null) back to the front.
+     *
+     * Everything goes through the shell first: FYT++ runs this from a broadcast, and Android 10+
+     * silently drops `context.startActivity` from the background (no exception), which is why focus
+     * was never restored before. `context.startActivity` stays only as the last fallback, for runs
+     * started from the FYT++ UI.
+     */
     fun bringToForeground(context: Context, targetApp: ForegroundApp?) {
-        if (targetApp == null) {
-            try {
-                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
-                    addCategory(Intent.CATEGORY_HOME)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(homeIntent)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to launch home intent fallback", e)
-            }
-            return
-        }
-
         try {
-            if (isHomeLauncher(context, targetApp.packageName)) {
-                Log.i(TAG, "Restoring focus to home launcher (${targetApp.packageName})")
-                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
-                    addCategory(Intent.CATEGORY_HOME)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(homeIntent)
+            if (targetApp == null || isHomeLauncher(context, targetApp.packageName)) {
+                Log.i(TAG, "Restoring focus to the home screen (${targetApp?.packageName ?: "default"})")
+                goHome(context, targetApp?.packageName)
                 return
             }
 
-            Log.i(TAG, "Restoring focus to previous app: ${targetApp.packageName}")
-            if (targetApp.className != null) {
-                if (runAm("am start -n ${targetApp.packageName}/${targetApp.className}")) return
-            }
-            val launchIntent = context.packageManager.getLaunchIntentForPackage(targetApp.packageName)
+            val pkg = targetApp.packageName
+            Log.i(TAG, "Restoring focus to previous app: $pkg")
+
+            // Same intent as a launcher icon tap: brings the existing task to the front unchanged
+            // instead of stacking a new activity instance on top of it.
+            val launcherComponent = context.packageManager.getLaunchIntentForPackage(pkg)?.component
+            if (launcherComponent != null &&
+                runAm("am start $QUIET_START_FLAGS -a android.intent.action.MAIN -c android.intent.category.LAUNCHER " +
+                    "-f $LAUNCHER_TAP_FLAGS -n $pkg/${launcherComponent.className}")
+            ) return
+
+            // No launcher entry (or it failed): the exact activity that was in front, if exported.
+            if (targetApp.className != null &&
+                runAm("am start $QUIET_START_FLAGS -n $pkg/${targetApp.className}")
+            ) return
+
+            val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
             if (launchIntent != null) {
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(launchIntent)
+                context.startActivity(launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } else {
-                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
-                    addCategory(Intent.CATEGORY_HOME)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(homeIntent)
+                goHome(context, null)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to restore focus to ${targetApp.packageName}", e)
+            Log.e(TAG, "Failed to restore focus to ${targetApp?.packageName}", e)
+        }
+    }
+
+    private fun goHome(context: Context, preferredPackage: String?) {
+        val homeComponent = resolveHomeActivity(context, preferredPackage)
+        val cmd = buildString {
+            append("am start $QUIET_START_FLAGS -a android.intent.action.MAIN -c android.intent.category.HOME -f 0x10000000")
+            if (homeComponent != null) append(" -n ").append(homeComponent.flattenToShortString())
+        }
+        if (runAm(cmd)) return
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to launch home intent fallback", e)
+        }
+    }
+
+    /** The HOME activity of [preferredPackage] if it is a launcher, otherwise the default launcher. */
+    private fun resolveHomeActivity(context: Context, preferredPackage: String?): ComponentName? {
+        return try {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            val pm = context.packageManager
+            if (preferredPackage != null) {
+                val homes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0L))
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.queryIntentActivities(intent, 0)
+                }
+                homes.firstOrNull { it.activityInfo?.packageName == preferredPackage }?.activityInfo?.let {
+                    return ComponentName(it.packageName, it.name)
+                }
+            }
+            val default = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.resolveActivity(intent, PackageManager.ResolveInfoFlags.of(0L))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.resolveActivity(intent, 0)
+            }?.activityInfo
+            // "android" means no default is set (the chooser would open): let the system pick.
+            default?.takeIf { it.packageName != "android" }?.let { ComponentName(it.packageName, it.name) }
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -402,7 +457,7 @@ object AutoStartExecutor {
                 AutoStartType.APP -> {
                     val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
                     val comp = launchIntent?.component
-                    val started = comp != null && runAm("am start -n $pkg/${comp.className}")
+                    val started = comp != null && runAm("am start $QUIET_START_FLAGS -n $pkg/${comp.className}")
                     if (started) {
                         true
                     } else if (launchIntent != null) {
@@ -416,7 +471,7 @@ object AutoStartExecutor {
                 }
                 AutoStartType.ACTIVITY -> {
                     val cls = item.className ?: item.componentName
-                    if (runAm("am start -n $pkg/$cls")) {
+                    if (runAm("am start $QUIET_START_FLAGS -n $pkg/$cls")) {
                         true
                     } else {
                         val intent = Intent().setComponent(ComponentName(pkg, cls))

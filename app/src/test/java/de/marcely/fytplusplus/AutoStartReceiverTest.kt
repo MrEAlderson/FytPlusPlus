@@ -31,6 +31,7 @@ class AutoStartReceiverTest {
     @Before
     fun setUp() {
         PreferenceManager.resetForTesting()
+        AutoStartReceiver.resetForTesting()
     }
 
     @Test
@@ -76,6 +77,23 @@ class AutoStartReceiverTest {
         AutoStartAlarmReceiver().onReceive(fakeApplication, Intent(AutoStartReceiver.ACTION_PERIODIC_CHECK))
 
         assertNull(shadowOf(alarmManager).peekNextScheduledAlarm())
+    }
+
+    @Test
+    fun accOn_isRecordedImmediately() {
+        AutoStartReceiver().onReceive(fakeApplication, Intent("com.glsx.boot.ACCON"))
+
+        val prefs = PreferenceManager.getInstance(fakeApplication)
+        assertTrue(prefs.lastAccOnTimestamp > 0L)
+    }
+
+    @Test
+    fun accEvent_deliveredTwice_isHandledOnce() {
+        assertFalse(AutoStartReceiver.isDuplicateAccEvent("com.glsx.boot.ACCON", now = 10_000L))
+        assertTrue(AutoStartReceiver.isDuplicateAccEvent("com.glsx.boot.ACCON", now = 11_000L))
+        // A different event or a later one is not a duplicate.
+        assertFalse(AutoStartReceiver.isDuplicateAccEvent("com.glsx.boot.ACCOFF", now = 11_500L))
+        assertFalse(AutoStartReceiver.isDuplicateAccEvent("com.glsx.boot.ACCON", now = 60_000L))
     }
 
     @Test

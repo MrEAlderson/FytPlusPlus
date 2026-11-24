@@ -31,6 +31,9 @@ class FytApplication : Application() {
 
         SUExecutor.init(this)
 
+        // The firmware's ACC ON/OFF are implicit broadcasts that a manifest receiver may never get.
+        AutoStartReceiver.registerRuntimeReceiver(this)
+
         val prefs = PreferenceManager.getInstance(this)
 
         // Every cold start (full boot, process restarted after sleep cleanup, app opened):

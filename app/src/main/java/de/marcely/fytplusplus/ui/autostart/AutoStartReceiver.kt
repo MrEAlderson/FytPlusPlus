@@ -5,11 +5,13 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.ContextCompat
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.misc.ExtraDimResync
@@ -55,6 +57,55 @@ open class AutoStartReceiver : BroadcastReceiver() {
             "android.intent.action.QUICKBOOT_POWERON",
             "com.htc.intent.action.QUICKBOOT_POWERON"
         )
+
+        /** The same ACC event delivered twice (manifest + runtime receiver) within this window runs once. */
+        private const val DUPLICATE_EVENT_WINDOW_MS = 5_000L
+
+        @Volatile
+        private var lastAccEvent: Pair<String, Long>? = null
+
+        @Volatile
+        private var runtimeReceiver: AutoStartReceiver? = null
+
+        /**
+         * The FYT firmware sends ACCON/ACCOFF as *implicit* broadcasts. Since Android 8, apps
+         * targeting API 26+ never get implicit broadcasts in a manifest receiver unless the sender
+         * adds FLAG_RECEIVER_INCLUDE_BACKGROUND, so the manifest entry alone may never fire.
+         * A receiver registered at runtime does get them for as long as the process lives (on a
+         * FYT unit the process survives ACC-off sleep unless the sleep cleanup kills it).
+         */
+        fun registerRuntimeReceiver(context: Context) {
+            if (runtimeReceiver != null) return
+            val appContext = context.applicationContext ?: context
+            val receiver = AutoStartReceiver()
+            val filter = IntentFilter().apply {
+                addAction(ACTION_ACC_ON)
+                addAction(ACTION_ACC_OFF)
+            }
+            try {
+                ContextCompat.registerReceiver(appContext, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+                runtimeReceiver = receiver
+                Log.i(TAG, "Registered runtime receiver for ACC ON/OFF.")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to register runtime ACC receiver", e)
+            }
+        }
+
+        /** True if [action] was already handled moments ago (both receivers got the same broadcast). */
+        @Synchronized
+        internal fun isDuplicateAccEvent(action: String, now: Long = SystemClock.elapsedRealtime()): Boolean {
+            val last = lastAccEvent
+            if (last != null && last.first == action && now - last.second in 0 until DUPLICATE_EVENT_WINDOW_MS) {
+                return true
+            }
+            lastAccEvent = action to now
+            return false
+        }
+
+        @androidx.annotation.VisibleForTesting
+        internal fun resetForTesting() {
+            lastAccEvent = null
+        }
 
         fun schedulePeriodicCheck(context: Context, intervalSeconds: Int, enabled: Boolean) {
             val alarmManager = try {
@@ -133,6 +184,11 @@ open class AutoStartReceiver : BroadcastReceiver() {
         val action = intent.action
         Log.i(TAG, "Received broadcast action: $action")
 
+        if ((action == ACTION_ACC_ON || action == ACTION_ACC_OFF) && isDuplicateAccEvent(action)) {
+            Log.i(TAG, "Ignoring duplicate $action (already handled by the other receiver).")
+            return
+        }
+
         if (action == ACTION_ACC_OFF && handlesAccOff) {
             // Car is being switched off: stop anything that costs power before the unit sleeps.
             // Nothing waits here (no access wait, no alarms): the unit is about to suspend.
@@ -159,6 +215,15 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 return
             }
             val isWakeOrBoot = action != ACTION_PERIODIC_CHECK
+
+            if (action == ACTION_ACC_ON) {
+                // Record the receipt right away. It used to be written only after the access wait
+                // (up to 45 s) in background work that outlives the broadcast, so if the process
+                // was frozen or killed in between, the screen kept showing "Never".
+                prefs.lastAccOnTimestamp = System.currentTimeMillis()
+                prefs.lastAccOnBootCompletedSuccess = null
+                prefs.lastAccOnStatusMessage = "ACC ON received, waiting for shell access…"
+            }
 
             if (isWakeOrBoot) {
                 DeviceState.onAccOn()
@@ -194,8 +259,6 @@ open class AutoStartReceiver : BroadcastReceiver() {
                         SleepCleanupExemption.ensureRequestedState(appContext)
                     }
                     if (action == ACTION_ACC_ON) {
-                        val now = System.currentTimeMillis()
-                        prefs.lastAccOnTimestamp = now
                         if (prefs.isBroadcastBootOnAccEnabled) {
                             Log.i(TAG, "ACC ON received. Broadcasting android.intent.action.BOOT_COMPLETED via shell.")
                             if (prefs.isBroadcastBootOnAccConfiguredAppsOnly) {

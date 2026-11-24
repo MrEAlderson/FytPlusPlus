@@ -33,6 +33,7 @@ class WifiBluetoothReceiverTest {
     fun setUp() {
         PreferenceManager.resetForTesting()
         DeviceState.resetForTesting()
+        AutoStartReceiver.resetForTesting()
         shadowOf(powerManager).setIsInteractive(true)
     }
 
