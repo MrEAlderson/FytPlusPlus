@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus.ui.autostart
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -679,6 +680,33 @@ fun AutoStartItemRow(
     }
 }
 
+/** What the Add dialog's selection becomes after one Back press. */
+internal data class AddDialogSelection(
+    val packageName: String?,
+    val className: String?,
+    val searchQuery: String,
+)
+
+/**
+ * One step back in the Add dialog, or `null` when it's on the first step with an empty
+ * search and Back should close it.
+ */
+internal fun addDialogBackStep(
+    type: AutoStartType,
+    packageName: String?,
+    className: String?,
+    searchQuery: String,
+): AddDialogSelection? = when {
+    // Summary of an activity/service → back to its component list.
+    className != null && type != AutoStartType.APP ->
+        AddDialogSelection(packageName, null, searchQuery)
+    // Component list, or the summary of a plain app → back to the app list.
+    packageName != null -> AddDialogSelection(null, null, searchQuery)
+    // App list with a search typed → clear the search first.
+    searchQuery.isNotEmpty() -> AddDialogSelection(null, null, "")
+    else -> null
+}
+
 @Composable
 fun AddAutoStartDialog(
     uiState: AutoStartUiState,
@@ -707,6 +735,24 @@ fun AddAutoStartDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Auto-Start Item") },
         text = {
+            // Back walks the wizard backwards (summary → component list → app list → clear search)
+            // and only closes the dialog from the untouched first step, so one press doesn't lose
+            // the selection. It sits in the dialog's content (its own window), so it runs
+            // before the dialog's dismiss-on-back handler.
+            val backStep = addDialogBackStep(
+                type = selectedType,
+                packageName = selectedPackageName,
+                className = selectedClassName,
+                searchQuery = searchQuery,
+            )
+            BackHandler(enabled = backStep != null) {
+                backStep?.let {
+                    selectedPackageName = it.packageName
+                    selectedClassName = it.className
+                    searchQuery = it.searchQuery
+                }
+            }
+
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()

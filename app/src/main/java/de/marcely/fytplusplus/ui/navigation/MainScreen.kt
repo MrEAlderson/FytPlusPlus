@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus.ui.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,12 +56,20 @@ fun MainScreen(
     val isAccessActive = accessUiState.isAccessActive
     val isInitialCheckDone = accessUiState.isInitialCheckDone
 
-    var selectedTabName by rememberSaveable { mutableStateOf(AppTab.ACCESS.name) }
+    var selectedTabName by rememberSaveable { mutableStateOf(START_TAB.name) }
     val selectedTab = remember(selectedTabName) {
-        try { AppTab.valueOf(selectedTabName) } catch (_: Exception) { AppTab.ACCESS }
+        try { AppTab.valueOf(selectedTabName) } catch (_: Exception) { START_TAB }
     }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
+    // Back from any other tab returns to the start tab instead of closing the app. Only enabled
+    // off the start tab, so there Back falls through to the system (and its predictive-back
+    // "go home" animation). Open dialogs are separate windows and handle Back themselves first.
+    val backDestination = selectedTab.backDestination()
+    BackHandler(enabled = backDestination != null) {
+        backDestination?.let { selectedTabName = it.name }
+    }
 
     // Safety check: if access is revoked while viewing a gated tab, revert to ACCESS tab.
     // Skipped until the startup check finished, so a restored gated tab is not bounced back

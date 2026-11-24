@@ -20,7 +20,7 @@ junit = "4.13.2"
 androidxTestExtJunit = "1.1.5"
 androidxTestCore = "1.6.1"
 androidxTestRunner = "1.6.2"
-espressoCore = "3.5.1"
+espressoCore = "3.7.0"
 robolectric = "4.17"
 
 [libraries]
