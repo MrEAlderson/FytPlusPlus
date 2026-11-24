@@ -69,7 +69,7 @@ object AutoStartExecutor {
             if (immediateToStart.isNotEmpty()) captureForegroundAppOnce()
             for (item in immediateToStart) {
                 try {
-                    val launched = launchItem(context, item)
+                    val launched = launchItem(context, item, alreadyChecked = true)
                     if (launched) launchedAnyUi = true
                 } catch (e: Exception) {
                     Log.e(TAG, "Error launching immediate auto-start item ${item.appName}", e)
@@ -83,7 +83,9 @@ object AutoStartExecutor {
 
             if (wifiRequiredToStart.isNotEmpty()) {
                 var wifiReady = isWifiReady(context)
-                if (!wifiReady && waitForWifiMs > 0) {
+                // After a wait (up to waitForWifiMs) an app may have been started meanwhile: check again.
+                val waitedForWifi = !wifiReady && waitForWifiMs > 0
+                if (waitedForWifi) {
                     Log.i(TAG, "Wi-Fi not ready yet; waiting up to ${waitForWifiMs}ms for it to reconnect.")
                     val deadline = System.nanoTime() + waitForWifiMs * 1_000_000L
                     while (!wifiReady && System.nanoTime() < deadline) {
@@ -100,7 +102,7 @@ object AutoStartExecutor {
                     captureForegroundAppOnce()
                     for (item in wifiRequiredToStart) {
                         try {
-                            val launched = launchItem(context, item)
+                            val launched = launchItem(context, item, alreadyChecked = !waitedForWifi)
                             if (launched) launchedAnyUi = true
                         } catch (e: Exception) {
                             Log.e(TAG, "Error launching wifi auto-start item ${item.appName}", e)
@@ -377,9 +379,19 @@ object AutoStartExecutor {
     suspend fun launchItem(
         context: Context,
         item: AutoStartItem
+    ): Boolean = launchItem(context, item, alreadyChecked = false)
+
+    /**
+     * @param alreadyChecked true when the caller has just run [shouldLaunchItem] for this item
+     *   ([executeAll] filters first), so the `pidof` shell check is not run a second time.
+     */
+    private suspend fun launchItem(
+        context: Context,
+        item: AutoStartItem,
+        alreadyChecked: Boolean
     ): Boolean {
         try {
-            if (!shouldLaunchItem(context, item)) {
+            if (!alreadyChecked && !shouldLaunchItem(context, item)) {
                 return false
             }
 
