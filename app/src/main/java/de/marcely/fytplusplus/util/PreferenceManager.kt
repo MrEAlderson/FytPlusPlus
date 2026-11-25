@@ -86,6 +86,16 @@ class PreferenceManager(context: Context?) {
             memoryStore["broadcast_boot_on_acc_configured_apps_only"] = value
         }
 
+    /** Experimental: start auto-start apps on an invisible virtual display first. Off by default. */
+    var isAutoStartHiddenDisplayEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("auto_start_hidden_display_enabled", false) else memoryStore["auto_start_hidden_display_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("auto_start_hidden_display_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["auto_start_hidden_display_enabled"] = value
+        }
+
     var lastAccOnTimestamp: Long
         get() = (if (prefs != null) prefs.getLong("last_acc_on_timestamp", 0L) else memoryStore["last_acc_on_timestamp"] as? Long) ?: 0L
         set(value) {

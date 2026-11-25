@@ -9,7 +9,9 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
+import android.view.Display
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
@@ -42,7 +44,8 @@ object AutoStartExecutor {
         val wakeLock = powerManager?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FytPlusPlus:AutoStartWakeLock")
         try {
             // Always bounded: the lock times out on its own even if this coroutine were stuck.
-            wakeLock?.acquire(30_000L + waitForWifiMs.coerceAtLeast(0L))
+            // Two batches, each may wait for its apps to appear and then watch focus for a while.
+            wakeLock?.acquire(30_000L + 2 * (APPEAR_TIMEOUT_MS + WATCH_AFTER_RESTORE_MS) + waitForWifiMs.coerceAtLeast(0L))
         } catch (_: Exception) {}
 
         try {
@@ -93,8 +96,12 @@ object AutoStartExecutor {
         }
     }
 
-    /** How long a launched app stays in front so it can initialize before the previous app returns. */
-    private const val RESTORE_DELAY_MS = 1_000L
+    /**
+     * How long a launched app stays in front before the previous app returns. Short on purpose:
+     * focus is only checked once the app's window is in front, and by then its process and
+     * activity have already been created, so it keeps initializing in the background.
+     */
+    private const val RESTORE_DELAY_MS = 200L
 
     /**
      * `am start` flags for auto-start launches: no transition animation (less visible flicker) and
@@ -121,33 +128,146 @@ object AutoStartExecutor {
         // Looked up only when something will be launched: the lookup is a dumpsys through the shell.
         val previousApp = withContext(Dispatchers.IO) { getForegroundApp(context) }
 
-        var launchedAnyUi = false
-        for (item in items) {
-            try {
-                if (launchItem(context, item, alreadyChecked)) launchedAnyUi = true
-            } catch (e: Exception) {
-                Log.e(TAG, "Error launching $label auto-start item ${item.appName}", e)
-            }
-            delay(300)
-        }
-        if (!launchedAnyUi) return
+        // Experimental: start apps on an invisible display first (only if something opens a screen).
+        val hiddenDisplay = if (
+            PreferenceManager.getInstance(context).isAutoStartHiddenDisplayEnabled &&
+            items.any { it.type != AutoStartType.SERVICE }
+        ) {
+            withContext(Dispatchers.IO) { HiddenLaunchDisplay.create(context) }
+        } else null
 
-        withContext(Dispatchers.IO) {
-            delay(RESTORE_DELAY_MS)
-            val currentFg = getForegroundApp(context)
-            if (previousApp == null) {
-                // Unknown what was in front (lookup failed): the home screen is the least surprising.
-                Log.i(TAG, "Auto-start ($label) done; previous app unknown, returning to the home screen.")
-                bringToForeground(context, null)
-            } else if (currentFg == null || currentFg.packageName != previousApp.packageName) {
-                Log.i(TAG, "Auto-start ($label) done. Restoring focus back to ${previousApp.packageName}.")
-                bringToForeground(context, previousApp)
+        try {
+            val launchedPackages = mutableSetOf<String>()
+            for (item in items) {
+                try {
+                    if (launchItem(context, item, alreadyChecked, hiddenDisplay?.displayId)) {
+                        launchedPackages += item.packageName
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error launching $label auto-start item ${item.appName}", e)
+                }
+                delay(300)
             }
+            // Never "restore away from" the app we are restoring to.
+            previousApp?.let { launchedPackages -= it.packageName }
+            if (launchedPackages.isEmpty()) return
+
+            withContext(Dispatchers.IO) {
+                restoreFocusWhenLaunched(context, previousApp, launchedPackages, label, hiddenDisplay)
+            }
+        } finally {
+            hiddenDisplay?.release()
         }
     }
 
-    /** Keeps only the lines the window parser looks at, so the full dump never crosses the shell. */
-    private const val WINDOW_FOCUS_FILTER = " | grep -E 'mFocusedApp|mCurrentFocus'"
+    /**
+     * Experimental hidden-display mode: how long launched apps stay on the invisible display
+     * before it is released and Android moves them to the main display. Long enough for slow apps
+     * to get through their splash screen and start-up.
+     */
+    const val HIDDEN_HOLD_MS = 10_000L
+
+    /** How long to wait for a slow app to come to the front before giving up on it. */
+    private const val APPEAR_TIMEOUT_MS = 30_000L
+
+    /** How long after a restore a launched app is pushed back again if it jumps to the front once more. */
+    private const val WATCH_AFTER_RESTORE_MS = 15_000L
+
+    private const val FOCUS_POLL_MS = 400L
+
+    /**
+     * Returns focus to [previousApp] (home screen if unknown) as soon as one of [launchedPackages]
+     * is really in front, instead of after a fixed delay: slow apps appeared only after the old
+     * one-shot check and then stayed in front. After restoring, keeps watching for a while because
+     * slow apps often bring themselves to the front again (splash screen -> main activity).
+     *
+     * Stops as soon as something else is in front (the user switched apps on purpose).
+     *
+     * With [hiddenDisplay], the apps start out on that invisible display: this waits
+     * [HIDDEN_HOLD_MS] (still restoring focus if an app ended up on the main display anyway),
+     * then releases the display, which moves the apps to the main display, possibly on top, and
+     * restores focus straight away.
+     */
+    private suspend fun restoreFocusWhenLaunched(
+        context: Context,
+        previousApp: ForegroundApp?,
+        launchedPackages: Set<String>,
+        label: String,
+        hiddenDisplay: HiddenLaunchDisplay? = null
+    ) {
+        val target = previousApp?.packageName ?: "home screen"
+        var restoredAt = 0L
+        var lastFg: String? = null
+        var hiddenReleased = hiddenDisplay == null
+        var deadline = SystemClock.elapsedRealtime() + if (hiddenDisplay != null) HIDDEN_HOLD_MS else APPEAR_TIMEOUT_MS
+
+        while (true) {
+            val now = SystemClock.elapsedRealtime()
+            val carOn = DeviceState.isCarOn(context)
+            if (now >= deadline || !carOn) {
+                if (!hiddenReleased && hiddenDisplay != null) {
+                    logHiddenDisplayContent(hiddenDisplay.displayId, label)
+                    hiddenDisplay.release()
+                    hiddenReleased = true
+                    if (!carOn) {
+                        // Car switched off: one check so the app isn't on top at the next ACC ON.
+                        delay(FOCUS_POLL_MS)
+                        val fg = getForegroundApp(context)?.packageName
+                        if (fg != null && fg in launchedPackages) bringToForeground(context, previousApp)
+                        break
+                    }
+                    // Released apps may land on top of the main display: check again right away.
+                    deadline = SystemClock.elapsedRealtime() + WATCH_AFTER_RESTORE_MS
+                    continue
+                }
+                break
+            }
+
+            val fg = getForegroundApp(context)?.packageName
+            lastFg = fg
+            when {
+                fg != null && fg in launchedPackages -> {
+                    if (restoredAt == 0L && hiddenDisplay == null) {
+                        // First appearance: give it a moment so it can initialize while resumed.
+                        delay(RESTORE_DELAY_MS)
+                        Log.i(TAG, "Auto-start ($label): $fg is in front; restoring $target.")
+                    } else {
+                        Log.i(TAG, "Auto-start ($label): $fg came to the front; restoring $target.")
+                    }
+                    bringToForeground(context, previousApp)
+                    restoredAt = SystemClock.elapsedRealtime()
+                    // While the hidden display is still held, keep holding it for the full time.
+                    if (hiddenReleased) deadline = restoredAt + WATCH_AFTER_RESTORE_MS
+                }
+                fg != null && previousApp != null && fg != previousApp.packageName &&
+                    !isHomeLauncher(context, fg) && restoredAt != 0L -> {
+                    // After our restore, someone opened another app: leave the user alone.
+                    Log.i(TAG, "Auto-start ($label): user switched to $fg; stop watching focus.")
+                    return
+                }
+            }
+            delay(FOCUS_POLL_MS)
+        }
+
+        if (restoredAt == 0L) {
+            Log.i(TAG, "Auto-start ($label): launched apps never came to the front (last seen: $lastFg); nothing to restore.")
+        }
+    }
+
+    /** Logs what the hidden display shows, to tell from logcat whether launching there worked. */
+    private fun logHiddenDisplayContent(displayId: Int, label: String) {
+        try {
+            val result = SUExecutor.execute("dumpsys window displays$WINDOW_FOCUS_FILTER")
+            val app = if (result.isSuccess) parseForegroundFromDumpsysWindow(result.stdout, displayId) else null
+            Log.i(TAG, "Auto-start ($label): hidden display $displayId shows ${app?.packageName ?: "nothing"}; releasing it.")
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Keeps only the lines the window parser looks at, so the full dump never crosses the shell.
+     * `mDisplayId=` marks which display the following focus lines belong to.
+     */
+    private const val WINDOW_FOCUS_FILTER = " | grep -E 'mDisplayId=|mFocusedApp|mCurrentFocus'"
 
     fun getForegroundApp(context: Context): ForegroundApp? {
         try {
@@ -195,8 +315,23 @@ object AutoStartExecutor {
         return null
     }
 
-    private fun parseForegroundFromDumpsysWindow(stdout: String): ForegroundApp? {
-        val lines = stdout.lineSequence()
+    /**
+     * Finds the focused app of [displayId] (the main display by default). Focus lines that come
+     * before any `mDisplayId=` header count for every display, as in dumps without display sections.
+     * Needed once a second display exists (hidden-display auto-start): each display has its own
+     * `mFocusedApp`.
+     */
+    internal fun parseForegroundFromDumpsysWindow(stdout: String, displayId: Int = Display.DEFAULT_DISPLAY): ForegroundApp? {
+        val displayHeader = Regex("""\bmDisplayId=(\d+)""")
+        var currentDisplay: Int? = null
+        val lines = mutableListOf<String>()
+        for (line in stdout.lineSequence()) {
+            if (!line.contains("mFocusedApp") && !line.contains("mCurrentFocus")) {
+                displayHeader.find(line)?.let { currentDisplay = it.groupValues[1].toIntOrNull() }
+                continue
+            }
+            if (currentDisplay == null || currentDisplay == displayId) lines += line
+        }
         val candidateLine = lines.firstOrNull { it.contains("mFocusedApp") }
             ?: lines.firstOrNull { it.contains("mCurrentFocus") }
 
@@ -439,12 +574,24 @@ object AutoStartExecutor {
     /**
      * @param alreadyChecked true when the caller has just run [shouldLaunchItem] for this item
      *   ([executeAll] filters first), so the `pidof` shell check is not run a second time.
+     * @param hiddenDisplayId if set, apps and activities are started on this display first
+     *   ([HiddenLaunchDisplay]); if that fails they are launched normally.
      */
     private suspend fun launchItem(
         context: Context,
         item: AutoStartItem,
-        alreadyChecked: Boolean
+        alreadyChecked: Boolean,
+        hiddenDisplayId: Int? = null
     ): Boolean {
+        // `am start` on the hidden display, or false if there is none or it didn't work.
+        fun startHidden(component: String): Boolean {
+            if (hiddenDisplayId == null) return false
+            val ok = runAm("am start $QUIET_START_FLAGS --display $hiddenDisplayId -n $component")
+            if (ok) Log.i(TAG, "Started $component on hidden display $hiddenDisplayId")
+            else Log.w(TAG, "Starting $component on hidden display $hiddenDisplayId failed; launching normally.")
+            return ok
+        }
+
         try {
             if (!alreadyChecked && !shouldLaunchItem(context, item)) {
                 return false
@@ -457,7 +604,10 @@ object AutoStartExecutor {
                 AutoStartType.APP -> {
                     val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
                     val comp = launchIntent?.component
-                    val started = comp != null && runAm("am start $QUIET_START_FLAGS -n $pkg/${comp.className}")
+                    val started = comp != null && (
+                        startHidden("$pkg/${comp.className}") ||
+                            runAm("am start $QUIET_START_FLAGS -n $pkg/${comp.className}")
+                        )
                     if (started) {
                         true
                     } else if (launchIntent != null) {
@@ -471,7 +621,7 @@ object AutoStartExecutor {
                 }
                 AutoStartType.ACTIVITY -> {
                     val cls = item.className ?: item.componentName
-                    if (runAm("am start $QUIET_START_FLAGS -n $pkg/$cls")) {
+                    if (startHidden("$pkg/$cls") || runAm("am start $QUIET_START_FLAGS -n $pkg/$cls")) {
                         true
                     } else {
                         val intent = Intent().setComponent(ComponentName(pkg, cls))

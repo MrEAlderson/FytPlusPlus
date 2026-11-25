@@ -102,6 +102,7 @@ fun AutoStartScreen(
         onSetBroadcastBootOnAccConfiguredAppsOnly = viewModel::setBroadcastBootOnAccConfiguredAppsOnly,
         onSetPeriodicEnabled = viewModel::setPeriodicEnabled,
         onSetPeriodicInterval = viewModel::setPeriodicInterval,
+        onSetHiddenDisplayLaunchEnabled = viewModel::setHiddenDisplayLaunchEnabled,
         onRefreshAccOnStatus = viewModel::refreshAccOnStatus,
         onForceKillConfiguredApps = viewModel::forceKillConfiguredApps,
         onDismissForceKillDialog = viewModel::dismissForceKillDialog,
@@ -123,6 +124,7 @@ fun AutoStartContent(
     onSetBroadcastBootOnAccConfiguredAppsOnly: (Boolean) -> Unit,
     onSetPeriodicEnabled: (Boolean) -> Unit,
     onSetPeriodicInterval: (Int) -> Unit,
+    onSetHiddenDisplayLaunchEnabled: (Boolean) -> Unit = {},
     onRefreshAccOnStatus: () -> Unit = {},
     onForceKillConfiguredApps: () -> Unit,
     onDismissForceKillDialog: () -> Unit,
@@ -328,6 +330,37 @@ fun AutoStartContent(
                                         }
                                     }
                                 }
+                            }
+
+                            // Experimental: launch on a hidden virtual display
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Start apps on a hidden screen (experimental)",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Switch(
+                                        checked = uiState.isHiddenDisplayLaunchEnabled,
+                                        onCheckedChange = onSetHiddenDisplayLaunchEnabled
+                                    )
+                                }
+                                Text(
+                                    text = "Apps and activities are first started on an invisible virtual screen, so their " +
+                                        "start-up and splash screens don't cover what you're using. After about " +
+                                        "${AutoStartExecutor.HIDDEN_HOLD_MS / 1000} seconds they're moved to the real screen " +
+                                        "and the previous app is put back on top, which may still show a short flicker. " +
+                                        "Needs root (may not work with Shizuku/ADB) and a firmware that allows apps on " +
+                                        "extra screens. If an app can't be started there, it's launched normally.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
 
                             // Periodic Checks

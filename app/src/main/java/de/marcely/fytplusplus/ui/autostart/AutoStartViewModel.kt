@@ -20,6 +20,7 @@ data class AutoStartUiState(
     val periodicIntervalSeconds: Int = 30,
     val isBroadcastBootOnAccEnabled: Boolean = false,
     val isBroadcastBootOnAccConfiguredAppsOnly: Boolean = false,
+    val isHiddenDisplayLaunchEnabled: Boolean = false,
     val lastAccOnTimestamp: Long = 0L,
     val lastAccOnBootCompletedSuccess: Boolean? = null,
     val lastAccOnStatusMessage: String? = null,
@@ -56,6 +57,7 @@ class AutoStartViewModel(application: Application) : AndroidViewModel(applicatio
                 periodicIntervalSeconds = interval,
                 isBroadcastBootOnAccEnabled = broadcastBootOnAcc,
                 isBroadcastBootOnAccConfiguredAppsOnly = configuredOnly,
+                isHiddenDisplayLaunchEnabled = preferenceManager.isAutoStartHiddenDisplayEnabled,
                 lastAccOnTimestamp = lastTimestamp,
                 lastAccOnBootCompletedSuccess = lastSuccess,
                 lastAccOnStatusMessage = lastMessage
@@ -144,6 +146,12 @@ class AutoStartViewModel(application: Application) : AndroidViewModel(applicatio
         preferenceManager.isBroadcastBootOnAccConfiguredAppsOnly = enabled
         refreshAccOnStatus()
         onConfigChanged()
+    }
+
+    /** Only changes how the next launches happen, so nothing is started right away. */
+    fun setHiddenDisplayLaunchEnabled(enabled: Boolean) {
+        preferenceManager.isAutoStartHiddenDisplayEnabled = enabled
+        _uiState.update { it.copy(isHiddenDisplayLaunchEnabled = enabled) }
     }
 
     fun setPeriodicEnabled(enabled: Boolean) {
