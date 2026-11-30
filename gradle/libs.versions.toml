@@ -2,7 +2,7 @@
 # One key per library family so related artifacts cannot drift apart.
 # Declared versions match what Gradle actually resolves (before the cleanup some were silently
 # upgraded transitively, e.g. lifecycle 2.8.7 -> 2.11.0, core-ktx 1.10.1 -> 1.16.0).
-agp = "9.5.2"
+agp = "9.5.3"
 # Kotlin Gradle plugin / Compose compiler. 2.2.21 is what the build already resolved to.
 kotlin = "2.2.21"
 coreKtx = "1.16.0"

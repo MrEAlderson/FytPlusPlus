@@ -68,24 +68,6 @@ class PreferenceManager(context: Context?) {
             memoryStore["auto_start_items_json"] = value
         }
 
-    var isBroadcastBootOnAccEnabled: Boolean
-        get() = (if (prefs != null) prefs.getBoolean("broadcast_boot_on_acc_enabled", false) else memoryStore["broadcast_boot_on_acc_enabled"] as? Boolean) ?: false
-        set(value) {
-            try {
-                prefs?.edit()?.putBoolean("broadcast_boot_on_acc_enabled", value)?.apply()
-            } catch (_: Exception) {}
-            memoryStore["broadcast_boot_on_acc_enabled"] = value
-        }
-
-    var isBroadcastBootOnAccConfiguredAppsOnly: Boolean
-        get() = (if (prefs != null) prefs.getBoolean("broadcast_boot_on_acc_configured_apps_only", false) else memoryStore["broadcast_boot_on_acc_configured_apps_only"] as? Boolean) ?: false
-        set(value) {
-            try {
-                prefs?.edit()?.putBoolean("broadcast_boot_on_acc_configured_apps_only", value)?.apply()
-            } catch (_: Exception) {}
-            memoryStore["broadcast_boot_on_acc_configured_apps_only"] = value
-        }
-
     /** Experimental: start auto-start apps on an invisible virtual display first. Off by default. */
     var isAutoStartHiddenDisplayEnabled: Boolean
         get() = (if (prefs != null) prefs.getBoolean("auto_start_hidden_display_enabled", false) else memoryStore["auto_start_hidden_display_enabled"] as? Boolean) ?: false
@@ -96,41 +78,31 @@ class PreferenceManager(context: Context?) {
             memoryStore["auto_start_hidden_display_enabled"] = value
         }
 
-    var lastAccOnTimestamp: Long
-        get() = (if (prefs != null) prefs.getLong("last_acc_on_timestamp", 0L) else memoryStore["last_acc_on_timestamp"] as? Long) ?: 0L
+    /** Processes of auto-start apps known to have been started properly (see AppHealth). */
+    var autoStartHealthJson: String
+        get() = (if (prefs != null) prefs.getString("auto_start_health_json", "{}") else memoryStore["auto_start_health_json"] as? String) ?: "{}"
         set(value) {
             try {
-                prefs?.edit()?.putLong("last_acc_on_timestamp", value)?.apply()
+                prefs?.edit()?.putString("auto_start_health_json", value)?.apply()
             } catch (_: Exception) {}
-            memoryStore["last_acc_on_timestamp"] = value
+            memoryStore["auto_start_health_json"] = value
         }
 
-    var lastAccOnBootCompletedSuccess: Boolean?
+    /** The user's choice for "Disable CarLink", re-applied if the firmware undoes it. Null = never chosen. */
+    var isCarLinkDisableRequested: Boolean?
         get() {
             if (prefs != null) {
-                if (!prefs.contains("last_acc_on_success")) return null
-                return prefs.getBoolean("last_acc_on_success", false)
+                return if (prefs.contains("carlink_disable_requested")) prefs.getBoolean("carlink_disable_requested", false) else null
             }
-            return memoryStore["last_acc_on_success"] as? Boolean
+            return memoryStore["carlink_disable_requested"] as? Boolean
         }
         set(value) {
             try {
-                if (value == null) {
-                    prefs?.edit()?.remove("last_acc_on_success")?.apply()
-                } else {
-                    prefs?.edit()?.putBoolean("last_acc_on_success", value)?.apply()
-                }
+                val editor = prefs?.edit()
+                if (value == null) editor?.remove("carlink_disable_requested") else editor?.putBoolean("carlink_disable_requested", value)
+                editor?.commit()
             } catch (_: Exception) {}
-            memoryStore["last_acc_on_success"] = value
-        }
-
-    var lastAccOnStatusMessage: String?
-        get() = if (prefs != null) prefs.getString("last_acc_on_status_message", null) else memoryStore["last_acc_on_status_message"] as? String
-        set(value) {
-            try {
-                prefs?.edit()?.putString("last_acc_on_status_message", value)?.apply()
-            } catch (_: Exception) {}
-            memoryStore["last_acc_on_status_message"] = value
+            memoryStore["carlink_disable_requested"] = value
         }
 
     var isAutoStartPeriodicEnabled: Boolean

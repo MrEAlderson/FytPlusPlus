@@ -18,12 +18,7 @@ data class AutoStartUiState(
     val isAddDialogVisible: Boolean = false,
     val isPeriodicEnabled: Boolean = false,
     val periodicIntervalSeconds: Int = 30,
-    val isBroadcastBootOnAccEnabled: Boolean = false,
-    val isBroadcastBootOnAccConfiguredAppsOnly: Boolean = false,
     val isHiddenDisplayLaunchEnabled: Boolean = false,
-    val lastAccOnTimestamp: Long = 0L,
-    val lastAccOnBootCompletedSuccess: Boolean? = null,
-    val lastAccOnStatusMessage: String? = null,
     val isLoadingApps: Boolean = false,
     val isForceKillRunning: Boolean = false,
     val forceKillResult: ForceKillExecutionResult? = null,
@@ -39,28 +34,15 @@ class AutoStartViewModel(application: Application) : AndroidViewModel(applicatio
 
     init {
         loadItems()
-        refreshAccOnStatus()
+        loadSettings()
     }
 
-    fun refreshAccOnStatus() {
-        val periodicEnabled = preferenceManager.isAutoStartPeriodicEnabled
-        val interval = preferenceManager.autoStartPeriodicIntervalSeconds
-        val broadcastBootOnAcc = preferenceManager.isBroadcastBootOnAccEnabled
-        val configuredOnly = preferenceManager.isBroadcastBootOnAccConfiguredAppsOnly
-        val lastTimestamp = preferenceManager.lastAccOnTimestamp
-        val lastSuccess = preferenceManager.lastAccOnBootCompletedSuccess
-        val lastMessage = preferenceManager.lastAccOnStatusMessage
-
+    private fun loadSettings() {
         _uiState.update {
             it.copy(
-                isPeriodicEnabled = periodicEnabled,
-                periodicIntervalSeconds = interval,
-                isBroadcastBootOnAccEnabled = broadcastBootOnAcc,
-                isBroadcastBootOnAccConfiguredAppsOnly = configuredOnly,
-                isHiddenDisplayLaunchEnabled = preferenceManager.isAutoStartHiddenDisplayEnabled,
-                lastAccOnTimestamp = lastTimestamp,
-                lastAccOnBootCompletedSuccess = lastSuccess,
-                lastAccOnStatusMessage = lastMessage
+                isPeriodicEnabled = preferenceManager.isAutoStartPeriodicEnabled,
+                periodicIntervalSeconds = preferenceManager.autoStartPeriodicIntervalSeconds,
+                isHiddenDisplayLaunchEnabled = preferenceManager.isAutoStartHiddenDisplayEnabled
             )
         }
     }
@@ -133,18 +115,6 @@ class AutoStartViewModel(application: Application) : AndroidViewModel(applicatio
         }
         saveItems(currentList)
         _uiState.update { it.copy(items = currentList) }
-        onConfigChanged()
-    }
-
-    fun setBroadcastBootOnAccEnabled(enabled: Boolean) {
-        preferenceManager.isBroadcastBootOnAccEnabled = enabled
-        refreshAccOnStatus()
-        onConfigChanged()
-    }
-
-    fun setBroadcastBootOnAccConfiguredAppsOnly(enabled: Boolean) {
-        preferenceManager.isBroadcastBootOnAccConfiguredAppsOnly = enabled
-        refreshAccOnStatus()
         onConfigChanged()
     }
 

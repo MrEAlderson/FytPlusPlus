@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus
 
+import de.marcely.fytplusplus.ui.misc.ExtraDimMode
 import de.marcely.fytplusplus.ui.misc.MiscUiState
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import org.junit.Assert.assertEquals
@@ -17,9 +18,19 @@ class MiscViewModelTest {
         assertFalse(state.isCarLinkInstalled)
         assertFalse(state.isCarLinkDisabled)
         assertFalse(state.isCarLinkLoading)
-        assertFalse(state.isExtraDimFixEnabled)
+        assertEquals(ExtraDimMode.OFF, state.extraDimMode)
         assertFalse(state.isAccessActive)
-        assertEquals(null, state.actionMessage)
+        assertEquals(null, state.carLinkMessage)
+    }
+
+    @Test
+    fun extraDimMode_isDerivedFromBothSettings() {
+        assertEquals(ExtraDimMode.OFF, ExtraDimMode.of(isResyncEnabled = false, persistSetting = "1\n"))
+        assertEquals(ExtraDimMode.OFF, ExtraDimMode.of(isResyncEnabled = false, persistSetting = "null"))
+        assertEquals(ExtraDimMode.BASIC, ExtraDimMode.of(isResyncEnabled = false, persistSetting = "0\n"))
+        // Switched on with an older version, where both were independent.
+        assertEquals(ExtraDimMode.ADVANCED, ExtraDimMode.of(isResyncEnabled = true, persistSetting = "1"))
+        assertEquals(ExtraDimMode.ADVANCED, ExtraDimMode.of(isResyncEnabled = true, persistSetting = "0"))
     }
 
     @Test

@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.SystemProperties
+import de.marcely.fytplusplus.events.EventApp
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLevel
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.CommandResult
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.PreferenceManager
@@ -104,6 +108,13 @@ class LauncherViewModel(
                 "$baseMessage FYT launcher property could not be set (needs root), so the choice may not survive sleep/reboot."
             }
 
+            EventLog.add(
+                EventCategory.SYSTEM,
+                if (isSuccess && propResult.isSuccess) EventLevel.SUCCESS else EventLevel.WARNING,
+                if (isSuccess) "Default launcher changed" else "Default launcher not changed",
+                message,
+                listOf(EventApp(pkg, launcher.label))
+            )
             _uiState.update {
                 it.copy(
                     isSettingDefault = false,

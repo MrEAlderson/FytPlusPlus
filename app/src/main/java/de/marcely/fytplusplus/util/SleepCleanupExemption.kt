@@ -3,6 +3,9 @@ package de.marcely.fytplusplus.util
 import android.content.Context
 import android.util.Log
 import de.marcely.fytplusplus.SystemProperties
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLevel
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
 import org.json.JSONArray
@@ -169,7 +172,13 @@ object SleepCleanupExemption {
         val status = readStatus(context.packageName)
         if (status.isAvailable == false || status.isExempt != false) return
         when (val result = setExempt(context.packageName, true)) {
-            is ChangeResult.Success -> Log.i(TAG, "Re-applied sleep cleanup exemption.")
+            is ChangeResult.Success -> {
+                Log.i(TAG, "Re-applied sleep cleanup exemption.")
+                EventLog.add(
+                    EventCategory.SYSTEM, EventLevel.INFO, "Sleep protection restored",
+                    "FYT++ was missing from the firmware's sleep cleanup exemptions and was added again."
+                )
+            }
             is ChangeResult.Failure -> Log.w(TAG, "Could not re-apply sleep cleanup exemption: ${result.message}")
         }
     }

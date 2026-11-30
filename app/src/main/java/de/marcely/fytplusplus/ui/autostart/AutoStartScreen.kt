@@ -64,7 +64,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -98,12 +97,9 @@ fun AutoStartScreen(
         onAddItem = viewModel::addItem,
         onRemoveItem = viewModel::removeItem,
         onToggleItemWifi = viewModel::toggleItemWifi,
-        onSetBroadcastBootOnAccEnabled = viewModel::setBroadcastBootOnAccEnabled,
-        onSetBroadcastBootOnAccConfiguredAppsOnly = viewModel::setBroadcastBootOnAccConfiguredAppsOnly,
         onSetPeriodicEnabled = viewModel::setPeriodicEnabled,
         onSetPeriodicInterval = viewModel::setPeriodicInterval,
         onSetHiddenDisplayLaunchEnabled = viewModel::setHiddenDisplayLaunchEnabled,
-        onRefreshAccOnStatus = viewModel::refreshAccOnStatus,
         onForceKillConfiguredApps = viewModel::forceKillConfiguredApps,
         onDismissForceKillDialog = viewModel::dismissForceKillDialog,
         modifier = modifier,
@@ -120,21 +116,14 @@ fun AutoStartContent(
     onAddItem: (AutoStartItem) -> Unit,
     onRemoveItem: (AutoStartItem) -> Unit,
     onToggleItemWifi: (AutoStartItem, Boolean) -> Unit,
-    onSetBroadcastBootOnAccEnabled: (Boolean) -> Unit,
-    onSetBroadcastBootOnAccConfiguredAppsOnly: (Boolean) -> Unit,
     onSetPeriodicEnabled: (Boolean) -> Unit,
     onSetPeriodicInterval: (Int) -> Unit,
     onSetHiddenDisplayLaunchEnabled: (Boolean) -> Unit = {},
-    onRefreshAccOnStatus: () -> Unit = {},
     onForceKillConfiguredApps: () -> Unit,
     onDismissForceKillDialog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var itemToDelete by remember { mutableStateOf<AutoStartItem?>(null) }
-
-    LaunchedEffect(Unit) {
-        onRefreshAccOnStatus()
-    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -212,7 +201,7 @@ fun AutoStartContent(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "ACC ON broadcast & periodic checks configuration",
+                                    text = "Hidden screen, periodic checks & testing",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -233,105 +222,6 @@ fun AutoStartContent(
                                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            // Broadcast BOOT_COMPLETED on ACC ON
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Broadcast BOOT_COMPLETED on ACC ON",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                    Switch(
-                                        checked = uiState.isBroadcastBootOnAccEnabled,
-                                        onCheckedChange = onSetBroadcastBootOnAccEnabled
-                                    )
-                                }
-                                Text(
-                                    text = "When waking up from hibernation (fast boot), sends BOOT_COMPLETED to all user-installed apps (system/FYT apps are skipped) so they auto-start just like on a regular full boot. Requires root.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-
-                                // Checkbox: Only apply for configured apps (only seen if broadcast switch is active)
-                                AnimatedVisibility(visible = uiState.isBroadcastBootOnAccEnabled) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Checkbox(
-                                            checked = uiState.isBroadcastBootOnAccConfiguredAppsOnly,
-                                            onCheckedChange = onSetBroadcastBootOnAccConfiguredAppsOnly
-                                        )
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "Only apply for configured apps",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                            Text(
-                                                text = "Only for added apps (not activities or services). When active, apps are started solely via BOOT_COMPLETED broadcast without manual intent launching.",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-
-                                // Last Received & Execution Status Info
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    shape = RoundedCornerShape(8.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(10.dp),
-                                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                                    ) {
-                                        val formattedTime = remember(uiState.lastAccOnTimestamp) {
-                                            if (uiState.lastAccOnTimestamp > 0) {
-                                                java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
-                                                    .format(java.util.Date(uiState.lastAccOnTimestamp))
-                                            } else {
-                                                "Never"
-                                            }
-                                        }
-                                        Text(
-                                            text = "Last ACC ON Received: $formattedTime",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        if (uiState.lastAccOnTimestamp > 0) {
-                                            val statusText = when (uiState.lastAccOnBootCompletedSuccess) {
-                                                true -> "BOOT_COMPLETED broadcast: Successful"
-                                                false -> "BOOT_COMPLETED broadcast: Failed"
-                                                null -> "BOOT_COMPLETED broadcast: Disabled"
-                                            }
-                                            val statusColor = when (uiState.lastAccOnBootCompletedSuccess) {
-                                                true -> MaterialTheme.colorScheme.primary
-                                                false -> MaterialTheme.colorScheme.error
-                                                null -> MaterialTheme.colorScheme.onSurfaceVariant
-                                            }
-                                            Text(
-                                                text = uiState.lastAccOnStatusMessage ?: statusText,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = statusColor
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
                             // Experimental: launch on a hidden virtual display
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
@@ -377,7 +267,7 @@ fun AutoStartContent(
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "Periodically verify and execute missing auto-start items",
+                                            text = "Starts missing items again, including apps the firmware killed and Android only brought back as an empty process",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1158,8 +1048,6 @@ fun AutoStartScreenPreview() {
             onAddItem = {},
             onRemoveItem = {},
             onToggleItemWifi = { _, _ -> },
-            onSetBroadcastBootOnAccEnabled = {},
-            onSetBroadcastBootOnAccConfiguredAppsOnly = {},
             onSetPeriodicEnabled = {},
             onSetPeriodicInterval = {},
             onForceKillConfiguredApps = {},

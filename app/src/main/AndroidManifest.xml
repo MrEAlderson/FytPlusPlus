@@ -17,10 +17,6 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
         </intent>
-        <!-- Needed to find apps with a BOOT_COMPLETED receiver (ACC-on re-broadcast). -->
-        <intent>
-            <action android:name="android.intent.action.BOOT_COMPLETED" />
-        </intent>
     </queries>
 
     <application

@@ -8,6 +8,9 @@ import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLevel
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.DeviceState
@@ -232,10 +235,23 @@ object WifiFastConnect {
                 val text = message ?: "Stopped."
                 Log.i(TAG, text)
                 publish(false, text)
+                recordEvent(text)
                 val prefs = PreferenceManager.getInstance(context)
                 prefs.wifiFastConnectLastStatus = text
                 prefs.wifiFastConnectLastAt = System.currentTimeMillis()
             }
+        }
+
+        private fun recordEvent(text: String) {
+            // Nothing had to be done, or the car was switched off: not worth an entry.
+            if (text.startsWith("Already connected") || text.startsWith("Stopped")) return
+            val isConnected = isWifiConnected(context)
+            EventLog.add(
+                EventCategory.WIFI,
+                if (isConnected) EventLevel.SUCCESS else EventLevel.WARNING,
+                if (isConnected) "Wi-Fi connected" else "Wi-Fi not connected",
+                "$text (trigger: ${trigger.label})"
+            )
         }
 
         private suspend fun run(): String {

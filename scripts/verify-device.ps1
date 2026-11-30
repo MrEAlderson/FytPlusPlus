@@ -231,10 +231,36 @@ if ($null -eq $rbcService) {
     Add-Verdict "INFO  Extra Dim: setting and ColorDisplayService agree (Activated: $rbcService). If the screen does not match right now, the display hardware lost the tint; 'Re-apply now' in FYT++ fixes it."
 }
 
+# ---------------------------------------------------------------- CarLink (wireless Android Auto / CarPlay)
+# Best run while the phone shows "Connecting to Android Auto" with "Disable CarLink" switched on.
+$carLinkPkg = Invoke-Shell "dumpsys package com.syu.carlink | grep -iE 'versionName|flags=|installed=|enabled='"
+Add-Section "CarLink package" $carLinkPkg
+$carLinkPs = Invoke-Shell "ps -A -o USER,PID,PPID,NAME | grep -iE 'carlink|zlink|carplay|blink|gocsdk|com\.syu\.bt|hostapd'"
+Add-Section "CarLink / Bluetooth module processes" $carLinkPs
+$carLinkApps = Invoke-Shell "pm list packages | grep -iE 'carlink|zlink|zjinnova|carplay|androidauto|projection|easyconn|carbit'"
+Add-Section "Possible Android Auto / CarPlay apps" $carLinkApps
+Add-Section "CarLink / Bluetooth properties" (Invoke-Shell "getprop | grep -iE 'carlink|zlink|blink|fyt\.bluetooth|rw\.zj|lsec\.(disable_apps|iphone|bt|carlink)|init\.svc'")
+Add-Section "Bluetooth module serial ports" (Invoke-Shell "ls -lZ /dev/auto_serial /dev/rf_serial /dev/BT_serial /dev/zj_bt_serial /dev/pts 2>&1")
+Add-Section "Who has the serial ports open (needs root)" (Invoke-Shell "su -c 'for d in /proc/[0-9]*; do ls -l `$d/fd 2>/dev/null | grep -qE `"pts/|ptmx|ttyS|serial`" && echo `$d `$(cat `$d/comm)  `$(ls -l `$d/fd 2>/dev/null | grep -oE `"/dev/(pts/[0-9]+|ptmx|ttyS[0-9]+|[A-Za-z_]*serial)`" | sort -u); done'")
+$btAa = Invoke-Shell "dumpsys bluetooth_manager | grep -iE '4de17a00|android ?auto|carlink'"
+Add-Section "Android Auto service in Android's Bluetooth" $btAa
+$carLinkRuns = ($carLinkPs -split "`n") | Where-Object { $_ -match "com\.syu\.carlink(\s|:|$)" }
+if ($carLinkPkg -match "PERSISTENT") {
+    Add-Verdict "INFO  com.syu.carlink is a PERSISTENT app: disabling or force-stopping it does not end its process."
+}
+if ($carLinkRuns) {
+    Add-Verdict "WARN  com.syu.carlink is running and can answer the phone. If 'Disable CarLink' is on, restart the unit."
+} else {
+    Add-Verdict "INFO  com.syu.carlink is not running. If the phone still shows 'Connecting to Android Auto', the offer comes from elsewhere (see the CarLink sections) or from the phone's memory of the car: remove the car in Android Auto, unpair and pair again."
+}
+if ($btAa) {
+    Add-Verdict "WARN  Android's own Bluetooth stack mentions an Android Auto service; see 'Android Auto service in Android's Bluetooth'."
+}
+
 # ---------------------------------------------------------------- logs
 $log = Invoke-Adb @("logcat", "-d", "-v", "time", "-s",
     "AutoStartReceiver:*", "AutoStartExecutor:*", "AutoStartCoordinator:*",
-    "WifiBluetoothReceiver:*", "WifiFastConnect:*", "ExtraDimResync:*", "AppScope:*")
+    "WifiBluetoothReceiver:*", "WifiFastConnect:*", "ExtraDimResync:*", "CarLinkDisableManager:*", "AppScope:*")
 $logLines = ($log -split "`n") | Select-Object -Last 200
 Add-Section "FYT++ logcat (last 200 lines)" ($logLines -join "`n")
 if (($logLines | Where-Object { $_ -match "Received broadcast action: com\.glsx\.boot\.ACCON" }).Count -gt 0) {

@@ -7,6 +7,8 @@ import android.content.Intent
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.ui.autostart.AutoStartAlarmReceiver
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
 import de.marcely.fytplusplus.util.PreferenceManager
@@ -32,6 +34,7 @@ class AutoStartReceiverTest {
     fun setUp() {
         PreferenceManager.resetForTesting()
         AutoStartReceiver.resetForTesting()
+        EventLog.resetForTesting()
     }
 
     @Test
@@ -83,8 +86,9 @@ class AutoStartReceiverTest {
     fun accOn_isRecordedImmediately() {
         AutoStartReceiver().onReceive(fakeApplication, Intent("com.glsx.boot.ACCON"))
 
-        val prefs = PreferenceManager.getInstance(fakeApplication)
-        assertTrue(prefs.lastAccOnTimestamp > 0L)
+        val event = EventLog.events.value.first()
+        assertEquals(EventCategory.CAR, event.category)
+        assertEquals("Car switched on", event.title)
     }
 
     @Test
@@ -102,9 +106,6 @@ class AutoStartReceiverTest {
 
         assertFalse(prefs.isAutoStartPeriodicEnabled)
         assertEquals(30, prefs.autoStartPeriodicIntervalSeconds)
-        assertFalse(prefs.isBroadcastBootOnAccEnabled)
-        assertFalse(prefs.isBroadcastBootOnAccConfiguredAppsOnly)
-        assertNull(prefs.lastAccOnBootCompletedSuccess)
         assertFalse(prefs.isKeepAliveDuringSleepRequested)
     }
 }

@@ -6,16 +6,17 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
-import de.marcely.fytplusplus.shell.AccessMode
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLevel
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.misc.ExtraDimResync
 import de.marcely.fytplusplus.ui.misc.WifiFastConnect
+import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
@@ -192,6 +193,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
         if (action == ACTION_ACC_OFF && handlesAccOff) {
             // Car is being switched off: stop anything that costs power before the unit sleeps.
             // Nothing waits here (no access wait, no alarms): the unit is about to suspend.
+            EventLog.add(EventCategory.CAR, EventLevel.INFO, "Car switched off", "ACC OFF received")
             DeviceState.onAccOff()
             WifiFastConnect.abort("ACC OFF")
             // Remembers whether Extra Dim was on as the display goes dark (one quick read, if enabled).
@@ -216,13 +218,11 @@ open class AutoStartReceiver : BroadcastReceiver() {
             }
             val isWakeOrBoot = action != ACTION_PERIODIC_CHECK
 
-            if (action == ACTION_ACC_ON) {
-                // Record the receipt right away. It used to be written only after the access wait
-                // (up to 45 s) in background work that outlives the broadcast, so if the process
-                // was frozen or killed in between, the screen kept showing "Never".
-                prefs.lastAccOnTimestamp = System.currentTimeMillis()
-                prefs.lastAccOnBootCompletedSuccess = null
-                prefs.lastAccOnStatusMessage = "ACC ON received, waiting for shell access…"
+            // Recorded right away: the work below waits for access and the process may be killed meanwhile.
+            when (action) {
+                ACTION_ACC_ON -> EventLog.add(EventCategory.CAR, EventLevel.INFO, "Car switched on", "ACC ON received")
+                ACTION_PERIODIC_CHECK -> Unit
+                else -> EventLog.add(EventCategory.CAR, EventLevel.INFO, "Head unit booted")
             }
 
             if (isWakeOrBoot) {
@@ -257,53 +257,18 @@ open class AutoStartReceiver : BroadcastReceiver() {
                         Log.i(TAG, "Access ${if (hasAccess) "ready" else "not available"} for $action.")
                         // Re-add the sleep cleanup exemption if the user opted in and it went missing.
                         SleepCleanupExemption.ensureRequestedState(appContext)
-                    }
-                    if (action == ACTION_ACC_ON) {
-                        if (prefs.isBroadcastBootOnAccEnabled) {
-                            Log.i(TAG, "ACC ON received. Broadcasting android.intent.action.BOOT_COMPLETED via shell.")
-                            if (prefs.isBroadcastBootOnAccConfiguredAppsOnly) {
-                                val configuredPackages = items.map { it.packageName }.filter { it.isNotBlank() }.distinct()
-                                if (configuredPackages.isNotEmpty()) {
-                                    val failedCode = broadcastBootCompleted(configuredPackages)
-                                    prefs.lastAccOnBootCompletedSuccess = failedCode == null
-                                    prefs.lastAccOnStatusMessage = if (failedCode == null) {
-                                        "BOOT_COMPLETED broadcast sent to ${configuredPackages.size} configured app(s)."
-                                    } else {
-                                        "Failed to broadcast BOOT_COMPLETED for configured apps (code $failedCode).${rootHint()}"
-                                    }
-                                } else {
-                                    prefs.lastAccOnBootCompletedSuccess = null
-                                    prefs.lastAccOnStatusMessage = "No configured apps to broadcast BOOT_COMPLETED to."
-                                }
-                            } else {
-                                // Previously one system-wide broadcast. That also re-ran the boot logic
-                                // of FYT's own system apps (MCU/canbus/radio/launcher) on every ACC-on,
-                                // risking audio glitches and double-initialized vendor services. Now only
-                                // user-installed apps with a BOOT_COMPLETED receiver get it, per package.
-                                val targets = userBootReceiverPackages(appContext)
-                                if (targets.isEmpty()) {
-                                    prefs.lastAccOnBootCompletedSuccess = null
-                                    prefs.lastAccOnStatusMessage = "No user-installed apps with a BOOT_COMPLETED receiver found."
-                                } else {
-                                    val failedCode = broadcastBootCompleted(targets)
-                                    prefs.lastAccOnBootCompletedSuccess = failedCode == null
-                                    prefs.lastAccOnStatusMessage = if (failedCode == null) {
-                                        "BOOT_COMPLETED broadcast sent to ${targets.size} user app(s) (system apps skipped)."
-                                    } else {
-                                        "Failed to send BOOT_COMPLETED broadcast (code $failedCode).${rootHint()}"
-                                    }
-                                }
-                            }
-                        } else {
-                            prefs.lastAccOnBootCompletedSuccess = null
-                            prefs.lastAccOnStatusMessage = "ACC ON received (BOOT_COMPLETED broadcast disabled)."
-                        }
+                        // Keep CarLink off if the user disabled it and the firmware brought it back.
+                        CarLinkDisableManager.ensureRequestedState(appContext)
                     }
                     if (items.isNotEmpty()) {
                         AutoStartCoordinator.runFromSystemTrigger(
                             appContext,
                             items,
-                            action,
+                            when (action) {
+                                ACTION_ACC_ON -> AutoStartSource.ACC_ON
+                                ACTION_PERIODIC_CHECK -> AutoStartSource.PERIODIC
+                                else -> AutoStartSource.BOOT
+                            },
                             waitForWifiMs = if (isWakeOrBoot) WIFI_WAIT_AFTER_WAKE_MS else 0L
                         )
                     }
@@ -328,50 +293,6 @@ open class AutoStartReceiver : BroadcastReceiver() {
     }
 
     private fun parseItemsFromJson(jsonStr: String): List<AutoStartItem> = AutoStartStore.parse(jsonStr)
-
-    /**
-     * Sends BOOT_COMPLETED to each package explicitly (protected broadcast: needs root).
-     * Returns null if all succeeded, otherwise the last failing exit code.
-     */
-    private fun broadcastBootCompleted(packages: List<String>): Int? {
-        var failedCode: Int? = null
-        for (pkg in packages) {
-            val result = SUExecutor.execute(
-                "am broadcast -a android.intent.action.BOOT_COMPLETED -p $pkg",
-                asRootUser = true
-            )
-            if (!result.isSuccess) failedCode = result.exitCode
-        }
-        return failedCode
-    }
-
-    private fun rootHint(): String =
-        if (SUExecutor.activeMode.value != AccessMode.ROOT) " BOOT_COMPLETED is a protected broadcast and needs root." else ""
-
-    /** Non-system packages (excluding FYT++) that declare a BOOT_COMPLETED receiver. */
-    private fun userBootReceiverPackages(context: Context): List<String> {
-        return try {
-            val pm = context.packageManager
-            val intent = Intent(Intent.ACTION_BOOT_COMPLETED)
-            val receivers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                pm.queryBroadcastReceivers(intent, PackageManager.ResolveInfoFlags.of(0L))
-            } else {
-                @Suppress("DEPRECATION")
-                pm.queryBroadcastReceivers(intent, 0)
-            }
-            receivers.mapNotNull { it.activityInfo }
-                .filter { info ->
-                    val flags = info.applicationInfo?.flags ?: 0
-                    (flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) == 0
-                }
-                .map { it.packageName }
-                .filter { it != context.packageName }
-                .distinct()
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to query BOOT_COMPLETED receivers", e)
-            emptyList()
-        }
-    }
 }
 
 /**

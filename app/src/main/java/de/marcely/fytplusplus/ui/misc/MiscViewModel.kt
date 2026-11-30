@@ -1,11 +1,15 @@
 package de.marcely.fytplusplus.ui.misc
 
 import android.app.Application
-import android.content.pm.PackageManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLevel
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
+import de.marcely.fytplusplus.util.AppScope
+import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +21,22 @@ import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
+/** The Extra Dim fix; exactly one is active. */
+enum class ExtraDimMode(val title: String) {
+    OFF("Off"),
+    BASIC("Basic"),
+    ADVANCED("Advanced");
+
+    companion object {
+        /** @param persistSetting output of `settings get secure reduce_bright_colors_persist_across_reboots` */
+        fun of(isResyncEnabled: Boolean, persistSetting: String): ExtraDimMode = when {
+            isResyncEnabled -> ADVANCED
+            persistSetting.trim() == "0" -> BASIC
+            else -> OFF
+        }
+    }
+}
+
 data class MiscUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val isWifiWithBluetoothEnabled: Boolean = false,
@@ -24,10 +44,15 @@ data class MiscUiState(
     val isCarLinkInstalled: Boolean = false,
     val isCarLinkDisabled: Boolean = false,
     val isCarLinkLoading: Boolean = false,
-    val isExtraDimFixEnabled: Boolean = false,
-    val isExtraDimFixLoading: Boolean = false,
+    /** Progress or outcome of the latest CarLink change; [isCarLinkMessageError] colors it. */
+    val carLinkMessage: String? = null,
+    val isCarLinkMessageError: Boolean = false,
+    /** Actual state as read back from the system. */
+    val carLinkStatus: CarLinkDisableManager.Status? = null,
+    val extraDimMode: ExtraDimMode = ExtraDimMode.OFF,
+    val isExtraDimModeLoading: Boolean = false,
+    val extraDimMessage: String? = null,
     val isAccessActive: Boolean = false,
-    val actionMessage: String? = null,
     /** Actual firmware state, read back from persist.lsec.* (never the app's own setting). */
     val keepAliveStatus: SleepCleanupExemption.Status? = null,
     /** What the user opted into; shown only to explain a mismatch with [keepAliveStatus]. */
@@ -37,7 +62,6 @@ data class MiscUiState(
     /** Progress or outcome of the latest Wi-Fi fast-connect attempt ("14:02 · Connected ..."). */
     val wifiFastConnectStatus: String? = null,
     val isWifiFastConnectRunning: Boolean = false,
-    val isExtraDimResyncEnabled: Boolean = false,
     /** Progress or outcome of the latest Extra Dim re-apply ("14:02 · Extra Dim re-applied ..."). */
     val extraDimResyncStatus: String? = null,
     val isExtraDimResyncRunning: Boolean = false
@@ -45,7 +69,6 @@ data class MiscUiState(
 
 class MiscViewModel(application: Application) : AndroidViewModel(application) {
     private val preferenceManager = PreferenceManager.getInstance(application)
-    private val packageManager = application.packageManager
 
     private val _uiState = MutableStateFlow(
         MiscUiState(
@@ -57,7 +80,7 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
                 preferenceManager.wifiFastConnectLastStatus,
                 preferenceManager.wifiFastConnectLastAt
             ),
-            isExtraDimResyncEnabled = preferenceManager.isExtraDimResyncEnabled,
+            extraDimMode = if (preferenceManager.isExtraDimResyncEnabled) ExtraDimMode.ADVANCED else ExtraDimMode.OFF,
             extraDimResyncStatus = formatStatus(
                 preferenceManager.extraDimResyncLastStatus,
                 preferenceManager.extraDimResyncLastAt
@@ -96,11 +119,10 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             SUExecutor.isAccessActive.collect { active ->
                 _uiState.update { it.copy(isAccessActive = active) }
-                // CarLink state comes from PackageManager and needs no shell access.
                 refreshCarLinkStatus()
                 // The Extra Dim value is read via shell; without access it would just fail.
                 if (active) {
-                    refreshExtraDimFixStatus()
+                    refreshExtraDimMode()
                 }
                 // Readable via the shell only with access; re-read whenever access changes.
                 refreshKeepAliveStatus()
@@ -130,6 +152,17 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
             // even if this attempt fails (e.g. root granted later).
             preferenceManager.isKeepAliveDuringSleepRequested = enabled
             val result = SleepCleanupExemption.setExempt(packageName, enabled)
+            val failure = (result as? SleepCleanupExemption.ChangeResult.Failure)?.message
+            EventLog.add(
+                EventCategory.SYSTEM,
+                if (failure == null) EventLevel.SUCCESS else EventLevel.WARNING,
+                when {
+                    failure != null -> "Sleep protection not changed"
+                    enabled -> "Sleep protection switched on"
+                    else -> "Sleep protection switched off"
+                },
+                failure
+            )
             _uiState.update {
                 it.copy(
                     keepAliveStatus = result.status,
@@ -162,14 +195,7 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         WifiFastConnect.start(getApplication(), WifiFastConnect.Trigger.MANUAL)
     }
 
-    fun setExtraDimResyncEnabled(enabled: Boolean) {
-        preferenceManager.isExtraDimResyncEnabled = enabled
-        // Nothing recorded yet for the next wake-up: start from "unknown" rather than a stale value.
-        if (!enabled) preferenceManager.extraDimStateAtSleep = ExtraDimResync.SLEEP_STATE_NONE
-        _uiState.update { it.copy(isExtraDimResyncEnabled = enabled) }
-    }
-
-    /** Pushes the current Extra Dim state to the display right away (works with the option off too). */
+    /** Pushes the current Extra Dim state to the display right away (works in every mode). */
     fun resyncExtraDimNow() {
         ExtraDimResync.start(getApplication(), ExtraDimResync.Trigger.MANUAL)
     }
@@ -183,127 +209,110 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshCarLinkStatus() {
         viewModelScope.launch(Dispatchers.IO) {
-            val isInstalled = try {
-                packageManager.getPackageInfo("com.syu.carlink", 0)
-                true
-            } catch (_: Exception) {
-                false
+            val status = CarLinkDisableManager.readStatus(getApplication())
+            // Disabled with an older version, which did not store the choice.
+            if (status.isDisabled && preferenceManager.isCarLinkDisableRequested == null) {
+                preferenceManager.isCarLinkDisableRequested = true
             }
-
-            val isDisabled = if (isInstalled) {
-                try {
-                    val setting = packageManager.getApplicationEnabledSetting("com.syu.carlink")
-                    setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
-                } catch (_: Exception) {
-                    false
-                }
-            } else {
-                false
-            }
-
-            _uiState.update {
-                it.copy(
-                    isCarLinkInstalled = isInstalled,
-                    isCarLinkDisabled = isDisabled
-                )
-            }
+            _uiState.update { it.withCarLink(status) }
         }
     }
+
+    private fun MiscUiState.withCarLink(status: CarLinkDisableManager.Status) = copy(
+        isCarLinkInstalled = status.isPresent,
+        isCarLinkDisabled = status.isDisabled,
+        carLinkStatus = status
+    )
 
     fun setCarLinkDisabled(disabled: Boolean) {
-        if (!_uiState.value.isCarLinkInstalled) return
+        if (!_uiState.value.isCarLinkInstalled || _uiState.value.isCarLinkLoading) return
 
         if (!_uiState.value.isAccessActive) {
             _uiState.update {
-                it.copy(actionMessage = "Active shell access (Root, Shizuku, or ADB) is required to modify CarLink.")
+                it.copy(
+                    carLinkMessage = "Active shell access (Root, Shizuku, or ADB) is required to modify CarLink.",
+                    isCarLinkMessageError = true
+                )
             }
             return
         }
 
-        _uiState.update { it.copy(isCarLinkLoading = true, actionMessage = null) }
+        _uiState.update { it.copy(isCarLinkLoading = true, carLinkMessage = null) }
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val cmd = if (disabled) {
-                "pm disable-user com.syu.carlink"
-            } else {
-                "pm enable com.syu.carlink"
-            }
-
-            val result = SUExecutor.execute(cmd)
-            if (disabled && !result.isSuccess) {
-                SUExecutor.execute("pm disable com.syu.carlink")
-            }
-
-            val isInstalled = try {
-                packageManager.getPackageInfo("com.syu.carlink", 0)
-                true
-            } catch (_: Exception) {
-                false
-            }
-
-            val isDisabled = if (isInstalled) {
-                try {
-                    val setting = packageManager.getApplicationEnabledSetting("com.syu.carlink")
-                    setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
-                } catch (_: Exception) {
-                    disabled
-                }
-            } else {
-                false
-            }
-
+        // AppScope: leaving the screen halfway must not leave CarLink half disabled.
+        AppScope.scope.launch {
+            preferenceManager.isCarLinkDisableRequested = disabled
+            val result = CarLinkDisableManager.setDisabled(getApplication(), disabled)
+            EventLog.add(
+                EventCategory.CARLINK,
+                if (result.isSuccess) EventLevel.SUCCESS else EventLevel.WARNING,
+                when {
+                    !result.isSuccess -> if (disabled) "CarLink not fully switched off" else "CarLink not enabled"
+                    disabled -> "CarLink switched off"
+                    else -> "CarLink enabled"
+                },
+                result.message
+            )
             _uiState.update {
-                it.copy(
-                    isCarLinkInstalled = isInstalled,
-                    isCarLinkDisabled = isDisabled,
-                    isCarLinkLoading = false
+                it.withCarLink(result.status).copy(
+                    isCarLinkLoading = false,
+                    carLinkMessage = result.message,
+                    isCarLinkMessageError = !result.isSuccess
                 )
             }
         }
     }
 
-    fun clearActionMessage() {
-        _uiState.update { it.copy(actionMessage = null) }
-    }
-
-    fun refreshExtraDimFixStatus() {
+    /** "Advanced" is FYT++'s own setting; "Basic" is the system setting, which needs the shell to read. */
+    fun refreshExtraDimMode() {
         viewModelScope.launch(Dispatchers.IO) {
-            val result = SUExecutor.execute("settings get secure reduce_bright_colors_persist_across_reboots")
-            val value = result.stdout.trim()
-            val isEnabled = value == "0"
-            _uiState.update { it.copy(isExtraDimFixEnabled = isEnabled) }
+            val mode = readExtraDimMode()
+            _uiState.update { if (it.isExtraDimModeLoading) it else it.copy(extraDimMode = mode) }
         }
     }
 
-    fun setExtraDimFixEnabled(enabled: Boolean) {
+    private fun readExtraDimMode(): ExtraDimMode = ExtraDimMode.of(
+        isResyncEnabled = preferenceManager.isExtraDimResyncEnabled,
+        persistSetting = SUExecutor.execute("settings get secure $KEY_EXTRA_DIM_PERSIST").stdout
+    )
+
+    fun setExtraDimMode(mode: ExtraDimMode) {
+        if (_uiState.value.isExtraDimModeLoading || _uiState.value.extraDimMode == mode) return
         if (!_uiState.value.isAccessActive) {
             _uiState.update {
-                it.copy(actionMessage = "Active shell access (Root, Shizuku, or ADB) is required to modify Extra Dim settings.")
+                it.copy(extraDimMessage = "Active shell access (Root, Shizuku, or ADB) is required to change this.")
             }
             return
         }
 
-        _uiState.update { it.copy(isExtraDimFixLoading = true, actionMessage = null) }
+        _uiState.update { it.copy(isExtraDimModeLoading = true, extraDimMessage = null) }
 
         viewModelScope.launch(Dispatchers.IO) {
-            val settingValue = if (enabled) "0" else "1"
-            val write = SUExecutor.execute("settings put secure reduce_bright_colors_persist_across_reboots $settingValue")
+            // Advanced includes Basic.
+            val persist = if (mode == ExtraDimMode.OFF) "1" else "0"
+            val write = SUExecutor.execute("settings put secure $KEY_EXTRA_DIM_PERSIST $persist")
             // Show what the system really has now, not what was requested.
-            val readBack = SUExecutor.execute("settings get secure reduce_bright_colors_persist_across_reboots")
-            val isEnabledNow = if (readBack.isSuccess) readBack.stdout.trim() == "0" else (enabled && write.isSuccess)
-
+            val readBack = SUExecutor.execute("settings get secure $KEY_EXTRA_DIM_PERSIST")
+            val isWritten = if (readBack.isSuccess) readBack.stdout.trim() == persist else write.isSuccess
+            if (isWritten) {
+                preferenceManager.isExtraDimResyncEnabled = mode == ExtraDimMode.ADVANCED
+                // Nothing recorded yet for the next wake-up: start from "unknown" rather than a stale value.
+                if (mode != ExtraDimMode.ADVANCED) preferenceManager.extraDimStateAtSleep = ExtraDimResync.SLEEP_STATE_NONE
+                EventLog.add(EventCategory.EXTRA_DIM, EventLevel.INFO, "Extra Dim fix set to ${mode.title}")
+            }
+            val modeNow = readExtraDimMode()
             _uiState.update {
                 it.copy(
-                    isExtraDimFixEnabled = isEnabledNow,
-                    isExtraDimFixLoading = false,
-                    actionMessage = if (isEnabledNow == enabled) it.actionMessage
+                    extraDimMode = modeNow,
+                    isExtraDimModeLoading = false,
+                    extraDimMessage = if (isWritten) null
                     else "Could not change the Extra Dim setting (exit code ${write.exitCode})."
                 )
             }
         }
+    }
+
+    private companion object {
+        const val KEY_EXTRA_DIM_PERSIST = "reduce_bright_colors_persist_across_reboots"
     }
 }

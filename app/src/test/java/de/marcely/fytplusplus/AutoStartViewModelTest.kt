@@ -63,17 +63,6 @@ class AutoStartViewModelTest {
     }
 
     @Test
-    fun toggleOptions_updatesState() = runTest(testDispatcher) {
-        val viewModel = AutoStartViewModel(fakeApplication)
-
-        viewModel.setBroadcastBootOnAccEnabled(true)
-        assertTrue(viewModel.uiState.value.isBroadcastBootOnAccEnabled)
-
-        viewModel.setBroadcastBootOnAccConfiguredAppsOnly(true)
-        assertTrue(viewModel.uiState.value.isBroadcastBootOnAccConfiguredAppsOnly)
-    }
-
-    @Test
     fun addAndRemoveItem_updatesItemsState() = runTest(testDispatcher) {
         val viewModel = AutoStartViewModel(fakeApplication)
         val item = AutoStartItem(

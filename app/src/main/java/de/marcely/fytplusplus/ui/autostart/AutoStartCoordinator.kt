@@ -6,6 +6,14 @@ import android.util.Log
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** What triggered an auto-start run. */
+enum class AutoStartSource(val label: String) {
+    BOOT("boot"),
+    ACC_ON("ACC ON"),
+    PERIODIC("periodic check"),
+    USER("settings change")
+}
+
 /**
  * Serializes every auto-start run so BOOT_COMPLETED, ACC ON, the periodic alarm and UI edits
  * can never execute [AutoStartExecutor.executeAll] concurrently (which caused double launches
@@ -31,22 +39,22 @@ object AutoStartCoordinator {
     suspend fun runFromSystemTrigger(
         context: Context,
         items: List<AutoStartItem>,
-        source: String,
+        source: AutoStartSource,
         waitForWifiMs: Long = 0L
     ): Boolean {
         if (items.isEmpty()) return false
 
         val sinceLast = SystemClock.elapsedRealtime() - lastRunFinishedAt
         if (lastRunFinishedAt != 0L && sinceLast in 0 until SYSTEM_TRIGGER_COOLDOWN_MS) {
-            log("Skipping auto-start from $source: previous run finished ${sinceLast}ms ago.")
+            log("Skipping auto-start from ${source.label}: previous run finished ${sinceLast}ms ago.")
             return false
         }
         if (!mutex.tryLock()) {
-            log("Skipping auto-start from $source: a run is already in progress.")
+            log("Skipping auto-start from ${source.label}: a run is already in progress.")
             return false
         }
         try {
-            AutoStartExecutor.executeAll(context, items, waitForWifiMs)
+            AutoStartExecutor.executeAll(context, items, source, waitForWifiMs)
         } finally {
             lastRunFinishedAt = SystemClock.elapsedRealtime()
             mutex.unlock()
@@ -62,7 +70,7 @@ object AutoStartCoordinator {
         if (items.isEmpty()) return
         mutex.withLock {
             try {
-                AutoStartExecutor.executeAll(context, items)
+                AutoStartExecutor.executeAll(context, items, AutoStartSource.USER)
             } finally {
                 lastRunFinishedAt = SystemClock.elapsedRealtime()
             }

@@ -10,11 +10,17 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import android.view.Display
+import de.marcely.fytplusplus.events.EventApp
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLevel
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -36,7 +42,12 @@ object AutoStartExecutor {
      *   long for it (used after ACC ON / boot, when Wi-Fi is still reconnecting). The wait stops early
      *   when the display goes off again (car switched off) to save power.
      */
-    suspend fun executeAll(context: Context, items: List<AutoStartItem>, waitForWifiMs: Long = 0L) {
+    suspend fun executeAll(
+        context: Context,
+        items: List<AutoStartItem>,
+        source: AutoStartSource,
+        waitForWifiMs: Long = 0L
+    ) {
         if (items.isEmpty()) return
 
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -53,15 +64,15 @@ object AutoStartExecutor {
             val wifiRequired = items.filter { it.requireWifi }
 
             val immediateToStart = withContext(Dispatchers.IO) {
-                immediate.filter { shouldLaunchItem(context, it) }
+                planLaunches(context, immediate, source)
             }
 
             // Each batch restores the app that was in front right before it, as soon as it is done.
             // Previously focus came back only after the Wi-Fi batch, i.e. up to a minute later.
-            launchBatchInBackground(context, immediateToStart, alreadyChecked = true, label = "immediate")
+            launchBatchInBackground(context, immediateToStart, label = "immediate", source = source)
 
-            val wifiRequiredToStart = withContext(Dispatchers.IO) {
-                wifiRequired.filter { shouldLaunchItem(context, it) }
+            var wifiRequiredToStart = withContext(Dispatchers.IO) {
+                planLaunches(context, wifiRequired, source)
             }
 
             if (wifiRequiredToStart.isNotEmpty()) {
@@ -82,9 +93,22 @@ object AutoStartExecutor {
                 }
                 if (wifiReady) {
                     Log.i(TAG, "Wi-Fi connected and internet reachable. Launching Wi-Fi dependent items.")
-                    launchBatchInBackground(context, wifiRequiredToStart, alreadyChecked = !waitedForWifi, label = "Wi-Fi")
+                    if (waitedForWifi) {
+                        wifiRequiredToStart = withContext(Dispatchers.IO) { planLaunches(context, wifiRequired, source) }
+                    }
+                    launchBatchInBackground(context, wifiRequiredToStart, label = "Wi-Fi", source = source)
                 } else {
                     Log.i(TAG, "Wi-Fi not connected or internet unreachable. Skipping Wi-Fi dependent items for current check cycle.")
+                    // Only after a real wait (ACC ON / boot): the periodic check would repeat it endlessly.
+                    if (waitedForWifi && DeviceState.isCarOn(context)) {
+                        EventLog.add(
+                            EventCategory.AUTO_START,
+                            EventLevel.WARNING,
+                            "Waiting for Wi-Fi: ${countLabel(wifiRequiredToStart.size)} not started",
+                            "No Wi-Fi with internet within ${waitForWifiMs / 1000} s after ${source.label}",
+                            wifiRequiredToStart.map { it.item.toEventApp(null) }
+                        )
+                    }
                 }
             }
         } finally {
@@ -119,9 +143,9 @@ object AutoStartExecutor {
      */
     private suspend fun launchBatchInBackground(
         context: Context,
-        items: List<AutoStartItem>,
-        alreadyChecked: Boolean,
-        label: String
+        items: List<PlannedLaunch>,
+        label: String,
+        source: AutoStartSource
     ) {
         if (items.isEmpty()) return
 
@@ -131,23 +155,31 @@ object AutoStartExecutor {
         // Experimental: start apps on an invisible display first (only if something opens a screen).
         val hiddenDisplay = if (
             PreferenceManager.getInstance(context).isAutoStartHiddenDisplayEnabled &&
-            items.any { it.type != AutoStartType.SERVICE }
+            items.any { it.item.type != AutoStartType.SERVICE }
         ) {
             withContext(Dispatchers.IO) { HiddenLaunchDisplay.create(context) }
         } else null
 
         try {
             val launchedPackages = mutableSetOf<String>()
-            for (item in items) {
+            val started = mutableListOf<PlannedLaunch>()
+            val failed = mutableListOf<PlannedLaunch>()
+            for (planned in items) {
+                val item = planned.item
                 try {
-                    if (launchItem(context, item, alreadyChecked, hiddenDisplay?.displayId)) {
-                        launchedPackages += item.packageName
-                    }
+                    val outcome = startItem(context, item, hiddenDisplay?.displayId)
+                    if (outcome.opensScreen) launchedPackages += item.packageName
+                    if (outcome.isStarted) started += planned else failed += planned
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Error launching $label auto-start item ${item.appName}", e)
+                    failed += planned
                 }
                 delay(300)
             }
+            recordEvents(started, failed, source)
+            rememberStarted(context, started)
             // Never "restore away from" the app we are restoring to.
             previousApp?.let { launchedPackages -= it.packageName }
             if (launchedPackages.isEmpty()) return
@@ -155,6 +187,9 @@ object AutoStartExecutor {
             withContext(Dispatchers.IO) {
                 restoreFocusWhenLaunched(context, previousApp, launchedPackages, label, hiddenDisplay)
             }
+            // Slow apps may not have had a process yet. The others keep their record: a different
+            // process by now would mean they were killed again.
+            rememberStarted(context, started, onlyMissing = true)
         } finally {
             hiddenDisplay?.release()
         }
@@ -550,39 +585,135 @@ object AutoStartExecutor {
         }
     }
 
-    fun shouldLaunchItem(context: Context, item: AutoStartItem): Boolean {
-        if (item.type == AutoStartType.APP) {
-            val prefs = PreferenceManager.getInstance(context)
-            if (prefs.isBroadcastBootOnAccEnabled && prefs.isBroadcastBootOnAccConfiguredAppsOnly) {
-                Log.i(TAG, "App ${item.appName} (${item.packageName}) is configured for broadcast-only auto-start. Skipping direct intent launch.")
-                return false
-            }
+    /** An item that has to be started, and why. */
+    internal class PlannedLaunch(val item: AutoStartItem, val reason: LaunchReason)
 
-            if (isAppRunning(context, item.packageName)) {
-                Log.i(TAG, "App ${item.appName} (${item.packageName}) is already running in background. Skipping launch to preserve active UI focus.")
-                return false
-            }
+    /** How long to wait before judging apps again that are just starting up or handling a broadcast. */
+    private const val UNDECIDED_RECHECK_MS = 6_000L
+
+    private suspend fun planLaunches(
+        context: Context,
+        items: List<AutoStartItem>,
+        source: AutoStartSource
+    ): List<PlannedLaunch> {
+        val undecided = mutableSetOf<String>()
+        val planned = items.mapNotNull { item ->
+            launchReason(context, item) { undecided += item.id }?.let { PlannedLaunch(item, it) }
         }
-        return true
+        // Right after ACC ON / boot most apps are busy with that broadcast. The periodic check comes
+        // around again by itself.
+        if (undecided.isEmpty() || source == AutoStartSource.PERIODIC) return planned
+        delay(UNDECIDED_RECHECK_MS)
+        return planned + items.filter { it.id in undecided }.mapNotNull { item ->
+            launchReason(context, item)?.let { PlannedLaunch(item, it) }
+        }
     }
 
-    suspend fun launchItem(
+    /** Null = nothing to do: the app is running and healthy (see [AppHealth]). */
+    internal fun launchReason(
         context: Context,
-        item: AutoStartItem
-    ): Boolean = launchItem(context, item, alreadyChecked = false)
+        item: AutoStartItem,
+        onUndecided: () -> Unit = {}
+    ): LaunchReason? {
+        if (item.type != AutoStartType.APP) return LaunchReason.CONFIGURED
+        val pkg = item.packageName
+        val command = AppHealth.snapshotCommand(pkg) ?: return null
+        val result = SUExecutor.execute(command)
+        if (!result.isSuccess) {
+            // With access this is a hiccup (timeout): starting apps on a guess would steal focus.
+            if (SUExecutor.isAccessActive.value) return null
+            return if (isAppRunning(context, pkg)) null else LaunchReason.NOT_RUNNING
+        }
+        val prefs = PreferenceManager.getInstance(context)
+        val boot = bootCount(context)
+        val verdict = synchronized(healthLock) {
+            val records = AppHealth.parseRecords(prefs.autoStartHealthJson)
+            val verdict = AppHealth.evaluate(AppHealth.parseSnapshot(result.stdout), records[pkg], boot) {
+                getForegroundApp(context)?.packageName == pkg
+            }
+            saveRecord(prefs, records, pkg, verdict.record)
+            verdict
+        }
+        if (verdict.isUndecided) onUndecided()
+        if (verdict.launch == null) {
+            Log.i(TAG, "App ${item.appName} ($pkg) is running. Skipping launch to preserve active UI focus.")
+        } else {
+            Log.i(TAG, "App ${item.appName} ($pkg) needs a launch: ${verdict.launch}.")
+        }
+        return verdict.launch
+    }
+
+    private val healthLock = Any()
+
+    private fun saveRecord(
+        prefs: PreferenceManager,
+        records: Map<String, AppHealth.Record>,
+        packageName: String,
+        record: AppHealth.Record?
+    ) {
+        if (records[packageName] == record) return
+        val updated = if (record == null) records - packageName else records + (packageName to record)
+        prefs.autoStartHealthJson = AppHealth.serializeRecords(updated)
+    }
+
+    /** Remembers the processes of apps that were just started, to notice when they get replaced. */
+    private suspend fun rememberStarted(
+        context: Context,
+        started: List<PlannedLaunch>,
+        onlyMissing: Boolean = false
+    ) = withContext(Dispatchers.IO) {
+        val prefs = PreferenceManager.getInstance(context)
+        val boot = bootCount(context)
+        for (planned in started.filter { it.item.type == AutoStartType.APP }) {
+            val pkg = planned.item.packageName
+            val result = SUExecutor.execute(AppHealth.snapshotCommand(pkg) ?: continue)
+            if (!result.isSuccess) continue
+            synchronized(healthLock) {
+                val records = AppHealth.parseRecords(prefs.autoStartHealthJson)
+                if (onlyMissing && records[pkg]?.boot == boot) return@synchronized
+                val record = AppHealth.recordAfterLaunch(
+                    AppHealth.parseSnapshot(result.stdout), records[pkg], planned.reason, boot
+                )
+                saveRecord(prefs, records, pkg, record)
+            }
+        }
+    }
+
+    private fun bootCount(context: Context): Int =
+        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
+
+    private fun AutoStartItem.toEventApp(note: String?) = EventApp(packageName, appName, note)
+
+    private fun countLabel(count: Int) = if (count == 1) "1 item" else "$count items"
+
+    private fun recordEvents(started: List<PlannedLaunch>, failed: List<PlannedLaunch>, source: AutoStartSource) {
+        // The periodic check restarts activities and services every time: not worth an entry each.
+        fun relevant(list: List<PlannedLaunch>) =
+            if (source == AutoStartSource.PERIODIC) list.filter { it.item.type == AutoStartType.APP } else list
+
+        fun add(list: List<PlannedLaunch>, level: EventLevel, title: String) {
+            if (list.isEmpty()) return
+            EventLog.add(
+                EventCategory.AUTO_START, level, title, "Trigger: ${source.label}",
+                list.map { it.item.toEventApp(it.reason.note) }
+            )
+        }
+
+        val (killed, normal) = relevant(started).partition { it.reason.wasKilled }
+        add(normal, EventLevel.SUCCESS, "Started ${countLabel(normal.size)}")
+        add(killed, EventLevel.WARNING, if (killed.size == 1) "Restarted a killed app" else "Restarted ${killed.size} killed apps")
+        val relevantFailed = relevant(failed)
+        add(relevantFailed, EventLevel.ERROR, "Could not start ${countLabel(relevantFailed.size)}")
+    }
+
+    /** @param opensScreen it brought up an activity, so focus has to be restored afterwards. */
+    private class StartOutcome(val isStarted: Boolean, val opensScreen: Boolean)
 
     /**
-     * @param alreadyChecked true when the caller has just run [shouldLaunchItem] for this item
-     *   ([executeAll] filters first), so the `pidof` shell check is not run a second time.
      * @param hiddenDisplayId if set, apps and activities are started on this display first
      *   ([HiddenLaunchDisplay]); if that fails they are launched normally.
      */
-    private suspend fun launchItem(
-        context: Context,
-        item: AutoStartItem,
-        alreadyChecked: Boolean,
-        hiddenDisplayId: Int? = null
-    ): Boolean {
+    private fun startItem(context: Context, item: AutoStartItem, hiddenDisplayId: Int?): StartOutcome {
         // `am start` on the hidden display, or false if there is none or it didn't work.
         fun startHidden(component: String): Boolean {
             if (hiddenDisplayId == null) return false
@@ -592,63 +723,54 @@ object AutoStartExecutor {
             return ok
         }
 
-        try {
-            if (!alreadyChecked && !shouldLaunchItem(context, item)) {
-                return false
-            }
+        Log.i(TAG, "Launching auto-start item: ${item.appName} (${item.type}) component=${item.componentName}")
 
-            Log.i(TAG, "Launching auto-start item: ${item.appName} (${item.type}) component=${item.componentName}")
-
-            val pkg = item.packageName
-            val launchedUi = when (item.type) {
-                AutoStartType.APP -> {
-                    val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
-                    val comp = launchIntent?.component
-                    val started = comp != null && (
-                        startHidden("$pkg/${comp.className}") ||
-                            runAm("am start $QUIET_START_FLAGS -n $pkg/${comp.className}")
-                        )
-                    if (started) {
-                        true
-                    } else if (launchIntent != null) {
-                        // Only works while FYT++ is in the foreground (background activity starts
-                        // are blocked on Android 10+), e.g. for runs triggered from the UI.
-                        startActivitySafely(context, launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), item)
-                    } else {
-                        Log.w(TAG, "No launch activity for ${item.appName} ($pkg)")
-                        false
-                    }
-                }
-                AutoStartType.ACTIVITY -> {
-                    val cls = item.className ?: item.componentName
-                    if (startHidden("$pkg/$cls") || runAm("am start $QUIET_START_FLAGS -n $pkg/$cls")) {
-                        true
-                    } else {
-                        val intent = Intent().setComponent(ComponentName(pkg, cls))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivitySafely(context, intent, item)
-                    }
-                }
-                AutoStartType.SERVICE -> {
-                    val cls = item.className ?: item.componentName
-                    val started = runAm("am start-service -n $pkg/$cls") ||
-                        runAm("am start-foreground-service -n $pkg/$cls")
-                    if (!started) {
-                        try {
-                            context.startService(Intent().setComponent(ComponentName(pkg, cls)))
-                        } catch (e: Exception) {
-                            // Background service starts throw IllegalStateException on Android 8+.
-                            Log.w(TAG, "Failed to start service ${item.appName} ($pkg/$cls)", e)
-                        }
-                    }
+        val pkg = item.packageName
+        return when (item.type) {
+            AutoStartType.APP -> {
+                val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
+                val comp = launchIntent?.component
+                val started = comp != null && (
+                    startHidden("$pkg/${comp.className}") ||
+                        runAm("am start $QUIET_START_FLAGS -n $pkg/${comp.className}")
+                    )
+                val ok = if (started) {
+                    true
+                } else if (launchIntent != null) {
+                    // Only works while FYT++ is in the foreground (background activity starts
+                    // are blocked on Android 10+), e.g. for runs triggered from the UI.
+                    startActivitySafely(context, launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), item)
+                } else {
+                    Log.w(TAG, "No launch activity for ${item.appName} ($pkg)")
                     false
                 }
+                StartOutcome(ok, ok)
             }
-
-            return launchedUi
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to launch auto-start item ${item.appName}", e)
-            return false
+            AutoStartType.ACTIVITY -> {
+                val cls = item.className ?: item.componentName
+                val ok = if (startHidden("$pkg/$cls") || runAm("am start $QUIET_START_FLAGS -n $pkg/$cls")) {
+                    true
+                } else {
+                    val intent = Intent().setComponent(ComponentName(pkg, cls))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivitySafely(context, intent, item)
+                }
+                StartOutcome(ok, ok)
+            }
+            AutoStartType.SERVICE -> {
+                val cls = item.className ?: item.componentName
+                var ok = runAm("am start-service -n $pkg/$cls") ||
+                    runAm("am start-foreground-service -n $pkg/$cls")
+                if (!ok) {
+                    try {
+                        ok = context.startService(Intent().setComponent(ComponentName(pkg, cls))) != null
+                    } catch (e: Exception) {
+                        // Background service starts throw IllegalStateException on Android 8+.
+                        Log.w(TAG, "Failed to start service ${item.appName} ($pkg/$cls)", e)
+                    }
+                }
+                StartOutcome(ok, opensScreen = false)
+            }
         }
     }
 
@@ -692,6 +814,15 @@ object AutoStartExecutor {
             } else {
                 alreadyKilled.add(ForceKillAppResult(pkg, appName, false))
             }
+        }
+        if (killed.isNotEmpty()) {
+            EventLog.add(
+                EventCategory.AUTO_START,
+                if (killed.all { it.wasKilled }) EventLevel.INFO else EventLevel.WARNING,
+                "Force-killed configured apps",
+                "Started by hand in the Auto start tab",
+                killed.map { EventApp(it.packageName, it.appName, if (it.wasKilled) null else "could not be stopped") }
+            )
         }
         return ForceKillExecutionResult(killed, alreadyKilled)
     }

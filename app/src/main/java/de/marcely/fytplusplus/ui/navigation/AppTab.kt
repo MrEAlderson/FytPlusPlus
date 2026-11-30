@@ -1,10 +1,12 @@
 package de.marcely.fytplusplus.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Security
@@ -42,6 +44,12 @@ enum class AppTab(
         icon = Icons.Outlined.PlayArrow,
         selectedIcon = Icons.Filled.PlayArrow,
         requiresAccess = true,
+    ),
+    EVENTS(
+        title = "Events",
+        icon = Icons.Outlined.History,
+        selectedIcon = Icons.Filled.History,
+        requiresAccess = false,
     ),
     MISC(
         title = "Misc",

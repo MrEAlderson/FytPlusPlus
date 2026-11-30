@@ -4,9 +4,11 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import com.topjohnwu.superuser.Shell
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
 import de.marcely.fytplusplus.util.AppScope
+import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import kotlinx.coroutines.launch
@@ -29,6 +31,7 @@ class FytApplication : Application() {
             // A shell already exists (should not happen this early); keep libsu defaults.
         }
 
+        EventLog.init(this)
         SUExecutor.init(this)
 
         // The firmware's ACC ON/OFF are implicit broadcasts that a manifest receiver may never get.
@@ -37,11 +40,12 @@ class FytApplication : Application() {
         val prefs = PreferenceManager.getInstance(this)
 
         // Every cold start (full boot, process restarted after sleep cleanup, app opened):
-        // re-add the sleep cleanup exemption if the user opted in and the firmware dropped it.
-        if (prefs.isKeepAliveDuringSleepRequested) {
+        // re-add the sleep cleanup exemption and keep CarLink off, if the user chose so and the firmware undid it.
+        if (prefs.isKeepAliveDuringSleepRequested || prefs.isCarLinkDisableRequested == true) {
             AppScope.scope.launch {
                 if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
                     SleepCleanupExemption.ensureRequestedState(this@FytApplication)
+                    CarLinkDisableManager.ensureRequestedState(this@FytApplication)
                 }
             }
         }

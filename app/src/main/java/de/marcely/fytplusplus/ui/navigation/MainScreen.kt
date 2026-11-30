@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.access.AccessScreen
 import de.marcely.fytplusplus.ui.access.AccessViewModel
 import de.marcely.fytplusplus.ui.autostart.AutoStartScreen
+import de.marcely.fytplusplus.ui.events.EventsScreen
 import de.marcely.fytplusplus.ui.launcher.DefaultLauncherScreen
 import de.marcely.fytplusplus.ui.launcher.LauncherApp
 import de.marcely.fytplusplus.ui.launcher.LauncherViewModel
@@ -131,6 +132,9 @@ fun MainScreen(
                     }
                     AppTab.AUTO_START -> {
                         AutoStartScreen()
+                    }
+                    AppTab.EVENTS -> {
+                        EventsScreen()
                     }
                     AppTab.MISC -> {
                         MiscScreen(viewModel = miscViewModel)

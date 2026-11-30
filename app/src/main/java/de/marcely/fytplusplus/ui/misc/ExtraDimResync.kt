@@ -3,6 +3,9 @@ package de.marcely.fytplusplus.ui.misc
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import de.marcely.fytplusplus.events.EventCategory
+import de.marcely.fytplusplus.events.EventLevel
+import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.DeviceState
@@ -194,57 +197,77 @@ object ExtraDimResync {
 
     private suspend fun execute(context: Context, trigger: Trigger) {
         var message: String? = null
+        var level: EventLevel? = null
         try {
             publish(true, "Re-applying Extra Dim (${trigger.label})...")
-            message = run(context, trigger)
+            val result = run(context, trigger)
+            message = result.message
+            level = result.level
         } catch (e: CancellationException) {
             message = "Stopped: ${e.message ?: "cancelled"}."
             throw e
         } catch (e: Throwable) {
             Log.e(TAG, "Re-apply failed", e)
             message = "Failed: ${e.message ?: e.javaClass.simpleName}"
+            level = EventLevel.ERROR
         } finally {
             val text = message ?: "Stopped."
             Log.i(TAG, text)
             publish(false, text)
+            level?.let {
+                val title = when (it) {
+                    EventLevel.SUCCESS -> "Extra Dim re-applied"
+                    EventLevel.INFO -> "Extra Dim left as it is"
+                    else -> "Extra Dim not re-applied"
+                }
+                EventLog.add(EventCategory.EXTRA_DIM, it, title, "$text (trigger: ${trigger.label})")
+            }
             val prefs = PreferenceManager.getInstance(context)
             prefs.extraDimResyncLastStatus = text
             prefs.extraDimResyncLastAt = System.currentTimeMillis()
         }
     }
 
-    private suspend fun run(context: Context, trigger: Trigger): String {
+    /** @param level for the event history; null = nothing happened, no entry. */
+    private class RunResult(val message: String, val level: EventLevel?)
+
+    private suspend fun run(context: Context, trigger: Trigger): RunResult {
         val startedAt = SystemClock.elapsedRealtime()
         if (trigger == Trigger.WAKE) {
-            if (!awaitCarOn(context)) return "Skipped: the display did not come on."
+            if (!awaitCarOn(context)) return RunResult("Skipped: the display did not come on.", null)
             delay(SETTLE_AFTER_WAKE_MS)
-            if (!DeviceState.isCarOn(context)) return "Skipped: the car was switched off."
+            if (!DeviceState.isCarOn(context)) return RunResult("Skipped: the car was switched off.", null)
         }
         val waitMs = if (trigger == Trigger.WAKE) WAKE_ACCESS_WAIT_MS else MANUAL_ACCESS_WAIT_MS
         if (!SUExecutor.awaitAccess(waitMs)) {
-            return "Not re-applied: FYT++ needs shell access (Root, Shizuku or ADB in the Access tab)."
+            return RunResult("Not re-applied: FYT++ needs shell access (Root, Shizuku or ADB in the Access tab).", EventLevel.WARNING)
         }
 
         val prefs = PreferenceManager.getInstance(context)
         val sleepState = prefs.extraDimStateAtSleep
         prefs.extraDimStateAtSleep = SLEEP_STATE_NONE // Consumed by this run, whatever its outcome.
 
-        val activated = readSetting(KEY_ACTIVATED) ?: return "Could not read the Extra Dim setting."
-        val level = readSetting(KEY_LEVEL) ?: return "Could not read the Extra Dim intensity."
-        val service = readServiceState() ?: return "Could not read Extra Dim's state (dumpsys color_display)."
-        if (!service.isAvailable) return "Extra Dim is not available on this device."
+        val activated = readSetting(KEY_ACTIVATED) ?: return RunResult("Could not read the Extra Dim setting.", EventLevel.WARNING)
+        val level = readSetting(KEY_LEVEL) ?: return RunResult("Could not read the Extra Dim intensity.", EventLevel.WARNING)
+        val service = readServiceState() ?: return RunResult("Could not read Extra Dim's state (dumpsys color_display).", EventLevel.WARNING)
+        if (!service.isAvailable) return RunResult("Extra Dim is not available on this device.", EventLevel.WARNING)
 
         val wantOn = activated.value == 1
         val outcome = when {
             service.isActivated != wantOn -> reassertActivation(wantOn)
             wantOn -> nudgeStrength(level.value, service.strength)
             shouldPulseOff(sleepState, trigger, SystemClock.elapsedRealtime()) -> pulseOff(level.value)
-            else -> return "Extra Dim is off, as it was when the car was switched off: nothing to re-apply."
+            else -> return RunResult(
+                "Extra Dim is off, as it was when the car was switched off: nothing to re-apply.", null
+            )
         }
-        if (!outcome.applied) return outcome.message
+        if (!outcome.applied) {
+            val isOtherApp = outcome.message == CHANGED_BY_OTHER_APP
+            return RunResult(outcome.message, if (isOtherApp) EventLevel.INFO else EventLevel.WARNING)
+        }
         val seconds = String.format(Locale.US, "%.1f", (SystemClock.elapsedRealtime() - startedAt) / 1000.0)
         val after = if (trigger == Trigger.WAKE) " $seconds s after the ${trigger.label}" else ""
-        return "${outcome.message}$after."
+        return RunResult("${outcome.message}$after.", EventLevel.SUCCESS)
     }
 
     private class Outcome(val applied: Boolean, val message: String)

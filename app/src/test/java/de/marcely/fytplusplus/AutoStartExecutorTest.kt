@@ -7,12 +7,8 @@ import org.robolectric.RobolectricTestRunner
 import org.junit.Before
 
 import de.marcely.fytplusplus.ui.autostart.AutoStartExecutor
-import de.marcely.fytplusplus.ui.autostart.AutoStartItem
-import de.marcely.fytplusplus.ui.autostart.AutoStartType
 import de.marcely.fytplusplus.util.PreferenceManager
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -24,43 +20,6 @@ class AutoStartExecutorTest {
     @Before
     fun setUp() {
         PreferenceManager.resetForTesting()
-    }
-
-    @Test
-    fun launchItem_skipsAppWhenConfiguredAppsOnlyEnabled() = runTest {
-        val prefs = PreferenceManager.getInstance(fakeApplication)
-        prefs.isBroadcastBootOnAccEnabled = true
-        prefs.isBroadcastBootOnAccConfiguredAppsOnly = true
-
-        val appItem = AutoStartItem(
-            id = "test_app",
-            type = AutoStartType.APP,
-            packageName = "com.example.app",
-            appName = "Test App",
-            componentName = "com.example.app"
-        )
-
-        val launched = AutoStartExecutor.launchItem(fakeApplication, appItem)
-        assertFalse(launched)
-    }
-
-    @Test
-    fun shouldLaunchItem_returnsFalseWhenConfiguredAppsOnlyEnabled() = runTest {
-        val prefs = PreferenceManager.getInstance(fakeApplication)
-        prefs.isBroadcastBootOnAccEnabled = true
-        prefs.isBroadcastBootOnAccConfiguredAppsOnly = true
-
-        val appItem = AutoStartItem(
-            id = "test_app",
-            type = AutoStartType.APP,
-            packageName = "com.example.app",
-            appName = "Test App",
-            componentName = "com.example.app",
-            requireWifi = true
-        )
-
-        val shouldLaunch = AutoStartExecutor.shouldLaunchItem(fakeApplication, appItem)
-        assertFalse(shouldLaunch)
     }
 
     // Filtered `dumpsys window displays` with the main display and a hidden launch display.

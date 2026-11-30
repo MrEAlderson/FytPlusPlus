@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,12 +26,10 @@ import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -43,7 +43,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
+import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 
 @Composable
@@ -64,6 +67,8 @@ fun MiscScreen(
     // re-read the real value whenever this tab comes to the foreground.
     LifecycleResumeEffect(Unit) {
         viewModel.refreshKeepAliveStatus()
+        viewModel.refreshCarLinkStatus()
+        viewModel.refreshExtraDimMode()
         onPauseOrDispose { }
     }
 
@@ -74,8 +79,7 @@ fun MiscScreen(
         onWifiWithBluetoothSsidChanged = viewModel::setWifiWithBluetoothSsid,
         onConnectWifiNow = viewModel::connectWifiNow,
         onCarLinkDisabledChanged = viewModel::setCarLinkDisabled,
-        onExtraDimFixEnabledChanged = viewModel::setExtraDimFixEnabled,
-        onExtraDimResyncEnabledChanged = viewModel::setExtraDimResyncEnabled,
+        onExtraDimModeSelected = viewModel::setExtraDimMode,
         onResyncExtraDimNow = viewModel::resyncExtraDimNow,
         onKeepAliveDuringSleepChanged = viewModel::setKeepAliveDuringSleep,
         modifier = modifier
@@ -90,8 +94,7 @@ fun MiscScreenContent(
     onWifiWithBluetoothSsidChanged: (String) -> Unit = {},
     onConnectWifiNow: () -> Unit = {},
     onCarLinkDisabledChanged: (Boolean) -> Unit = {},
-    onExtraDimFixEnabledChanged: (Boolean) -> Unit = {},
-    onExtraDimResyncEnabledChanged: (Boolean) -> Unit = {},
+    onExtraDimModeSelected: (ExtraDimMode) -> Unit = {},
     onResyncExtraDimNow: () -> Unit = {},
     onKeepAliveDuringSleepChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
@@ -293,7 +296,7 @@ fun MiscScreenContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .let {
-                            if (isEnabled) {
+                            if (isEnabled && !uiState.isCarLinkLoading) {
                                 it.clickable {
                                     onCarLinkDisabledChanged(!uiState.isCarLinkDisabled)
                                 }
@@ -316,17 +319,22 @@ fun MiscScreenContent(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
                         )
                         Text(
-                            text = "Useful to remove the \"Android Auto is ready\" notification on your phone",
+                            text = "Stops the unit from offering wireless Android Auto and CarPlay, which makes your phone show \"Connecting to Android Auto\". " +
+                                "CarLink is disabled and stopped; if the firmware keeps starting it, it's uninstalled for this user. Switch this off to get it back.",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Checkbox(
-                        checked = uiState.isCarLinkDisabled,
-                        onCheckedChange = onCarLinkDisabledChanged,
-                        enabled = isEnabled && !uiState.isCarLinkLoading
-                    )
+                    if (uiState.isCarLinkLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                    } else {
+                        Switch(
+                            checked = uiState.isCarLinkDisabled,
+                            onCheckedChange = onCarLinkDisabledChanged,
+                            enabled = isEnabled
+                        )
+                    }
                 }
 
                 if (!uiState.isCarLinkInstalled) {
@@ -339,70 +347,43 @@ fun MiscScreenContent(
                     )
                 }
 
-                if (uiState.actionMessage != null) {
+                uiState.carLinkStatus?.takeIf { it.isPresent }?.let { status ->
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = uiState.actionMessage,
+                        text = carLinkStatusText(status),
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Medium,
+                        color = if (status.isDisabled && status.isRunning == true) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                uiState.carLinkMessage?.let { message ->
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = message,
+                        fontSize = 12.sp,
+                        color = if (uiState.isCarLinkMessageError) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                if (uiState.isCarLinkDisabled) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Notification still there? 1. Restart the unit once (a real reboot). " +
+                            "2. Your phone remembers that this car offers Android Auto: remove the car in the phone's " +
+                            "Android Auto settings (Previously connected cars), unpair it in the Bluetooth settings and pair it again.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
-        // Extra Dim Desync Fix Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            ),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            onExtraDimFixEnabledChanged(!uiState.isExtraDimFixEnabled)
-                        }
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.BrightnessMedium,
-                        contentDescription = "Extra Dim Fix",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Fix: Extra Dim Desync",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Disables extra dim being kept on after a reboot, which can cause a desync with dudu's internal state. I.a. dudu says in its settings it's on, while it's factually inactive",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Switch(
-                        checked = uiState.isExtraDimFixEnabled,
-                        onCheckedChange = onExtraDimFixEnabledChanged,
-                        enabled = !uiState.isExtraDimFixLoading
-                    )
-                }
-            }
-        }
-
-        ExtraDimResyncCard(
+        ExtraDimCard(
             uiState = uiState,
-            onEnabledChange = onExtraDimResyncEnabledChanged,
+            onModeSelected = onExtraDimModeSelected,
             onResyncNow = onResyncExtraDimNow
         )
 
@@ -413,10 +394,34 @@ fun MiscScreenContent(
     }
 }
 
+private fun carLinkStatusText(status: CarLinkDisableManager.Status): String {
+    val app = when {
+        status.isRemoved -> "uninstalled for this user"
+        status.isPackageDisabled -> "disabled"
+        else -> "enabled"
+    }
+    val process = when (status.isRunning) {
+        true -> "running"
+        false -> "not running"
+        null -> "unknown (needs access)"
+    }
+    return "App: $app | Process: $process"
+}
+
+private fun extraDimModeDescription(mode: ExtraDimMode): String = when (mode) {
+    ExtraDimMode.OFF -> "Android's default. Extra Dim is kept across reboots and nothing is corrected."
+    ExtraDimMode.BASIC ->
+        "Extra Dim is no longer kept on after a reboot. This only changes one system setting and runs nothing in the " +
+            "background. It may not be enough: it doesn't help after ACC off/on (sleep), where the display itself loses the dimming."
+    ExtraDimMode.ADVANCED ->
+        "Basic, plus: after every ACC ON or boot, FYT++ sends the current Extra Dim state to the display again (4 s after " +
+            "it comes on, with a change too small to see). Also fixes a mismatch after sleep and works with apps that switch Extra Dim by time of day."
+}
+
 @Composable
-private fun ExtraDimResyncCard(
+private fun ExtraDimCard(
     uiState: MiscUiState,
-    onEnabledChange: (Boolean) -> Unit,
+    onModeSelected: (ExtraDimMode) -> Unit,
     onResyncNow: () -> Unit
 ) {
     Card(
@@ -431,47 +436,68 @@ private fun ExtraDimResyncCard(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onEnabledChange(!uiState.isExtraDimResyncEnabled) }
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = "Re-apply Extra Dim",
+                    imageVector = Icons.Rounded.BrightnessMedium,
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Re-apply Extra Dim after wake-up",
+                        text = "Fix: Extra Dim Desync",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "The display can lose Extra Dim during sleep or a reboot, and Android never sends it again by itself. " +
-                            "Then the setting says on while the screen stays bright, or off while it stays dim. " +
-                            "After ACC ON or a boot, FYT++ sends the current state to the display again.",
+                        text = "For when the Extra Dim setting says on while the screen stays bright, or off while it stays dim.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Switch(
-                    checked = uiState.isExtraDimResyncEnabled,
-                    onCheckedChange = onEnabledChange
-                )
+                if (uiState.isExtraDimModeLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Runs 4 s after the display comes on, with a change too small to see " +
-                    "(intensity one step down and back). Works together with apps that switch Extra Dim by time of day.",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
+            val canChange = uiState.isAccessActive && !uiState.isExtraDimModeLoading
+            Column(modifier = Modifier.selectableGroup()) {
+                ExtraDimMode.entries.forEach { mode ->
+                    val isSelected = uiState.extraDimMode == mode
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .selectable(
+                                selected = isSelected,
+                                enabled = canChange,
+                                role = Role.RadioButton,
+                                onClick = { onModeSelected(mode) }
+                            )
+                            .padding(vertical = 8.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = isSelected, onClick = null, enabled = canChange)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = mode.title,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = extraDimModeDescription(mode),
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
 
             if (!uiState.isAccessActive) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -482,28 +508,36 @@ private fun ExtraDimResyncCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(
-                    onClick = onResyncNow,
-                    enabled = !uiState.isExtraDimResyncRunning
-                ) {
-                    Text("Re-apply now")
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                if (uiState.isExtraDimResyncRunning) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                }
+            uiState.extraDimMessage?.let { message ->
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = message, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
             }
 
-            uiState.extraDimResyncStatus?.let { status ->
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = status,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            AnimatedVisibility(visible = uiState.extraDimMode == ExtraDimMode.ADVANCED) {
+                Column(modifier = Modifier.padding(top = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(
+                            onClick = onResyncNow,
+                            enabled = !uiState.isExtraDimResyncRunning
+                        ) {
+                            Text("Re-apply now")
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        if (uiState.isExtraDimResyncRunning) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        }
+                    }
+
+                    uiState.extraDimResyncStatus?.let { status ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = status,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
     }
@@ -557,8 +591,8 @@ private fun KeepAliveDuringSleepCard(
                     )
                     Text(
                         text = "Adds FYT++ to the firmware's sleep cleanup exemption list (persist.lsec.appid_ignore). " +
-                            "Without it, the unit may force-stop FYT++ when the car is switched off; then ACC ON auto-start, " +
-                            "the BOOT_COMPLETED broadcast and Wi-Fi with Bluetooth stop working until the app is opened again. Requires root.",
+                            "Without it, the unit may force-stop FYT++ when the car is switched off; then ACC ON auto-start " +
+                            "and Wi-Fi with Bluetooth stop working until the app is opened again. Requires root.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
                     )
