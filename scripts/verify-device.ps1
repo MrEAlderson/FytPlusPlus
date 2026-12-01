@@ -239,7 +239,7 @@ $carLinkPs = Invoke-Shell "ps -A -o USER,PID,PPID,NAME | grep -iE 'carlink|zlink
 Add-Section "CarLink / Bluetooth module processes" $carLinkPs
 $carLinkApps = Invoke-Shell "pm list packages | grep -iE 'carlink|zlink|zjinnova|carplay|androidauto|projection|easyconn|carbit'"
 Add-Section "Possible Android Auto / CarPlay apps" $carLinkApps
-Add-Section "CarLink / Bluetooth properties" (Invoke-Shell "getprop | grep -iE 'carlink|zlink|blink|fyt\.bluetooth|rw\.zj|lsec\.(disable_apps|iphone|bt|carlink)|init\.svc'")
+Add-Section "CarLink / Bluetooth properties" (Invoke-Shell "getprop | grep -iE 'carlink|zlink|blink|fyt\.bluetooth|rw\.zj|lsec\.(iphone|bt|carlink)|init\.svc'")
 Add-Section "Bluetooth module serial ports" (Invoke-Shell "ls -lZ /dev/auto_serial /dev/rf_serial /dev/BT_serial /dev/zj_bt_serial /dev/pts 2>&1")
 Add-Section "Who has the serial ports open (needs root)" (Invoke-Shell "su -c 'for d in /proc/[0-9]*; do ls -l `$d/fd 2>/dev/null | grep -qE `"pts/|ptmx|ttyS|serial`" && echo `$d `$(cat `$d/comm)  `$(ls -l `$d/fd 2>/dev/null | grep -oE `"/dev/(pts/[0-9]+|ptmx|ttyS[0-9]+|[A-Za-z_]*serial)`" | sort -u); done'")
 $btAa = Invoke-Shell "dumpsys bluetooth_manager | grep -iE '4de17a00|android ?auto|carlink'"

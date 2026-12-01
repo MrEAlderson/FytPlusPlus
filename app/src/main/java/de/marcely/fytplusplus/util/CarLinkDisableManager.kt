@@ -4,13 +4,10 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.util.Log
-import de.marcely.fytplusplus.SystemProperties
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
-import de.marcely.fytplusplus.shell.shellQuote
-import org.json.JSONArray
 
 /**
  * Switches off FYT's CarLink (wireless Android Auto / CarPlay), so that it stops answering phones.
@@ -30,7 +27,6 @@ import org.json.JSONArray
 object CarLinkDisableManager {
     private const val TAG = "CarLinkDisableManager"
 
-    const val PROP_DISABLE_APPS = "persist.lsec.disable_apps"
     const val CARLINK_PACKAGE = "com.syu.carlink"
 
     /** Exported CarLink service action that releases the connected phone. */
@@ -45,7 +41,6 @@ object CarLinkDisableManager {
         /** Uninstalled for the user (the strongest way of disabling it). */
         val isRemoved: Boolean,
         val isPackageDisabled: Boolean,
-        val isInDisableApps: Boolean,
         /** Null = unknown (no shell access). */
         val isRunning: Boolean?
     ) {
@@ -59,35 +54,6 @@ object CarLinkDisableManager {
 
     // ------------------------------------------------------------------ pure helpers (unit tested)
 
-    /** Parses the property value. Empty = empty list; null = unexpected format (must not be modified). */
-    fun parseList(raw: String): List<String>? {
-        val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return emptyList()
-        return try {
-            val array = JSONArray(trimmed)
-            val result = ArrayList<String>(array.length())
-            for (i in 0 until array.length()) {
-                val entry = array.get(i) as? String ?: return null
-                result.add(entry)
-            }
-            result
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    /** Serializes in compact JSON format, e.g. `["com.syu.carlink"]`. */
-    fun serializeList(packages: List<String>): String =
-        packages.joinToString(separator = ",", prefix = "[", postfix = "]") { "\"$it\"" }
-
-    /** Adds or removes [packageName] while keeping every other entry and its order. */
-    fun withPackage(list: List<String>, packageName: String, disable: Boolean): List<String> =
-        if (disable) {
-            if (packageName in list) list else list + packageName
-        } else {
-            list.filter { it != packageName }
-        }
-
     /** PIDs of CarLink's processes (`com.syu.carlink` and `com.syu.carlink:name`) in `ps -A -o PID,NAME`. */
     internal fun parsePids(psOutput: String): List<Int> = psOutput.lines().mapNotNull { line ->
         val parts = line.trim().split(Regex("\\s+"), limit = 2)
@@ -100,17 +66,6 @@ object CarLinkDisableManager {
         output.lines().any { it.trim() == "package:$CARLINK_PACKAGE" }
 
     // ------------------------------------------------------------------ device access
-
-    /**
-     * Reads the property. Returns null when the value is unknown or cannot be accessed.
-     */
-    fun readProperty(): String? {
-        val direct = SystemProperties.get(PROP_DISABLE_APPS)
-        if (!direct.isNullOrEmpty()) return direct
-        if (!SUExecutor.isAccessActive.value) return null
-        val result = SUExecutor.execute("getprop $PROP_DISABLE_APPS")
-        return if (result.isSuccess) result.stdout.trim() else null
-    }
 
     /** Null = could not be read. */
     private fun runningPids(): List<Int>? {
@@ -155,36 +110,8 @@ object CarLinkDisableManager {
             isPresent = isPresent,
             isRemoved = isPresent && !isInstalled,
             isPackageDisabled = isPackageDisabled,
-            isInDisableApps = parseList(readProperty().orEmpty())?.contains(CARLINK_PACKAGE) == true,
             isRunning = runningPids()?.isNotEmpty()
         )
-    }
-
-    /**
-     * Adds or removes [CARLINK_PACKAGE] in [PROP_DISABLE_APPS] (needs root, otherwise it just fails).
-     * If the resulting list is empty, removes the complete system property.
-     */
-    private fun updateProperty(disabled: Boolean): Boolean {
-        // Unknown is not empty: writing then would drop other entries.
-        val raw = readProperty() ?: return false
-        val current = parseList(raw)
-        if (current == null) {
-            Log.w(TAG, "$PROP_DISABLE_APPS has an unexpected format ($raw); not modified.")
-            return false
-        }
-        val updated = withPackage(current, CARLINK_PACKAGE, disabled)
-        if (updated == current) return true
-
-        val value = if (updated.isEmpty()) "" else serializeList(updated)
-        if (value.length > SleepCleanupExemption.MAX_PROP_VALUE_LENGTH) {
-            Log.w(TAG, "$PROP_DISABLE_APPS would exceed the property limit; not modified.")
-            return false
-        }
-        val result = SUExecutor.execute("setprop $PROP_DISABLE_APPS ${shellQuote(value)}", asRootUser = true)
-        if (!result.isSuccess) {
-            Log.w(TAG, "Failed to update $PROP_DISABLE_APPS: exit=${result.exitCode} ${result.stderr}")
-        }
-        return result.isSuccess
     }
 
     /** Disables or enables CarLink and reports what was really achieved. Blocking, takes a few seconds. */
@@ -199,7 +126,6 @@ object CarLinkDisableManager {
         val before = readStatus(context)
         if (before.isRemoved) SUExecutor.execute("cmd package install-existing --user 0 $CARLINK_PACKAGE")
         val result = SUExecutor.execute("pm enable --user 0 $CARLINK_PACKAGE")
-        updateProperty(false)
         val status = readStatus(context)
         return if (!status.isDisabled) {
             Result(true, "CarLink is enabled. Restart the unit if it doesn't work right away.", status)
@@ -217,7 +143,6 @@ object CarLinkDisableManager {
             val result = SUExecutor.execute("pm disable-user --user 0 $CARLINK_PACKAGE")
             if (!result.isSuccess) SUExecutor.execute("pm disable --user 0 $CARLINK_PACKAGE")
         }
-        updateProperty(true)
         SUExecutor.execute("am force-stop --user 0 $CARLINK_PACKAGE")
 
         var status = readStatus(context)

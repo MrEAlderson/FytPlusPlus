@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * History of what FYT++ did, shown in the Events tab. Only things that happened are recorded:
@@ -33,6 +35,9 @@ object EventLog {
     private val writer = Dispatchers.IO.limitedParallelism(1)
 
     private val lock = Any()
+
+    /** Held for a whole [save]: all saves share one temporary file, and an older one must not finish last. */
+    private val saveLock = Any()
 
     /** Guarded by [lock]; null until [load] has read the stored history. */
     private var file: File? = null
@@ -115,7 +120,7 @@ object EventLog {
         }
     }.distinctBy { it.id }.take(MAX_EVENTS)
 
-    internal fun save() {
+    internal fun save(): Unit = synchronized(saveLock) {
         val target: File
         val snapshot: List<AppEvent>
         synchronized(lock) {
@@ -130,7 +135,11 @@ object EventLog {
                 out.write(snapshot.joinToString("\n") { it.toJson().toString() }.toByteArray())
                 out.fd.sync()
             }
-            if (!temp.renameTo(target)) Log.w(TAG, "Could not replace the event history file")
+            // Not File.renameTo: it does not replace an existing file on every platform.
+            Files.move(
+                temp.toPath(), target.toPath(),
+                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING
+            )
         } catch (e: Exception) {
             Log.w(TAG, "Could not write the event history", e)
         }
