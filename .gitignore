@@ -34,3 +34,13 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Release build output (R8 mapping, APKs)
+app/release/
+
+# Device reports from scripts/verify-device.ps1 (contain serial, Wi-Fi names, MAC addresses)
+*-device-report.txt
+
+# AI agent notes
+.agent/
+HANDOFF.md
