@@ -11,7 +11,6 @@ lifecycle = "2.11.0"
 # 2026.06.01 = Compose ui/foundation/runtime 1.11.4 + material3 1.4.0 (one aligned set).
 composeBom = "2026.06.01"
 kotlinxCoroutines = "1.10.2"
-material = "1.14.0"
 libsu = "6.0.0"
 shizuku = "13.1.5"
 
@@ -45,8 +44,6 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 
-# Only needed for the XML window theme (Theme.MaterialComponents in res/values/themes.xml).
-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 libsu-core = { group = "com.github.topjohnwu.libsu", name = "core", version.ref = "libsu" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }

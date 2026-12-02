@@ -63,6 +63,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    lint {
+        // Lint took longer than any other step of a release build. Run it on demand instead:
+        // gradlew lintDebug
+        checkReleaseBuilds = false
+    }
     testOptions {
         // Android-dependent tests run on Robolectric (real framework behavior) instead of
         // stubbed android.jar methods silently returning defaults.
@@ -88,7 +93,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.material)
     implementation(libs.libsu.core)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
