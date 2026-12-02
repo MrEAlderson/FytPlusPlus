@@ -34,6 +34,7 @@ class WifiBluetoothReceiverTest {
         PreferenceManager.resetForTesting()
         DeviceState.resetForTesting()
         AutoStartReceiver.resetForTesting()
+        WifiBluetoothReceiver.resetForTesting()
         shadowOf(powerManager).setIsInteractive(true)
     }
 
@@ -51,6 +52,20 @@ class WifiBluetoothReceiverTest {
     @Test
     fun actionConstant_isCorrect() {
         assertEquals("com.fyt.launcher.systemui.bt", WifiBluetoothReceiver.ACTION_FYT_BT)
+    }
+
+    @Test
+    fun runtimeReceiver_isRegisteredOnceAndExportedForSystemUi() {
+        WifiBluetoothReceiver.registerRuntimeReceiver(app)
+        WifiBluetoothReceiver.registerRuntimeReceiver(app)
+
+        // The manifest entry shows up too; only runtime registrations use a plain instance and flags.
+        val runtime = shadowOf(app).registeredReceivers.filter {
+            it.broadcastReceiver is WifiBluetoothReceiver &&
+                it.intentFilter.hasAction(WifiBluetoothReceiver.ACTION_FYT_BT) &&
+                it.flags and Context.RECEIVER_EXPORTED != 0
+        }
+        assertEquals(1, runtime.size)
     }
 
     @Test
@@ -99,6 +114,18 @@ class WifiBluetoothReceiverTest {
         shadowOf(powerManager).setIsInteractive(false)
         WifiBluetoothReceiver().onReceive(app, Intent(WifiBluetoothReceiver.ACTION_FYT_BT).putExtra("state", 2))
         assertNull(PreferenceManager.getInstance(app).wifiFastConnectLastStatus)
+    }
+
+    @Test
+    fun onlyAnExplicitBtVisibleFalse_isADisconnect() {
+        fun event() = Intent(WifiBluetoothReceiver.ACTION_FYT_BT)
+
+        assertTrue(WifiBluetoothReceiver.isDisconnect(event().putExtra("BT_Visible", false)))
+        assertFalse(WifiBluetoothReceiver.isDisconnect(event().putExtra("BT_Visible", true)))
+        // Without the extra the event is handled as before.
+        assertFalse(WifiBluetoothReceiver.isDisconnect(event()))
+        // BT_Voice_Visible says nothing about the connection.
+        assertFalse(WifiBluetoothReceiver.isDisconnect(event().putExtra("BT_Voice_Visible", false)))
     }
 
     @Test

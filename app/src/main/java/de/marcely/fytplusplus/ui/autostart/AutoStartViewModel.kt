@@ -143,6 +143,8 @@ class AutoStartViewModel(application: Application) : AndroidViewModel(applicatio
         
         // Update periodic check schedule process immediately
         if (_uiState.value.isPeriodicEnabled) {
+            // The car is on (the user is here); the gap measured with the old interval means nothing now.
+            MissedAccOnDetector.onCarOn(preferenceManager)
             AutoStartReceiver.schedulePeriodicCheck(getApplication(), validSeconds, true)
         }
     }
@@ -161,6 +163,8 @@ class AutoStartViewModel(application: Application) : AndroidViewModel(applicatio
     private fun onConfigChanged() {
         if (_uiState.value.isPeriodicEnabled) {
             val interval = _uiState.value.periodicIntervalSeconds.coerceAtLeast(1)
+            // Rescheduling pushes the next check back; repeated edits must not look like a missed ACC ON.
+            MissedAccOnDetector.onCarOn(preferenceManager)
             AutoStartReceiver.schedulePeriodicCheck(getApplication(), interval, true)
         }
         // Always attempt to trigger immediate execution when config changes

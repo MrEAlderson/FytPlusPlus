@@ -7,8 +7,8 @@ import com.topjohnwu.superuser.Shell
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
+import de.marcely.fytplusplus.ui.misc.WifiBluetoothReceiver
 import de.marcely.fytplusplus.util.AppScope
-import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import kotlinx.coroutines.launch
@@ -34,18 +34,19 @@ class FytApplication : Application() {
         EventLog.init(this)
         SUExecutor.init(this)
 
-        // The firmware's ACC ON/OFF are implicit broadcasts that a manifest receiver may never get.
+        // The firmware's ACC ON/OFF and Bluetooth events are implicit broadcasts that a manifest
+        // receiver doesn't get.
         AutoStartReceiver.registerRuntimeReceiver(this)
+        WifiBluetoothReceiver.registerRuntimeReceiver(this)
 
         val prefs = PreferenceManager.getInstance(this)
 
         // Every cold start (full boot, process restarted after sleep cleanup, app opened):
-        // re-add the sleep cleanup exemption and keep CarLink off, if the user chose so and the firmware undid it.
-        if (prefs.isKeepAliveDuringSleepRequested || prefs.isCarLinkDisableRequested == true) {
+        // re-add the sleep cleanup exemption, if the user chose so and the firmware undid it.
+        if (prefs.isKeepAliveDuringSleepRequested) {
             AppScope.scope.launch {
                 if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
                     SleepCleanupExemption.ensureRequestedState(this@FytApplication)
-                    CarLinkDisableManager.ensureRequestedState(this@FytApplication)
                 }
             }
         }

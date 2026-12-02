@@ -88,21 +88,24 @@ class PreferenceManager(context: Context?) {
             memoryStore["auto_start_health_json"] = value
         }
 
-    /** The user's choice for "Disable CarLink", re-applied if the firmware undoes it. Null = never chosen. */
-    var isCarLinkDisableRequested: Boolean?
-        get() {
-            if (prefs != null) {
-                return if (prefs.contains("carlink_disable_requested")) prefs.getBoolean("carlink_disable_requested", false) else null
-            }
-            return memoryStore["carlink_disable_requested"] as? Boolean
-        }
+    /** The car was seen off since the last handled wake-up (see MissedAccOnDetector). */
+    var isCarOffSeen: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("car_off_seen", false) else memoryStore["car_off_seen"] as? Boolean) ?: false
         set(value) {
             try {
-                val editor = prefs?.edit()
-                if (value == null) editor?.remove("carlink_disable_requested") else editor?.putBoolean("carlink_disable_requested", value)
-                editor?.commit()
+                prefs?.edit()?.putBoolean("car_off_seen", value)?.apply()
             } catch (_: Exception) {}
-            memoryStore["carlink_disable_requested"] = value
+            memoryStore["car_off_seen"] = value
+        }
+
+    /** elapsedRealtime of the last wake-up or periodic check with the car on; 0 = none. */
+    var lastCarOnCheckElapsed: Long
+        get() = (if (prefs != null) prefs.getLong("last_car_on_check_elapsed", 0L) else memoryStore["last_car_on_check_elapsed"] as? Long) ?: 0L
+        set(value) {
+            try {
+                prefs?.edit()?.putLong("last_car_on_check_elapsed", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["last_car_on_check_elapsed"] = value
         }
 
     var isAutoStartPeriodicEnabled: Boolean

@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** What an event is about; also the filter groups of the Events tab. */
-enum class EventCategory { CAR, AUTO_START, EXTRA_DIM, WIFI, CARLINK, SYSTEM }
+enum class EventCategory { CAR, AUTO_START, EXTRA_DIM, WIFI, SYSTEM }
 
 enum class EventLevel { INFO, SUCCESS, WARNING, ERROR }
 

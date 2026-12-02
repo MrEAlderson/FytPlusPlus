@@ -16,7 +16,6 @@ import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.misc.ExtraDimResync
 import de.marcely.fytplusplus.ui.misc.WifiFastConnect
-import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
@@ -65,6 +64,16 @@ open class AutoStartReceiver : BroadcastReceiver() {
         @Volatile
         private var lastAccEvent: Pair<String, Long>? = null
 
+        /**
+         * An ACC ON that arrives this soon after the periodic check already ran the wake-up steps in
+         * its place is the same wake-up (the overdue alarm can beat the broadcast).
+         */
+        private const val LATE_ACC_ON_WINDOW_MS = 60_000L
+
+        /** elapsedRealtime of the last wake-up the periodic check handled; 0 = none, or ACC OFF since. */
+        @Volatile
+        private var fallbackWakeAt = 0L
+
         @Volatile
         private var runtimeReceiver: AutoStartReceiver? = null
 
@@ -106,6 +115,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
         @androidx.annotation.VisibleForTesting
         internal fun resetForTesting() {
             lastAccEvent = null
+            fallbackWakeAt = 0L
         }
 
         fun schedulePeriodicCheck(context: Context, intervalSeconds: Int, enabled: Boolean) {
@@ -152,6 +162,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
                     Log.e(TAG, "Error scheduling periodic auto-start check alarm", e)
                 }
             } else {
+                MissedAccOnDetector.reset(PreferenceManager.getInstance(context))
                 Log.i(TAG, "Cancelled periodic auto-start checks.")
             }
         }
@@ -195,6 +206,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
             // Nothing waits here (no access wait, no alarms): the unit is about to suspend.
             EventLog.add(EventCategory.CAR, EventLevel.INFO, "Car switched off", "ACC OFF received")
             DeviceState.onAccOff()
+            fallbackWakeAt = 0L
+            val prefs = PreferenceManager.getInstance(context)
+            if (prefs.isAutoStartPeriodicEnabled) MissedAccOnDetector.onCarOff(prefs)
             WifiFastConnect.abort("ACC OFF")
             // Remembers whether Extra Dim was on as the display goes dark (one quick read, if enabled).
             ExtraDimResync.onAccOff(context)
@@ -208,6 +222,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
             if (action == ACTION_PERIODIC_CHECK && !DeviceState.isCarOn(appContext)) {
                 // Car is off: no shell commands, no dumpsys, no wake lock. Just re-arm with a long
                 // non-wakeup alarm (or stop if the feature was disabled meanwhile).
+                MissedAccOnDetector.onCarOff(prefs)
                 schedulePeriodicCheck(
                     appContext,
                     maxOf(prefs.autoStartPeriodicIntervalSeconds, SCREEN_OFF_BACKOFF_SECONDS),
@@ -216,11 +231,32 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 Log.i(TAG, "Display off: skipped periodic check, next one in >= ${SCREEN_OFF_BACKOFF_SECONDS}s.")
                 return
             }
-            val isWakeOrBoot = action != ACTION_PERIODIC_CHECK
+            // The periodic check stands in for an ACC ON that never arrived (process killed during ACC-off).
+            val isMissedAccOn = action == ACTION_PERIODIC_CHECK && prefs.isAutoStartPeriodicEnabled &&
+                MissedAccOnDetector.isWakeUpMissed(prefs, prefs.autoStartPeriodicIntervalSeconds)
+            val event: String = if (isMissedAccOn) ACTION_ACC_ON else action
+            val isWakeOrBoot = event != ACTION_PERIODIC_CHECK
+            MissedAccOnDetector.onCarOn(prefs)
+
+            if (isMissedAccOn) {
+                Log.i(TAG, "The car was off and no ACC ON arrived: running the wake-up steps now.")
+                fallbackWakeAt = SystemClock.elapsedRealtime()
+            } else if (action == ACTION_ACC_ON) {
+                val handledAt = fallbackWakeAt
+                if (handledAt != 0L && SystemClock.elapsedRealtime() - handledAt in 0 until LATE_ACC_ON_WINDOW_MS) {
+                    // Running it all again would restart the Wi-Fi search and the auto-start run.
+                    Log.i(TAG, "ACC ON arrived after the periodic check had already handled this wake-up.")
+                    DeviceState.onAccOn()
+                    return
+                }
+            }
 
             // Recorded right away: the work below waits for access and the process may be killed meanwhile.
-            when (action) {
-                ACTION_ACC_ON -> EventLog.add(EventCategory.CAR, EventLevel.INFO, "Car switched on", "ACC ON received")
+            when (event) {
+                ACTION_ACC_ON -> EventLog.add(
+                    EventCategory.CAR, EventLevel.INFO, "Car switched on",
+                    if (isMissedAccOn) "Wake-up detected by the periodic check (no ACC ON received)" else "ACC ON received"
+                )
                 ACTION_PERIODIC_CHECK -> Unit
                 else -> EventLog.add(EventCategory.CAR, EventLevel.INFO, "Head unit booted")
             }
@@ -254,17 +290,15 @@ open class AutoStartReceiver : BroadcastReceiver() {
                         // connection may have to be re-established. Without this, the first commands
                         // after waking up would simply fail.
                         val hasAccess = SUExecutor.awaitAccess(ACCESS_WAIT_MS)
-                        Log.i(TAG, "Access ${if (hasAccess) "ready" else "not available"} for $action.")
+                        Log.i(TAG, "Access ${if (hasAccess) "ready" else "not available"} for $event.")
                         // Re-add the sleep cleanup exemption if the user opted in and it went missing.
                         SleepCleanupExemption.ensureRequestedState(appContext)
-                        // Keep CarLink off if the user disabled it and the firmware brought it back.
-                        CarLinkDisableManager.ensureRequestedState(appContext)
                     }
                     if (items.isNotEmpty()) {
                         AutoStartCoordinator.runFromSystemTrigger(
                             appContext,
                             items,
-                            when (action) {
+                            when (event) {
                                 ACTION_ACC_ON -> AutoStartSource.ACC_ON
                                 ACTION_PERIODIC_CHECK -> AutoStartSource.PERIODIC
                                 else -> AutoStartSource.BOOT

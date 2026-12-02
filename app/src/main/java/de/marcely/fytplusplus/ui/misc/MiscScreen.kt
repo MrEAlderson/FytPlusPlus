@@ -18,7 +18,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BrightnessAuto
@@ -53,7 +52,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
-import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 
 @Composable
@@ -67,7 +65,6 @@ fun MiscScreen(
     // re-read the real value whenever this tab comes to the foreground.
     LifecycleResumeEffect(Unit) {
         viewModel.refreshKeepAliveStatus()
-        viewModel.refreshCarLinkStatus()
         viewModel.refreshExtraDimMode()
         onPauseOrDispose { }
     }
@@ -78,7 +75,6 @@ fun MiscScreen(
         onWifiWithBluetoothEnabledChanged = viewModel::setWifiWithBluetoothEnabled,
         onWifiWithBluetoothSsidChanged = viewModel::setWifiWithBluetoothSsid,
         onConnectWifiNow = viewModel::connectWifiNow,
-        onCarLinkDisabledChanged = viewModel::setCarLinkDisabled,
         onExtraDimModeSelected = viewModel::setExtraDimMode,
         onResyncExtraDimNow = viewModel::resyncExtraDimNow,
         onKeepAliveDuringSleepChanged = viewModel::setKeepAliveDuringSleep,
@@ -93,7 +89,6 @@ fun MiscScreenContent(
     onWifiWithBluetoothEnabledChanged: (Boolean) -> Unit = {},
     onWifiWithBluetoothSsidChanged: (String) -> Unit = {},
     onConnectWifiNow: () -> Unit = {},
-    onCarLinkDisabledChanged: (Boolean) -> Unit = {},
     onExtraDimModeSelected: (ExtraDimMode) -> Unit = {},
     onResyncExtraDimNow: () -> Unit = {},
     onKeepAliveDuringSleepChanged: (Boolean) -> Unit = {},
@@ -275,112 +270,6 @@ fun MiscScreenContent(
             }
         }
 
-        // CarLink Control Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            ),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                val isEnabled = uiState.isCarLinkInstalled
-                val alpha = if (isEnabled) 1f else 0.38f
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .let {
-                            if (isEnabled && !uiState.isCarLinkLoading) {
-                                it.clickable {
-                                    onCarLinkDisabledChanged(!uiState.isCarLinkDisabled)
-                                }
-                            } else {
-                                it
-                            }
-                        }
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Android,
-                        contentDescription = "CarLink",
-                        tint = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Disable CarLink",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
-                        )
-                        Text(
-                            text = "Stops the unit from offering wireless Android Auto and CarPlay, which makes your phone show \"Connecting to Android Auto\". " +
-                                "CarLink is disabled and stopped; if the firmware keeps starting it, it's uninstalled for this user. Switch this off to get it back.",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    if (uiState.isCarLinkLoading) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                    } else {
-                        Switch(
-                            checked = uiState.isCarLinkDisabled,
-                            onCheckedChange = onCarLinkDisabledChanged,
-                            enabled = isEnabled
-                        )
-                    }
-                }
-
-                if (!uiState.isCarLinkInstalled) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "CarLink (com.syu.carlink) is not installed on this device",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                uiState.carLinkStatus?.takeIf { it.isPresent }?.let { status ->
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = carLinkStatusText(status),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (status.isDisabled && status.isRunning == true) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                uiState.carLinkMessage?.let { message ->
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = message,
-                        fontSize = 12.sp,
-                        color = if (uiState.isCarLinkMessageError) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                if (uiState.isCarLinkDisabled) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Notification still there? 1. Restart the unit once (a real reboot). " +
-                            "2. Your phone remembers that this car offers Android Auto: remove the car in the phone's " +
-                            "Android Auto settings (Previously connected cars), unpair it in the Bluetooth settings and pair it again.",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
         ExtraDimCard(
             uiState = uiState,
             onModeSelected = onExtraDimModeSelected,
@@ -392,20 +281,6 @@ fun MiscScreenContent(
             onCheckedChange = onKeepAliveDuringSleepChanged
         )
     }
-}
-
-private fun carLinkStatusText(status: CarLinkDisableManager.Status): String {
-    val app = when {
-        status.isRemoved -> "uninstalled for this user"
-        status.isPackageDisabled -> "disabled"
-        else -> "enabled"
-    }
-    val process = when (status.isRunning) {
-        true -> "running"
-        false -> "not running"
-        null -> "unknown (needs access)"
-    }
-    return "App: $app | Process: $process"
 }
 
 private fun extraDimModeDescription(mode: ExtraDimMode): String = when (mode) {

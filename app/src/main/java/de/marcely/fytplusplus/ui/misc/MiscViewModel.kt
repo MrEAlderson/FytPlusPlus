@@ -9,7 +9,6 @@ import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import de.marcely.fytplusplus.util.AppScope
-import de.marcely.fytplusplus.util.CarLinkDisableManager
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import kotlinx.coroutines.Dispatchers
@@ -41,14 +40,6 @@ data class MiscUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val isWifiWithBluetoothEnabled: Boolean = false,
     val wifiWithBluetoothSsid: String = "",
-    val isCarLinkInstalled: Boolean = false,
-    val isCarLinkDisabled: Boolean = false,
-    val isCarLinkLoading: Boolean = false,
-    /** Progress or outcome of the latest CarLink change; [isCarLinkMessageError] colors it. */
-    val carLinkMessage: String? = null,
-    val isCarLinkMessageError: Boolean = false,
-    /** Actual state as read back from the system. */
-    val carLinkStatus: CarLinkDisableManager.Status? = null,
     val extraDimMode: ExtraDimMode = ExtraDimMode.OFF,
     val isExtraDimModeLoading: Boolean = false,
     val extraDimMessage: String? = null,
@@ -119,7 +110,6 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             SUExecutor.isAccessActive.collect { active ->
                 _uiState.update { it.copy(isAccessActive = active) }
-                refreshCarLinkStatus()
                 // The Extra Dim value is read via shell; without access it would just fail.
                 if (active) {
                     refreshExtraDimMode()
@@ -205,62 +195,6 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         if (atMillis <= 0L) return message
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(atMillis))
         return "$time · $message"
-    }
-
-    fun refreshCarLinkStatus() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val status = CarLinkDisableManager.readStatus(getApplication())
-            // Disabled with an older version, which did not store the choice.
-            if (status.isDisabled && preferenceManager.isCarLinkDisableRequested == null) {
-                preferenceManager.isCarLinkDisableRequested = true
-            }
-            _uiState.update { it.withCarLink(status) }
-        }
-    }
-
-    private fun MiscUiState.withCarLink(status: CarLinkDisableManager.Status) = copy(
-        isCarLinkInstalled = status.isPresent,
-        isCarLinkDisabled = status.isDisabled,
-        carLinkStatus = status
-    )
-
-    fun setCarLinkDisabled(disabled: Boolean) {
-        if (!_uiState.value.isCarLinkInstalled || _uiState.value.isCarLinkLoading) return
-
-        if (!_uiState.value.isAccessActive) {
-            _uiState.update {
-                it.copy(
-                    carLinkMessage = "Active shell access (Root, Shizuku, or ADB) is required to modify CarLink.",
-                    isCarLinkMessageError = true
-                )
-            }
-            return
-        }
-
-        _uiState.update { it.copy(isCarLinkLoading = true, carLinkMessage = null) }
-
-        // AppScope: leaving the screen halfway must not leave CarLink half disabled.
-        AppScope.scope.launch {
-            preferenceManager.isCarLinkDisableRequested = disabled
-            val result = CarLinkDisableManager.setDisabled(getApplication(), disabled)
-            EventLog.add(
-                EventCategory.CARLINK,
-                if (result.isSuccess) EventLevel.SUCCESS else EventLevel.WARNING,
-                when {
-                    !result.isSuccess -> if (disabled) "CarLink not fully switched off" else "CarLink not enabled"
-                    disabled -> "CarLink switched off"
-                    else -> "CarLink enabled"
-                },
-                result.message
-            )
-            _uiState.update {
-                it.withCarLink(result.status).copy(
-                    isCarLinkLoading = false,
-                    carLinkMessage = result.message,
-                    isCarLinkMessageError = !result.isSuccess
-                )
-            }
-        }
     }
 
     /** "Advanced" is FYT++'s own setting; "Basic" is the system setting, which needs the shell to read. */

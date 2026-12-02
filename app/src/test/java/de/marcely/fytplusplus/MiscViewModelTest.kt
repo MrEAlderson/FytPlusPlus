@@ -15,12 +15,8 @@ class MiscViewModelTest {
         assertEquals(AppThemeMode.SYSTEM, state.themeMode)
         assertFalse(state.isWifiWithBluetoothEnabled)
         assertEquals("", state.wifiWithBluetoothSsid)
-        assertFalse(state.isCarLinkInstalled)
-        assertFalse(state.isCarLinkDisabled)
-        assertFalse(state.isCarLinkLoading)
         assertEquals(ExtraDimMode.OFF, state.extraDimMode)
         assertFalse(state.isAccessActive)
-        assertEquals(null, state.carLinkMessage)
     }
 
     @Test

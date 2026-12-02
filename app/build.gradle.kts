@@ -44,6 +44,11 @@ android {
     }
 
     buildTypes {
+        // Sign debug builds with the release key too, so Run from Android Studio and
+        // release APKs can be installed over each other without INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+        debug {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

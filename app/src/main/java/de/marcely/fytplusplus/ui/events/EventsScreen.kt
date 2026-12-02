@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.Close
@@ -83,7 +82,6 @@ private val EventCategory.label: String
         EventCategory.AUTO_START -> "Auto start"
         EventCategory.EXTRA_DIM -> "Extra Dim"
         EventCategory.WIFI -> "Wi-Fi"
-        EventCategory.CARLINK -> "CarLink"
         EventCategory.SYSTEM -> "System"
     }
 
@@ -93,7 +91,6 @@ private val EventCategory.icon: ImageVector
         EventCategory.AUTO_START -> Icons.Rounded.PlayArrow
         EventCategory.EXTRA_DIM -> Icons.Rounded.BrightnessMedium
         EventCategory.WIFI -> Icons.Rounded.Wifi
-        EventCategory.CARLINK -> Icons.Rounded.Android
         EventCategory.SYSTEM -> Icons.Rounded.Settings
     }
 
@@ -180,7 +177,7 @@ fun EventsContent(
                     EmptyState(
                         icon = Icons.Rounded.History,
                         title = "No events yet",
-                        text = "ACC on/off, started apps, Extra Dim, Wi-Fi and CarLink actions will show up here."
+                        text = "ACC on/off, started apps, Extra Dim and Wi-Fi actions will show up here."
                     )
                 } else {
                     EmptyState(
@@ -488,7 +485,7 @@ internal fun sampleEvents(now: Long = System.currentTimeMillis()): List<AppEvent
             listOf(EventApp("com.example.maps", "Maps"), EventApp("com.example.music", "Music"))
         ),
         AppEvent(2, now - 10 * minute, EventCategory.CAR, EventLevel.INFO, "Car switched on", "ACC ON received"),
-        AppEvent(1, now - 26 * 60 * minute, EventCategory.CARLINK, EventLevel.ERROR, "CarLink not fully switched off", "Restart the unit once.")
+        AppEvent(1, now - 26 * 60 * minute, EventCategory.WIFI, EventLevel.ERROR, "Wi-Fi not connected", "Hotspot not found.")
     )
 }
 
