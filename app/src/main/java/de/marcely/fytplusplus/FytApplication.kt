@@ -6,6 +6,7 @@ import android.os.StrictMode
 import com.topjohnwu.superuser.Shell
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
+import de.marcely.fytplusplus.ui.misc.WifiBluetoothReceiver
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
@@ -31,8 +32,10 @@ class FytApplication : Application() {
 
         SUExecutor.init(this)
 
-        // The firmware's ACC ON/OFF are implicit broadcasts that a manifest receiver may never get.
+        // The firmware's ACC ON/OFF and Bluetooth events are implicit broadcasts that a manifest
+        // receiver doesn't get.
         AutoStartReceiver.registerRuntimeReceiver(this)
+        WifiBluetoothReceiver.registerRuntimeReceiver(this)
 
         val prefs = PreferenceManager.getInstance(this)
 

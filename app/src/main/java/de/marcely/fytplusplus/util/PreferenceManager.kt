@@ -133,6 +133,26 @@ class PreferenceManager(context: Context?) {
             memoryStore["last_acc_on_status_message"] = value
         }
 
+    /** The car was seen off since the last handled wake-up (see MissedAccOnDetector). */
+    var isCarOffSeen: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("car_off_seen", false) else memoryStore["car_off_seen"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("car_off_seen", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["car_off_seen"] = value
+        }
+
+    /** elapsedRealtime of the last wake-up or periodic check with the car on; 0 = none. */
+    var lastCarOnCheckElapsed: Long
+        get() = (if (prefs != null) prefs.getLong("last_car_on_check_elapsed", 0L) else memoryStore["last_car_on_check_elapsed"] as? Long) ?: 0L
+        set(value) {
+            try {
+                prefs?.edit()?.putLong("last_car_on_check_elapsed", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["last_car_on_check_elapsed"] = value
+        }
+
     var isAutoStartPeriodicEnabled: Boolean
         get() = (if (prefs != null) prefs.getBoolean("auto_start_periodic_enabled", false) else memoryStore["auto_start_periodic_enabled"] as? Boolean) ?: false
         set(value) {

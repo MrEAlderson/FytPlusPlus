@@ -64,6 +64,16 @@ open class AutoStartReceiver : BroadcastReceiver() {
         @Volatile
         private var lastAccEvent: Pair<String, Long>? = null
 
+        /**
+         * An ACC ON that arrives this soon after the periodic check already ran the wake-up steps in
+         * its place is the same wake-up (the overdue alarm can beat the broadcast).
+         */
+        private const val LATE_ACC_ON_WINDOW_MS = 60_000L
+
+        /** elapsedRealtime of the last wake-up the periodic check handled; 0 = none, or ACC OFF since. */
+        @Volatile
+        private var fallbackWakeAt = 0L
+
         @Volatile
         private var runtimeReceiver: AutoStartReceiver? = null
 
@@ -105,6 +115,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
         @androidx.annotation.VisibleForTesting
         internal fun resetForTesting() {
             lastAccEvent = null
+            fallbackWakeAt = 0L
         }
 
         fun schedulePeriodicCheck(context: Context, intervalSeconds: Int, enabled: Boolean) {
@@ -151,6 +162,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
                     Log.e(TAG, "Error scheduling periodic auto-start check alarm", e)
                 }
             } else {
+                MissedAccOnDetector.reset(PreferenceManager.getInstance(context))
                 Log.i(TAG, "Cancelled periodic auto-start checks.")
             }
         }
@@ -193,6 +205,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
             // Car is being switched off: stop anything that costs power before the unit sleeps.
             // Nothing waits here (no access wait, no alarms): the unit is about to suspend.
             DeviceState.onAccOff()
+            fallbackWakeAt = 0L
+            val prefs = PreferenceManager.getInstance(context)
+            if (prefs.isAutoStartPeriodicEnabled) MissedAccOnDetector.onCarOff(prefs)
             WifiFastConnect.abort("ACC OFF")
             // Remembers whether Extra Dim was on as the display goes dark (one quick read, if enabled).
             ExtraDimResync.onAccOff(context)
@@ -206,6 +221,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
             if (action == ACTION_PERIODIC_CHECK && !DeviceState.isCarOn(appContext)) {
                 // Car is off: no shell commands, no dumpsys, no wake lock. Just re-arm with a long
                 // non-wakeup alarm (or stop if the feature was disabled meanwhile).
+                MissedAccOnDetector.onCarOff(prefs)
                 schedulePeriodicCheck(
                     appContext,
                     maxOf(prefs.autoStartPeriodicIntervalSeconds, SCREEN_OFF_BACKOFF_SECONDS),
@@ -214,15 +230,34 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 Log.i(TAG, "Display off: skipped periodic check, next one in >= ${SCREEN_OFF_BACKOFF_SECONDS}s.")
                 return
             }
-            val isWakeOrBoot = action != ACTION_PERIODIC_CHECK
+            // The periodic check stands in for an ACC ON that never arrived (process killed during ACC-off).
+            val isMissedAccOn = action == ACTION_PERIODIC_CHECK && prefs.isAutoStartPeriodicEnabled &&
+                MissedAccOnDetector.isWakeUpMissed(prefs, prefs.autoStartPeriodicIntervalSeconds)
+            val event: String = if (isMissedAccOn) ACTION_ACC_ON else action
+            val isWakeOrBoot = event != ACTION_PERIODIC_CHECK
+            MissedAccOnDetector.onCarOn(prefs)
 
-            if (action == ACTION_ACC_ON) {
+            if (isMissedAccOn) {
+                Log.i(TAG, "The car was off and no ACC ON arrived: running the wake-up steps now.")
+                fallbackWakeAt = SystemClock.elapsedRealtime()
+            } else if (action == ACTION_ACC_ON) {
+                val handledAt = fallbackWakeAt
+                if (handledAt != 0L && SystemClock.elapsedRealtime() - handledAt in 0 until LATE_ACC_ON_WINDOW_MS) {
+                    // Running it all again would re-send BOOT_COMPLETED and restart the Wi-Fi search.
+                    Log.i(TAG, "ACC ON arrived after the periodic check had already handled this wake-up.")
+                    DeviceState.onAccOn()
+                    prefs.lastAccOnTimestamp = System.currentTimeMillis()
+                    return
+                }
+            }
+
+            if (event == ACTION_ACC_ON) {
                 // Record the receipt right away. It used to be written only after the access wait
                 // (up to 45 s) in background work that outlives the broadcast, so if the process
                 // was frozen or killed in between, the screen kept showing "Never".
                 prefs.lastAccOnTimestamp = System.currentTimeMillis()
                 prefs.lastAccOnBootCompletedSuccess = null
-                prefs.lastAccOnStatusMessage = "ACC ON received, waiting for shell access…"
+                prefs.lastAccOnStatusMessage = "${accOnSource(isMissedAccOn)}, waiting for shell access…"
             }
 
             if (isWakeOrBoot) {
@@ -254,11 +289,11 @@ open class AutoStartReceiver : BroadcastReceiver() {
                         // connection may have to be re-established. Without this, the first commands
                         // after waking up would simply fail.
                         val hasAccess = SUExecutor.awaitAccess(ACCESS_WAIT_MS)
-                        Log.i(TAG, "Access ${if (hasAccess) "ready" else "not available"} for $action.")
+                        Log.i(TAG, "Access ${if (hasAccess) "ready" else "not available"} for $event.")
                         // Re-add the sleep cleanup exemption if the user opted in and it went missing.
                         SleepCleanupExemption.ensureRequestedState(appContext)
                     }
-                    if (action == ACTION_ACC_ON) {
+                    if (event == ACTION_ACC_ON) {
                         if (prefs.isBroadcastBootOnAccEnabled) {
                             Log.i(TAG, "ACC ON received. Broadcasting android.intent.action.BOOT_COMPLETED via shell.")
                             if (prefs.isBroadcastBootOnAccConfiguredAppsOnly) {
@@ -296,14 +331,14 @@ open class AutoStartReceiver : BroadcastReceiver() {
                             }
                         } else {
                             prefs.lastAccOnBootCompletedSuccess = null
-                            prefs.lastAccOnStatusMessage = "ACC ON received (BOOT_COMPLETED broadcast disabled)."
+                            prefs.lastAccOnStatusMessage = "${accOnSource(isMissedAccOn)} (BOOT_COMPLETED broadcast disabled)."
                         }
                     }
                     if (items.isNotEmpty()) {
                         AutoStartCoordinator.runFromSystemTrigger(
                             appContext,
                             items,
-                            action,
+                            event,
                             waitForWifiMs = if (isWakeOrBoot) WIFI_WAIT_AFTER_WAKE_MS else 0L
                         )
                     }
@@ -326,6 +361,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
             }
         }
     }
+
+    private fun accOnSource(isMissedAccOn: Boolean): String =
+        if (isMissedAccOn) "Wake-up detected by the periodic check (no ACC ON received)" else "ACC ON received"
 
     private fun parseItemsFromJson(jsonStr: String): List<AutoStartItem> = AutoStartStore.parse(jsonStr)
 

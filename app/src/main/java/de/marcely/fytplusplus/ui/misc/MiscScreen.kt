@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BrightnessAuto
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -73,7 +71,6 @@ fun MiscScreen(
         onWifiWithBluetoothEnabledChanged = viewModel::setWifiWithBluetoothEnabled,
         onWifiWithBluetoothSsidChanged = viewModel::setWifiWithBluetoothSsid,
         onConnectWifiNow = viewModel::connectWifiNow,
-        onCarLinkDisabledChanged = viewModel::setCarLinkDisabled,
         onExtraDimFixEnabledChanged = viewModel::setExtraDimFixEnabled,
         onExtraDimResyncEnabledChanged = viewModel::setExtraDimResyncEnabled,
         onResyncExtraDimNow = viewModel::resyncExtraDimNow,
@@ -89,7 +86,6 @@ fun MiscScreenContent(
     onWifiWithBluetoothEnabledChanged: (Boolean) -> Unit = {},
     onWifiWithBluetoothSsidChanged: (String) -> Unit = {},
     onConnectWifiNow: () -> Unit = {},
-    onCarLinkDisabledChanged: (Boolean) -> Unit = {},
     onExtraDimFixEnabledChanged: (Boolean) -> Unit = {},
     onExtraDimResyncEnabledChanged: (Boolean) -> Unit = {},
     onResyncExtraDimNow: () -> Unit = {},
@@ -272,84 +268,6 @@ fun MiscScreenContent(
             }
         }
 
-        // CarLink Control Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            ),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                val isEnabled = uiState.isCarLinkInstalled
-                val alpha = if (isEnabled) 1f else 0.38f
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .let {
-                            if (isEnabled) {
-                                it.clickable {
-                                    onCarLinkDisabledChanged(!uiState.isCarLinkDisabled)
-                                }
-                            } else {
-                                it
-                            }
-                        }
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Android,
-                        contentDescription = "CarLink",
-                        tint = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Disable CarLink",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
-                        )
-                        Text(
-                            text = "Useful to remove the \"Android Auto is ready\" notification on your phone",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Checkbox(
-                        checked = uiState.isCarLinkDisabled,
-                        onCheckedChange = onCarLinkDisabledChanged,
-                        enabled = isEnabled && !uiState.isCarLinkLoading
-                    )
-                }
-
-                if (!uiState.isCarLinkInstalled) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "CarLink (com.syu.carlink) is not installed on this device",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                if (uiState.actionMessage != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = uiState.actionMessage,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
-
         // Extra Dim Desync Fix Card
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -395,6 +313,15 @@ fun MiscScreenContent(
                         checked = uiState.isExtraDimFixEnabled,
                         onCheckedChange = onExtraDimFixEnabledChanged,
                         enabled = !uiState.isExtraDimFixLoading
+                    )
+                }
+
+                if (uiState.actionMessage != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = uiState.actionMessage,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }

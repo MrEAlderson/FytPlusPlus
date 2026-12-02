@@ -1,7 +1,6 @@
 package de.marcely.fytplusplus.ui.misc
 
 import android.app.Application
-import android.content.pm.PackageManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.shell.SUExecutor
@@ -21,9 +20,6 @@ data class MiscUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val isWifiWithBluetoothEnabled: Boolean = false,
     val wifiWithBluetoothSsid: String = "",
-    val isCarLinkInstalled: Boolean = false,
-    val isCarLinkDisabled: Boolean = false,
-    val isCarLinkLoading: Boolean = false,
     val isExtraDimFixEnabled: Boolean = false,
     val isExtraDimFixLoading: Boolean = false,
     val isAccessActive: Boolean = false,
@@ -45,7 +41,6 @@ data class MiscUiState(
 
 class MiscViewModel(application: Application) : AndroidViewModel(application) {
     private val preferenceManager = PreferenceManager.getInstance(application)
-    private val packageManager = application.packageManager
 
     private val _uiState = MutableStateFlow(
         MiscUiState(
@@ -96,8 +91,6 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             SUExecutor.isAccessActive.collect { active ->
                 _uiState.update { it.copy(isAccessActive = active) }
-                // CarLink state comes from PackageManager and needs no shell access.
-                refreshCarLinkStatus()
                 // The Extra Dim value is read via shell; without access it would just fail.
                 if (active) {
                     refreshExtraDimFixStatus()
@@ -179,91 +172,6 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         if (atMillis <= 0L) return message
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(atMillis))
         return "$time · $message"
-    }
-
-    fun refreshCarLinkStatus() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val isInstalled = try {
-                packageManager.getPackageInfo("com.syu.carlink", 0)
-                true
-            } catch (_: Exception) {
-                false
-            }
-
-            val isDisabled = if (isInstalled) {
-                try {
-                    val setting = packageManager.getApplicationEnabledSetting("com.syu.carlink")
-                    setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
-                } catch (_: Exception) {
-                    false
-                }
-            } else {
-                false
-            }
-
-            _uiState.update {
-                it.copy(
-                    isCarLinkInstalled = isInstalled,
-                    isCarLinkDisabled = isDisabled
-                )
-            }
-        }
-    }
-
-    fun setCarLinkDisabled(disabled: Boolean) {
-        if (!_uiState.value.isCarLinkInstalled) return
-
-        if (!_uiState.value.isAccessActive) {
-            _uiState.update {
-                it.copy(actionMessage = "Active shell access (Root, Shizuku, or ADB) is required to modify CarLink.")
-            }
-            return
-        }
-
-        _uiState.update { it.copy(isCarLinkLoading = true, actionMessage = null) }
-
-        viewModelScope.launch(Dispatchers.IO) {
-            val cmd = if (disabled) {
-                "pm disable-user com.syu.carlink"
-            } else {
-                "pm enable com.syu.carlink"
-            }
-
-            val result = SUExecutor.execute(cmd)
-            if (disabled && !result.isSuccess) {
-                SUExecutor.execute("pm disable com.syu.carlink")
-            }
-
-            val isInstalled = try {
-                packageManager.getPackageInfo("com.syu.carlink", 0)
-                true
-            } catch (_: Exception) {
-                false
-            }
-
-            val isDisabled = if (isInstalled) {
-                try {
-                    val setting = packageManager.getApplicationEnabledSetting("com.syu.carlink")
-                    setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                        setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
-                } catch (_: Exception) {
-                    disabled
-                }
-            } else {
-                false
-            }
-
-            _uiState.update {
-                it.copy(
-                    isCarLinkInstalled = isInstalled,
-                    isCarLinkDisabled = isDisabled,
-                    isCarLinkLoading = false
-                )
-            }
-        }
     }
 
     fun clearActionMessage() {

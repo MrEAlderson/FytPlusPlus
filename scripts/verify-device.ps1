@@ -3,7 +3,7 @@
     Read-only diagnostics for FYT++ on a FYT head unit (FYT 7870 / DUDU7).
 
 .DESCRIPTION
-    Collects everything the HANDOFF.md device checklist needs in one run. Only reads state
+    Collects the device checks for FYT++ in one run. Only reads state
     (getprop, dumpsys, logcat -d, pm list); it changes nothing on the device.
 
     Typical flow:
