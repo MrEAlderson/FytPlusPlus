@@ -1,5 +1,14 @@
-# Fyt++
+<h1><img align="center" src="https://github.com/user-attachments/assets/29faeed9-c42d-424c-b427-b6f92b1ce479" style="height: 2em; vertical-align: middle;" alt="Fyt++"></h1>
 A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Best known by DUDOS / DUDUAUTO.
+
+### Screenshots
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/1f8a7640-678a-46ce-8ca2-bc0dd884904d" width="45%" />
+&nbsp; &nbsp; &nbsp; &nbsp;
+  <img src="https://github.com/user-attachments/assets/cee991e2-8042-4507-bf8f-f0c12b8666d0" width="45%" /> 
+</p>
+
 
 ### Features
 * Auto-start apps
@@ -24,6 +33,8 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
   * Result: You get flashbanged and must scroll through the settings
   * Fixed using this feature
 
+<br />
+
 ### Requirements
 * Root (recommended), Shizuku or ADB
 * Android 9 or newer
@@ -31,6 +42,8 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
 
 Be noted that it only has been tested with DUDU 7 (UIS7870). I take no responsibility for issues,
 although nothing worse than simply the feature to not working should occur.
+
+<br />
 
 ### Installation
 1. Download and install the latest APK from [releases](https://github.com/MrEAlderson/FytPlusPlus/releases)
