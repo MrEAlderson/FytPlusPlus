@@ -15,14 +15,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Wifi
@@ -30,6 +34,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -38,14 +43,20 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,6 +74,11 @@ fun MiscScreen(
 
     // The exemption can change outside the app (firmware, DUDU settings, another tool):
     // re-read the real value whenever this tab comes to the foreground.
+    LifecycleStartEffect(Unit) {
+        viewModel.startWifiWatch()
+        onStopOrDispose { viewModel.stopWifiWatch() }
+    }
+
     LifecycleResumeEffect(Unit) {
         viewModel.refreshKeepAliveStatus()
         viewModel.refreshExtraDimMode()
@@ -73,7 +89,8 @@ fun MiscScreen(
         uiState = uiState,
         onThemeModeSelected = viewModel::setThemeMode,
         onWifiWithBluetoothEnabledChanged = viewModel::setWifiWithBluetoothEnabled,
-        onWifiWithBluetoothSsidChanged = viewModel::setWifiWithBluetoothSsid,
+        onAddWifiSsid = viewModel::addWifiWithBluetoothSsid,
+        onRemoveWifiSsid = viewModel::removeWifiWithBluetoothSsid,
         onConnectWifiNow = viewModel::connectWifiNow,
         onExtraDimModeSelected = viewModel::setExtraDimMode,
         onResyncExtraDimNow = viewModel::resyncExtraDimNow,
@@ -87,7 +104,8 @@ fun MiscScreenContent(
     uiState: MiscUiState,
     onThemeModeSelected: (AppThemeMode) -> Unit,
     onWifiWithBluetoothEnabledChanged: (Boolean) -> Unit = {},
-    onWifiWithBluetoothSsidChanged: (String) -> Unit = {},
+    onAddWifiSsid: (String) -> Unit = {},
+    onRemoveWifiSsid: (String) -> Unit = {},
     onConnectWifiNow: () -> Unit = {},
     onExtraDimModeSelected: (ExtraDimMode) -> Unit = {},
     onResyncExtraDimNow: () -> Unit = {},
@@ -191,7 +209,7 @@ fun MiscScreenContent(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Switch Wi-Fi on and connect to your hotspot as soon as a phone connects via Bluetooth. Also speeds up the reconnect after ACC ON.",
+                            text = "Switch Wi-Fi on and connect to one of your hotspots as soon as a phone connects via Bluetooth. Also speeds up the reconnect after ACC ON.",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -209,24 +227,17 @@ fun MiscScreenContent(
                             .fillMaxWidth()
                             .padding(top = 16.dp)
                     ) {
-                        OutlinedTextField(
-                            value = uiState.wifiWithBluetoothSsid,
-                            onValueChange = onWifiWithBluetoothSsidChanged,
-                            label = { Text("Wi-Fi SSID") },
-                            placeholder = { Text("e.g. MyHotspot") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Wifi,
-                                    contentDescription = null
-                                )
-                            },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
+                        WifiSsidList(
+                            ssids = uiState.wifiWithBluetoothSsids,
+                            addableSsid = uiState.addableWifiSsid,
+                            isNameUnreadable = uiState.isWifiNetworkConnected && uiState.connectedWifiSsid == null,
+                            onAdd = onAddWifiSsid,
+                            onRemove = onRemoveWifiSsid
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "The hotspot must be saved in Android's Wi-Fi settings: connect to it once by hand. " +
+                            text = "Each hotspot must be saved in Android's Wi-Fi settings: connect to it once by hand. " +
                                 "FYT++ then scans with shell rights, which Android does not throttle, so it doesn't wait for Android's 20-160 s scan cycle. " +
                                 "If Android keeps ignoring the visible hotspot (a temporary block after failed attempts), FYT++ resets Wi-Fi once.",
                             fontSize = 12.sp,
@@ -246,7 +257,7 @@ fun MiscScreenContent(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedButton(
                                 onClick = onConnectWifiNow,
-                                enabled = uiState.wifiWithBluetoothSsid.isNotBlank() && !uiState.isWifiFastConnectRunning
+                                enabled = uiState.wifiWithBluetoothSsids.isNotEmpty() && !uiState.isWifiFastConnectRunning
                             ) {
                                 Text("Connect now")
                             }
@@ -280,6 +291,104 @@ fun MiscScreenContent(
             uiState = uiState,
             onCheckedChange = onKeepAliveDuringSleepChanged
         )
+    }
+}
+
+@Composable
+private fun WifiSsidList(
+    ssids: List<String>,
+    addableSsid: String?,
+    isNameUnreadable: Boolean,
+    onAdd: (String) -> Unit,
+    onRemove: (String) -> Unit
+) {
+    var input by rememberSaveable { mutableStateOf("") }
+    val submit = {
+        if (input.isNotBlank()) {
+            onAdd(input)
+            input = ""
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Hotspots",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        if (ssids.isEmpty()) {
+            Text(
+                text = "No hotspots added yet.",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+        ssids.forEach { ssid ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Wifi,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = ssid,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onRemove(ssid) }) {
+                    Icon(imageVector = Icons.Rounded.Delete, contentDescription = "Remove $ssid")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                label = { Text("Wi-Fi SSID") },
+                placeholder = { Text("e.g. MyHotspot") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            IconButton(onClick = submit, enabled = input.isNotBlank()) {
+                Icon(imageVector = Icons.Rounded.Add, contentDescription = "Add SSID")
+            }
+        }
+
+        // Keeps the name on the button while it animates away.
+        var shownSsid by remember { mutableStateOf("") }
+        if (addableSsid != null) shownSsid = addableSsid
+        AnimatedVisibility(visible = addableSsid != null) {
+            OutlinedButton(
+                onClick = { addableSsid?.let(onAdd) },
+                modifier = Modifier.padding(top = 8.dp)
+            ) {
+                Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Add current network \"$shownSsid\"")
+            }
+        }
+
+        if (isNameUnreadable) {
+            Text(
+                text = "Wi-Fi is connected, but its name can't be read. That needs access (Access tab).",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
     }
 }
 
@@ -610,7 +719,7 @@ fun MiscScreenPreview() {
             uiState = MiscUiState(
                 themeMode = AppThemeMode.SYSTEM,
                 isWifiWithBluetoothEnabled = true,
-                wifiWithBluetoothSsid = "MyCarHotspot"
+                wifiWithBluetoothSsids = listOf("MyCarHotspot", "Phone")
             ),
             onThemeModeSelected = {}
         )

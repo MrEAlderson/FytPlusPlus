@@ -46,7 +46,7 @@ class WifiBluetoothReceiverTest {
     private fun enableFeature(ssid: String = "MyHotspot") {
         val prefs = PreferenceManager.getInstance(app)
         prefs.isWifiWithBluetoothEnabled = true
-        prefs.wifiWithBluetoothSsid = ssid
+        prefs.wifiWithBluetoothSsids = listOf(ssid)
     }
 
     @Test
@@ -66,6 +66,18 @@ class WifiBluetoothReceiverTest {
                 it.flags and Context.RECEIVER_EXPORTED != 0
         }
         assertEquals(1, runtime.size)
+    }
+
+    @Test
+    fun singleSsidOfOlderVersions_isTakenOverUntilTheListIsSaved() {
+        app.getSharedPreferences("fyt_plus_plus_prefs", Context.MODE_PRIVATE)
+            .edit().putString("wifi_with_bluetooth_ssid", "OldHotspot").commit()
+        val prefs = PreferenceManager.getInstance(app)
+        assertEquals(listOf("OldHotspot"), prefs.wifiWithBluetoothSsids)
+
+        // Removing it must not bring the old value back.
+        prefs.wifiWithBluetoothSsids = emptyList()
+        assertEquals(emptyList<String>(), prefs.wifiWithBluetoothSsids)
     }
 
     @Test

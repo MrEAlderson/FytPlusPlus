@@ -162,14 +162,26 @@ class PreferenceManager(context: Context?) {
             memoryStore["keep_alive_during_sleep_requested"] = value
         }
 
-    var wifiWithBluetoothSsid: String
-        get() = (if (prefs != null) prefs.getString("wifi_with_bluetooth_ssid", "") else memoryStore["wifi_with_bluetooth_ssid"] as? String) ?: ""
-        set(value) {
-            try {
-                prefs?.edit()?.putString("wifi_with_bluetooth_ssid", value)?.apply()
-            } catch (_: Exception) {}
-            memoryStore["wifi_with_bluetooth_ssid"] = value
+    /** Hotspots for "Wi-Fi with Bluetooth", in the order they were added; trimmed, no blanks or duplicates. */
+    var wifiWithBluetoothSsids: List<String>
+        get() {
+            // Stored one per line. Until the list is first saved, take over the single SSID of older versions.
+            val stored = readString("wifi_with_bluetooth_ssids") ?: readString("wifi_with_bluetooth_ssid")
+            return normalizeSsids(stored.orEmpty().split('\n'))
         }
+        set(value) {
+            val joined = normalizeSsids(value).joinToString("\n")
+            try {
+                prefs?.edit()?.putString("wifi_with_bluetooth_ssids", joined)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["wifi_with_bluetooth_ssids"] = joined
+        }
+
+    private fun readString(key: String): String? =
+        if (prefs != null) prefs.getString(key, null) else memoryStore[key] as? String
+
+    private fun normalizeSsids(ssids: List<String>): List<String> =
+        ssids.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
     /** Outcome of the last Wi-Fi fast-connect attempt, shown in the Misc tab. */
     var wifiFastConnectLastStatus: String?

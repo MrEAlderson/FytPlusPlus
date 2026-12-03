@@ -24,7 +24,8 @@ import java.nio.file.StandardCopyOption
 object EventLog {
     private const val TAG = "EventLog"
     private const val FILE_NAME = "events.jsonl"
-    internal const val MAX_EVENTS = 500
+    /** Only the newest ones are kept; older ones are dropped, also from the stored file. */
+    internal const val MAX_EVENTS = 100
 
     /** A repeat later than this after the previous occurrence is listed as a new event. */
     internal const val MERGE_WINDOW_MS = 60 * 60_000L
@@ -91,12 +92,13 @@ object EventLog {
     }
 
     internal fun load(source: File) {
-        val stored = try {
-            parse(if (source.exists()) source.readLines() else emptyList())
+        val lines = try {
+            if (source.exists()) source.readLines() else emptyList()
         } catch (e: Exception) {
             Log.w(TAG, "Could not read the event history", e)
             emptyList()
         }
+        val stored = parse(lines)
         val hadEarlyEvents: Boolean
         synchronized(lock) {
             if (file != null) return
@@ -107,7 +109,8 @@ object EventLog {
             val offset = stored.maxOfOrNull { it.id } ?: 0L
             _events.value = (early.map { it.copy(id = it.id + offset) } + stored).take(MAX_EVENTS)
         }
-        if (hadEarlyEvents) save()
+        // A longer history (stored by an older version) is cut down right away, not at the next event.
+        if (hadEarlyEvents || lines.size > MAX_EVENTS) save()
     }
 
     /** Parses stored lines (newest first). Damaged lines are skipped. */

@@ -23,6 +23,12 @@ internal object WifiShellOutput {
     /** Android's `%1.32s`: the SSID column is cut at 32 characters (quotes included on Android 13). */
     private const val SSID_COLUMN_WIDTH = 32
 
+    private val CONNECTED_ROW = Regex("""^\s*Wifi is connected to "(.+)"\s*$""")
+
+    /** The SSID in `cmd wifi status`, or null if not connected (or the output can't be interpreted). */
+    fun parseConnectedSsid(output: String): String? =
+        output.lineSequence().firstNotNullOfOrNull { CONNECTED_ROW.matchEntire(it)?.groupValues?.get(1) }
+
     /**
      * Parses `cmd wifi list-networks`. Returns null if the output can't be interpreted (error,
      * unknown format), so callers never act on a guess. An explicit "No networks" is an empty list.

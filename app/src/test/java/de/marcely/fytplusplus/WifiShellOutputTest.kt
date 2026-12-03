@@ -135,4 +135,12 @@ class WifiShellOutputTest {
         assertTrue(WifiShellOutput.looksLikeError("Error: no service"))
         assertFalse(WifiShellOutput.looksLikeError(""))
     }
+
+    @Test
+    fun status_readsTheConnectedSsid() {
+        val output = "Wifi is enabled\nWifi scanning is only available when wifi is enabled\n" +
+            "Wifi is connected to \"My Car Hotspot\"\nWifiInfo: SSID: \"My Car Hotspot\", BSSID: aa:bb:cc:dd:ee:ff"
+        assertEquals("My Car Hotspot", WifiShellOutput.parseConnectedSsid(output))
+        assertNull(WifiShellOutput.parseConnectedSsid("Wifi is enabled\nWifi is not connected"))
+    }
 }

@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Gets the head unit onto the configured hotspot as fast as Android allows.
+ * Gets the head unit onto one of the configured hotspots as fast as Android allows.
  *
  * Why the stock behavior is slow or flaky on a FYT 7870 (Android 13):
  *  - While disconnected, Android scans by itself only after 20, 40, 80, then every 160 s. A hotspot
@@ -132,8 +132,8 @@ object WifiFastConnect {
         val appContext = context.applicationContext ?: context
         val prefs = PreferenceManager.getInstance(appContext)
         if (!prefs.isWifiWithBluetoothEnabled) return null
-        val ssid = prefs.wifiWithBluetoothSsid.trim()
-        if (ssid.isEmpty()) {
+        val ssids = prefs.wifiWithBluetoothSsids
+        if (ssids.isEmpty()) {
             Log.d(TAG, "No SSID configured; ignoring ${trigger.label}.")
             return null
         }
@@ -149,7 +149,7 @@ object WifiFastConnect {
                 Log.i(TAG, "${trigger.label}: search already running; restarting its scan schedule.")
                 return null
             }
-            val session = Session(appContext, trigger, ssid)
+            val session = Session(appContext, trigger, ssids)
             active = session
             val job = AppScope.scope.launch { session.execute() }
             session.job = job
@@ -191,12 +191,15 @@ object WifiFastConnect {
 
     private fun now(): Long = SystemClock.elapsedRealtime()
 
+    /** `"A"`, or `"A" or "B"`, for status messages. */
+    private fun quoted(ssids: List<String>): String = ssids.joinToString(" or ") { "\"$it\"" }
+
     private class CarOffException : Exception("the car was switched off")
 
     private class Session(
         private val context: Context,
         private val trigger: Trigger,
-        private val ssid: String
+        private val ssids: List<String>
     ) {
         @Volatile
         var job: Job? = null
@@ -216,7 +219,7 @@ object WifiFastConnect {
         suspend fun execute() {
             var message: String? = null
             try {
-                publish(true, "Looking for \"$ssid\" (${trigger.label})...")
+                publish(true, "Looking for ${quoted(ssids)} (${trigger.label})...")
                 message = run()
             } catch (_: CarOffException) {
                 message = "Stopped: the car was switched off."
@@ -243,13 +246,15 @@ object WifiFastConnect {
         }
 
         private fun recordEvent(text: String) {
-            // Nothing had to be done, or the car was switched off: not worth an entry.
-            if (text.startsWith("Already connected") || text.startsWith("Stopped")) return
+            // Automatic runs that had nothing to do or were cut short aren't worth an entry; a run
+            // started by hand is always recorded.
+            val isUneventful = text.startsWith("Already connected") || text.startsWith("Stopped")
+            if (isUneventful && trigger != Trigger.MANUAL) return
             val isConnected = isWifiConnected(context)
             EventLog.add(
                 EventCategory.WIFI,
                 if (isConnected) EventLevel.SUCCESS else EventLevel.WARNING,
-                if (isConnected) "Wi-Fi connected" else "Wi-Fi not connected",
+                if (isConnected) "Wi-Fi with Bluetooth: connected" else "Wi-Fi with Bluetooth: not connected",
                 "$text (trigger: ${trigger.label})"
             )
         }
@@ -268,28 +273,29 @@ object WifiFastConnect {
             if (!hasAccess) return runWithoutAccess()
 
             // Auto-join only ever connects to saved networks; say so instead of scanning in vain.
-            var target = ssid
+            var targets = ssids
             val saved = WifiShellOutput.parseSavedNetworks(shellOutput("cmd wifi list-networks").orEmpty())
             if (saved != null) {
-                val match = WifiShellOutput.findSavedNetwork(saved, ssid)
-                    ?: return "\"$ssid\" is not saved in Android's Wi-Fi settings, so Android can't join it " +
+                targets = ssids.mapNotNull { WifiShellOutput.findSavedNetwork(saved, it)?.ssid }.distinct()
+                if (targets.isEmpty()) {
+                    return "${quoted(ssids)} is not saved in Android's Wi-Fi settings, so Android can't join it " +
                         "automatically. Connect to it once by hand (with the password); after that FYT++ " +
                         "speeds up every connection."
-                target = match.ssid
+                }
             } else {
                 Log.w(TAG, "Could not read the saved networks; continuing without that check.")
             }
-            return searchLoop(target)
+            return searchLoop(targets)
         }
 
-        private suspend fun searchLoop(target: String): String {
+        private suspend fun searchLoop(targets: List<String>): String {
             var searchStart = now()
             var nextSlot = 0
             var lastScanAt = 0L
             var resultsPending = false
             var firstSeenAt = -1L
             var sightings = 0
-            var everSeen = false
+            var seenTarget: String? = null
 
             while (true) {
                 ensureCarOn()
@@ -311,25 +317,26 @@ object WifiFastConnect {
                         requestScan()
                         lastScanAt = now()
                         resultsPending = true
-                        publish(true, "Searching for \"$target\" (scan $scans)...")
+                        publish(true, "Searching for ${quoted(targets)} (scan $scans)...")
                     }
                 }
 
                 if (resultsPending && now() - lastScanAt >= SCAN_SETTLE_MS) {
                     resultsPending = false
                     val output = shellOutput("cmd wifi list-scan-results").orEmpty()
-                    when (WifiShellOutput.isSsidInScanResults(output, target, SCAN_RESULT_MAX_AGE_S)) {
-                        true -> {
-                            everSeen = true
+                    val matches = targets.map { it to WifiShellOutput.isSsidInScanResults(output, it, SCAN_RESULT_MAX_AGE_S) }
+                    val visible = matches.firstOrNull { it.second == true }?.first
+                    when {
+                        visible != null -> {
+                            seenTarget = visible
                             sightings++
                             if (firstSeenAt < 0) firstSeenAt = now()
                         }
                         // Gone again (hotspot restarting): start counting anew.
-                        false -> {
+                        matches.all { it.second == false } -> {
                             firstSeenAt = -1L
                             sightings = 0
                         }
-                        null -> Unit
                     }
                 }
 
@@ -337,8 +344,9 @@ object WifiFastConnect {
                     sightings >= MIN_SIGHTINGS_BEFORE_RESET &&
                     now() - firstSeenAt >= VISIBLE_NOT_JOINING_MS &&
                     !isConnecting()
-                if (stuck && !resetDone && isResetAllowed()) {
-                    resetWifi(target, now() - firstSeenAt)
+                val stuckTarget = seenTarget
+                if (stuck && stuckTarget != null && !resetDone && isResetAllowed()) {
+                    resetWifi(stuckTarget, now() - firstSeenAt)
                     if (isWifiConnected(context)) return connectedMessage()
                     if (wifiState() != WifiManager.WIFI_STATE_ENABLED) return "Wi-Fi did not come back after the reset."
                     // Android scans by itself right after Wi-Fi comes up; continue with the next slot.
@@ -356,16 +364,17 @@ object WifiFastConnect {
                 delay(POLL_MS)
             }
 
-            return if (everSeen) {
+            val seen = seenTarget
+            return if (seen != null) {
                 val resetInfo = when {
                     resetDone -> ", even after a Wi-Fi reset"
                     resetSkippedByCooldown -> " (Wi-Fi reset skipped: the last one was less than 10 minutes ago)"
                     else -> ""
                 }
-                "\"$target\" was visible but Android did not join it$resetInfo. Check the password and that " +
+                "\"$seen\" was visible but Android did not join it$resetInfo. Check the password and that " +
                     "auto-connect is on for this network in Android's Wi-Fi settings."
             } else {
-                "\"$target\" was not found ($scans scans in ${(now() - startedAt) / 1000} s). Is the hotspot on? " +
+                "${quoted(targets)} was not found ($scans scans in ${(now() - startedAt) / 1000} s). Is the hotspot on? " +
                     "Head units find 2.4 GHz hotspots faster and more reliably than 5 GHz ones."
             }
         }
@@ -373,7 +382,7 @@ object WifiFastConnect {
         private suspend fun runWithoutAccess(): String {
             scans++
             val accepted = appScan()
-            publish(true, "Waiting for Android to join \"$ssid\"...")
+            publish(true, "Waiting for Android to join ${quoted(ssids)}...")
             val deadline = now() + NO_ACCESS_WAIT_MS
             while (now() < deadline) {
                 ensureCarOn()

@@ -123,6 +123,21 @@ class EventLogTest {
     }
 
     @Test
+    fun load_purgesAnOversizedStoredHistory() {
+        val file = folder.newFile("events.jsonl")
+        val total = EventLog.MAX_EVENTS + 50
+        // Newest first, as stored.
+        file.writeText((total downTo 1).joinToString("\n") { event(it.toLong(), it * 1000L).toJson().toString() })
+
+        EventLog.load(file)
+
+        val kept = EventLog.parse(file.readLines())
+        assertEquals(EventLog.MAX_EVENTS, file.readLines().size)
+        assertEquals(total.toLong(), kept.first().id)
+        assertEquals(51L, kept.last().id)
+    }
+
+    @Test
     fun filter_combinesCategorySearchAndProblems() {
         val events = listOf(
             event(1, 1, apps = listOf(maps)),

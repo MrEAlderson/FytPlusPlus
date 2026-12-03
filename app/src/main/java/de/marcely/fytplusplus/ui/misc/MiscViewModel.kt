@@ -3,20 +3,21 @@ package de.marcely.fytplusplus.ui.misc
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import de.marcely.fytplusplus.events.EventCategory
-import de.marcely.fytplusplus.events.EventLevel
-import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
@@ -39,7 +40,11 @@ enum class ExtraDimMode(val title: String) {
 data class MiscUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val isWifiWithBluetoothEnabled: Boolean = false,
-    val wifiWithBluetoothSsid: String = "",
+    val wifiWithBluetoothSsids: List<String> = emptyList(),
+    /** A Wi-Fi network is connected right now (its name may still be unknown). */
+    val isWifiNetworkConnected: Boolean = false,
+    /** Name of the connected Wi-Fi network; null if disconnected or it can't be read. */
+    val connectedWifiSsid: String? = null,
     val extraDimMode: ExtraDimMode = ExtraDimMode.OFF,
     val isExtraDimModeLoading: Boolean = false,
     val extraDimMessage: String? = null,
@@ -56,7 +61,11 @@ data class MiscUiState(
     /** Progress or outcome of the latest Extra Dim re-apply ("14:02 · Extra Dim re-applied ..."). */
     val extraDimResyncStatus: String? = null,
     val isExtraDimResyncRunning: Boolean = false
-)
+) {
+    /** The connected network, if it can be added to the list. */
+    val addableWifiSsid: String?
+        get() = connectedWifiSsid?.trim()?.takeIf { it.isNotEmpty() && it !in wifiWithBluetoothSsids }
+}
 
 class MiscViewModel(application: Application) : AndroidViewModel(application) {
     private val preferenceManager = PreferenceManager.getInstance(application)
@@ -65,7 +74,7 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         MiscUiState(
             themeMode = preferenceManager.appThemeMode,
             isWifiWithBluetoothEnabled = preferenceManager.isWifiWithBluetoothEnabled,
-            wifiWithBluetoothSsid = preferenceManager.wifiWithBluetoothSsid,
+            wifiWithBluetoothSsids = preferenceManager.wifiWithBluetoothSsids,
             isKeepAliveRequested = preferenceManager.isKeepAliveDuringSleepRequested,
             wifiFastConnectStatus = formatStatus(
                 preferenceManager.wifiFastConnectLastStatus,
@@ -142,17 +151,6 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
             // even if this attempt fails (e.g. root granted later).
             preferenceManager.isKeepAliveDuringSleepRequested = enabled
             val result = SleepCleanupExemption.setExempt(packageName, enabled)
-            val failure = (result as? SleepCleanupExemption.ChangeResult.Failure)?.message
-            EventLog.add(
-                EventCategory.SYSTEM,
-                if (failure == null) EventLevel.SUCCESS else EventLevel.WARNING,
-                when {
-                    failure != null -> "Sleep protection not changed"
-                    enabled -> "Sleep protection switched on"
-                    else -> "Sleep protection switched off"
-                },
-                failure
-            )
             _uiState.update {
                 it.copy(
                     keepAliveStatus = result.status,
@@ -174,14 +172,49 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(isWifiWithBluetoothEnabled = enabled) }
     }
 
-    fun setWifiWithBluetoothSsid(ssid: String) {
-        preferenceManager.wifiWithBluetoothSsid = ssid
-        _uiState.update { it.copy(wifiWithBluetoothSsid = ssid) }
+    fun addWifiWithBluetoothSsid(ssid: String) {
+        saveWifiWithBluetoothSsids(preferenceManager.wifiWithBluetoothSsids + ssid)
+    }
+
+    fun removeWifiWithBluetoothSsid(ssid: String) {
+        saveWifiWithBluetoothSsids(preferenceManager.wifiWithBluetoothSsids - ssid)
+    }
+
+    private fun saveWifiWithBluetoothSsids(ssids: List<String>) {
+        preferenceManager.wifiWithBluetoothSsids = ssids
+        _uiState.update { it.copy(wifiWithBluetoothSsids = preferenceManager.wifiWithBluetoothSsids) }
+    }
+
+    private var wifiWatch: Job? = null
+
+    /**
+     * Follows Wi-Fi connects and disconnects, for the "add current network" button.
+     * Only while the Misc tab is visible: reading the name may run a shell command.
+     */
+    fun startWifiWatch() {
+        if (wifiWatch?.isActive == true) return
+        wifiWatch = viewModelScope.launch {
+            // Access granted later can make a name readable that wasn't before.
+            combine(ConnectedWifi.networks(getApplication()), SUExecutor.isAccessActive) { networks, _ -> networks }
+                .collectLatest { networks ->
+                    if (networks.isEmpty()) {
+                        _uiState.update { it.copy(isWifiNetworkConnected = false, connectedWifiSsid = null) }
+                        return@collectLatest
+                    }
+                    val ssid = withContext(Dispatchers.IO) { ConnectedWifi.readSsid(getApplication()) }
+                    _uiState.update { it.copy(isWifiNetworkConnected = true, connectedWifiSsid = ssid) }
+                }
+        }
+    }
+
+    fun stopWifiWatch() {
+        wifiWatch?.cancel()
+        wifiWatch = null
     }
 
     /** Runs the same search a Bluetooth event would (switches Wi-Fi on if needed). */
     fun connectWifiNow() {
-        if (_uiState.value.wifiWithBluetoothSsid.isBlank()) return
+        if (_uiState.value.wifiWithBluetoothSsids.isEmpty()) return
         WifiFastConnect.start(getApplication(), WifiFastConnect.Trigger.MANUAL)
     }
 
@@ -232,7 +265,6 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
                 preferenceManager.isExtraDimResyncEnabled = mode == ExtraDimMode.ADVANCED
                 // Nothing recorded yet for the next wake-up: start from "unknown" rather than a stale value.
                 if (mode != ExtraDimMode.ADVANCED) preferenceManager.extraDimStateAtSleep = ExtraDimResync.SLEEP_STATE_NONE
-                EventLog.add(EventCategory.EXTRA_DIM, EventLevel.INFO, "Extra Dim fix set to ${mode.title}")
             }
             val modeNow = readExtraDimMode()
             _uiState.update {

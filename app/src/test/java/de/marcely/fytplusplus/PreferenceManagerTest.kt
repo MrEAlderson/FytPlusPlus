@@ -23,7 +23,7 @@ class PreferenceManagerTest {
         assertEquals(30, prefs.autoStartPeriodicIntervalSeconds)
         assertEquals(AppThemeMode.SYSTEM, prefs.appThemeMode)
         assertFalse(prefs.isWifiWithBluetoothEnabled)
-        assertEquals("", prefs.wifiWithBluetoothSsid)
+        assertEquals(emptyList<String>(), prefs.wifiWithBluetoothSsids)
     }
 
     @Test
@@ -48,7 +48,7 @@ class PreferenceManagerTest {
         prefs.isWifiWithBluetoothEnabled = true
         assertTrue(prefs.isWifiWithBluetoothEnabled)
 
-        prefs.wifiWithBluetoothSsid = "MyCarHotspot"
-        assertEquals("MyCarHotspot", prefs.wifiWithBluetoothSsid)
+        prefs.wifiWithBluetoothSsids = listOf(" MyCarHotspot ", "", "Phone", "MyCarHotspot")
+        assertEquals(listOf("MyCarHotspot", "Phone"), prefs.wifiWithBluetoothSsids)
     }
 }

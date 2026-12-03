@@ -5,6 +5,7 @@ import de.marcely.fytplusplus.ui.misc.MiscUiState
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MiscViewModelTest {
@@ -14,9 +15,18 @@ class MiscViewModelTest {
         val state = MiscUiState()
         assertEquals(AppThemeMode.SYSTEM, state.themeMode)
         assertFalse(state.isWifiWithBluetoothEnabled)
-        assertEquals("", state.wifiWithBluetoothSsid)
+        assertEquals(emptyList<String>(), state.wifiWithBluetoothSsids)
+        assertNull(state.addableWifiSsid)
         assertEquals(ExtraDimMode.OFF, state.extraDimMode)
         assertFalse(state.isAccessActive)
+    }
+
+    @Test
+    fun currentNetwork_isAddableOnlyWhileConnectedAndNotListed() {
+        val listed = MiscUiState(wifiWithBluetoothSsids = listOf("Car"))
+        assertNull(listed.addableWifiSsid)
+        assertNull(listed.copy(connectedWifiSsid = "Car").addableWifiSsid)
+        assertEquals("Phone", listed.copy(connectedWifiSsid = "Phone").addableWifiSsid)
     }
 
     @Test
