@@ -4,9 +4,9 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
 ### Screenshots
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/1f8a7640-678a-46ce-8ca2-bc0dd884904d" width="45%" />
-&nbsp; &nbsp; &nbsp; &nbsp;
-  <img src="https://github.com/user-attachments/assets/cee991e2-8042-4507-bf8f-f0c12b8666d0" width="45%" /> 
+  <img src="https://github.com/user-attachments/assets/1f8a7640-678a-46ce-8ca2-bc0dd884904d" width="48%" />
+&nbsp;
+  <img src="https://github.com/user-attachments/assets/cee991e2-8042-4507-bf8f-f0c12b8666d0" width="48%" /> 
 </p>
 
 
