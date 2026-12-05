@@ -10,8 +10,9 @@
 <img height="344" alt="image" src="https://github.com/user-attachments/assets/5a41372e-186d-456d-8189-658c49d3de15" />
 
 1. **On PC:** Download the zip file of your firmware version from the forum
-   1. Open it. Inside is another zip, drag it out
-   2. Use [payload dumper](https://github.com/rhythmcache/payload-dumper-gui) to get the boot.img
+   1. Open it. Inside is another large zip file called "6318_1.zip" or similar. Open that one
+   2. Inside is a "payload.bin". Drag that out. You will need it next
+   3. Use [payload dumper](https://github.com/rhythmcache/payload-dumper-gui) to get the boot.img
 2. **On headunit:** Install [magisk](https://github.com/topjohnwu/magisk/releases)
    1. Open magisk, click on install, select the boot.img. You will get another file. Move it to your pc
 3. Connect your PC with the usb D port as on the screenshot. Only that one works!
