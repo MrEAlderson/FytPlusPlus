@@ -1,8 +1,10 @@
 # How to root DUDU 7 / FYT7870
 
-## Warnings
+## Important
 - You will have to do this after every update, since it gets removed automatically
-- **Important:** I have heard that the auto updater in the dudu settings can cause a bootloop with root!! Always install updates with an usb stick if your headunit is rooted
+- **WARNING:** I have heard that the auto updater in the DUDU settings can cause a bootloop with root!! Always install updates with an usb stick if your headunit is rooted
+- You won't lose any files or settings
+- **Tip:** Installing the wrong Magisk module can cause bootloops. If this is ever the case, hold the "volume down" button on your steering wheel right before the dudu logo appears on boot and hold it. If your steering wheel buttons don't run through a canbox, I *assume* that connecting a keyboard via USB and clicking its "volume down" could work as well
 
 ## Instructions
 <img height="344" alt="image" src="https://github.com/user-attachments/assets/5a41372e-186d-456d-8189-658c49d3de15" />
