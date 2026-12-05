@@ -22,7 +22,8 @@
    2. The first setting at the top of the menu says something with host. Enable it
 6. **On PC:** Download [adb](https://developer.android.com/tools/releases/platform-tools) and open your console/terminal inside it
    1. Run `adb list` (or `./adb list` on windows). It should list a device
-   2. If not, you either need another cable (was the case for me), the dev setting is not on, or you used the wrong port
+   2. If not, you either need another cable, the dev setting is not on, or you used the wrong port
+   3. My laptop has a usb C port and I had to do something weird to make it work: PORT D --> ([USB A to C adapter](https://m.media-amazon.com/images/I/61cvVlRFxnL._AC_SL1500_.jpg)) --> ([USB C to A cable](https://i5.walmartimages.com/asr/efd7b802-a673-46e8-9339-a275ab2603ba.77ec191b916ad4a518d82ec585a2ab85.jpeg)) --> ([USB C hub](https://m.media-amazon.com/images/I/71Z9T0VgGyL.jpg)) --> Laptop
 7. Make sure you have the patched file from magisk on your PC!
 8. **On PC:** Run `adb reboot-bootloader` (with ./ on windows)
    1. Your headunit's screen should turn black
