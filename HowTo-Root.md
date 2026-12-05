@@ -14,11 +14,12 @@
    2. Inside is a "payload.bin". Drag that out. You will need it next
    3. Use [payload dumper](https://github.com/rhythmcache/payload-dumper-gui) to get the boot.img
 2. **On headunit:** Install [magisk](https://github.com/topjohnwu/magisk/releases)
-   1. Open magisk, click on install, select the boot.img. You will get another file. Move it to your pc
+   1. Open magisk, click on install, select the boot.img
+   2. You will get another file. Move it to your pc
 3. Connect your PC with the usb D port as on the screenshot. Only that one works!
 4. **On headunit:** Open the android dev settings
    1. The pin is 7870
-   2. The first setting says something with host. Enable it
+   2. The first setting at the top of the menu says something with host. Enable it
 6. **On PC:** Download [adb](https://developer.android.com/tools/releases/platform-tools) and open your console/terminal inside it
    1. Run `adb list` (or `./adb list` on windows). It should list a device
    2. If not, you either need another cable (was the case for me), the dev setting is not on, or you used the wrong port
