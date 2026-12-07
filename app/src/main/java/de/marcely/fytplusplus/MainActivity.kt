@@ -1,8 +1,10 @@
 package de.marcely.fytplusplus
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -17,8 +19,13 @@ import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.misc.MiscViewModel
 import de.marcely.fytplusplus.ui.navigation.MainScreen
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
+import de.marcely.fytplusplus.ui.update.UpdateDialog
+import de.marcely.fytplusplus.update.UpdateViewModel
+import de.marcely.fytplusplus.util.AccListenerService
 
 class MainActivity : ComponentActivity() {
+    private val updateViewModel: UpdateViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -36,8 +43,23 @@ class MainActivity : ComponentActivity() {
                     ) {
                         MainScreen(miscViewModel = miscViewModel)
                     }
+                    val updateUiState by updateViewModel.uiState.collectAsStateWithLifecycle()
+                    UpdateDialog(
+                        uiState = updateUiState,
+                        onInstall = updateViewModel::installUpdate,
+                        onCancelDownload = updateViewModel::cancelDownload,
+                        onDismiss = updateViewModel::dismissDialog
+                    )
                 }
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Only when the user opened the app from a launcher, not when something else brought it up.
+        if (intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            updateViewModel.checkOnOpen()
         }
     }
 
@@ -45,6 +67,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Access can disappear while the unit sleeps; re-check whenever the UI comes back.
         SUExecutor.refreshOnResume()
+        // A start refused in the background always works from here.
+        AccListenerService.sync(this)
     }
 }
 

@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">FytPlusPlus</string>
+    <string name="acc_listener_channel">Background listener</string>
+    <string name="acc_listener_title">Waiting for car events</string>
 </resources>

@@ -8,6 +8,7 @@ import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
 import de.marcely.fytplusplus.ui.misc.WifiBluetoothReceiver
+import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
@@ -38,6 +39,9 @@ class FytApplication : Application() {
         // receiver doesn't get.
         AutoStartReceiver.registerRuntimeReceiver(this)
         WifiBluetoothReceiver.registerRuntimeReceiver(this)
+
+        // Both receivers only hear anything while the process lives.
+        AccListenerService.sync(this)
 
         val prefs = PreferenceManager.getInstance(this)
 

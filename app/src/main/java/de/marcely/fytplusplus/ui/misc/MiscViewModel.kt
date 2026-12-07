@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
+import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
@@ -169,6 +170,7 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setWifiWithBluetoothEnabled(enabled: Boolean) {
         preferenceManager.isWifiWithBluetoothEnabled = enabled
+        AccListenerService.sync(getApplication())
         _uiState.update { it.copy(isWifiWithBluetoothEnabled = enabled) }
     }
 
@@ -265,6 +267,7 @@ class MiscViewModel(application: Application) : AndroidViewModel(application) {
                 preferenceManager.isExtraDimResyncEnabled = mode == ExtraDimMode.ADVANCED
                 // Nothing recorded yet for the next wake-up: start from "unknown" rather than a stale value.
                 if (mode != ExtraDimMode.ADVANCED) preferenceManager.extraDimStateAtSleep = ExtraDimResync.SLEEP_STATE_NONE
+                AccListenerService.sync(getApplication())
             }
             val modeNow = readExtraDimMode()
             _uiState.update {

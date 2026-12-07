@@ -3,6 +3,7 @@ package de.marcely.fytplusplus.ui.autostart
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -161,6 +162,7 @@ class AutoStartViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun onConfigChanged() {
+        AccListenerService.sync(getApplication())
         if (_uiState.value.isPeriodicEnabled) {
             val interval = _uiState.value.periodicIntervalSeconds.coerceAtLeast(1)
             // Rescheduling pushes the next check back; repeated edits must not look like a missed ACC ON.

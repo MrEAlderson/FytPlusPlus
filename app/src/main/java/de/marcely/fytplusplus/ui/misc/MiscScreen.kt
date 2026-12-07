@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
+import de.marcely.fytplusplus.ui.update.UpdateCard
+import de.marcely.fytplusplus.update.UpdateViewModel
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 
 @Composable
@@ -95,6 +97,17 @@ fun MiscScreen(
         onExtraDimModeSelected = viewModel::setExtraDimMode,
         onResyncExtraDimNow = viewModel::resyncExtraDimNow,
         onKeepAliveDuringSleepChanged = viewModel::setKeepAliveDuringSleep,
+        updateCard = {
+            // Activity-scoped: the same instance that shows the update dialog.
+            val updateViewModel: UpdateViewModel = viewModel()
+            val updateUiState by updateViewModel.uiState.collectAsStateWithLifecycle()
+            UpdateCard(
+                uiState = updateUiState,
+                onCheckOnOpenChanged = updateViewModel::setCheckOnOpenEnabled,
+                onCheckNow = updateViewModel::checkNow,
+                onShowUpdate = updateViewModel::showDialog
+            )
+        },
         modifier = modifier
     )
 }
@@ -110,6 +123,7 @@ fun MiscScreenContent(
     onExtraDimModeSelected: (ExtraDimMode) -> Unit = {},
     onResyncExtraDimNow: () -> Unit = {},
     onKeepAliveDuringSleepChanged: (Boolean) -> Unit = {},
+    updateCard: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -291,6 +305,8 @@ fun MiscScreenContent(
             uiState = uiState,
             onCheckedChange = onKeepAliveDuringSleepChanged
         )
+
+        updateCard()
     }
 }
 

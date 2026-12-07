@@ -74,6 +74,9 @@ jobs:
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Compile release APK and instrumented tests
+        # Empty except when publishing a release; the app then reports the tag as its version.
+        env:
+          ORG_GRADLE_PROJECT_appVersion: ${{ inputs.version }}
         run: bash ./gradlew assembleRelease compileDebugAndroidTestKotlin
 
       - name: Collect APK

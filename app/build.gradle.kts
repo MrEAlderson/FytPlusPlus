@@ -5,6 +5,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The release workflow passes the release tag (see .github/workflows/build.yml). The update checker
+// compares this version with the tag of the latest release.
+val appVersion = providers.gradleProperty("appVersion").orNull?.removePrefix("v")?.ifBlank { null } ?: "1.0"
+
+// 1.2.3 -> 10203
+val appVersionCode = appVersion.substringBefore('-').split('.')
+    .let { parts -> (0..2).fold(0) { code, i -> code * 100 + (parts.getOrNull(i)?.toIntOrNull() ?: 0) } }
+
 android {
     namespace = "de.marcely.fytplusplus"
     compileSdk {
@@ -15,8 +23,8 @@ android {
         applicationId = "de.marcely.fytplusplus"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

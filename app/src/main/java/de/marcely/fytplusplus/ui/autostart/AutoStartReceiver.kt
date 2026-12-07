@@ -16,6 +16,7 @@ import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.misc.ExtraDimResync
 import de.marcely.fytplusplus.ui.misc.WifiFastConnect
+import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
@@ -260,6 +261,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 ACTION_PERIODIC_CHECK -> Unit
                 else -> EventLog.add(EventCategory.CAR, EventLevel.INFO, "Head unit booted")
             }
+
+            // Also brings the service back if the process had been killed.
+            AccListenerService.sync(appContext)
 
             if (isWakeOrBoot) {
                 DeviceState.onAccOn()

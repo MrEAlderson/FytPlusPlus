@@ -8,6 +8,11 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Self-update (see the update package). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <queries>
         <intent>
@@ -42,6 +47,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Keeps the process alive so the runtime receivers hear ACC ON/OFF and Bluetooth events. -->
+        <service
+            android:name=".util.AccListenerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Listens for the car head unit's ACC and Bluetooth broadcasts" />
+        </service>
+
         <receiver
             android:name=".ui.autostart.AutoStartReceiver"
             android:exported="true">
@@ -68,6 +83,15 @@
         <receiver
             android:name=".ui.autostart.AutoStartAlarmReceiver"
             android:exported="false" />
+
+        <!-- MY_PACKAGE_REPLACED also restarts the background work after any update of the app. -->
+        <receiver
+            android:name=".update.UpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".ui.misc.WifiBluetoothReceiver"

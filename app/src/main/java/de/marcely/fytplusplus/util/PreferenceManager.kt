@@ -177,6 +177,27 @@ class PreferenceManager(context: Context?) {
             memoryStore["wifi_with_bluetooth_ssids"] = joined
         }
 
+    /** Ask GitHub for a newer release when the user opens the app. */
+    var isUpdateCheckOnOpenEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("update_check_on_open_enabled", true) else memoryStore["update_check_on_open_enabled"] as? Boolean) ?: true
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("update_check_on_open_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["update_check_on_open_enabled"] = value
+        }
+
+    /** Wall-clock time (ms) an update was installed from the open app, which then reopens; 0 = none. */
+    var updateRelaunchRequestedAt: Long
+        get() = (if (prefs != null) prefs.getLong("update_relaunch_requested_at", 0L) else memoryStore["update_relaunch_requested_at"] as? Long) ?: 0L
+        set(value) {
+            try {
+                // commit(): the process is killed by the installation that follows.
+                prefs?.edit()?.putLong("update_relaunch_requested_at", value)?.commit()
+            } catch (_: Exception) {}
+            memoryStore["update_relaunch_requested_at"] = value
+        }
+
     private fun readString(key: String): String? =
         if (prefs != null) prefs.getString(key, null) else memoryStore[key] as? String
 
