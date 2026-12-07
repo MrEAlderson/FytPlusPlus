@@ -8,3 +8,6 @@
 }
 # The returned object is used through java.lang.Process; keep its implementation intact.
 -keep class rikka.shizuku.ShizukuRemoteProcess { *; }
+
+# Started by class name with app_process (see AssistantButton.claimButton).
+-keep class de.marcely.fytplusplus.assistant.PreferredActivityTool { public static void main(java.lang.String[]); }

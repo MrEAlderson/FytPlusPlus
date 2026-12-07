@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import com.topjohnwu.superuser.Shell
+import de.marcely.fytplusplus.assistant.AssistantButton
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
@@ -51,6 +52,15 @@ class FytApplication : Application() {
             AppScope.scope.launch {
                 if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
                     SleepCleanupExemption.ensureRequestedState(this@FytApplication)
+                }
+            }
+        }
+
+        // Android forgets the button's default when apps with an assistant come or go.
+        if (prefs.isAssistantButtonFixEnabled || prefs.isScreenReadingSwitchedOff) {
+            AppScope.scope.launch {
+                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                    AssistantButton.claimButton(this@FytApplication)
                 }
             }
         }

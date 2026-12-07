@@ -1,4 +1,9 @@
 <resources>
 
     <style name="Theme.FytPlusPlus" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Invisible, and without an open or close animation. -->
+    <style name="Theme.FytPlusPlus.AssistantButton" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

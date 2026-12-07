@@ -198,6 +198,46 @@ class PreferenceManager(context: Context?) {
             memoryStore["update_relaunch_requested_at"] = value
         }
 
+    /** The assistant button fix (see AssistantButton). */
+    var isAssistantButtonFixEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("assistant_button_fix_enabled", false) else memoryStore["assistant_button_fix_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("assistant_button_fix_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["assistant_button_fix_enabled"] = value
+        }
+
+    /** Package of the app the assistant button opens; null = not chosen yet. */
+    var assistantPackage: String?
+        get() = readString("assistant_package")
+        set(value) {
+            try {
+                prefs?.edit()?.putString("assistant_package", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["assistant_package"] = value
+        }
+
+    /** Part of the assistant button fix: no flash around the screen, by not letting the assistant read it. */
+    var isAssistantScreenFlashHidden: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("assistant_screen_flash_hidden", true) else memoryStore["assistant_screen_flash_hidden"] as? Boolean) ?: true
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("assistant_screen_flash_hidden", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["assistant_screen_flash_hidden"] = value
+        }
+
+    /** FYT++ switched the assistant's screen reading off, so it has to switch it back on again. */
+    var isScreenReadingSwitchedOff: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("screen_reading_switched_off", false) else memoryStore["screen_reading_switched_off"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("screen_reading_switched_off", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["screen_reading_switched_off"] = value
+        }
+
     private fun readString(key: String): String? =
         if (prefs != null) prefs.getString(key, null) else memoryStore[key] as? String
 

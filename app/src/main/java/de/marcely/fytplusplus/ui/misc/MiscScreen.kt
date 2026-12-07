@@ -73,6 +73,8 @@ fun MiscScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val assistantViewModel: AssistantButtonViewModel = viewModel()
+    val assistantUiState by assistantViewModel.uiState.collectAsStateWithLifecycle()
 
     // The exemption can change outside the app (firmware, DUDU settings, another tool):
     // re-read the real value whenever this tab comes to the foreground.
@@ -84,6 +86,7 @@ fun MiscScreen(
     LifecycleResumeEffect(Unit) {
         viewModel.refreshKeepAliveStatus()
         viewModel.refreshExtraDimMode()
+        assistantViewModel.refresh()
         onPauseOrDispose { }
     }
 
@@ -97,6 +100,14 @@ fun MiscScreen(
         onExtraDimModeSelected = viewModel::setExtraDimMode,
         onResyncExtraDimNow = viewModel::resyncExtraDimNow,
         onKeepAliveDuringSleepChanged = viewModel::setKeepAliveDuringSleep,
+        assistantButtonCard = {
+            AssistantButtonCard(
+                uiState = assistantUiState,
+                onEnabledChanged = assistantViewModel::setEnabled,
+                onAppSelected = assistantViewModel::select,
+                onScreenFlashHiddenChanged = assistantViewModel::setScreenFlashHidden
+            )
+        },
         updateCard = {
             // Activity-scoped: the same instance that shows the update dialog.
             val updateViewModel: UpdateViewModel = viewModel()
@@ -123,6 +134,7 @@ fun MiscScreenContent(
     onExtraDimModeSelected: (ExtraDimMode) -> Unit = {},
     onResyncExtraDimNow: () -> Unit = {},
     onKeepAliveDuringSleepChanged: (Boolean) -> Unit = {},
+    assistantButtonCard: @Composable () -> Unit = {},
     updateCard: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -300,6 +312,8 @@ fun MiscScreenContent(
             onModeSelected = onExtraDimModeSelected,
             onResyncNow = onResyncExtraDimNow
         )
+
+        assistantButtonCard()
 
         KeepAliveDuringSleepCard(
             uiState = uiState,

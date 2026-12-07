@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.assistant.AssistantButton
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
@@ -297,6 +298,8 @@ open class AutoStartReceiver : BroadcastReceiver() {
                         Log.i(TAG, "Access ${if (hasAccess) "ready" else "not available"} for $event.")
                         // Re-add the sleep cleanup exemption if the user opted in and it went missing.
                         SleepCleanupExemption.ensureRequestedState(appContext)
+                        // No-op unless the assistant button fix is on and lost its place.
+                        AssistantButton.claimButton(appContext)
                     }
                     if (items.isNotEmpty()) {
                         AutoStartCoordinator.runFromSystemTrigger(

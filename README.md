@@ -32,6 +32,12 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
   * But it has a bug: Even when you have it on and re-enter the car, the headunit can start without working
   * Result: You get flashbanged and must scroll through the settings
   * Fixed using this feature
+* Fixes a broken assistant button
+  * Pressing it asks which app to use every time
+  * Choose your assistant once and the button opens it
+  * With Root, Shizuku or ADB no further setup is needed, otherwise pick FYT++ as "Always" once
+  * Assistants with an overlay (an Android voice interaction service) show it; others open full screen
+  * Hides Android's screen-edge flash by not letting the assistant read the screen (can be switched off)
 
 <br />
 
