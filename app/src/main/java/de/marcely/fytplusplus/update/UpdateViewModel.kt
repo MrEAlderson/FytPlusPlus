@@ -134,7 +134,7 @@ class UpdateViewModel(
         if (_uiState.value.release != null) _uiState.update { it.copy(isDialogVisible = true) }
     }
 
-    /** "Later": the update stays listed in the Misc tab. */
+    /** "Later": the update stays listed in the Settings tab. */
     fun dismissDialog() {
         if (_uiState.value.isBusy) return
         _uiState.update { it.copy(isDialogVisible = false) }

@@ -49,6 +49,18 @@ class AccListenerServiceTest {
     }
 
     @Test
+    fun `started for an audio effect, which would be dropped with the process`() {
+        prefs.isLoudnessEnabled = true
+
+        AccListenerService.sync(app)
+
+        assertEquals(
+            AccListenerService::class.java.name,
+            shadowOf(app).nextStartedService?.component?.className
+        )
+    }
+
+    @Test
     fun `runs in the foreground and is restarted by the system`() {
         prefs.isExtraDimResyncEnabled = true
         val controller = Robolectric.buildService(AccListenerService::class.java).create()

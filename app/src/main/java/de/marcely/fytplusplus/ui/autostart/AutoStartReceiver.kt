@@ -15,8 +15,12 @@ import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
-import de.marcely.fytplusplus.ui.misc.ExtraDimResync
-import de.marcely.fytplusplus.ui.misc.WifiFastConnect
+import de.marcely.fytplusplus.ui.audio.AudioDsp
+import de.marcely.fytplusplus.ui.audio.SpeedVolume
+import de.marcely.fytplusplus.ui.launcher.DuduCoexist
+import de.marcely.fytplusplus.ui.features.androidauto.AndroidAutoReject
+import de.marcely.fytplusplus.ui.features.extradim.ExtraDimResync
+import de.marcely.fytplusplus.ui.features.wifi.WifiFastConnect
 import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
@@ -30,6 +34,15 @@ open class AutoStartReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "AutoStartReceiver"
         const val ACTION_PERIODIC_CHECK = "de.marcely.fytplusplus.ACTION_PERIODIC_AUTO_START_CHECK"
+
+        /** Sent by [AccListenerService] when the display turns on again after having been off. */
+        const val ACTION_DISPLAY_WAKE = "de.marcely.fytplusplus.ACTION_DISPLAY_WAKE"
+
+        /** Opening FYT++ runs auto-start at most this often (restoring focus to FYT++ opens it again). */
+        private const val APP_OPEN_MIN_GAP_MS = 5 * 60_000L
+
+        @Volatile
+        private var lastAppOpenAt = 0L
 
         /** Max time the receiver keeps the broadcast open; remaining work continues on [AppScope]. */
         private const val RECEIVER_WAIT_MS = 8_000L
@@ -118,6 +131,45 @@ open class AutoStartReceiver : BroadcastReceiver() {
         internal fun resetForTesting() {
             lastAccEvent = null
             fallbackWakeAt = 0L
+            lastAppOpenAt = 0L
+        }
+
+        /** True if a wake-up (ACC ON, or a stand-in for it) was handled within the last minute. */
+        private fun isWakeRecentlyHandled(now: Long = SystemClock.elapsedRealtime()): Boolean {
+            val accOnAt = lastAccEvent?.takeIf { it.first == ACTION_ACC_ON }?.second ?: 0L
+            return listOf(accOnAt, fallbackWakeAt).any { it != 0L && now - it in 0 until LATE_ACC_ON_WINDOW_MS }
+        }
+
+        /**
+         * The user opened FYT++: do what they expect to be done by now, and re-arm the periodic
+         * check in case its alarm got lost. Without this, only toggling it off and on did that.
+         */
+        fun onAppOpened(context: Context) {
+            val now = SystemClock.elapsedRealtime()
+            if (lastAppOpenAt != 0L && now - lastAppOpenAt in 0 until APP_OPEN_MIN_GAP_MS) return
+            lastAppOpenAt = now
+
+            val appContext = context.applicationContext ?: context
+            val prefs = PreferenceManager.getInstance(appContext)
+            if (prefs.isAutoStartPeriodicEnabled) {
+                if (MissedAccOnDetector.isWakeUpMissed(prefs, prefs.autoStartPeriodicIntervalSeconds)) {
+                    // All of the wake-up steps, not only auto-start.
+                    appContext.sendBroadcast(
+                        Intent(appContext, AutoStartAlarmReceiver::class.java).setAction(ACTION_DISPLAY_WAKE)
+                    )
+                    return
+                }
+                MissedAccOnDetector.onCarOn(prefs)
+                schedulePeriodicCheck(appContext, prefs.autoStartPeriodicIntervalSeconds, true)
+            }
+            val items = AutoStartStore.parse(prefs.autoStartItemsJson)
+            if (items.isEmpty()) return
+            AppScope.scope.launch {
+                SUExecutor.awaitAccess(ACCESS_WAIT_MS)
+                AutoStartCoordinator.runFromSystemTrigger(
+                    appContext, items, AutoStartSource.APP_OPEN, waitForWifiMs = WIFI_WAIT_AFTER_WAKE_MS
+                )
+            }
         }
 
         fun schedulePeriodicCheck(context: Context, intervalSeconds: Int, enabled: Boolean) {
@@ -217,6 +269,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
             return
         }
 
+        // The display turning on and ACC ON usually come together: handle that wake-up once.
+        if (action == ACTION_DISPLAY_WAKE && isWakeRecentlyHandled()) return
+
         if (action != null && action in acceptedActions) {
             val appContext = context.applicationContext ?: context
             val prefs = PreferenceManager.getInstance(appContext)
@@ -233,8 +288,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 Log.i(TAG, "Display off: skipped periodic check, next one in >= ${SCREEN_OFF_BACKOFF_SECONDS}s.")
                 return
             }
-            // The periodic check stands in for an ACC ON that never arrived (process killed during ACC-off).
-            val isMissedAccOn = action == ACTION_PERIODIC_CHECK && prefs.isAutoStartPeriodicEnabled &&
+            // The display turning on, or else the periodic check, stands in for an ACC ON that never arrived.
+            val isMissedAccOn = action == ACTION_DISPLAY_WAKE ||
+                action == ACTION_PERIODIC_CHECK && prefs.isAutoStartPeriodicEnabled &&
                 MissedAccOnDetector.isWakeUpMissed(prefs, prefs.autoStartPeriodicIntervalSeconds)
             val event: String = if (isMissedAccOn) ACTION_ACC_ON else action
             val isWakeOrBoot = event != ACTION_PERIODIC_CHECK
@@ -247,7 +303,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 val handledAt = fallbackWakeAt
                 if (handledAt != 0L && SystemClock.elapsedRealtime() - handledAt in 0 until LATE_ACC_ON_WINDOW_MS) {
                     // Running it all again would restart the Wi-Fi search and the auto-start run.
-                    Log.i(TAG, "ACC ON arrived after the periodic check had already handled this wake-up.")
+                    Log.i(TAG, "ACC ON arrived after this wake-up had already been handled.")
                     DeviceState.onAccOn()
                     return
                 }
@@ -257,7 +313,10 @@ open class AutoStartReceiver : BroadcastReceiver() {
             when (event) {
                 ACTION_ACC_ON -> EventLog.add(
                     EventCategory.CAR, EventLevel.INFO, "Car switched on",
-                    if (isMissedAccOn) "Wake-up detected by the periodic check (no ACC ON received)" else "ACC ON received"
+                    if (isMissedAccOn) when (action) {
+                        ACTION_DISPLAY_WAKE -> "Display turned on again (no ACC ON received yet)"
+                        else -> "Wake-up detected by the periodic check (no ACC ON received)"
+                    } else "ACC ON received"
                 )
                 ACTION_PERIODIC_CHECK -> Unit
                 else -> EventLog.add(EventCategory.CAR, EventLevel.INFO, "Head unit booted")
@@ -275,6 +334,13 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 // The display hardware can lose (or never get) Extra Dim across sleep and boot, and
                 // Android never re-sends it by itself (no-op unless the option is switched on).
                 ExtraDimResync.start(appContext, ExtraDimResync.Trigger.WAKE)
+                // Re-attach the audio DSP chain (dropped if audioserver restarted in sleep).
+                if (prefs.isAnyAudioDspEnabled) {
+                    AppScope.scope.launch { AudioDsp.apply(appContext) }
+                }
+                if (prefs.isSpeedVolumeEnabled) {
+                    AppScope.scope.launch { SpeedVolume.apply(appContext) }
+                }
             }
 
             // Reschedule next exact alarm if periodic check is enabled
@@ -300,6 +366,10 @@ open class AutoStartReceiver : BroadcastReceiver() {
                         SleepCleanupExemption.ensureRequestedState(appContext)
                         // No-op unless the assistant button fix is on and lost its place.
                         AssistantButton.claimButton(appContext)
+                        // Relaunch the AA rejection responder if it opted in but died in sleep/reboot.
+                        AndroidAutoReject.ensureRunning(appContext)
+                        // Relaunch the DUDU coexistence overlay daemon if it opted in but died.
+                        DuduCoexist.ensureRunning(appContext)
                     }
                     if (items.isNotEmpty()) {
                         AutoStartCoordinator.runFromSystemTrigger(
@@ -341,6 +411,6 @@ open class AutoStartReceiver : BroadcastReceiver() {
  * auto-start runs through [AutoStartReceiver.ACTION_PERIODIC_CHECK].
  */
 class AutoStartAlarmReceiver : AutoStartReceiver() {
-    override val acceptedActions: Set<String> get() = setOf(ACTION_PERIODIC_CHECK)
+    override val acceptedActions: Set<String> get() = setOf(ACTION_PERIODIC_CHECK, ACTION_DISPLAY_WAKE)
     override val handlesAccOff: Boolean get() = false
 }

@@ -16,7 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.shell.SUExecutor
-import de.marcely.fytplusplus.ui.misc.MiscViewModel
+import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
+import de.marcely.fytplusplus.ui.settings.SettingsViewModel
 import de.marcely.fytplusplus.ui.navigation.MainScreen
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import de.marcely.fytplusplus.ui.update.UpdateDialog
@@ -32,16 +33,16 @@ class MainActivity : ComponentActivity() {
         // Read the platform system properties once, not on every recomposition of the root.
         val isSupportedDevice = FytPlatformChecker.isSupportedDevice()
         setContent {
-            val miscViewModel: MiscViewModel = viewModel()
-            val miscUiState by miscViewModel.uiState.collectAsStateWithLifecycle()
+            val settingsViewModel: SettingsViewModel = viewModel()
+            val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
 
-            FytPlusPlusTheme(themeMode = miscUiState.themeMode) {
+            FytPlusPlusTheme(themeMode = themeMode) {
                 FytCompatibilityGate(isSupported = isSupportedDevice) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        MainScreen(miscViewModel = miscViewModel)
+                        MainScreen()
                     }
                     val updateUiState by updateViewModel.uiState.collectAsStateWithLifecycle()
                     UpdateDialog(
@@ -57,6 +58,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        AutoStartReceiver.onAppOpened(this)
         // Only when the user opened the app from a launcher, not when something else brought it up.
         if (intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
             updateViewModel.checkOnOpen()

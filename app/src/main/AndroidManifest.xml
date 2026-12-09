@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Attach the audio DSP (de-esser) effect to the output. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Self-update (see the update package). -->
@@ -15,6 +17,8 @@
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <queries>
+        <!-- FYT MCU service; the canbox logger binds to its com.syu.ms.toolkit service. -->
+        <package android:name="com.syu.ms" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
@@ -57,6 +61,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.canbus.CanbusLoggerActivity"
+            android:exported="false"
+            android:label="Canbox logger"
+            android:theme="@style/Theme.FytPlusPlus" />
+
         <!-- Target of the assistant button; enabled only while that fix is on (see AssistantButton). -->
         <activity
             android:name=".assistant.AssistantButtonActivity"
@@ -82,7 +92,30 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Listens for the car head unit's ACC and Bluetooth broadcasts" />
+                android:value="Listens for the car head unit's ACC and Bluetooth broadcasts and keeps its audio effects attached" />
+        </service>
+
+        <!-- Does nothing with notifications: Android binding to it keeps the process alive. -->
+        <service
+            android:name=".util.KeepAliveListener"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations|alerting|silent|ongoing" />
+        </service>
+
+        <!-- Spares FYT++ from the firmware's force-stop at sleep (see SleepKillExemption). -->
+        <service
+            android:name=".util.SleepKillExemption"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
         </service>
 
         <receiver
@@ -122,7 +155,7 @@
         </receiver>
 
         <receiver
-            android:name=".ui.misc.WifiBluetoothReceiver"
+            android:name=".ui.features.wifi.WifiBluetoothReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.fyt.launcher.systemui.bt" />

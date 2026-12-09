@@ -1,0 +1,192 @@
+package de.marcely.fytplusplus.ui.components
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** How a short status line is colored. */
+enum class StatusTone { NEUTRAL, ACTIVE, WARNING }
+
+@Composable
+fun StatusTone.color(): Color = when (this) {
+    StatusTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
+    StatusTone.ACTIVE -> MaterialTheme.colorScheme.primary
+    StatusTone.WARNING -> MaterialTheme.colorScheme.error
+}
+
+/** Title of a screen with an optional explanation below it. */
+@Composable
+fun ScreenHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        subtitle?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** Heading above a group of rows. */
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp)
+    )
+}
+
+/**
+ * One line of a settings list: icon, title, current state and an optional control. Tall enough to
+ * hit while driving.
+ */
+@Composable
+fun SettingRow(
+    icon: ImageVector,
+    title: String,
+    status: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    statusTone: StatusTone = StatusTone.NEUTRAL,
+    isSelected: Boolean = false,
+    trailing: @Composable () -> Unit = {}
+) {
+    Surface(
+        selected = isSelected,
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 64.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                Text(text = status, style = MaterialTheme.typography.bodySmall, color = statusTone.color())
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            trailing()
+        }
+    }
+}
+
+/** Collapsed by default, so long texts and logs don't bury the controls. */
+@Composable
+fun ExpandableSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClickLabel = if (isExpanded) "Collapse" else "Expand") { isExpanded = !isExpanded }
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = null
+            )
+        }
+        AnimatedVisibility(visible = isExpanded) { content() }
+    }
+}
+
+/** Explanation and limitations of a feature. */
+@Composable
+fun HelpSection(text: String, modifier: Modifier = Modifier, title: String = "How it works") {
+    ExpandableSection(title = title, modifier = modifier) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** What a background helper did, with a button to read it again. */
+@Composable
+fun LogSection(
+    log: String?,
+    emptyText: String,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ExpandableSection(title = "Activity log", modifier = modifier) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Row {
+                Text(
+                    text = log ?: emptyText,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(12.dp)
+                )
+                IconButton(onClick = onRefresh) {
+                    Icon(imageVector = Icons.Rounded.Refresh, contentDescription = "Refresh log")
+                }
+            }
+        }
+    }
+}

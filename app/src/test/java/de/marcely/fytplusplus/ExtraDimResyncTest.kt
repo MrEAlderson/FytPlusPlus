@@ -7,10 +7,10 @@ import android.os.PowerManager
 import androidx.test.core.app.ApplicationProvider
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
-import de.marcely.fytplusplus.ui.misc.ExtraDimResync
-import de.marcely.fytplusplus.ui.misc.ExtraDimResync.ServiceState
-import de.marcely.fytplusplus.ui.misc.ExtraDimResync.SettingValue
-import de.marcely.fytplusplus.ui.misc.ExtraDimResync.Trigger
+import de.marcely.fytplusplus.ui.features.extradim.ExtraDimResync
+import de.marcely.fytplusplus.ui.features.extradim.ExtraDimResync.ServiceState
+import de.marcely.fytplusplus.ui.features.extradim.ExtraDimResync.SettingValue
+import de.marcely.fytplusplus.ui.features.extradim.ExtraDimResync.Trigger
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import org.junit.After

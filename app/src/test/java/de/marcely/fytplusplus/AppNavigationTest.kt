@@ -16,21 +16,21 @@ class AppNavigationTest {
 
     @Test
     fun appTab_requiresAccessProperties_areCorrect() {
-        assertFalse(AppTab.ACCESS.requiresAccess)
-        assertTrue(AppTab.DEFAULT_LAUNCHER.requiresAccess)
-        assertFalse(AppTab.MISC.requiresAccess)
+        assertFalse(AppTab.FEATURES.requiresAccess)
+        assertTrue(AppTab.AUTO_START.requiresAccess)
+        assertFalse(AppTab.SETTINGS.requiresAccess)
     }
 
     @Test
     fun appTab_titlesAndIcons_areDefined() {
-        assertEquals("Access", AppTab.ACCESS.title)
-        assertEquals("Launcher", AppTab.DEFAULT_LAUNCHER.title)
-        assertEquals("Misc", AppTab.MISC.title)
+        assertEquals("Features", AppTab.FEATURES.title)
+        assertEquals("Auto start", AppTab.AUTO_START.title)
+        assertEquals("Settings", AppTab.SETTINGS.title)
     }
 
     @Test
     fun tabNavigationGatingLogic_simulatedCorrectly() {
-        var currentTab = AppTab.ACCESS
+        var currentTab = AppTab.FEATURES
         var isAccessActive = false
         var snackbarMessageShown: String? = null
 
@@ -43,27 +43,27 @@ class AppNavigationTest {
         }
 
         // Attempt navigation when access is inactive
-        attemptTabChange(AppTab.DEFAULT_LAUNCHER)
-        assertEquals(AppTab.ACCESS, currentTab)
+        attemptTabChange(AppTab.AUTO_START)
+        assertEquals(AppTab.FEATURES, currentTab)
         assertEquals("Requires active Access mode (Root, Shizuku, or ADB)", snackbarMessageShown)
 
         // Grant access and attempt navigation again
         isAccessActive = true
         snackbarMessageShown = null
-        attemptTabChange(AppTab.DEFAULT_LAUNCHER)
+        attemptTabChange(AppTab.AUTO_START)
 
-        assertEquals(AppTab.DEFAULT_LAUNCHER, currentTab)
+        assertEquals(AppTab.AUTO_START, currentTab)
         assertEquals(null, snackbarMessageShown)
 
         // Navigate to MISC tab without access requirement
         isAccessActive = false
-        attemptTabChange(AppTab.MISC)
-        assertEquals(AppTab.MISC, currentTab)
+        attemptTabChange(AppTab.SETTINGS)
+        assertEquals(AppTab.SETTINGS, currentTab)
     }
 
     @Test
     fun back_fromStartTab_leavesApp() {
-        assertEquals(AppTab.ACCESS, START_TAB)
+        assertEquals(AppTab.FEATURES, START_TAB)
         assertNull(START_TAB.backDestination())
     }
 

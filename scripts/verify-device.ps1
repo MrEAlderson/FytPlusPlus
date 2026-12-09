@@ -113,7 +113,7 @@ if ($tcpPort -eq "" -or $tcpPort -eq "-1" -or $tcpPort -eq "0") { $tcpPort = $pr
 if ($tcpPort -eq "" -or $tcpPort -eq "-1" -or $tcpPort -eq "0") {
     Add-Verdict "INFO  adbd TCP port not set: ADB mode needs adb over TCP enabled (e.g. port 5555)."
 } else {
-    Add-Verdict "INFO  adbd TCP port: $tcpPort (enter this in the Access tab)."
+    Add-Verdict "INFO  adbd TCP port: $tcpPort (enter this in Settings > Access)."
 }
 
 # ---------------------------------------------------------------- package

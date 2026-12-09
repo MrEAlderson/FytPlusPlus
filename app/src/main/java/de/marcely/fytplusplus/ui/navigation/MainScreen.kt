@@ -3,6 +3,12 @@ package de.marcely.fytplusplus.ui.navigation
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -19,39 +25,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import de.marcely.fytplusplus.ui.access.AccessScreen
 import de.marcely.fytplusplus.ui.access.AccessViewModel
 import de.marcely.fytplusplus.ui.autostart.AutoStartScreen
 import de.marcely.fytplusplus.ui.events.EventsScreen
-import de.marcely.fytplusplus.ui.launcher.DefaultLauncherScreen
-import de.marcely.fytplusplus.ui.launcher.LauncherApp
-import de.marcely.fytplusplus.ui.launcher.LauncherViewModel
-import de.marcely.fytplusplus.ui.misc.MiscScreen
-import de.marcely.fytplusplus.ui.misc.MiscViewModel
+import de.marcely.fytplusplus.ui.features.FeaturesScreen
+import de.marcely.fytplusplus.ui.settings.SettingsScreen
+import de.marcely.fytplusplus.ui.settings.SettingsSection
 import kotlinx.coroutines.launch
 
 /**
  * Main application container screen hosting privilege-gated navigation and screen views.
  *
  * @param modifier Optional modifier.
- * @param onTabClicked Custom logic hook callback triggered whenever any navigation tab is clicked.
- * @param onDefaultLauncherTabSelected Custom logic hook callback triggered when Default Launcher tab is selected.
- * @param onLauncherSelected Custom logic hook callback triggered when a launcher item is clicked.
  * @param accessViewModel AccessViewModel instance.
- * @param launcherViewModel LauncherViewModel instance; null = created lazily on the Launcher tab.
- * @param miscViewModel MiscViewModel instance.
  */
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
-    onTabClicked: (AppTab) -> Unit = {},
-    onDefaultLauncherTabSelected: () -> Unit = {},
-    onLauncherSelected: (LauncherApp) -> Unit = {},
     accessViewModel: AccessViewModel = viewModel(),
-    // Null = created when the Launcher tab is first shown. Creating it here eagerly listed every
-    // home app and loaded their icons on each app open, while the Access tab is what's visible.
-    launcherViewModel: LauncherViewModel? = null,
-    miscViewModel: MiscViewModel = viewModel(),
 ) {
     val accessUiState by accessViewModel.uiState.collectAsStateWithLifecycle()
     val isAccessActive = accessUiState.isAccessActive
@@ -60,6 +51,11 @@ fun MainScreen(
     var selectedTabName by rememberSaveable { mutableStateOf(START_TAB.name) }
     val selectedTab = remember(selectedTabName) {
         try { AppTab.valueOf(selectedTabName) } catch (_: Exception) { START_TAB }
+    }
+    var settingsSection by rememberSaveable { mutableStateOf<String?>(null) }
+    val openAccessSettings = {
+        settingsSection = SettingsSection.ACCESS.name
+        selectedTabName = AppTab.SETTINGS.name
     }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -72,72 +68,73 @@ fun MainScreen(
         backDestination?.let { selectedTabName = it.name }
     }
 
-    // Safety check: if access is revoked while viewing a gated tab, revert to ACCESS tab.
+    // Safety check: if access is revoked while viewing a gated tab, lead to the access settings.
     // Skipped until the startup check finished, so a restored gated tab is not bounced back
     // (with an "Access lost" message) just because access hasn't been verified yet.
     LaunchedEffect(isAccessActive, isInitialCheckDone) {
         if (isInitialCheckDone && !isAccessActive && selectedTab.requiresAccess) {
-            selectedTabName = AppTab.ACCESS.name
+            openAccessSettings()
             snackbarHostState.showSnackbar(
-                message = "Access lost. Switched to Access tab.",
+                message = "Access lost. Switched to the access settings.",
             )
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        bottomBar = {
-            AppNavigationBar(
-                selectedTab = selectedTab,
-                isAccessActive = isAccessActive,
-                onTabSelected = { tab ->
-                    if (tab.requiresAccess && !isAccessActive) {
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = "Requires active Access mode (Root, Shizuku, or ADB)",
-                            )
-                        }
-                    } else {
-                        selectedTabName = tab.name
-                    }
-                },
-            ) { tab ->
-                // Invoke custom hooks
-                onTabClicked(tab)
-                if (tab == AppTab.DEFAULT_LAUNCHER) {
-                    onDefaultLauncherTabSelected()
-                }
-            }
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
-            Crossfade(
-                targetState = selectedTab,
-                label = "MainScreenTabCrossfade",
-            ) { tab ->
-                when (tab) {
-                    AppTab.ACCESS -> {
-                        AccessScreen(viewModel = accessViewModel)
-                    }
-                    AppTab.DEFAULT_LAUNCHER -> {
-                        DefaultLauncherScreen(
-                            // Activity-scoped like before: the same instance on every visit.
-                            viewModel = launcherViewModel ?: viewModel(),
+    Row(modifier = modifier.fillMaxSize()) {
+        AppNavigationRail(
+            selectedTab = selectedTab,
+            isAccessActive = isAccessActive,
+            onTabSelected = { tab ->
+                if (tab.requiresAccess && !isAccessActive) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = "Requires active Access mode (Root, Shizuku, or ADB)",
                         )
                     }
-                    AppTab.AUTO_START -> {
-                        AutoStartScreen()
-                    }
-                    AppTab.EVENTS -> {
-                        EventsScreen()
-                    }
-                    AppTab.MISC -> {
-                        MiscScreen(viewModel = miscViewModel)
+                } else {
+                    selectedTabName = tab.name
+                }
+            },
+        )
+        Scaffold(
+            // The rail already keeps clear of whatever is at the start edge.
+            modifier = Modifier
+                .weight(1f)
+                .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)),
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    // So that a screen's own Scaffold doesn't pad for the system bars again.
+                    .consumeWindowInsets(innerPadding),
+            ) {
+                Crossfade(
+                    targetState = selectedTab,
+                    label = "MainScreenTabCrossfade",
+                ) { tab ->
+                    when (tab) {
+                        AppTab.FEATURES -> {
+                            FeaturesScreen(
+                                activeMode = accessUiState.activeMode.takeIf { isAccessActive },
+                                isInitialCheckDone = isInitialCheckDone,
+                                onOpenAccess = openAccessSettings,
+                            )
+                        }
+                        AppTab.AUTO_START -> {
+                            AutoStartScreen()
+                        }
+                        AppTab.EVENTS -> {
+                            EventsScreen()
+                        }
+                        AppTab.SETTINGS -> {
+                            SettingsScreen(
+                                selectedId = settingsSection,
+                                onSelectedIdChange = { settingsSection = it },
+                                accessViewModel = accessViewModel,
+                            )
+                        }
                     }
                 }
             }

@@ -1,0 +1,89 @@
+package de.marcely.fytplusplus.ui.features.launcher
+
+import android.content.ComponentName
+import android.content.Context
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.ui.features.Feature
+import de.marcely.fytplusplus.ui.features.FeatureCategory
+import de.marcely.fytplusplus.ui.features.FeatureState
+import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.ui.launcher.DefaultLauncherContent
+import de.marcely.fytplusplus.ui.launcher.LauncherViewModel
+import de.marcely.fytplusplus.util.PreferenceManager
+
+object LauncherFeature : Feature {
+    override val id = "default_launcher"
+    override val title = "Default launcher"
+    override val description = "Choose which home app the head unit starts."
+    override val icon: ImageVector = Icons.Rounded.Home
+    override val category = FeatureCategory.HOME_SCREEN
+    override val requires = Privilege.SHELL
+
+    @Composable
+    override fun KeepFresh() {
+        val duduViewModel: DuduCoexistViewModel = viewModel()
+        LifecycleResumeEffect(Unit) {
+            duduViewModel.refresh()
+            onPauseOrDispose { }
+        }
+    }
+
+    @Composable
+    override fun state(): FeatureState {
+        val context = LocalContext.current
+        // Not through LauncherViewModel: creating it lists every home app and loads their icons.
+        val changes by LauncherViewModel.changes.collectAsStateWithLifecycle()
+        val label = remember(changes) { chosenLauncherLabel(context) }
+        return FeatureState(label ?: "Firmware default")
+    }
+
+    @Composable
+    override fun Details(isUnlocked: Boolean) {
+        if (!isUnlocked) return
+        val viewModel: LauncherViewModel = viewModel()
+        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+        val duduViewModel: DuduCoexistViewModel = viewModel()
+        val duduUiState by duduViewModel.uiState.collectAsStateWithLifecycle()
+        val activeMode by SUExecutor.activeMode.collectAsStateWithLifecycle()
+        // DUDU coexistence overlays the launcher chosen above.
+        LaunchedEffect(uiState.currentDefault, uiState.isSettingDefault) {
+            duduViewModel.refresh()
+        }
+
+        DefaultLauncherContent(
+            uiState = uiState,
+            onSelectLauncher = viewModel::selectLauncher,
+            onResetDefault = viewModel::resetDefaultLauncher,
+            onClearActionMessage = viewModel::clearActionMessage
+        )
+        DuduCoexistSection(
+            uiState = duduUiState,
+            // Unlike the list above, coexistence needs root.
+            isRoot = duduUiState.isAccessActive && Privilege.ROOT.isMetBy(activeMode),
+            onEnabledChanged = duduViewModel::setEnabled,
+            onRefreshLog = duduViewModel::refresh
+        )
+    }
+
+    private fun chosenLauncherLabel(context: Context): String? {
+        val component = PreferenceManager.getInstance(context).preferredLauncherComponent
+            ?.let(ComponentName::unflattenFromString) ?: return null
+        return try {
+            val packageManager = context.packageManager
+            packageManager.getApplicationInfo(component.packageName, 0).loadLabel(packageManager).toString()
+        } catch (_: Exception) {
+            component.packageName
+        }
+    }
+}

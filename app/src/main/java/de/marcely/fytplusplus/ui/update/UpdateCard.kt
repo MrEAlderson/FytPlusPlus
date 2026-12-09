@@ -12,7 +12,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,7 +33,7 @@ import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import de.marcely.fytplusplus.update.UpdatePhase
 import de.marcely.fytplusplus.update.UpdateUiState
 
-/** The "Updates" card of the Misc tab. */
+/** Version, update check and its outcome, on the Updates page of the settings. */
 @Composable
 fun UpdateCard(
     uiState: UpdateUiState,
@@ -52,27 +51,11 @@ fun UpdateCard(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.SystemUpdate,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Column {
-                    Text(
-                        text = "Updates",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Installed version: ${uiState.currentVersion}",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            Text(
+                text = "Installed version: ${uiState.currentVersion}",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 

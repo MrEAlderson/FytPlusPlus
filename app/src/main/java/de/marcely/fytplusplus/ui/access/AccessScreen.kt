@@ -1,5 +1,8 @@
 package de.marcely.fytplusplus.ui.access
 
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,10 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Adb
@@ -40,13 +41,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,35 +56,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.shell.AccessStatus
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 
+/** Status and the access methods. Doesn't scroll on its own. */
 @Composable
-fun AccessScreen(
-    viewModel: AccessViewModel = viewModel(),
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    AccessScreenContent(
-        uiState = uiState,
-        onSelectMode = viewModel::selectAccessMode,
-        onUpdateAdbHost = viewModel::updateAdbHost,
-        onUpdateAdbPort = viewModel::updateAdbPort,
-        onConnectAdb = viewModel::connectAdb,
-        onRequestShizuku = viewModel::requestShizukuPermission,
-        onTestRoot = viewModel::testRootPermission,
-        onUpdateTestCommand = viewModel::updateTestCommandInput,
-        onRunTestCommand = viewModel::runTestCommand,
-        onRefreshStatuses = viewModel::refreshStatuses,
-        modifier = modifier
-    )
-}
-
-@Composable
-fun AccessScreenContent(
+fun AccessContent(
     uiState: AccessUiState,
     onSelectMode: (AccessMode) -> Unit,
     onUpdateAdbHost: (String) -> Unit,
@@ -94,198 +70,166 @@ fun AccessScreenContent(
     onConnectAdb: () -> Unit,
     onRequestShizuku: () -> Unit,
     onTestRoot: () -> Unit,
-    onUpdateTestCommand: (String) -> Unit,
-    onRunTestCommand: () -> Unit,
     onRefreshStatuses: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-        modifier = modifier.fillMaxSize()
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Hero Access Status Card
+        AccessStatusCard(
+            isAccessActive = uiState.isAccessActive,
+            activeMode = uiState.activeMode
+        )
+
+        Text(
+            text = "Select Access Method",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+
+        // Root Access Card
+        AccessMethodCard(
+            mode = AccessMode.ROOT,
+            title = "Root Access (SU)",
+            description = "Direct root shell permissions using Magisk, KernelSU, or SuperSU.",
+            icon = Icons.Rounded.Security,
+            status = uiState.modeStatuses[AccessMode.ROOT] ?: AccessStatus.NOT_CONFIGURED,
+            isSelected = uiState.activeMode == AccessMode.ROOT,
+            onSelect = { onSelectMode(AccessMode.ROOT) },
+            onRefresh = onRefreshStatuses,
+            isRecommended = true
         ) {
-            // Header Bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                OutlinedButton(
+                    onClick = onTestRoot
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Test Root Access")
+                }
+            }
+        }
+
+        // Shizuku Access Card
+        AccessMethodCard(
+            mode = AccessMode.SHIZUKU,
+            title = "Shizuku Access",
+            description = "Executes shell commands through the Shizuku system service framework.",
+            icon = Icons.Rounded.Extension,
+            status = uiState.modeStatuses[AccessMode.SHIZUKU] ?: AccessStatus.NOT_CONFIGURED,
+            isSelected = uiState.activeMode == AccessMode.SHIZUKU,
+            onSelect = { onSelectMode(AccessMode.SHIZUKU) },
+            onRefresh = onRefreshStatuses
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Button(
+                    onClick = onRequestShizuku
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Key,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Request Shizuku Permission")
+                }
+            }
+        }
+
+        // ADB Access Card
+        AccessMethodCard(
+            mode = AccessMode.ADB,
+            title = "Local ADB Access",
+            description = "Executes shell commands over local ADB daemon TCP socket (Wireless Debugging).",
+            icon = Icons.Rounded.Adb,
+            status = uiState.modeStatuses[AccessMode.ADB] ?: AccessStatus.NOT_CONFIGURED,
+            isSelected = uiState.activeMode == AccessMode.ADB,
+            onSelect = { onSelectMode(AccessMode.ADB) },
+            onRefresh = onRefreshStatuses
+        ) {
             Column(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Access Configuration",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Configure shell execution backend for head unit operations",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            // Hero Access Status Card
-            AccessStatusCard(
-                isAccessActive = uiState.isAccessActive,
-                activeMode = uiState.activeMode
-            )
-
-            Text(
-                text = "Select Access Method",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-
-            // Root Access Card
-            AccessMethodCard(
-                mode = AccessMode.ROOT,
-                title = "Root Access (SU)",
-                description = "Direct root shell permissions using Magisk, KernelSU, or SuperSU.",
-                icon = Icons.Rounded.Security,
-                status = uiState.modeStatuses[AccessMode.ROOT] ?: AccessStatus.NOT_CONFIGURED,
-                isSelected = uiState.activeMode == AccessMode.ROOT,
-                onSelect = { onSelectMode(AccessMode.ROOT) },
-                onRefresh = onRefreshStatuses
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onTestRoot
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Test Root Access")
-                    }
+                    OutlinedTextField(
+                        value = uiState.adbHost,
+                        onValueChange = onUpdateAdbHost,
+                        label = { Text("IP Address") },
+                        placeholder = { Text("127.0.0.1") },
+                        singleLine = true,
+                        modifier = Modifier.weight(2f)
+                    )
+                    OutlinedTextField(
+                        value = uiState.adbPort,
+                        onValueChange = onUpdateAdbPort,
+                        label = { Text("Port") },
+                        placeholder = { Text("5555") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
-            }
 
-            // Shizuku Access Card
-            AccessMethodCard(
-                mode = AccessMode.SHIZUKU,
-                title = "Shizuku Access",
-                description = "Executes shell commands through the Shizuku system service framework.",
-                icon = Icons.Rounded.Extension,
-                status = uiState.modeStatuses[AccessMode.SHIZUKU] ?: AccessStatus.NOT_CONFIGURED,
-                isSelected = uiState.activeMode == AccessMode.SHIZUKU,
-                onSelect = { onSelectMode(AccessMode.SHIZUKU) },
-                onRefresh = onRefreshStatuses
-            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Button(
-                        onClick = onRequestShizuku
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Key,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Request Shizuku Permission")
-                    }
-                }
-            }
-
-            // ADB Access Card
-            AccessMethodCard(
-                mode = AccessMode.ADB,
-                title = "Local ADB Access",
-                description = "Executes shell commands over local ADB daemon TCP socket (Wireless Debugging).",
-                icon = Icons.Rounded.Adb,
-                status = uiState.modeStatuses[AccessMode.ADB] ?: AccessStatus.NOT_CONFIGURED,
-                isSelected = uiState.activeMode == AccessMode.ADB,
-                onSelect = { onSelectMode(AccessMode.ADB) },
-                onRefresh = onRefreshStatuses
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = uiState.adbHost,
-                            onValueChange = onUpdateAdbHost,
-                            label = { Text("IP Address") },
-                            placeholder = { Text("127.0.0.1") },
-                            singleLine = true,
-                            modifier = Modifier.weight(2f)
-                        )
-                        OutlinedTextField(
-                            value = uiState.adbPort,
-                            onValueChange = onUpdateAdbPort,
-                            label = { Text("Port") },
-                            placeholder = { Text("5555") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true,
+                    if (uiState.adbConnectionStatusMessage != null) {
+                        Text(
+                            text = uiState.adbConnectionStatusMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (uiState.modeStatuses[AccessMode.ADB] == AccessStatus.GRANTED) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
                             modifier = Modifier.weight(1f)
                         )
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Button(
+                        onClick = onConnectAdb,
+                        enabled = !uiState.isConnectingAdb
                     ) {
-                        if (uiState.adbConnectionStatusMessage != null) {
-                            Text(
-                                text = uiState.adbConnectionStatusMessage,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (uiState.modeStatuses[AccessMode.ADB] == AccessStatus.GRANTED) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.error
-                                },
-                                modifier = Modifier.weight(1f)
+                        if (uiState.isConnectingAdb) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Connecting...")
                         } else {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-
-                        Button(
-                            onClick = onConnectAdb,
-                            enabled = !uiState.isConnectingAdb
-                        ) {
-                            if (uiState.isConnectingAdb) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Connecting...")
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Rounded.ElectricalServices,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Connect ADB")
-                            }
+                            Icon(
+                                imageVector = Icons.Rounded.ElectricalServices,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Connect ADB")
                         }
                     }
                 }
             }
-
-            // Command Verification Test Console
-            CommandVerificationCard(
-                uiState = uiState,
-                onUpdateTestCommand = onUpdateTestCommand,
-                onRunTestCommand = onRunTestCommand
-            )
         }
     }
 }
@@ -346,6 +290,7 @@ fun AccessStatusCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccessMethodCard(
     mode: AccessMode,
@@ -356,6 +301,7 @@ fun AccessMethodCard(
     isSelected: Boolean,
     onSelect: () -> Unit,
     onRefresh: () -> Unit = {},
+    isRecommended: Boolean = false,
     content: @Composable () -> Unit
 ) {
     ElevatedCard(
@@ -407,11 +353,21 @@ fun AccessMethodCard(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    // The tag moves below the title where both don't fit in one line.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        )
+                        if (isRecommended) {
+                            RecommendedTag(modifier = Modifier.align(Alignment.CenterVertically))
+                        }
+                    }
                 }
                 StatusChip(status = status, onClick = onRefresh)
             }
@@ -433,6 +389,22 @@ fun AccessMethodCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RecommendedTag(modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier
+    ) {
+        Text(
+            text = "Recommended",
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }
 
@@ -578,9 +550,9 @@ fun CommandVerificationCard(
 
 @Preview(showBackground = true)
 @Composable
-fun AccessScreenPreview() {
+fun AccessContentPreview() {
     FytPlusPlusTheme {
-        AccessScreenContent(
+        AccessContent(
             uiState = AccessUiState(
                 activeMode = AccessMode.ROOT,
                 isAccessActive = true,
@@ -596,8 +568,6 @@ fun AccessScreenPreview() {
             onConnectAdb = {},
             onRequestShizuku = {},
             onTestRoot = {},
-            onUpdateTestCommand = {},
-            onRunTestCommand = {},
             onRefreshStatuses = {}
         )
     }

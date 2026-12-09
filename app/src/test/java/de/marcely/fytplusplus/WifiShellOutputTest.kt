@@ -1,6 +1,6 @@
 package de.marcely.fytplusplus
 
-import de.marcely.fytplusplus.ui.misc.WifiShellOutput
+import de.marcely.fytplusplus.ui.features.wifi.WifiShellOutput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

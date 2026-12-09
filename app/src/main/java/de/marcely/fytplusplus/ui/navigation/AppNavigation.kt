@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus.ui.navigation
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
@@ -7,9 +8,9 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,26 +21,25 @@ import androidx.compose.ui.unit.dp
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 
 /**
- * Bottom navigation bar with privilege-gated tabs.
+ * Side navigation rail with privilege-gated tabs. A rail rather than a bottom bar: head units are
+ * wide and short.
  *
- * All tabs requiring access remain inactive/dimmed with a lock badge until an active
- * access mode (Root, Shizuku, ADB) is established ([isAccessActive] == true).
+ * Tabs requiring access remain dimmed with a lock badge until an active access mode (Root,
+ * Shizuku, ADB) is established ([isAccessActive] == true). Settings sits at the bottom.
  *
  * @param selectedTab Currently active tab.
  * @param isAccessActive Whether root, shizuku, or adb access is active.
  * @param onTabSelected Callback when a tab navigation action is attempted.
  * @param modifier Optional modifier.
- * @param onTabClickedHook Explicit callback/hook function triggered on every tab click for custom logic insertion.
  */
 @Composable
-fun AppNavigationBar(
+fun AppNavigationRail(
     selectedTab: AppTab,
     isAccessActive: Boolean,
     onTabSelected: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
-    onTabClickedHook: (AppTab) -> Unit = {},
 ) {
-    NavigationBar(
+    NavigationRail(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -48,12 +48,12 @@ fun AppNavigationBar(
             val isSelected = tab == selectedTab
             val isLocked = tab.requiresAccess && !isAccessActive
 
-            NavigationBarItem(
+            if (tab == AppTab.SETTINGS) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+            NavigationRailItem(
                 selected = isSelected,
-                onClick = {
-                    onTabClickedHook(tab)
-                    onTabSelected(tab)
-                },
+                onClick = { onTabSelected(tab) },
                 icon = {
                     BadgedBox(
                         badge = {
@@ -85,7 +85,7 @@ fun AppNavigationBar(
                         modifier = if (isLocked) Modifier.alpha(0.4f) else Modifier,
                     )
                 },
-                colors = NavigationBarItemDefaults.colors(
+                colors = NavigationRailItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     selectedTextColor = MaterialTheme.colorScheme.primary,
                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
@@ -107,10 +107,10 @@ fun AppNavigationBar(
 
 @Preview
 @Composable
-fun AppNavigationBarUnlockedPreview() {
+fun AppNavigationRailUnlockedPreview() {
     FytPlusPlusTheme {
-        AppNavigationBar(
-            selectedTab = AppTab.DEFAULT_LAUNCHER,
+        AppNavigationRail(
+            selectedTab = AppTab.FEATURES,
             isAccessActive = true,
             onTabSelected = {},
         )
@@ -119,10 +119,10 @@ fun AppNavigationBarUnlockedPreview() {
 
 @Preview
 @Composable
-fun AppNavigationBarLockedPreview() {
+fun AppNavigationRailLockedPreview() {
     FytPlusPlusTheme {
-        AppNavigationBar(
-            selectedTab = AppTab.ACCESS,
+        AppNavigationRail(
+            selectedTab = AppTab.SETTINGS,
             isAccessActive = false,
             onTabSelected = {},
         )

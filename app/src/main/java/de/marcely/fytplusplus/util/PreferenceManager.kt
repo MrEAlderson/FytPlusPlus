@@ -1,5 +1,7 @@
 package de.marcely.fytplusplus.util
 
+import de.marcely.fytplusplus.ui.audio.SpeedCurve
+import kotlin.math.roundToInt
 import android.content.Context
 import android.content.SharedPreferences
 import de.marcely.fytplusplus.shell.AccessMode
@@ -57,6 +59,221 @@ class PreferenceManager(context: Context?) {
                 prefs?.edit()?.putString("preferred_launcher_component", value)?.apply()
             } catch (_: Exception) {}
             memoryStore["preferred_launcher_component"] = value
+        }
+
+    /**
+     * Experimental "DUDU coexistence" method (see [de.marcely.fytplusplus.ui.launcher.DuduCoexist]).
+     * Instead of demoting the stock DUDU launcher (which trips its anti-replacement watchdog and
+     * leaves its settings all-white / system-info blank), keep DUDU as the registered HOME and run a
+     * root daemon that overlays [preferredLauncherComponent] and redirects HOME presses to it.
+     * Re-applied on every cold start / wake if opted in. Off by default. The UI shows the daemon's
+     * real state, not this flag.
+     */
+    var isDuduCoexistEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("dudu_coexist_enabled", false) else memoryStore["dudu_coexist_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("dudu_coexist_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["dudu_coexist_enabled"] = value
+        }
+
+    /**
+     * Experimental audio DSP: the car-tuned de-esser (see [de.marcely.fytplusplus.ui.audio.AudioDsp]).
+     * A split-band compressor on the ~5–12 kHz sibilance range, attached to the global output mix.
+     * Off by default. The UI shows whether the effect actually attached, not this flag.
+     */
+    var isDeEsserEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("de_esser_enabled", false) else memoryStore["de_esser_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("de_esser_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["de_esser_enabled"] = value
+        }
+
+    /** De-esser strength 0..100 (sensitivity): higher lowers the threshold and raises the ratio. */
+    var deEsserStrength: Int
+        get() = (if (prefs != null) prefs.getInt("de_esser_strength", 45) else memoryStore["de_esser_strength"] as? Int) ?: 45
+        set(value) {
+            val v = value.coerceIn(0, 100)
+            try {
+                prefs?.edit()?.putInt("de_esser_strength", v)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["de_esser_strength"] = v
+        }
+
+    /**
+     * Adaptive leveler: a gentle broadband compressor + makeup gain that evens out loud/quiet
+     * passages for the noisy cabin. Off by default. Shares the one [de.marcely.fytplusplus.ui.audio.AudioDsp]
+     * effect with the de-esser and loudness compensation.
+     */
+    var isLevelerEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("leveler_enabled", false) else memoryStore["leveler_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("leveler_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["leveler_enabled"] = value
+        }
+
+    /** Leveler strength 0..100: higher lowers the threshold, raises the ratio and adds more makeup. */
+    var levelerStrength: Int
+        get() = (if (prefs != null) prefs.getInt("leveler_strength", 40) else memoryStore["leveler_strength"] as? Int) ?: 40
+        set(value) {
+            val v = value.coerceIn(0, 100)
+            try {
+                prefs?.edit()?.putInt("leveler_strength", v)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["leveler_strength"] = v
+        }
+
+    /**
+     * Loudness compensation: a volume-linked bass + treble shelf boost that keeps music full at low
+     * volume (and fades to flat as you turn up). Off by default. Shares the one AudioDsp effect.
+     */
+    var isLoudnessEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("loudness_enabled", false) else memoryStore["loudness_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("loudness_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["loudness_enabled"] = value
+        }
+
+    /** Loudness strength 0..100: scales the maximum bass/treble boost applied at low volume. */
+    var loudnessStrength: Int
+        get() = (if (prefs != null) prefs.getInt("loudness_strength", 50) else memoryStore["loudness_strength"] as? Int) ?: 50
+        set(value) {
+            val v = value.coerceIn(0, 100)
+            try {
+                prefs?.edit()?.putInt("loudness_strength", v)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["loudness_strength"] = v
+        }
+
+    /** The volume (percent of maximum) from which on loudness compensation boosts nothing. */
+    var loudnessNormalVolume: Int
+        get() = (if (prefs != null) prefs.getInt("loudness_normal_volume", 50) else memoryStore["loudness_normal_volume"] as? Int) ?: 50
+        set(value) {
+            val v = value.coerceIn(10, 100)
+            try {
+                prefs?.edit()?.putInt("loudness_normal_volume", v)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["loudness_normal_volume"] = v
+        }
+
+    var isSpeedVolumeEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("speed_volume_enabled", false) else memoryStore["speed_volume_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("speed_volume_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_volume_enabled"] = value
+        }
+
+    var speedCurve: SpeedCurve
+        get() = SpeedCurve(
+            speedStartKmh, speedEndKmh, speedMaxSteps, speedBendPercent / 100f
+        ).normalized()
+        set(value) {
+            val curve = value.normalized()
+            speedStartKmh = curve.startKmh
+            speedEndKmh = curve.endKmh
+            speedMaxSteps = curve.maxSteps
+            speedBendPercent = (curve.bend * 100).roundToInt()
+        }
+
+    private var speedStartKmh: Int
+        get() = (if (prefs != null) prefs.getInt("speed_start_kmh", 40) else memoryStore["speed_start_kmh"] as? Int) ?: 40
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_start_kmh", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_start_kmh"] = value
+        }
+
+    private var speedEndKmh: Int
+        get() = (if (prefs != null) prefs.getInt("speed_end_kmh", 130) else memoryStore["speed_end_kmh"] as? Int) ?: 130
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_end_kmh", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_end_kmh"] = value
+        }
+
+    private var speedMaxSteps: Int
+        get() = (if (prefs != null) prefs.getInt("speed_max_steps", 6) else memoryStore["speed_max_steps"] as? Int) ?: 6
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_max_steps", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_max_steps"] = value
+        }
+
+    private var speedBendPercent: Int
+        get() = (if (prefs != null) prefs.getInt("speed_bend_percent", 0) else memoryStore["speed_bend_percent"] as? Int) ?: 0
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_bend_percent", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_bend_percent"] = value
+        }
+
+    /** Volume steps added for the speed that have not been taken out again. */
+    var speedVolumeAdded: Int
+        get() = (if (prefs != null) prefs.getInt("speed_volume_added", 0) else memoryStore["speed_volume_added"] as? Int) ?: 0
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_volume_added", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_volume_added"] = value
+        }
+
+    /** The boot [speedVolumeAdded] belongs to. */
+    var speedVolumeBoot: Int
+        get() = (if (prefs != null) prefs.getInt("speed_volume_boot", 0) else memoryStore["speed_volume_boot"] as? Int) ?: 0
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_volume_boot", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_volume_boot"] = value
+        }
+
+    /** The firmware's own compensation level before it was switched off, 0 if it was not. */
+    var speedVolumeStockLevel: Int
+        get() = (if (prefs != null) prefs.getInt("speed_volume_stock_level", 0) else memoryStore["speed_volume_stock_level"] as? Int) ?: 0
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_volume_stock_level", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_volume_stock_level"] = value
+        }
+
+    /** True if any of the shared-engine audio processors (de-esser / leveler / loudness) is on. */
+    val isAnyAudioDspEnabled: Boolean
+        get() = isDeEsserEnabled || isLevelerEnabled || isLoudnessEnabled
+
+    /** De-esser sibilance band low edge (Hz). Below this is left untouched. Default 5000. */
+    var deEsserLowHz: Int
+        get() = (if (prefs != null) prefs.getInt("de_esser_low_hz", 5000) else memoryStore["de_esser_low_hz"] as? Int) ?: 5000
+        set(value) {
+            val v = value.coerceIn(2000, 13000)
+            try {
+                prefs?.edit()?.putInt("de_esser_low_hz", v)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["de_esser_low_hz"] = v
+        }
+
+    /** De-esser sibilance band high edge (Hz). Above this (cymbal "air") is left untouched. Default 12000. */
+    var deEsserHighHz: Int
+        get() = (if (prefs != null) prefs.getInt("de_esser_high_hz", 12000) else memoryStore["de_esser_high_hz"] as? Int) ?: 12000
+        set(value) {
+            val v = value.coerceIn(3000, 14000)
+            try {
+                prefs?.edit()?.putInt("de_esser_high_hz", v)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["de_esser_high_hz"] = v
         }
 
     var autoStartItemsJson: String
@@ -162,6 +379,17 @@ class PreferenceManager(context: Context?) {
             memoryStore["keep_alive_during_sleep_requested"] = value
         }
 
+    /** How FYT++ gets through the firmware's force-stop at sleep. */
+    var sleepProtection: SleepProtection
+        get() = SleepProtection.entries.firstOrNull { it.name == readString("sleep_protection") }
+            ?: SleepProtection.KEYBOARD
+        set(value) {
+            try {
+                prefs?.edit()?.putString("sleep_protection", value.name)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["sleep_protection"] = value.name
+        }
+
     /** Hotspots for "Wi-Fi with Bluetooth", in the order they were added; trimmed, no blanks or duplicates. */
     var wifiWithBluetoothSsids: List<String>
         get() {
@@ -196,6 +424,33 @@ class PreferenceManager(context: Context?) {
                 prefs?.edit()?.putLong("update_relaunch_requested_at", value)?.commit()
             } catch (_: Exception) {}
             memoryStore["update_relaunch_requested_at"] = value
+        }
+
+    /**
+     * The user's opt-in for the experimental Android Auto rejection responder
+     * (see [de.marcely.fytplusplus.ui.features.androidauto.AndroidAutoReject]). Re-applied on every cold start so
+     * the root daemon comes back after a reboot. The UI shows the daemon's real state, not this flag.
+     */
+    var isAndroidAutoRejectEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("android_auto_reject_enabled", false) else memoryStore["android_auto_reject_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("android_auto_reject_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["android_auto_reject_enabled"] = value
+        }
+
+    /**
+     * Capture (diagnostic) mode for the responder: freeze CarLink and only LOG the phone's AA
+     * handshake, without answering. Lets a real session be recorded to tune the rejection.
+     */
+    var isAndroidAutoRejectCaptureMode: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("android_auto_reject_capture_mode", false) else memoryStore["android_auto_reject_capture_mode"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("android_auto_reject_capture_mode", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["android_auto_reject_capture_mode"] = value
         }
 
     /** The assistant button fix (see AssistantButton). */
@@ -244,7 +499,7 @@ class PreferenceManager(context: Context?) {
     private fun normalizeSsids(ssids: List<String>): List<String> =
         ssids.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
-    /** Outcome of the last Wi-Fi fast-connect attempt, shown in the Misc tab. */
+    /** Outcome of the last Wi-Fi fast-connect attempt, shown in the Features screen. */
     var wifiFastConnectLastStatus: String?
         get() = if (prefs != null) prefs.getString("wifi_fast_connect_last_status", null) else memoryStore["wifi_fast_connect_last_status"] as? String
         set(value) {
@@ -285,7 +540,7 @@ class PreferenceManager(context: Context?) {
             memoryStore["extra_dim_state_at_sleep"] = value
         }
 
-    /** Outcome of the last Extra Dim re-apply, shown in the Misc tab. */
+    /** Outcome of the last Extra Dim re-apply, shown in the Features screen. */
     var extraDimResyncLastStatus: String?
         get() = if (prefs != null) prefs.getString("extra_dim_resync_last_status", null) else memoryStore["extra_dim_resync_last_status"] as? String
         set(value) {

@@ -7,12 +7,17 @@ import com.topjohnwu.superuser.Shell
 import de.marcely.fytplusplus.assistant.AssistantButton
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.ui.audio.AudioDsp
+import de.marcely.fytplusplus.ui.audio.SpeedVolume
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
-import de.marcely.fytplusplus.ui.misc.WifiBluetoothReceiver
+import de.marcely.fytplusplus.ui.launcher.DuduCoexist
+import de.marcely.fytplusplus.ui.features.androidauto.AndroidAutoReject
+import de.marcely.fytplusplus.ui.features.wifi.WifiBluetoothReceiver
 import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
+import de.marcely.fytplusplus.util.SleepProtection
 import kotlinx.coroutines.launch
 
 class FytApplication : Application() {
@@ -61,6 +66,46 @@ class FytApplication : Application() {
             AppScope.scope.launch {
                 if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
                     AssistantButton.claimButton(this@FytApplication)
+                }
+            }
+        }
+
+        // The experimental AA rejection responder is a detached root daemon that dies on reboot:
+        // relaunch it on every cold start if the user opted in (the script is idempotent).
+        if (prefs.isAndroidAutoRejectEnabled) {
+            AppScope.scope.launch {
+                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                    AndroidAutoReject.ensureRunning(this@FytApplication)
+                }
+            }
+        }
+
+        // Experimental DUDU coexistence overlay is a detached root daemon that dies on reboot:
+        // relaunch it on every cold start if the user opted in (the script is idempotent).
+        if (prefs.isDuduCoexistEnabled) {
+            AppScope.scope.launch {
+                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                    DuduCoexist.ensureRunning(this@FytApplication)
+                }
+            }
+        }
+
+        // Re-attach the audio DSP chain (de-esser / leveler / loudness) if any is opted in. A global
+        // effect is torn down with the process, so it is re-added on every cold start. No root needed.
+        if (prefs.isAnyAudioDspEnabled) {
+            AppScope.scope.launch { AudioDsp.apply(this@FytApplication) }
+        }
+
+        // Also takes back volume that a previous process added for the speed.
+        if (prefs.isSpeedVolumeEnabled) {
+            AppScope.scope.launch { SpeedVolume.apply(this@FytApplication) }
+        }
+
+        // The notification access can get lost (e.g. reinstall); the keyboard service needs no care.
+        if (prefs.sleepProtection == SleepProtection.LISTENER) {
+            AppScope.scope.launch {
+                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                    SleepProtection.LISTENER.apply(this@FytApplication)
                 }
             }
         }

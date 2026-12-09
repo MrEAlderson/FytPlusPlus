@@ -6,8 +6,8 @@ import android.content.Intent
 import android.os.PowerManager
 import androidx.test.core.app.ApplicationProvider
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
-import de.marcely.fytplusplus.ui.misc.WifiBluetoothReceiver
-import de.marcely.fytplusplus.ui.misc.WifiFastConnect
+import de.marcely.fytplusplus.ui.features.wifi.WifiBluetoothReceiver
+import de.marcely.fytplusplus.ui.features.wifi.WifiFastConnect
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import org.junit.After

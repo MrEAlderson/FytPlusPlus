@@ -67,6 +67,7 @@ class LauncherViewModel(
                     isDefaultLauncherPropSet = isPropSet
                 )
             }
+            _changes.update { it + 1 }
         }
     }
 
@@ -143,6 +144,13 @@ class LauncherViewModel(
 
     fun clearActionMessage() {
         _uiState.update { it.copy(actionMessage = null) }
+    }
+
+    companion object {
+        private val _changes = MutableStateFlow(0)
+
+        /** Counts up whenever the launchers were re-read, e.g. after another one was chosen. */
+        val changes: StateFlow<Int> = _changes.asStateFlow()
     }
 
     class Factory(private val application: Application) : ViewModelProvider.Factory {

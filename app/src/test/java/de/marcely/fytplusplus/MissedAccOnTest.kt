@@ -55,6 +55,29 @@ class MissedAccOnTest {
     /** How often a wake-up was recorded (repeats are merged into one entry with a count). */
     private fun wakeUps() = EventLog.events.value.filter { it.title == "Car switched on" }.sumOf { it.count }
 
+    // -------------------------------------------------------------- display wake
+
+    private fun displayWake() =
+        AutoStartAlarmReceiver().onReceive(app, Intent(AutoStartReceiver.ACTION_DISPLAY_WAKE))
+
+    @Test
+    fun displayWake_countsWithoutPeriodicChecks_andALaterAccOnDoesNotRepeatIt() {
+        prefs.isAutoStartPeriodicEnabled = false
+
+        displayWake()
+        systemBroadcast("com.glsx.boot.ACCON")
+
+        assertEquals(1, wakeUps())
+    }
+
+    @Test
+    fun displayWake_afterAccOn_isTheSameWakeUp() {
+        systemBroadcast("com.glsx.boot.ACCON")
+        displayWake()
+
+        assertEquals(1, wakeUps())
+    }
+
     // -------------------------------------------------------------- detection
 
     @Test
