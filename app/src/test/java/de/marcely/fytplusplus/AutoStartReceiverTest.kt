@@ -10,8 +10,12 @@ import androidx.test.core.app.ApplicationProvider
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.ui.autostart.AutoStartAlarmReceiver
+import de.marcely.fytplusplus.ui.autostart.AutoStartItem
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
+import de.marcely.fytplusplus.ui.autostart.AutoStartStore
+import de.marcely.fytplusplus.ui.autostart.AutoStartType
 import de.marcely.fytplusplus.util.PreferenceManager
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -35,6 +39,32 @@ class AutoStartReceiverTest {
         PreferenceManager.resetForTesting()
         AutoStartReceiver.resetForTesting()
         EventLog.resetForTesting()
+    }
+
+    @Test
+    fun afterUpdate_runsTheConfiguredItems() = runBlocking {
+        addAutoStartService()
+
+        assertTrue(AutoStartReceiver.runAfterUpdate(fakeApplication))
+    }
+
+    @Test
+    fun afterUpdate_whileCarOff_startsNothing() = runBlocking {
+        addAutoStartService()
+        shadowOf(powerManager).setIsInteractive(false)
+
+        assertFalse(AutoStartReceiver.runAfterUpdate(fakeApplication))
+    }
+
+    private fun addAutoStartService() {
+        val item = AutoStartItem(
+            type = AutoStartType.SERVICE,
+            packageName = "com.example.app",
+            className = "com.example.app.Service",
+            appName = "Example",
+            componentName = "Service"
+        )
+        PreferenceManager.getInstance(fakeApplication).autoStartItemsJson = AutoStartStore.serialize(listOf(item))!!
     }
 
     @Test

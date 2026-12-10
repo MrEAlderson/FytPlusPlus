@@ -12,7 +12,8 @@ enum class AutoStartSource(val label: String) {
     ACC_ON("ACC ON"),
     PERIODIC("periodic check"),
     USER("settings change"),
-    APP_OPEN("app opened")
+    APP_OPEN("app opened"),
+    UPDATE("update")
 }
 
 /**

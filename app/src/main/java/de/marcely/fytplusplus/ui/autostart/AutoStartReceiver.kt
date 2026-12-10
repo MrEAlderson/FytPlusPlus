@@ -172,6 +172,22 @@ open class AutoStartReceiver : BroadcastReceiver() {
             }
         }
 
+        /**
+         * FYT++ was just updated: start what is configured instead of leaving it to the next boot,
+         * ACC ON or periodic check. Apps that are still running are left alone.
+         *
+         * @return true if this call performed a run.
+         */
+        suspend fun runAfterUpdate(context: Context): Boolean {
+            val appContext = context.applicationContext ?: context
+            val items = AutoStartStore.parse(PreferenceManager.getInstance(appContext).autoStartItemsJson)
+            if (items.isEmpty() || !DeviceState.isCarOn(appContext)) return false
+            SUExecutor.awaitAccess(ACCESS_WAIT_MS)
+            return AutoStartCoordinator.runFromSystemTrigger(
+                appContext, items, AutoStartSource.UPDATE, waitForWifiMs = WIFI_WAIT_AFTER_WAKE_MS
+            )
+        }
+
         fun schedulePeriodicCheck(context: Context, intervalSeconds: Int, enabled: Boolean) {
             val alarmManager = try {
                 context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager

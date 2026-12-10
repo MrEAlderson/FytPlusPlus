@@ -9,6 +9,7 @@ import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.launch
@@ -58,22 +59,29 @@ class UpdateReceiver : BroadcastReceiver() {
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
         EventLog.add(EventCategory.SYSTEM, EventLevel.SUCCESS, "Updated to version $version")
         // Not for updates installed some other way (Android Studio, a file manager).
-        if (System.currentTimeMillis() - requestedAt !in 0..RELAUNCH_WINDOW_MS) return
+        val relaunch = System.currentTimeMillis() - requestedAt in 0..RELAUNCH_WINDOW_MS
 
         val pending = goAsync()
+        val work = AppScope.scope.launch {
+            // Opening FYT++ runs auto-start itself. Running it here as well would race the relaunch
+            // and could put another app back over FYT++.
+            if (!relaunch || !reopen(context)) AutoStartReceiver.runAfterUpdate(context)
+        }
+        // Release the broadcast before the system's receiver timeout; the work keeps running.
         AppScope.scope.launch {
             try {
-                // A background receiver may not open activities, but the shell may.
-                withTimeoutOrNull(RELAUNCH_TIMEOUT_MS) {
-                    if (SUExecutor.awaitAccess(RELAUNCH_TIMEOUT_MS)) {
-                        SUExecutor.execute("am start -n ${context.packageName}/${MainActivity::class.java.name}")
-                    }
-                }
+                withTimeoutOrNull(RECEIVER_WAIT_MS) { work.join() }
             } finally {
                 pending?.finish()
             }
         }
     }
+
+    /** A background receiver may not open activities, but the shell may. */
+    private suspend fun reopen(context: Context): Boolean = withTimeoutOrNull(RELAUNCH_TIMEOUT_MS) {
+        SUExecutor.awaitAccess(RELAUNCH_TIMEOUT_MS) &&
+            SUExecutor.execute("am start -n ${context.packageName}/${MainActivity::class.java.name}").isSuccess
+    } == true
 
     private fun failureMessage(status: Int): String = when (status) {
         PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
@@ -87,5 +95,6 @@ class UpdateReceiver : BroadcastReceiver() {
         const val ACTION_INSTALL_STATUS = "de.marcely.fytplusplus.INSTALL_STATUS"
         private const val RELAUNCH_WINDOW_MS = 10 * 60_000L
         private const val RELAUNCH_TIMEOUT_MS = 8_000L
+        private const val RECEIVER_WAIT_MS = 8_000L
     }
 }
