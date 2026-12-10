@@ -364,21 +364,6 @@ class PreferenceManager(context: Context?) {
             memoryStore["wifi_with_bluetooth_enabled"] = value
         }
 
-    /**
-     * The user's opt-in for the sleep-cleanup exemption (what they asked for). The UI never shows
-     * this as the switch state; it shows the actual property, see [SleepCleanupExemption.readStatus].
-     * Used to re-apply the exemption if the firmware drops it.
-     */
-    var isKeepAliveDuringSleepRequested: Boolean
-        get() = (if (prefs != null) prefs.getBoolean("keep_alive_during_sleep_requested", false) else memoryStore["keep_alive_during_sleep_requested"] as? Boolean) ?: false
-        set(value) {
-            try {
-                // commit(): written synchronously so a power cut right after toggling cannot lose it.
-                prefs?.edit()?.putBoolean("keep_alive_during_sleep_requested", value)?.commit()
-            } catch (_: Exception) {}
-            memoryStore["keep_alive_during_sleep_requested"] = value
-        }
-
     /** How FYT++ gets through the firmware's force-stop at sleep. */
     var sleepProtection: SleepProtection
         get() = SleepProtection.entries.firstOrNull { it.name == readString("sleep_protection") }

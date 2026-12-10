@@ -52,12 +52,10 @@ class FytApplication : Application() {
         val prefs = PreferenceManager.getInstance(this)
 
         // Every cold start (full boot, process restarted after sleep cleanup, app opened):
-        // re-add the sleep cleanup exemption, if the user chose so and the firmware undid it.
-        if (prefs.isKeepAliveDuringSleepRequested) {
-            AppScope.scope.launch {
-                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
-                    SleepCleanupExemption.ensureRequestedState(this@FytApplication)
-                }
+        // add the sleep cleanup exemption if it is missing.
+        AppScope.scope.launch {
+            if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                SleepCleanupExemption.ensureExempt(this@FytApplication)
             }
         }
 

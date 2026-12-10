@@ -378,8 +378,8 @@ open class AutoStartReceiver : BroadcastReceiver() {
                         // after waking up would simply fail.
                         val hasAccess = SUExecutor.awaitAccess(ACCESS_WAIT_MS)
                         Log.i(TAG, "Access ${if (hasAccess) "ready" else "not available"} for $event.")
-                        // Re-add the sleep cleanup exemption if the user opted in and it went missing.
-                        SleepCleanupExemption.ensureRequestedState(appContext)
+                        // Re-add the sleep cleanup exemption if it went missing.
+                        SleepCleanupExemption.ensureExempt(appContext)
                         // No-op unless the assistant button fix is on and lost its place.
                         AssistantButton.claimButton(appContext)
                         // Relaunch the AA rejection responder if it opted in but died in sleep/reboot.

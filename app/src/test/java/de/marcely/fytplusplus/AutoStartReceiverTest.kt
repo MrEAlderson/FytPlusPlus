@@ -136,6 +136,5 @@ class AutoStartReceiverTest {
 
         assertFalse(prefs.isAutoStartPeriodicEnabled)
         assertEquals(30, prefs.autoStartPeriodicIntervalSeconds)
-        assertFalse(prefs.isKeepAliveDuringSleepRequested)
     }
 }

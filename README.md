@@ -55,4 +55,3 @@ although nothing worse than simply the feature to not working should occur.
 1. Download and install the latest APK from [releases](https://github.com/MrEAlderson/FytPlusPlus/releases)
 2. Select root (recommended), Shizuku or ADB on the access page
    1. You don't know what to do? Then use [adb-auto-enable](https://github.com/mouldybread/adb-auto-enable). HOWEVER: Root is needed for all features, although this is the simplest way to get most out of FYT++ going
-3. (Recommended): Go to "Misc" and enable "Keep FYT++ alive during sleep". This should improve the app's stability

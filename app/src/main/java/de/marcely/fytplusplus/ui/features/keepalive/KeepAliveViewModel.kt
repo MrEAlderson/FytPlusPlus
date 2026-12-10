@@ -18,10 +18,6 @@ data class KeepAliveUiState(
     val isAccessActive: Boolean = false,
     /** Actual firmware state, read back from persist.lsec.* (never the app's own setting). */
     val status: SleepCleanupExemption.Status? = null,
-    /** What the user opted into; shown only to explain a mismatch with [status]. */
-    val isRequested: Boolean = false,
-    val isLoading: Boolean = false,
-    val message: String? = null,
     val protection: SleepProtection = SleepProtection.KEYBOARD
 )
 
@@ -29,10 +25,7 @@ class KeepAliveViewModel(application: Application) : AndroidViewModel(applicatio
     private val preferenceManager = PreferenceManager.getInstance(application)
 
     private val _uiState = MutableStateFlow(
-        KeepAliveUiState(
-            isRequested = preferenceManager.isKeepAliveDuringSleepRequested,
-            protection = preferenceManager.sleepProtection
-        )
+        KeepAliveUiState(protection = preferenceManager.sleepProtection)
     )
     val uiState: StateFlow<KeepAliveUiState> = _uiState.asStateFlow()
 
@@ -46,11 +39,12 @@ class KeepAliveViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    /** Re-reads the real exemption state (also called on resume). */
+    /** Adds the exemption if it is missing and re-reads the real state (also called on resume). */
     fun refresh() {
-        val packageName = getApplication<Application>().packageName
+        val application = getApplication<Application>()
         viewModelScope.launch(Dispatchers.IO) {
-            val status = SleepCleanupExemption.readStatus(packageName)
+            SleepCleanupExemption.ensureExempt(application)
+            val status = SleepCleanupExemption.readStatus(application.packageName)
             _uiState.update { it.copy(status = status) }
         }
     }
@@ -59,29 +53,5 @@ class KeepAliveViewModel(application: Application) : AndroidViewModel(applicatio
         preferenceManager.sleepProtection = protection
         _uiState.update { it.copy(protection = protection) }
         viewModelScope.launch(Dispatchers.IO) { protection.apply(getApplication()) }
-    }
-
-    fun setEnabled(enabled: Boolean) {
-        if (_uiState.value.isLoading) return
-        if (!_uiState.value.isAccessActive) {
-            _uiState.update { it.copy(message = "Active Root access is required to change the sleep cleanup exemption.") }
-            return
-        }
-        val packageName = getApplication<Application>().packageName
-        _uiState.update { it.copy(isLoading = true, message = null) }
-        viewModelScope.launch(Dispatchers.IO) {
-            // Store the intent first so a missing entry is re-applied on the next boot/ACC ON
-            // even if this attempt fails (e.g. root granted later).
-            preferenceManager.isKeepAliveDuringSleepRequested = enabled
-            val result = SleepCleanupExemption.setExempt(packageName, enabled)
-            _uiState.update {
-                it.copy(
-                    status = result.status,
-                    isRequested = enabled,
-                    isLoading = false,
-                    message = (result as? SleepCleanupExemption.ChangeResult.Failure)?.message
-                )
-            }
-        }
     }
 }

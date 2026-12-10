@@ -10,6 +10,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Attach the audio DSP (de-esser) effect to the output. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Read what is playing for the de-esser's spectrum; Android requires it for that, the microphone
+         isn't used. Asked for when the spectrum is first shown. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- The spectrum as an overlay; only works once allowed in Android's settings. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Self-update (see the update package). -->

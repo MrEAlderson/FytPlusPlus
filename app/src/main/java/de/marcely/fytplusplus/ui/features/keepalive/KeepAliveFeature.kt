@@ -19,7 +19,6 @@ import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
-import de.marcely.fytplusplus.ui.features.FeatureToggle
 import de.marcely.fytplusplus.ui.features.Privilege
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import de.marcely.fytplusplus.util.SleepProtection
@@ -42,7 +41,7 @@ object KeepAliveFeature : Feature {
         }
     }
 
-    // The switch shows the firmware's actual state. Unknown or unsupported states are never shown as "on".
+    // Shows the firmware's actual state. Unknown or unsupported states are never shown as "on".
     @Composable
     override fun state(): FeatureState {
         val viewModel: KeepAliveViewModel = viewModel()
@@ -50,11 +49,10 @@ object KeepAliveFeature : Feature {
         val status = uiState.status ?: return FeatureState("Reading firmware state...")
         if (status.isAvailable == false) return FeatureState("Not needed on this firmware")
         val isExempt = status.isExempt ?: return FeatureState("State unknown", StatusTone.WARNING)
-        val toggle = FeatureToggle(isExempt, viewModel::setEnabled, uiState.isLoading)
-        return when {
-            isExempt -> FeatureState("On", StatusTone.ACTIVE, toggle)
-            uiState.isRequested -> FeatureState("Entry is missing", StatusTone.WARNING, toggle)
-            else -> FeatureState("Off", toggle = toggle)
+        return if (isExempt) {
+            FeatureState("On", StatusTone.ACTIVE)
+        } else {
+            FeatureState("Entry is missing", StatusTone.WARNING)
         }
     }
 
@@ -63,7 +61,7 @@ object KeepAliveFeature : Feature {
         val viewModel: KeepAliveViewModel = viewModel()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-        // Works without root, unlike the switch above.
+        // Works without root, unlike the exemption entry below.
         SettingsCard {
             Column(modifier = Modifier.selectableGroup()) {
                 SleepProtection.entries.forEach { protection ->
@@ -79,19 +77,18 @@ object KeepAliveFeature : Feature {
         }
         SettingsCard {
             Note(statusText(uiState))
-            if (uiState.isRequested && uiState.status?.isExempt == false) {
+            if (uiState.status?.isExempt == false) {
                 Note(
-                    "You enabled this, but the entry is currently missing. FYT++ re-adds it on the next app start, boot or ACC ON while Root access is active.",
+                    "The entry is currently missing. FYT++ adds it on its own while Root access is active.",
                     tone = StatusTone.WARNING
                 )
             }
-            uiState.message?.let { Note(it, tone = StatusTone.WARNING) }
         }
         HelpSection(
             "When the car is switched off, the firmware force-stops running apps; a stopped FYT++ misses ACC ON. " +
                 "The choice above is how FYT++ gets through that.\n\n" +
-                "The switch adds FYT++ to the firmware's sleep cleanup exemption list " +
-                "(${SleepCleanupExemption.PROP_EXEMPT_LIST}) and requires root. On the DUDU7 firmware that was " +
+                "FYT++ always adds itself to the firmware's sleep cleanup exemption list " +
+                "(${SleepCleanupExemption.PROP_EXEMPT_LIST}), which requires root. On the DUDU7 firmware that was " +
                 "checked, the force-stop does not look at this list."
         )
     }
@@ -99,7 +96,7 @@ object KeepAliveFeature : Feature {
     private fun statusText(uiState: KeepAliveUiState): String {
         val status = uiState.status ?: return "Reading firmware state..."
         if (status.isAvailable == false) {
-            return "This firmware has no sleep cleanup list, so this setting is not needed."
+            return "This firmware has no sleep cleanup list, so no exemption is needed."
         }
         if (status.isExempt == null) {
             return if (uiState.isAccessActive) {

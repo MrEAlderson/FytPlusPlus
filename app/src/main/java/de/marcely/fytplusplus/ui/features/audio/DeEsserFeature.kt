@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.canbus.SyuSoundConnection
-import de.marcely.fytplusplus.ui.audio.AudioProcessor
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.SettingsCard
@@ -87,19 +86,18 @@ object DeEsserFeature : Feature {
             Label("Strength")
             StrengthSlider(value = uiState.strength, onChange = viewModel::setStrength)
             Note(strengthHint(uiState.strength))
-            if (uiState.isEnabled) HoldToCompare(AudioProcessor.DE_ESSER)
         }
 
         SettingsCard {
             Label("Sibilance range")
-            BandSlider(
-                lowHz = uiState.lowHz,
-                highHz = uiState.highHz,
-                onCommit = viewModel::setBand
-            )
+            // Here, so that the graph follows the thumbs while they are dragged.
+            var range by remember { mutableStateOf(uiState.lowHz.toFloat()..uiState.highHz.toFloat()) }
+            SibilanceSpectrum(range)
+            BandSlider(range = range, onRangeChange = { range = it }, onCommit = viewModel::setBand)
             Note(
                 "The band the de-esser acts on. Lower the bottom (~4 kHz) for deep male \"s\"; raise the top " +
-                    "(~12–13 kHz) for hard \"t\" and bright/female voices. Default 5.0–12.0 kHz."
+                    "(~12–13 kHz) for hard \"t\" and bright/female voices. Default 5.0–12.0 kHz. To find yours, " +
+                    "show the spectrum and play a track with a sharp \"s\": the markers above the bars jump where it is."
             )
         }
 
@@ -159,8 +157,11 @@ private fun Label(text: String) {
 }
 
 @Composable
-private fun BandSlider(lowHz: Int, highHz: Int, onCommit: (Int, Int) -> Unit) {
-    var range by remember { mutableStateOf(lowHz.toFloat()..highHz.toFloat()) }
+private fun BandSlider(
+    range: ClosedFloatingPointRange<Float>,
+    onRangeChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    onCommit: (Int, Int) -> Unit
+) {
     fun khz(hz: Float) = "%.1f".format(hz / 1000f)
     Row {
         Text(
@@ -176,7 +177,7 @@ private fun BandSlider(lowHz: Int, highHz: Int, onCommit: (Int, Int) -> Unit) {
     }
     RangeSlider(
         value = range,
-        onValueChange = { range = it },
+        onValueChange = onRangeChange,
         onValueChangeFinished = { onCommit(range.start.roundToInt(), range.endInclusive.roundToInt()) },
         valueRange = 2000f..14000f,
         modifier = Modifier.fillMaxWidth()

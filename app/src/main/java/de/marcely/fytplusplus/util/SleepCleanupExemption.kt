@@ -161,25 +161,23 @@ object SleepCleanupExemption {
     }
 
     /**
-     * Re-applies the user's opt-in if the entry went missing (firmware update, DUDU settings
-     * rewriting the list, ...). Called on cold start, BOOT_COMPLETED and ACC ON. Does nothing
-     * unless the user opted in, and never removes an entry on its own.
+     * Adds the app to the list if its entry is missing (first run, firmware update, DUDU settings
+     * rewriting the list, ...). Called on cold start, BOOT_COMPLETED, ACC ON and from the feature's
+     * screen. Never removes an entry. Blocking (shell I/O); call from a background thread.
      */
-    fun ensureRequestedState(context: Context) {
-        val prefs = PreferenceManager.getInstance(context)
-        if (!prefs.isKeepAliveDuringSleepRequested) return
+    fun ensureExempt(context: Context) {
         if (!SUExecutor.isAccessActive.value) return
         val status = readStatus(context.packageName)
         if (status.isAvailable == false || status.isExempt != false) return
         when (val result = setExempt(context.packageName, true)) {
             is ChangeResult.Success -> {
-                Log.i(TAG, "Re-applied sleep cleanup exemption.")
+                Log.i(TAG, "Added sleep cleanup exemption.")
                 EventLog.add(
-                    EventCategory.SYSTEM, EventLevel.INFO, "Sleep protection restored",
-                    "FYT++ was missing from the firmware's sleep cleanup exemptions and was added again."
+                    EventCategory.SYSTEM, EventLevel.INFO, "Sleep protection added",
+                    "FYT++ was missing from the firmware's sleep cleanup exemptions and was added."
                 )
             }
-            is ChangeResult.Failure -> Log.w(TAG, "Could not re-apply sleep cleanup exemption: ${result.message}")
+            is ChangeResult.Failure -> Log.w(TAG, "Could not add sleep cleanup exemption: ${result.message}")
         }
     }
 }

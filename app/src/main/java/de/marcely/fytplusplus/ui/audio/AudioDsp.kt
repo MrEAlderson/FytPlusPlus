@@ -19,9 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.max
 
-/** The processors sharing the one effect. */
-enum class AudioProcessor { LOUDNESS, LEVELER, DE_ESSER }
-
 /**
  * How much the leveler evens out. Louder than [thresholdDb] the level is divided down by [ratio];
  * [makeupDb] then lifts everything, which is what raises the quiet passages. Anything louder than a
@@ -164,10 +161,6 @@ object AudioDsp {
     /** The volume the loudness compensation currently works from (0..1), null while it is off. */
     val volume: StateFlow<Float?> = _volume.asStateFlow()
 
-    /** The processor held out of the chain for an A/B comparison. */
-    @Volatile
-    private var bypassed: AudioProcessor? = null
-
     @Volatile
     var lastError: String? = null
         private set
@@ -210,12 +203,6 @@ object AudioDsp {
         Log.e(TAG, "Could not run the global audio DSP", e)
         release()
         false
-    }
-
-    /** Takes one processor out (or puts it back) without touching its settings. */
-    fun setBypassed(processor: AudioProcessor, isBypassed: Boolean) {
-        bypassed = if (isBypassed) processor else bypassed.takeUnless { it == processor }
-        AppScope.scope.launch { reconfigure() }
     }
 
     private fun build(): DynamicsProcessing {
@@ -286,10 +273,8 @@ object AudioDsp {
         } else {
             _volume.value = null
         }
-        // A comparison keeps the headroom, so that both sides are equally loud in the middle.
-        val boost = if (bypassed == AudioProcessor.LOUDNESS) 0f else 1f
         LOUDNESS_BANDS.forEachIndexed { index, band ->
-            val gain = boost * (band.bass * gains.bassDb + band.treble * gains.trebleDb) - gains.headroomDb
+            val gain = band.bass * gains.bassDb + band.treble * gains.trebleDb - gains.headroomDb
             d.setPostEqBandAllChannelsTo(
                 index, DynamicsProcessing.EqBand(/* enabled */ true, band.cutoffHz, gain)
             )
@@ -302,7 +287,7 @@ object AudioDsp {
         // Sibilance band edges from the user setting, kept ordered and inside (0, TOP).
         val lowXover = prefs.deEsserLowHz.toFloat().coerceIn(1000f, TOP - 1500f)
         val highXover = prefs.deEsserHighHz.toFloat().coerceIn(lowXover + 500f, TOP - 500f)
-        val sibilance = if (prefs.isDeEsserEnabled && bypassed != AudioProcessor.DE_ESSER) {
+        val sibilance = if (prefs.isDeEsserEnabled) {
             val s = prefs.deEsserStrength.coerceIn(0, 100) / 100f
             DynamicsProcessing.MbcBand(
                 true, highXover, DEESS_ATTACK_MS, DEESS_RELEASE_MS,
@@ -326,7 +311,7 @@ object AudioDsp {
     // ---- Leveler (the broadband limiter stage) --------------------------------------------------
 
     private fun configureLeveler(d: DynamicsProcessing, prefs: PreferenceManager) {
-        val limiter = if (prefs.isLevelerEnabled && bypassed != AudioProcessor.LEVELER) {
+        val limiter = if (prefs.isLevelerEnabled) {
             val amount = LevelerAmount.of(prefs.levelerStrength)
             DynamicsProcessing.Limiter(
                 /* inUse */ true, /* enabled */ true, /* linkGroup */ 0,

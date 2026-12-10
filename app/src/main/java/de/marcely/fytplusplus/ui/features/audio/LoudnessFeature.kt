@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import de.marcely.fytplusplus.ui.audio.AudioProcessor
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.SettingsCard
@@ -69,7 +68,6 @@ object LoudnessFeature : Feature {
             AudioLabel("Amount")
             StrengthSliderRow("Strength", uiState.strength, viewModel::setStrength)
             Note(strengthHint(uiState.strength))
-            if (uiState.isEnabled) HoldToCompare(AudioProcessor.LOUDNESS)
         }
 
         SettingsCard {
