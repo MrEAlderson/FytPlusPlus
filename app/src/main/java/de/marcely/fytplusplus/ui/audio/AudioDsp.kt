@@ -79,8 +79,8 @@ enum class LevelerAmount(
  * Why DynamicsProcessing and not something else: it is the only AOSP output effect flexible enough
  * for all three jobs (multiband comp + limiter + parametric EQ), and `libdynproc.so` is present in
  * `/vendor/lib64/soundfx`. `LoudnessEnhancer` is a cruder single AGC; the bundle EQ/bassboost are
- * coarser than this parametric EQ. A dedicated native effect would only win with a firmware/soundfx
- * mod (shipping a custom `.so`), which we deliberately avoid. See each feature's help for tuning.
+ * coarser than this parametric EQ. What this engine cannot do runs in [SystemEffect], a native
+ * effect of our own that needs root. See each feature's help for tuning.
  *
  * Needs only [android.Manifest.permission.MODIFY_AUDIO_SETTINGS]; no root. Attaching to the global
  * session can be refused on a locked-down build — [lastError] then holds the reason. Nothing is
@@ -168,10 +168,15 @@ object AudioDsp {
     val isRunning: Boolean
         get() = try { dp?.enabled == true } catch (_: Throwable) { false }
 
-    /** Reads every audio-DSP pref and starts, reconfigures or releases the shared effect. */
+    /**
+     * Reads every audio-DSP pref and starts, reconfigures or releases the shared effect.
+     *
+     * @param syncEngine also bring [SystemEffect] in line; false when that is the caller
+     */
     @Synchronized
-    fun apply(context: Context) {
+    fun apply(context: Context, syncEngine: Boolean = true) {
         appContext = context.applicationContext
+        if (syncEngine) SystemEffect.sync(context)
         val prefs = PreferenceManager.getInstance(context)
 
         if (!prefs.isAnyAudioDspEnabled) {
@@ -180,6 +185,13 @@ object AudioDsp {
         }
         updateVolumeSource(prefs.isLoudnessEnabled)
         render(prefs)
+    }
+
+    /** Starts over with a new effect, after a restart of the audio service dropped the old one. */
+    @Synchronized
+    fun rebuild(context: Context) {
+        release()
+        apply(context, syncEngine = false)
     }
 
     /**
@@ -287,7 +299,9 @@ object AudioDsp {
         // Sibilance band edges from the user setting, kept ordered and inside (0, TOP).
         val lowXover = prefs.deEsserLowHz.toFloat().coerceIn(1000f, TOP - 1500f)
         val highXover = prefs.deEsserHighHz.toFloat().coerceIn(lowXover + 500f, TOP - 500f)
-        val sibilance = if (prefs.isDeEsserEnabled) {
+        // The system effect does the job instead while it runs.
+        val isTakenOver = prefs.deEsserMethod.needsRoot && SystemEffect.isRunning
+        val sibilance = if (prefs.isDeEsserEnabled && !isTakenOver) {
             val s = prefs.deEsserStrength.coerceIn(0, 100) / 100f
             DynamicsProcessing.MbcBand(
                 true, highXover, DEESS_ATTACK_MS, DEESS_RELEASE_MS,
@@ -311,7 +325,8 @@ object AudioDsp {
     // ---- Leveler (the broadband limiter stage) --------------------------------------------------
 
     private fun configureLeveler(d: DynamicsProcessing, prefs: PreferenceManager) {
-        val limiter = if (prefs.isLevelerEnabled) {
+        val isTakenOver = prefs.levelerMethod.needsRoot && SystemEffect.isRunning
+        val limiter = if (prefs.isLevelerEnabled && !isTakenOver) {
             val amount = LevelerAmount.of(prefs.levelerStrength)
             DynamicsProcessing.Limiter(
                 /* inUse */ true, /* enabled */ true, /* linkGroup */ 0,

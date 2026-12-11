@@ -1,0 +1,2 @@
+# Run by the head unit's shell, which fails on Windows line endings.
+app/src/main/assets/*.sh text eol=lf

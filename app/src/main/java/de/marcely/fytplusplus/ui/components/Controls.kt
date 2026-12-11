@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -111,7 +112,9 @@ fun OptionRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     icon: ImageVector? = null,
-    isEnabled: Boolean = true
+    isEnabled: Boolean = true,
+    tag: String? = null,
+    warning: String? = null
 ) {
     Row(
         modifier = modifier
@@ -128,19 +131,49 @@ fun OptionRow(
             Icon(imageVector = it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.width(12.dp))
         }
-        TitleAndDescription(title, description, Modifier.weight(1f))
+        TitleAndDescription(title, description, Modifier.weight(1f), tag, warning)
     }
 }
 
 @Composable
-private fun TitleAndDescription(title: String, description: String?, modifier: Modifier = Modifier) {
+private fun TitleAndDescription(
+    title: String,
+    description: String?,
+    modifier: Modifier = Modifier,
+    tag: String? = null,
+    warning: String? = null
+) {
     Column(modifier = modifier) {
-        Text(text = title, style = MaterialTheme.typography.titleSmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
+            tag?.let {
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+        }
         description?.let {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        warning?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.error
             )
         }
     }

@@ -1,5 +1,8 @@
 package de.marcely.fytplusplus.util
 
+import de.marcely.fytplusplus.ui.audio.AudioDefaults
+import de.marcely.fytplusplus.ui.audio.DeEsserMethod
+import de.marcely.fytplusplus.ui.audio.LevelerMethod
 import de.marcely.fytplusplus.ui.audio.SpeedCurve
 import kotlin.math.roundToInt
 import android.content.Context
@@ -94,7 +97,7 @@ class PreferenceManager(context: Context?) {
 
     /** De-esser strength 0..100 (sensitivity): higher lowers the threshold and raises the ratio. */
     var deEsserStrength: Int
-        get() = (if (prefs != null) prefs.getInt("de_esser_strength", 45) else memoryStore["de_esser_strength"] as? Int) ?: 45
+        get() = (if (prefs != null) prefs.getInt("de_esser_strength", AudioDefaults.DEESS_SIMPLE_STRENGTH) else memoryStore["de_esser_strength"] as? Int) ?: AudioDefaults.DEESS_SIMPLE_STRENGTH
         set(value) {
             val v = value.coerceIn(0, 100)
             try {
@@ -117,9 +120,54 @@ class PreferenceManager(context: Context?) {
             memoryStore["leveler_enabled"] = value
         }
 
+    var levelerMethod: LevelerMethod
+        get() {
+            val name = (if (prefs != null) prefs.getString("leveler_method", null) else memoryStore["leveler_method"] as? String)
+            return LevelerMethod.entries.firstOrNull { it.name == name } ?: LevelerMethod.SIMPLE
+        }
+        set(value) {
+            try {
+                prefs?.edit()?.putString("leveler_method", value.name)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["leveler_method"] = value.name
+        }
+
+    /** The adaptive de-esser's strength; separate, as it starts lower than the simple one's. */
+    var deEsserAdaptiveStrength: Int
+        get() = readInt("de_esser_adaptive_strength", AudioDefaults.DEESS_ADAPTIVE_STRENGTH)
+        set(value) = writeInt("de_esser_adaptive_strength", value.coerceIn(0, 100))
+
+    // The controls of the look-ahead leveler.
+    var levelerEvening: Int
+        get() = readInt("leveler_evening", AudioDefaults.LEVELER_EVENING)
+        set(value) = writeInt("leveler_evening", value.coerceIn(0, 100))
+
+    /** The loudness aimed at, as dB below full scale. */
+    var levelerTargetDb: Int
+        get() = readInt("leveler_target_db", AudioDefaults.LEVELER_TARGET_DB)
+        set(value) = writeInt("leveler_target_db", value.coerceIn(8, 24))
+
+    var levelerMaxBoostDb: Int
+        get() = readInt("leveler_max_boost_db", AudioDefaults.LEVELER_MAX_BOOST_DB)
+        set(value) = writeInt("leveler_max_boost_db", value.coerceIn(0, 15))
+
+    var levelerReactionSec: Int
+        get() = readInt("leveler_reaction_sec", AudioDefaults.LEVELER_REACTION_SEC)
+        set(value) = writeInt("leveler_reaction_sec", value.coerceIn(1, 10))
+
+    private fun readInt(key: String, default: Int): Int =
+        (if (prefs != null) prefs.getInt(key, default) else memoryStore[key] as? Int) ?: default
+
+    private fun writeInt(key: String, value: Int) {
+        try {
+            prefs?.edit()?.putInt(key, value)?.apply()
+        } catch (_: Exception) {}
+        memoryStore[key] = value
+    }
+
     /** Leveler strength 0..100: higher lowers the threshold, raises the ratio and adds more makeup. */
     var levelerStrength: Int
-        get() = (if (prefs != null) prefs.getInt("leveler_strength", 40) else memoryStore["leveler_strength"] as? Int) ?: 40
+        get() = (if (prefs != null) prefs.getInt("leveler_strength", AudioDefaults.LEVELER_AMOUNT.strength) else memoryStore["leveler_strength"] as? Int) ?: AudioDefaults.LEVELER_AMOUNT.strength
         set(value) {
             val v = value.coerceIn(0, 100)
             try {
@@ -254,9 +302,59 @@ class PreferenceManager(context: Context?) {
     val isAnyAudioDspEnabled: Boolean
         get() = isDeEsserEnabled || isLevelerEnabled || isLoudnessEnabled
 
+    var deEsserMethod: DeEsserMethod
+        get() {
+            val name = (if (prefs != null) prefs.getString("de_esser_method", null) else memoryStore["de_esser_method"] as? String)
+            return DeEsserMethod.entries.firstOrNull { it.name == name } ?: DeEsserMethod.SIMPLE
+        }
+        set(value) {
+            try {
+                prefs?.edit()?.putString("de_esser_method", value.name)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["de_esser_method"] = value.name
+        }
+
+    /** DeBess's controls in percent, see [DeEsserMethod.DEBESS]. A lower depth cuts more. */
+    var deBessIntensity: Int
+        get() = getPercent("de_bess_intensity", AudioDefaults.DEBESS_INTENSITY)
+        set(value) = putPercent("de_bess_intensity", value.coerceIn(0, 100))
+
+    var deBessSharpness: Int
+        get() = getPercent("de_bess_sharpness", AudioDefaults.DEBESS_SHARPNESS)
+        set(value) = putPercent("de_bess_sharpness", value.coerceIn(5, 100))
+
+    var deBessDepth: Int
+        get() = getPercent("de_bess_depth", AudioDefaults.DEBESS_DEPTH)
+        set(value) = putPercent("de_bess_depth", value.coerceIn(0, 100))
+
+    var deBessFilter: Int
+        get() = getPercent("de_bess_filter", AudioDefaults.DEBESS_FILTER)
+        set(value) = putPercent("de_bess_filter", value.coerceIn(1, 100))
+
+    private fun getPercent(key: String, default: Int): Int =
+        (if (prefs != null) prefs.getInt(key, default) else memoryStore[key] as? Int) ?: default
+
+    private fun putPercent(key: String, value: Int) {
+        try {
+            prefs?.edit()?.putInt(key, value)?.apply()
+        } catch (_: Exception) {}
+        memoryStore[key] = value
+    }
+
+    /** The most [DeEsserMethod.ADAPTIVE] takes away, in dB. */
+    var deEsserMaxCutDb: Int
+        get() = (if (prefs != null) prefs.getInt("de_esser_max_cut_db", AudioDefaults.DEESS_MAX_CUT_DB) else memoryStore["de_esser_max_cut_db"] as? Int) ?: AudioDefaults.DEESS_MAX_CUT_DB
+        set(value) {
+            val v = value.coerceIn(3, 30)
+            try {
+                prefs?.edit()?.putInt("de_esser_max_cut_db", v)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["de_esser_max_cut_db"] = v
+        }
+
     /** De-esser sibilance band low edge (Hz). Below this is left untouched. Default 5000. */
     var deEsserLowHz: Int
-        get() = (if (prefs != null) prefs.getInt("de_esser_low_hz", 5000) else memoryStore["de_esser_low_hz"] as? Int) ?: 5000
+        get() = (if (prefs != null) prefs.getInt("de_esser_low_hz", AudioDefaults.DEESS_LOW_HZ) else memoryStore["de_esser_low_hz"] as? Int) ?: AudioDefaults.DEESS_LOW_HZ
         set(value) {
             val v = value.coerceIn(2000, 13000)
             try {
@@ -267,7 +365,7 @@ class PreferenceManager(context: Context?) {
 
     /** De-esser sibilance band high edge (Hz). Above this (cymbal "air") is left untouched. Default 12000. */
     var deEsserHighHz: Int
-        get() = (if (prefs != null) prefs.getInt("de_esser_high_hz", 12000) else memoryStore["de_esser_high_hz"] as? Int) ?: 12000
+        get() = (if (prefs != null) prefs.getInt("de_esser_high_hz", AudioDefaults.DEESS_HIGH_HZ) else memoryStore["de_esser_high_hz"] as? Int) ?: AudioDefaults.DEESS_HIGH_HZ
         set(value) {
             val v = value.coerceIn(3000, 14000)
             try {

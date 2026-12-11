@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>De-esser test</title>
+<style>
+  body { font: 15px system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px;
+         background: #14161a; color: #e8e8e8; }
+  label { display: grid; grid-template-columns: 190px 1fr 80px; gap: 10px; align-items: center; margin: 8px 0; }
+  button { font: inherit; padding: 8px 14px; margin-right: 6px; border-radius: 8px; border: 1px solid #555;
+           background: #23262d; color: inherit; cursor: pointer; }
+  button.on { background: #3b6fe0; border-color: #3b6fe0; }
+  button:disabled { opacity: .4; cursor: default; }
+  canvas { width: 100%; height: 90px; background: #1d2026; border-radius: 8px; cursor: pointer; margin: 12px 0; }
+  small { color: #999; }
+</style>
+</head>
+<body>
+<h2>De-esser test</h2>
+<p><small>Runs only in this browser; the song is not uploaded anywhere and the file is not changed.</small></p>
+<p><input type="file" id="file" accept="audio/*"></p>
+
+<h3>My method</h3>
+<label>Sibilance from<input type="range" id="low" min="2000" max="9000" step="100" value="5000"><span></span></label>
+<label>Sibilance to<input type="range" id="high" min="6000" max="16000" step="100" value="14000"><span></span></label>
+<label>Strength<input type="range" id="strength" min="0" max="100" step="1" value="60"><span></span></label>
+<label>Largest cut<input type="range" id="maxCut" min="3" max="30" step="1" value="15"><span></span></label>
+<h3>DeBess <small>by Chris Johnson (Airwindows, MIT license)</small></h3>
+<label>Intensity<input type="range" id="intensity" min="0" max="100" step="1" value="40"><span></span></label>
+<label>Sharpness<input type="range" id="sharpness" min="5" max="100" step="1" value="25"><span></span></label>
+<label>Depth (lower cuts more)<input type="range" id="depth" min="0" max="100" step="1" value="5"><span></span></label>
+<label>Filter<input type="range" id="filter" min="1" max="100" step="1" value="25"><span></span></label>
+
+<p><button id="run" disabled>Process again</button> <span id="status">Choose a song.</span></p>
+
+<p>
+  <button id="play" disabled>Play</button>
+  <button data-mode="original">Original (1)</button>
+  <button data-mode="mine" class="on">My method (2)</button>
+  <button data-mode="debess">DeBess (3)</button>
+  <button id="diff">Only what was removed (4)</button>
+</p>
+<canvas id="graph" width="1480" height="180"></canvas>
+<small>The bars show where and how much was cut. Click to jump there. Space plays and pauses.</small>
+
+<script id="dsp">
+// ---- Processing. Uses only what has already played plus one block (21 ms), so it could run live. ----
+const N = 1024, HOP = 256;
+
+function fft(re, im, inverse) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (inverse ? 2 : -2) * Math.PI / len;
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi;
+        re[a] += xr; im[a] += xi;
+        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+  if (inverse) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+
+/**
+ * Two detectors, both relative to the song itself, so a loud master does not matter:
+ *  - burst: how much larger the share of the sibilance range is than it has been over the last seconds
+ *  - peak: how far a narrow part of the range sticks out above its neighbours, during such a burst
+ *
+ * @param channels array of Float32Array
+ * @returns {out: Float32Array[], cuts: number[]} cuts = mean cut in dB for each block
+ */
+async function deess(channels, rate, opt, onProgress) {
+  const len = channels[0].length, half = N / 2;
+  const win = new Float64Array(N);
+  for (let i = 0; i < N; i++) win[i] = Math.sqrt(0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+
+  const out = channels.map(() => new Float32Array(len));
+  const re = channels.map(() => new Float64Array(N)), im = channels.map(() => new Float64Array(N));
+  const power = new Float64Array(half + 1), db = new Float64Array(half + 1), sum = new Float64Array(half + 2);
+  const gain = new Float64Array(half + 1), held = new Float64Array(half + 1), edge = new Float64Array(half + 1);
+  const cuts = [];
+
+  const hz = rate / N;
+  const lo = opt.low, hi = Math.max(opt.high, opt.low + 1000);
+  const first = Math.max(1, Math.floor(lo * 0.85 / hz)), last = Math.min(half, Math.ceil(hi * 1.15 / hz));
+  // Soft edges, so that the cut does not start abruptly.
+  for (let k = first; k <= last; k++) {
+    const f = k * hz;
+    edge[k] = Math.max(0, Math.min(1, (f - lo * 0.85) / (lo * 0.15), (hi * 1.15 - f) / (hi * 0.15)));
+  }
+
+  const strength = opt.strength / 100;
+  const margin = 6 - 6 * strength;         // dB above usual before anything happens
+  const slope = 2.5 * strength;
+  const release = Math.exp(-HOP / rate / 0.040);
+  const learn = 1 - Math.exp(-HOP / rate / 3.0);
+  let usual = null;
+
+  const blocks = Math.ceil((len + N) / HOP);
+  for (let b = 0; b < blocks; b++) {
+    const start = b * HOP - (N - HOP);
+    power.fill(0);
+    channels.forEach((x, c) => {
+      for (let i = 0; i < N; i++) {
+        const p = start + i;
+        re[c][i] = p >= 0 && p < len ? x[p] * win[i] : 0;
+        im[c][i] = 0;
+      }
+      fft(re[c], im[c], false);
+      for (let k = 0; k <= half; k++) power[k] += re[c][k] ** 2 + im[c][k] ** 2;
+    });
+
+    let total = 1e-12, sib = 1e-12;
+    for (let k = 1; k <= half; k++) {
+      total += power[k];
+      if (k >= first && k <= last) sib += power[k] * edge[k];
+      db[k] = 10 * Math.log10(power[k] + 1e-12);
+      sum[k + 1] = sum[k] + db[k];
+    }
+    const share = 10 * Math.log10(sib / total);
+    const audible = total > 1;             // skips silence
+    if (usual === null && audible) usual = share;
+    const burst = audible ? Math.max(0, share - usual - margin) : 0;
+    // Learns slower during a burst, so that a long "s" does not become the usual.
+    if (audible) usual += (share - usual) * (burst > 0 ? learn / 4 : learn);
+    const active = Math.min(1, burst / 3);
+
+    let cutSum = 0, weight = 0;
+    for (let k = first; k <= last; k++) {
+      const wide = Math.max(4, Math.round(k * 0.2));
+      const a = Math.max(1, k - wide), z = Math.min(half, k + wide);
+      const around = (sum[z + 1] - sum[a]) / (z - a + 1);
+      const near = (db[Math.max(1, k - 1)] + db[k] + db[Math.min(half, k + 1)]) / 3;
+      const peak = Math.max(0, near - around - 6) * active;
+      const wanted = Math.min(opt.maxCut, slope * burst + strength * peak) * edge[k];
+      held[k] = Math.max(wanted, held[k] * release);   // at once down, slowly back up
+      cutSum += held[k] * edge[k];
+      weight += edge[k];
+    }
+    cuts.push(weight ? cutSum / weight : 0);
+
+    gain.fill(1);
+    for (let k = first; k <= last; k++) {
+      const cut = (held[Math.max(first, k - 1)] + 2 * held[k] + held[Math.min(last, k + 1)]) / 4;
+      gain[k] = Math.pow(10, -cut / 20);
+    }
+
+    channels.forEach((x, c) => {
+      for (let k = 0; k <= half; k++) {
+        re[c][k] *= gain[k]; im[c][k] *= gain[k];
+        if (k > 0 && k < half) { re[c][N - k] = re[c][k]; im[c][N - k] = -im[c][k]; }
+      }
+      fft(re[c], im[c], true);
+      // Squared sqrt-Hann at 75 % overlap adds up to 2.
+      for (let i = 0; i < N; i++) {
+        const p = start + i;
+        if (p >= 0 && p < len) out[c][p] += re[c][i] * win[i] / 2;
+      }
+    });
+
+    if (onProgress && b % 500 === 499) await onProgress(b / blocks);
+  }
+  return { out, cuts };
+}
+</script>
+
+<script id="debess">
+/*
+ * Port of DeBess's processReplacing, without the dither.
+ * https://github.com/airwindows/airwindows - Copyright (c) 2018 Chris Johnson, MIT License:
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+ * associated documentation files (the "Software"), to deal in the Software without restriction,
+ * including without limitation the rights to use, copy, modify, merge, publish, distribute,
+ * sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions: The above copyright notice and this
+ * permission notice shall be included in all copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+ * NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+ * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+ * OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ * @param opt intensity, sharpness, depth, filter: 0..1, the plugin's controls A to D
+ * @returns like deess; cuts = how much the upper part is divided down, in dB, per 256 samples
+ */
+async function debess(channels, rate, opt, onProgress) {
+  const len = channels[0].length;
+  const intensity = Math.pow(opt.intensity, 5) * (8192 / (rate / 44100));
+  const sharpness = Math.max(2, opt.sharpness * 40);
+  const speed = 0.1 / sharpness;
+  const depth = 1 / (opt.depth + 0.0001);
+  const iir = opt.filter;
+  const top = Math.floor(sharpness), square = sharpness * sharpness;
+
+  const state = channels.map(() => ({ s: new Float64Array(41), m: new Float64Array(41),
+                                      ratio: [1, 1], low: [0, 0] }));
+  const out = channels.map(() => new Float32Array(len));
+  const cuts = [];
+  let cutSum = 0;
+
+  for (let n = 0; n < len; n++) {
+    const half = n & 1;   // the plugin runs two interleaved copies of its filter
+    for (let c = 0; c < channels.length; c++) {
+      const st = state[c], s = st.s, m = st.m;
+      let input = channels[c][n];
+      s[0] = input;
+      for (let x = top; x > 0; x--) s[x] = s[x - 1];
+      m[1] = (s[1] - s[2]) * ((s[1] - s[2]) / 1.3);
+      for (let x = top - 1; x > 1; x--) m[x] = (s[x] - s[x + 1]) * ((s[x - 1] - s[x]) / 1.3);
+      let sense = Math.abs(m[1] - m[2]) * square;
+      for (let x = top - 1; x > 0; x--) {
+        const mult = Math.abs(m[x] - m[x + 1]) * square;
+        if (mult < 1) sense *= mult;
+      }
+      sense = Math.min(intensity, 1 + intensity * intensity * sense);
+
+      st.low[half] = st.low[half] * (1 - iir) + input * iir;
+      st.ratio[half] = Math.min(depth, st.ratio[half] * (1 - speed) + sense * speed);
+      // The original asks the first copy's ratio for both copies.
+      if (st.ratio[0] > 1) input = st.low[half] + (input - st.low[half]) / st.ratio[half];
+      out[c][n] = input;
+      cutSum += 20 * Math.log10(Math.max(1, st.ratio[half]));
+    }
+    if ((n & 255) === 255) { cuts.push(cutSum / 256 / channels.length); cutSum = 0; }
+    if (onProgress && (n & 131071) === 131071) await onProgress(n / len);
+  }
+  return { out, cuts };
+}
+</script>
+
+<script>
+const RATE = 48000;
+const $ = id => document.getElementById(id);
+const sliders = ['low', 'high', 'strength', 'maxCut', 'intensity', 'sharpness', 'depth', 'filter'];
+let ctx, original, buffers = {}, cuts = {}, gains = {}, sources = [];
+let mode = 'mine', onlyRemoved = false, playing = false, offset = 0, startedAt = 0, busy = false;
+
+function showValues() {
+  const text = { low: v => (v / 1000).toFixed(1) + ' kHz', high: v => (v / 1000).toFixed(1) + ' kHz',
+                 strength: v => v + ' %', maxCut: v => v + ' dB' };
+  for (const id of sliders) $(id).nextElementSibling.textContent = (text[id] || (v => v + ' %'))(+$(id).value);
+}
+sliders.forEach(id => $(id).oninput = showValues);
+showValues();
+
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file || busy) return;
+  stop(); offset = 0; original = null;
+  $('play').disabled = $('run').disabled = true;
+  $('status').textContent = 'Reading…';
+  try {
+    ctx = ctx || new AudioContext({ sampleRate: RATE });
+    original = await ctx.decodeAudioData(await file.arrayBuffer());
+  } catch (err) {
+    $('status').textContent = 'The browser cannot read this file.';
+    return;
+  }
+  process();
+};
+$('run').onclick = () => process();
+
+async function process() {
+  if (!original || busy) return;
+  busy = true;
+  const wasPlaying = playing, at = position();
+  stop();
+  $('play').disabled = $('run').disabled = true;
+  const channels = [...Array(original.numberOfChannels).keys()].map(c => original.getChannelData(c));
+  const opt = Object.fromEntries(sliders.map(id => [id, +$(id).value]));
+  const progress = name => p => {
+    $('status').textContent = name + ' ' + Math.round(p * 100) + ' %';
+    return new Promise(r => setTimeout(r));
+  };
+  const results = {
+    mine: await deess(channels, original.sampleRate, opt, progress('My method')),
+    debess: await debess(channels, original.sampleRate, {
+      intensity: opt.intensity / 100, sharpness: opt.sharpness / 100,
+      depth: opt.depth / 100, filter: opt.filter / 100
+    }, progress('DeBess'))
+  };
+  const make = data => {
+    const buffer = ctx.createBuffer(channels.length, original.length, original.sampleRate);
+    data.forEach((x, c) => buffer.copyToChannel(x, c));
+    return buffer;
+  };
+  buffers = { original };
+  for (const [name, result] of Object.entries(results)) {
+    buffers[name] = make(result.out);
+    buffers[name + 'Removed'] = make(channels.map((x, c) => x.map((v, i) => v - result.out[c][i])));
+    cuts[name] = result.cuts;
+  }
+  busy = false;
+  $('play').disabled = $('run').disabled = false;
+  $('status').textContent = 'Ready.';
+  offset = at;
+  if (wasPlaying) start();
+  draw();
+}
+
+// All three play in step and only the volume is switched, so that switching is seamless.
+function start() {
+  ctx.resume();
+  gains = {};
+  sources = Object.entries(buffers).map(([name, buffer]) => {
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = buffer;
+    gain.gain.value = name === heard() ? 1 : 0;
+    source.connect(gain).connect(ctx.destination);
+    gains[name] = gain;
+    return source;
+  });
+  startedAt = ctx.currentTime;
+  sources.forEach(s => s.start(0, offset));
+  playing = true;
+  $('play').textContent = 'Pause';
+}
+
+function stop() {
+  if (!playing) return;
+  offset = position();
+  sources.forEach(s => s.stop());
+  playing = false;
+  $('play').textContent = 'Play';
+}
+
+function position() {
+  if (!original) return 0;
+  const p = playing ? offset + ctx.currentTime - startedAt : offset;
+  return p >= original.duration ? 0 : p;
+}
+
+function heard() { return onlyRemoved && mode !== 'original' ? mode + 'Removed' : mode; }
+
+function setMode(next, removedOnly = onlyRemoved) {
+  mode = next;
+  onlyRemoved = removedOnly;
+  for (const [name, gain] of Object.entries(gains)) gain.gain.value = name === heard() ? 1 : 0;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  $('diff').classList.toggle('on', onlyRemoved);
+  draw();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$('diff').onclick = () => setMode(mode, !onlyRemoved);
+$('play').onclick = () => playing ? stop() : start();
+
+$('graph').onclick = e => {
+  if (!original || busy) return;
+  const was = playing;
+  stop();
+  offset = e.offsetX / $('graph').clientWidth * original.duration;
+  if (was) start();
+};
+
+document.onkeydown = e => {
+  const next = { 1: 'original', 2: 'mine', 3: 'debess' }[e.key];
+  if (next) setMode(next);
+  if (e.key === '4') setMode(mode, !onlyRemoved);
+  if (e.code === 'Space' && !$('play').disabled) { e.preventDefault(); $('play').click(); }
+};
+
+function draw() {
+  const g = $('graph').getContext('2d'), w = $('graph').width, h = $('graph').height;
+  g.clearRect(0, 0, w, h);
+  const shown = cuts[mode === 'debess' ? 'debess' : 'mine'];
+  if (!original || !shown) return;
+  const max = Math.max(+$('maxCut').value, ...shown);
+  g.fillStyle = '#e0913b';
+  for (let x = 0; x < w; x++) {
+    let peak = 0;
+    for (let i = Math.floor(x / w * shown.length); i < (x + 1) / w * shown.length; i++) peak = Math.max(peak, shown[i]);
+    g.fillRect(x, h - peak / max * h, 1, peak / max * h);
+  }
+  g.fillStyle = '#fff';
+  g.fillRect(position() / original.duration * w, 0, 3, h);
+}
+(function tick() { if (playing) draw(); requestAnimationFrame(tick); })();
+</script>
+</body>
+</html>

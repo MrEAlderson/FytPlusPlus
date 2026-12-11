@@ -1,4 +1,5 @@
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -12,6 +13,47 @@ val appVersion = providers.gradleProperty("appVersion").orNull?.removePrefix("v"
 // 1.2.3 -> 10203
 val appVersionCode = appVersion.substringBefore('-').split('.')
     .let { parts -> (0..2).fold(0) { code, i -> code * 100 + (parts.getOrNull(i)?.toIntOrNull() ?: 0) } }
+
+/**
+ * Compiles the system effect (src/main/cpp). The unit's audio service loads it and is 32-bit, whatever
+ * the app itself runs as. So it is packed as an asset: as a native library of the app it would be left
+ * out whenever Android Studio builds for a 64-bit device only.
+ */
+abstract class BuildSystemEffect @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: DirectoryProperty
+
+    @get:Internal
+    abstract val ndk: DirectoryProperty
+
+    @get:Input
+    abstract val ndkVersion: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun build() {
+        val host = System.getProperty("os.name").lowercase()
+        val tag = when {
+            host.startsWith("windows") -> "windows-x86_64"
+            host.startsWith("mac") -> "darwin-x86_64"
+            else -> "linux-x86_64"
+        }
+        val suffix = if (host.startsWith("windows")) ".exe" else ""
+        val clang = ndk.get().file("toolchains/llvm/prebuilt/$tag/bin/clang$suffix").asFile
+        exec.exec {
+            commandLine(
+                clang.path, "--target=armv7a-linux-androideabi28", "-shared", "-fPIC",
+                "-O3", "-ffast-math", "-fno-finite-math-only", "-fvisibility=hidden", "-Wall", "-Wextra",
+                "-Wl,--no-undefined", "-Wl,-soname,libfytdeess.so", "-s",
+                sources.get().file("fytdeess.c").asFile.path,
+                "-o", outputDir.get().file("libfytdeess.so").asFile.path, "-lm"
+            )
+        }
+    }
+}
 
 android {
     namespace = "de.marcely.fytplusplus"
@@ -32,6 +74,8 @@ android {
     androidResources {
         localeFilters += listOf("en", "de")
     }
+
+    ndkVersion = "27.0.12077973"
 
     // Release signing: uses keystore.properties in the project root when present
     // (storeFile, storePassword, keyAlias, keyPassword; keep it out of version control),
@@ -83,6 +127,17 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+androidComponents {
+    val effect = tasks.register<BuildSystemEffect>("buildSystemEffect") {
+        sources = layout.projectDirectory.dir("src/main/cpp")
+        ndk = sdkComponents.ndkDirectory
+        ndkVersion = android.ndkVersion
+    }
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(effect, BuildSystemEffect::outputDir)
     }
 }
 

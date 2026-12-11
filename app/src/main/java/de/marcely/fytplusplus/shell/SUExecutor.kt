@@ -91,6 +91,17 @@ class RootImpl : SUImplementation {
         } catch (_: Throwable) {}
     }
 
+    /**
+     * Whether root is known to be unavailable. Unlike [checkPermission] this doesn't bring up the
+     * superuser prompt of an app that has not been asked yet.
+     */
+    fun isMissing(): Boolean = try {
+        // A "no" can be from before su was ready, so it is checked once more.
+        Shell.isAppGrantedRoot() == false && !checkPermission()
+    } catch (_: Throwable) {
+        false
+    }
+
     override fun checkPermission(): Boolean {
         return try {
             dropStaleNonRootShell()
