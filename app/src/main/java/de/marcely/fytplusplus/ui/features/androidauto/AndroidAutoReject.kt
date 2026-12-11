@@ -8,7 +8,7 @@ import de.marcely.fytplusplus.util.PreferenceManager
 import java.io.File
 
 /**
- * Experimental fix for the stuck "Connecting to Android Auto" notification on the FYT 7870.
+ * Fix for the stuck "Connecting to Android Auto" notification on the FYT 7870.
  *
  * The QCC Bluetooth module advertises the wireless Android Auto service from its own signed
  * firmware, so the phone keeps trying to open a wireless AA session even when CarLink is frozen
@@ -28,9 +28,7 @@ import java.io.File
  *    disable auto-re-enables on this firmware, so it is force-stopped + disabled + suspended, and a
  *    watchdog re-freezes it if the firmware starts it again. This also disables wired/USB Android
  *    Auto. Switching the feature off fully restores CarLink.
- *  - Experimental and unverified on-device: the exact handshake step at which the phone honours a
- *    rejection isn't known, so the phone may ignore it or briefly retry. Nothing is written to
- *    firmware, so it is always reversible.
+ *  - The phone may briefly retry. Nothing is written to firmware, so it is always reversible.
  */
 object AndroidAutoReject {
     private const val TAG = "AndroidAutoReject"

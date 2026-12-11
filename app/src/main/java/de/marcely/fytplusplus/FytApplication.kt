@@ -68,7 +68,7 @@ class FytApplication : Application() {
             }
         }
 
-        // The experimental AA rejection responder is a detached root daemon that dies on reboot:
+        // The AA rejection responder is a detached root daemon that dies on reboot:
         // relaunch it on every cold start if the user opted in (the script is idempotent).
         if (prefs.isAndroidAutoRejectEnabled) {
             AppScope.scope.launch {

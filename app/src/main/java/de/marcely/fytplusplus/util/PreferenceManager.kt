@@ -510,7 +510,7 @@ class PreferenceManager(context: Context?) {
         }
 
     /**
-     * The user's opt-in for the experimental Android Auto rejection responder
+     * The user's opt-in for the Android Auto rejection responder
      * (see [de.marcely.fytplusplus.ui.features.androidauto.AndroidAutoReject]). Re-applied on every cold start so
      * the root daemon comes back after a reboot. The UI shows the daemon's real state, not this flag.
      */

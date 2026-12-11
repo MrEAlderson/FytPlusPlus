@@ -24,7 +24,7 @@ object AndroidAutoFeature : Feature {
     override val id = "android_auto_reject"
     override val title = "Android Auto popup fix"
     override val description =
-        "Experimental. Stops the phone's stuck \"Connecting to Android Auto\" notification."
+        "Stops the phone's stuck \"Connecting to Android Auto\" notification."
     override val icon: ImageVector = Icons.Rounded.NotificationsOff
     override val category = FeatureCategory.CONNECTIVITY
     override val requires = Privilege.ROOT
@@ -81,8 +81,7 @@ object AndroidAutoFeature : Feature {
                 "disabled and suspended (a plain disable auto-re-enables on this firmware), and re-frozen " +
                 "if the firmware starts it again. That also disables wired/USB Android Auto. Turning this " +
                 "off fully restores CarLink.\n" +
-                "• Experimental: the phone may ignore the \"no\" or retry briefly — it couldn't be verified " +
-                "without the device. Nothing is written to firmware, so it is always reversible.\n" +
+                "• The phone may retry briefly. Nothing is written to firmware, so it is always reversible.\n" +
                 "• Survives sleep and reboot (re-armed when the app starts)."
         )
         if (isUnlocked) {

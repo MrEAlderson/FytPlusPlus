@@ -36,6 +36,12 @@ jobs:
         with:
           cache-provider: basic
 
+      # The system effect (app/src/main/cpp) is compiled with the NDK version pinned in the build file.
+      - name: Install NDK
+        run: |
+          version=$(sed -n 's/^ *ndkVersion = "\(.*\)"/\1/p' app/build.gradle.kts)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${version:?ndkVersion not found}"
+
       - name: Run unit tests
         run: bash ./gradlew testDebugUnitTest
 

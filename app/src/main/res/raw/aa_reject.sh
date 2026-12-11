@@ -1,6 +1,6 @@
 #!/system/bin/sh
 #
-# FYT++ Android Auto rejection responder (experimental).
+# FYT++ Android Auto rejection responder.
 #
 # The QCC Bluetooth module on the FYT 7870 advertises the wireless Android Auto
 # service from its own signed firmware, so the phone keeps trying to start a

@@ -8,7 +8,7 @@ plugins {
 
 // The release workflow passes the release tag (see .github/workflows/build.yml). The update checker
 // compares this version with the tag of the latest release.
-val appVersion = providers.gradleProperty("appVersion").orNull?.removePrefix("v")?.ifBlank { null } ?: "1.0"
+val appVersion = providers.gradleProperty("appVersion").orNull?.removePrefix("v")?.ifBlank { null } ?: "1.1"
 
 // 1.2.3 -> 10203
 val appVersionCode = appVersion.substringBefore('-').split('.')

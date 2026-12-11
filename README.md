@@ -11,38 +11,45 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
 
 
 ### Features
-* Auto-start apps
-  * They start in the background as far as possible with reduced pop-ins
-  * Optionally only make them start if you have internet connection
-  * Choose between app's and services
-  * Prevents FYT's auto killer for best stability:
-    * Built-in keep alive
-    * Supports fast-boot and cold-boot
-* Change your launcher
-  * DUDUOS and others have hidden code that enforces you to use their launcher
-  * We overcome that and let you changed it anyways
-  * However: DUDUOS's settings may break, although it's still stable to use. We are working on improving it
-* Fast wifi-connect
-  * Scenario: You automated hotspot starting on your phone when you connect via bluetooth to your headunit
-  * The FYT would take a long time until it finally connects with your phone's hotspot
-  * Fixed using this feature
-* Fixes desynced extra dim
-  * The headunit is very bright during the night
-  * "extra dim" or "extra dark" in android lets you darken the screen even more
-  * But it has a bug: Even when you have it on and re-enter the car, the headunit can start without working
-  * Result: You get flashbanged and must scroll through the settings
-  * Fixed using this feature
-* Fixes a broken assistant button
-  * Pressing it asks which app to use every time
-  * Choose your assistant once and the button opens it
-  * With Root, Shizuku or ADB no further setup is needed, otherwise pick FYT++ as "Always" once
-  * Assistants with an overlay (an Android voice interaction service) show it; others open full screen
-  * Hides Android's screen-edge flash by not letting the assistant read the screen (can be switched off)
+
+**Your head unit, the way it should have worked from the start.** Fix the daily annoyances, make your music sound better and decide what happens when you turn the key.
+
+#### 🚀 Starts with your car
+* **Auto-start** your apps, screens and services, after a normal boot as well as a fast boot
+* **Stays out of your way:** apps start in the background, with an experimental hidden screen (root) against splash screens
+* **Only when it makes sense:** optionally wait for a Wi-Fi internet connection
+* **Keeps them running:** optional periodic checks start apps again that the firmware killed
+* **Survives sleep:** FYT++ protects itself from the firmware's app killer
+
+#### 🔊 Sounds better on the road
+* **Speed-adaptive volume:** louder as you drive faster, with a curve you drag into shape
+* **Adaptive leveler:** quiet songs come up, sudden peaks are held back
+* **Loudness compensation:** keeps bass and treble full at low volume
+* **De-esser:** softens harsh "s" sounds
+
+The leveler and de-esser have a simple mode without root. Their advanced modes need root and load an effect into the head unit's audio system (supported units only). A fault there can stop the sound until you reboot, and the app asks before switching it on.
+
+#### 📶 Connects by itself
+* **Wi-Fi with Bluetooth:** as soon as your phone connects via Bluetooth, the head unit joins its hotspot, without the long wait
+* **Android Auto popup fix**: stops the phone's stuck "Connecting to Android Auto" notification. It disables CarLink, including wired Android Auto, while it is on
+
+#### 🏠 Your home screen and buttons
+* **Choose your launcher,** even if DUDUOS or another firmware insists on its own
+* **Keep DUDU usable** *(experimental)*: shows your launcher on top of DUDU, so DUDU's settings and system info keep working
+* **Assistant button fix:** pick your assistant once, instead of being asked on every press
+* **Extra Dim fix:** no more night-time flashbang because the screen forgot it should be dimmed
+
+#### 🧰 Made to be easy
+* **Clear overview:** every feature in one list, with its current state and what access it needs
+* **Built-in updates:** get new versions right in the app
+* **Event history:** see what FYT++ did and when, and filter for problems
+* **For tinkerers:** canbox logger (decodes Raise Hyundai/Kia) and diagnostics export
+* Light and dark theme
 
 <br />
 
 ### Requirements
-* Root (recommended), Shizuku or ADB
+* Root (recommended), Shizuku or ADB. Several features also work without any of them; auto-start needs one
 * Android 9 or newer
 * FYT device (UIS7870, UIS7862, UIS7862S, UIS8581A, DUDU etc)
 
@@ -53,5 +60,5 @@ although nothing worse than simply the feature to not working should occur.
 
 ### Installation
 1. Download and install the latest APK from [releases](https://github.com/MrEAlderson/FytPlusPlus/releases)
-2. Select root (recommended), Shizuku or ADB on the access page
-   1. You don't know what to do? Then use [adb-auto-enable](https://github.com/mouldybread/adb-auto-enable). HOWEVER: Root is needed for all features, although this is the simplest way to get most out of FYT++ going
+2. Select root (recommended), Shizuku or ADB under **Settings > Access**
+   1. You don't know what to do? Then use [adb-auto-enable](https://github.com/mouldybread/adb-auto-enable). HOWEVER: Root is needed for all features ([how to root DUDU 7](HowTo-Root.md)), although this is the simplest way to get most out of FYT++ going
