@@ -1,5 +1,8 @@
 package de.marcely.fytplusplus.util
 
+import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
+import de.marcely.fytplusplus.canbus.tunnel.CanboxFrames
+import de.marcely.fytplusplus.canbus.tunnel.Maneuver
 import de.marcely.fytplusplus.ui.audio.AudioDefaults
 import de.marcely.fytplusplus.ui.audio.DeEsserMethod
 import de.marcely.fytplusplus.ui.audio.LevelerMethod
@@ -219,6 +222,147 @@ class PreferenceManager(context: Context?) {
             } catch (_: Exception) {}
             memoryStore["speed_volume_enabled"] = value
         }
+
+    /** Whether the canbox speed bridges gaps in GPS. */
+    var isSpeedFusionEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("speed_fusion_enabled", false) else memoryStore["speed_fusion_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("speed_fusion_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_fusion_enabled"] = value
+        }
+
+    /** GPS is replaced by test providers right now; still set after a crash, so they get removed. */
+    var isSpeedFusionReplacing: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("speed_fusion_replacing", false) else memoryStore["speed_fusion_replacing"] as? Boolean) ?: false
+        set(value) {
+            try {
+                // commit(): has to be on disk before GPS is replaced.
+                prefs?.edit()?.putBoolean("speed_fusion_replacing", value)?.commit()
+            } catch (_: Exception) {}
+            memoryStore["speed_fusion_replacing"] = value
+        }
+
+    /** Advanced mode: the canbox speed goes into Android's own GPS through the Vector module. */
+    var isSpeedFusionAdvanced: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("speed_fusion_advanced", false) else memoryStore["speed_fusion_advanced"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("speed_fusion_advanced", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_fusion_advanced"] = value
+        }
+
+    /** Basic mode: milliseconds GPS gets, every so often in a gap, to show it is back. */
+    var speedFusionHandoverMs: Int
+        get() = (if (prefs != null) prefs.getInt("speed_fusion_handover_ms", 3000) else memoryStore["speed_fusion_handover_ms"] as? Int) ?: 3000
+        set(value) {
+            try {
+                prefs?.edit()?.putInt("speed_fusion_handover_ms", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_fusion_handover_ms"] = value
+        }
+
+    /** Statistics and calibration of the speed fusion (see FusionData). */
+    var speedFusionData: String?
+        get() = readString("speed_fusion_data")
+        set(value) {
+            try {
+                prefs?.edit()?.putString("speed_fusion_data", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_fusion_data"] = value
+        }
+
+    /** The canbox checkboxes that are ticked. */
+    var canboxExtras: Set<CanboxExtra>
+        get() {
+            val ids = if (prefs != null) prefs.getString("canbox_extras", null) else memoryStore["canbox_extras"] as? String
+            return CanboxExtra.fromIds(ids?.split(',')?.toSet().orEmpty())
+        }
+        set(value) {
+            val ids = value.joinToString(",") { it.id }
+            try {
+                prefs?.edit()?.putString("canbox_extras", ids)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbox_extras"] = ids
+        }
+
+    /** The canbox logger has the patched canbox pass on the car's CAN frames. */
+    var isCanbusSnifferEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("canbus_sniffer", false) else memoryStore["canbus_sniffer"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("canbus_sniffer", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbus_sniffer"] = value
+        }
+
+    /** The canbox logger records a frame only when it differs from the last one of its kind. */
+    var isCanbusChangesOnly: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("canbus_changes_only", false) else memoryStore["canbus_changes_only"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("canbus_changes_only", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbus_changes_only"] = value
+        }
+
+    /** The cluster language (ISO code) the user picked; null follows the system language. */
+    var canboxLanguage: String?
+        get() = if (prefs != null) prefs.getString("canbox_language", null) else memoryStore["canbox_language"] as? String
+        set(value) {
+            try {
+                prefs?.edit()?.apply { if (value == null) remove("canbox_language") else putString("canbox_language", value) }?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbox_language"] = value
+        }
+
+    /** The turn-by-turn code per maneuver; only the U-turn's is known. */
+    var canboxArrows: Map<Maneuver, Int>
+        get() {
+            val saved = if (prefs != null) prefs.getString("canbox_arrows", null) else memoryStore["canbox_arrows"] as? String
+            val codes = saved?.split(',').orEmpty().mapNotNull { entry ->
+                val maneuver = Maneuver.entries.firstOrNull { it.name == entry.substringBefore('=') }
+                val code = entry.substringAfter('=').toIntOrNull()
+                if (maneuver == null || code == null) null else maneuver to code
+            }
+            return mapOf(Maneuver.U_TURN to CanboxFrames.TBT_U_TURN) + codes
+        }
+        set(value) {
+            val saved = value.entries.joinToString(",") { "${it.key.name}=${it.value.coerceIn(0, 255)}" }
+            try {
+                prefs?.edit()?.putString("canbox_arrows", saved)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbox_arrows"] = saved
+        }
+
+    /** The arrow pictures of navigation notifications the user has named. */
+    var canboxIcons: Map<Long, Maneuver>
+        get() = readIcons("canbox_icons")
+        set(value) = writeIcons("canbox_icons", value)
+
+    /** The arrow pictures seen next to a text that named the maneuver. The user's names win. */
+    var canboxLearnedIcons: Map<Long, Maneuver>
+        get() = readIcons("canbox_learned_icons")
+        set(value) = writeIcons("canbox_learned_icons", value)
+
+    private fun readIcons(key: String): Map<Long, Maneuver> {
+        val saved = if (prefs != null) prefs.getString(key, null) else memoryStore[key] as? String
+        return saved?.split(',').orEmpty().mapNotNull { entry ->
+            val signature = entry.substringBefore('=').toLongOrNull()
+            val maneuver = Maneuver.entries.firstOrNull { it.name == entry.substringAfter('=') }
+            if (signature == null || maneuver == null) null else signature to maneuver
+        }.toMap()
+    }
+
+    private fun writeIcons(key: String, value: Map<Long, Maneuver>) {
+        val saved = value.entries.joinToString(",") { "${it.key}=${it.value.name}" }
+        try {
+            prefs?.edit()?.putString(key, saved)?.apply()
+        } catch (_: Exception) {}
+        memoryStore[key] = saved
+    }
 
     var speedCurve: SpeedCurve
         get() = SpeedCurve(

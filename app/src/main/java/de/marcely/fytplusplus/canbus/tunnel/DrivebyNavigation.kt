@@ -1,0 +1,241 @@
+package de.marcely.fytplusplus.canbus.tunnel
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.Message
+import android.os.Messenger
+import android.os.RemoteException
+import android.util.Log
+import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.shell.SUExecutor
+
+/**
+ * Follows the guidance of the Maps on Driveby Auto's car screen, as Driveby Auto gets it the way Android
+ * Auto does. Unlike the notification it names the kind of turn, the destination and the speed limit.
+ * Driveby Auto offers it to any app that holds [PERMISSION]; this subscribes to it. Maps on its own
+ * screen is read by the other sources.
+ */
+object DrivebyNavigation : NavigationSource {
+    private const val TAG = "DrivebyNavigation"
+
+    const val PERMISSION = "de.marcely.testauto.permission.NAVIGATION"
+    private const val ACTION = "de.marcely.testauto.action.NAVIGATION"
+    private const val MSG_SUBSCRIBE = 1
+    private const val MSG_STATE = 3
+    /** Before binding anew after Driveby Auto was updated or stopped. */
+    private const val REBIND_MS = 5_000L
+
+    enum class Access {
+        /** No Driveby Auto, or one that doesn't offer its guidance yet. */
+        UNAVAILABLE,
+        NOT_ALLOWED,
+        ALLOWED,
+    }
+
+    override val id = "driveby_auto"
+    override val title = "Driveby Auto"
+    override val provides = "Everything Android Auto gets: kind of turn, roundabout exit, distances, time, " +
+        "destination, speed limit. While Maps runs on Driveby Auto's car screen."
+    override val isExclusive = true
+
+    /** The guidance under way; null while there is none. */
+    @Volatile
+    var state: NavigationState? = null
+        private set
+
+    override val navigation: NavigationState? get() = state
+
+    /** The limit Maps' sign shows, and whether in mph; null while it shows none. */
+    @Volatile
+    override var speedLimit: Pair<Int, Boolean>? = null
+        private set
+
+    /** Why Driveby Auto can't read Maps, as it says; null while it can. */
+    @Volatile
+    var error: String? = null
+        private set
+    @Volatile
+    var isConnected = false
+        private set
+
+    // Only touched on the main thread.
+    private val main = Handler(Looper.getMainLooper())
+    private var connection: ServiceConnection? = null
+    private var context: Context? = null
+    private var isWanted = false
+
+    private val incoming = Messenger(Handler(Looper.getMainLooper()) { message ->
+        if (message.what == MSG_STATE && isWanted) {
+            // A newer Driveby Auto may send what this one doesn't know: never a crash.
+            try {
+                val values = message.data.toMap()
+                state = drivebyState(values)
+                speedLimit = drivebySpeedLimit(values)
+                error = values["error"] as? String
+            } catch (t: Throwable) {
+                Log.w(TAG, "Driveby Auto's state can't be read", t)
+                state = null
+                speedLimit = null
+                error = "Its data can't be read: update FYT++?"
+            }
+        }
+        true
+    })
+
+    @Suppress("DEPRECATION") // The only way to read a value without knowing its type.
+    private fun Bundle.toMap(): Map<String, Any?> = keySet().associateWith { get(it) }
+
+    fun access(context: Context): Access = when {
+        service(context) == null -> Access.UNAVAILABLE
+        ContextCompat.checkSelfPermission(context, PERMISSION) != PackageManager.PERMISSION_GRANTED -> Access.NOT_ALLOWED
+        else -> Access.ALLOWED
+    }
+
+    override fun status(context: Context): SourceStatus = when (access(context)) {
+        Access.UNAVAILABLE -> SourceStatus(SourceState.UNAVAILABLE, "Not installed, or too old")
+        Access.NOT_ALLOWED -> SourceStatus(SourceState.NEEDS_ACCESS, "Needs the route guidance permission")
+        Access.ALLOWED -> when {
+            error != null -> SourceStatus(SourceState.FAILED, error!!)
+            !isConnected -> SourceStatus(SourceState.READY, "Not connected")
+            state != null || speedLimit != null -> SourceStatus(SourceState.WORKING, "Reading Maps on the car screen")
+            else -> SourceStatus(SourceState.READY, "Waiting for Maps on its car screen")
+        }
+    }
+
+    override fun accessIntent(context: Context): Intent =
+        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(android.net.Uri.fromParts("package", context.packageName, null))
+
+    /** Blocking (shell I/O). */
+    override fun grantWithShell(context: Context): Boolean {
+        val result = SUExecutor.execute("pm grant ${context.packageName} $PERMISSION")
+        if (!result.isSuccess) Log.w(TAG, "pm grant failed: exit=${result.exitCode} ${result.stderr}")
+        return result.isSuccess
+    }
+
+    @Volatile private var lookedUp: Pair<Long, ComponentName?>? = null
+
+    /** Asked often by the screens: looked up twice a minute at most. */
+    private fun service(context: Context): ComponentName? {
+        val now = android.os.SystemClock.elapsedRealtime()
+        lookedUp?.let { (at, value) -> if (now - at < 30_000L) return value }
+        val value = context.packageManager.queryIntentServices(Intent(ACTION), 0)
+            .firstOrNull()?.serviceInfo
+            ?.let { ComponentName(it.packageName, it.name) }
+        lookedUp = now to value
+        return value
+    }
+
+    /** Subscribes while [wanted]. Cheap to repeat; does nothing without Driveby Auto or the permission. */
+    override fun follow(context: Context, wanted: Boolean) {
+        val app = context.applicationContext
+        main.post {
+            this.context = app
+            isWanted = wanted
+            try {
+                if (wanted) bind() else unbind()
+            } catch (t: Throwable) {
+                Log.w(TAG, "Following Driveby Auto failed", t)
+                error = "Couldn't connect: ${t.javaClass.simpleName}"
+            }
+        }
+    }
+
+    private fun bind() {
+        val context = context ?: return
+        if (connection != null || access(context) != Access.ALLOWED) return
+        val component = service(context) ?: return
+        val created = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName, binder: IBinder) {
+                val subscribe = Message.obtain(null, MSG_SUBSCRIBE).apply { replyTo = incoming }
+                try {
+                    Messenger(binder).send(subscribe)
+                    isConnected = true
+                } catch (e: RemoteException) {
+                    Log.w(TAG, "Subscribing failed", e)
+                }
+            }
+
+            override fun onServiceDisconnected(name: ComponentName) {
+                // Android binds it again by itself.
+                isConnected = false
+                state = null
+                speedLimit = null
+            }
+
+            override fun onBindingDied(name: ComponentName) {
+                unbind()
+                main.postDelayed({ if (isWanted) bind() }, REBIND_MS)
+            }
+        }
+        val bound = try {
+            context.bindService(Intent(ACTION).setComponent(component), created, Context.BIND_AUTO_CREATE)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Not allowed to bind Driveby Auto", e)
+            false
+        }
+        if (bound) connection = created
+    }
+
+    private fun unbind() {
+        connection?.let { runCatching { context?.unbindService(it) } }
+        connection = null
+        isConnected = false
+        state = null
+        speedLimit = null
+        error = null
+    }
+}
+
+/** The limit Maps' sign shows, guiding or not; null while there is none. */
+fun drivebySpeedLimit(values: Map<String, Any?>): Pair<Int, Boolean>? {
+    val limit = values["speedLimit"] as? Int ?: return null
+    return if (limit > 0) limit to (values["speedLimitMph"] == true) else null
+}
+
+/**
+ * Driveby Auto's state as FYT++ uses it. Null while nothing is guiding, or before the first turn is
+ * known, so that the notification is read instead. The keys are those of its NavigationService.
+ */
+fun drivebyState(values: Map<String, Any?>): NavigationState? {
+    if (values["active"] != true) return null
+    val event = values["turnEvent"] as? Int ?: return null
+    return NavigationState(
+        metersToTurn = values["meters"] as? Int,
+        maneuver = drivebyManeuver(event, values["turnSide"] as? Int ?: 0),
+        road = values["road"] as? String ?: "",
+        metersLeft = values["metersLeft"] as? Int,
+        minutesLeft = (values["secondsLeft"] as? Long)?.let { ((it + 30) / 60).toInt() },
+        destination = values["destination"] as? String,
+    )
+}
+
+/** Android Auto's turn event and side (1 left, 2 right) as one of the arrows the car can show. */
+fun drivebyManeuver(event: Int, side: Int): Maneuver? {
+    fun sided(left: Maneuver, right: Maneuver, neither: Maneuver?) = when (side) {
+        1 -> left
+        2 -> right
+        else -> neither
+    }
+    return when (event) {
+        // Depart, a new road name, straight on, ferries.
+        1, 2, 14, 16, 17 -> Maneuver.STRAIGHT
+        3 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
+        4 -> sided(Maneuver.LEFT, Maneuver.RIGHT, null)
+        5 -> sided(Maneuver.SHARP_LEFT, Maneuver.SHARP_RIGHT, null)
+        6 -> Maneuver.U_TURN
+        // Ramps and forks: the side is which way to keep.
+        7, 8, 9 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
+        10 -> Maneuver.STRAIGHT
+        11, 12, 13 -> Maneuver.ROUNDABOUT
+        19 -> Maneuver.ARRIVE
+        else -> null
+    }
+}

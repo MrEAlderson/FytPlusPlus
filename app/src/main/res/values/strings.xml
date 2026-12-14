@@ -3,4 +3,6 @@
     <string name="acc_listener_channel">Background listener</string>
     <string name="acc_listener_title">Running in the background</string>
     <string name="assistant_button_label">FYT++ Assistant Button</string>
+    <string name="maps_screen_service_label">FYT++ canbox: Google Maps</string>
+    <string name="maps_screen_service_description">Reads Google Maps\' screen for the car\'s cluster: the next turn, the destination and the speed limit sign. No other app is looked at, and nothing is stored.</string>
 </resources>

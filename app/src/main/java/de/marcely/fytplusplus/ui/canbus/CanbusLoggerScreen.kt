@@ -1,5 +1,8 @@
 package de.marcely.fytplusplus.ui.canbus
 
+import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.horizontalScroll
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -85,6 +88,10 @@ fun CanbusLoggerScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val canbusId by viewModel.canbusId.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val isSnifferOn by viewModel.isSnifferOn.collectAsStateWithLifecycle()
+    val isChangesOnly by viewModel.isChangesOnly.collectAsStateWithLifecycle()
+    val isInBackground by viewModel.isInBackground.collectAsStateWithLifecycle()
+    val boxReply by viewModel.boxReply.collectAsStateWithLifecycle()
 
     var showInfo by rememberSaveable { mutableStateOf(false) }
     var showCommands by rememberSaveable { mutableStateOf(false) }
@@ -181,6 +188,39 @@ fun CanbusLoggerScreen(
                 }
             }
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = isSnifferOn,
+                    onClick = { viewModel.setSnifferOn(!isSnifferOn) },
+                    label = { Text("Raw sniffer") },
+                )
+                FilterChip(
+                    selected = isChangesOnly,
+                    onClick = { viewModel.setChangesOnly(!isChangesOnly) },
+                    label = { Text("Only changes") },
+                )
+                FilterChip(
+                    selected = isInBackground,
+                    onClick = { viewModel.setInBackground(!isInBackground) },
+                    label = { Text("Keep logging in background") },
+                )
+            }
+
+            if (isSnifferOn) {
+                Text(
+                    text = snifferText(boxReply),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+
             Text(
                 text = "Decoder: " + profile.description,
                 fontSize = 12.sp,
@@ -221,6 +261,13 @@ fun CanbusLoggerScreen(
 
     if (showInfo) InfoDialog(onDismiss = { showInfo = false })
     if (showCommands) KnownCommandsDialog(profile = profile, onDismiss = { showCommands = false })
+}
+
+private fun snifferText(reply: CanboxProtocol.Reply?): String = when {
+    reply == null -> "Sniffer: no answer from a patched canbox (needs the tunnel firmware and canbus protocol 362)"
+    reply.version < CanboxProtocol.VERSION -> "Sniffer: the canbox firmware is too old (version ${reply.version}), flash the current file"
+    reply.sniffMode == 0 -> "Sniffer: switching on…"
+    else -> "Sniffer on: ${reply.framesSniffed} car frames passed on, ${reply.framesNotSniffed} left out (link busy)"
 }
 
 private fun statusText(state: SyuCanbusConnection.State, error: String?, count: Int, canbusId: Int?): String {
@@ -341,7 +388,19 @@ private fun InfoDialog(onDismiss: () -> Unit) {
                     "Shows what the canbox sends to the head unit. Capturing works with any canbox that is " +
                         "connected through the MCU, which includes every Raise Hyundai/Kia canbus ID. " +
                         "These are not raw CAN frames: the canbox translates the car's CAN bus into its own " +
-                        "serial protocol and only reports what its firmware knows about.",
+                        "serial protocol and only reports what its firmware knows about, unless the raw sniffer is on.",
+                )
+                Text(
+                    "Raw sniffer: a canbox with FYT++'s tunnel firmware (canbus protocol 362) also passes on the " +
+                        "CAN frames it receives from the car, shown as \"Car bus 0x…\". It sends at most 200 a " +
+                        "second, and only while the link to the head unit has room, so on a busy bus some are left " +
+                        "out; the count is shown. \"Only changes\" leaves out frames whose data is the same as the " +
+                        "last one with that ID or command, which the canbox already does for the car frames.",
+                )
+                Text(
+                    "The logger records while this screen is open. \"Keep logging in background\" lets it go on " +
+                        "after you close it, with a notification to stop it. The log is kept in memory only: save it " +
+                        "before FYT++ is stopped.",
                 )
                 Text(
                     "Path: car CAN → canbox → MCU → com.syu.ms. FYT++ registers with com.syu.ms (service " +

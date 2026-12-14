@@ -1,0 +1,223 @@
+package de.marcely.fytplusplus.canbus.tunnel
+
+import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import de.marcely.fytplusplus.shell.SUExecutor
+import java.util.Locale
+
+/** What Google Maps' own screen shows, as [MapsScreenService] read it last. */
+data class MapsScreen(
+    /** The navigation screen is up. */
+    val isGuiding: Boolean = false,
+    /** What the next step says, e.g. "Turn left onto Bahnhofstraße". */
+    val instruction: String? = null,
+    val speedLimit: Int? = null,
+    val isMph: Boolean = false,
+    /** A place's name in the route search, before guidance. */
+    val place: String? = null,
+) {
+    companion object {
+        private val NUMBER = Regex("""\b(\d{1,3})\b""")
+
+        /** The limit in the sign's texts; null if it shows none. */
+        fun limit(texts: String): Int? = NUMBER.find(texts)?.groupValues?.get(1)?.toInt()?.takeIf { it > 0 }
+    }
+}
+
+/**
+ * Regular Google Maps (patched builds too), read off its screen: the speed limit sign, the next step's
+ * instruction, which names the kind of turn, and the place a route is started to. Only Maps' windows
+ * are looked at, by the names of its views; where a new Maps renames them nothing is read and the
+ * status says so.
+ */
+object MapsScreenSource : NavigationSource {
+    private const val TAG = "MapsScreen"
+    override val id = "maps_screen"
+    override val title = "Google Maps' screen"
+    override val provides = "Kind of turn, destination name, speed limit (with Maps' speed limits setting on). " +
+        "While Maps is on screen."
+
+    /** What was read is forgotten when Maps hasn't shown anything for this long: it went away. */
+    private const val STALE_MS = 15_000L
+    /** A place looked at this long before guidance starts is taken for where it goes. */
+    private const val PLACE_MS = 10 * 60_000L
+
+    @Volatile private var screen = MapsScreen()
+    @Volatile private var readAt = 0L
+    @Volatile private var place: String? = null
+    @Volatile private var placeAt = 0L
+    @Volatile private var destination: String? = null
+    /** Maps' navigation screen was up, yet none of its known views could be found. */
+    @Volatile var unreadable: String? = null
+        private set
+
+    private fun fresh(): MapsScreen? = screen.takeIf { SystemClock.elapsedRealtime() - readAt < STALE_MS }
+
+    override val navigation: NavigationState?
+        get() {
+            val current = fresh()?.takeIf { it.isGuiding } ?: return null
+            return NavigationState(
+                maneuver = current.instruction?.let(NavigationParser::maneuver),
+                destination = destination,
+            )
+        }
+
+    override val speedLimit: Pair<Int, Boolean>?
+        get() = fresh()?.let { current -> current.speedLimit?.let { it to current.isMph } }
+
+    /** From [MapsScreenService]: what Maps' screen shows now. */
+    internal fun update(read: MapsScreen) {
+        val now = SystemClock.elapsedRealtime()
+        val wasGuiding = fresh()?.isGuiding == true
+        read.place?.let {
+            place = it
+            placeAt = now
+        }
+        if (read.isGuiding && !wasGuiding) {
+            // Guidance starts from the search that names the place it goes to.
+            destination = place?.takeIf { now - placeAt < PLACE_MS }
+            place = null
+        } else if (!read.isGuiding && wasGuiding) {
+            destination = null
+        }
+        screen = read
+        readAt = now
+    }
+
+    internal fun failed(reason: String?) {
+        unreadable = reason
+    }
+
+    private fun component(context: Context) = ComponentName(context, MapsScreenService::class.java)
+
+    fun isEnabled(context: Context): Boolean {
+        val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            ?: return false
+        val ours = component(context)
+        return enabled.split(':').any { ComponentName.unflattenFromString(it) == ours }
+    }
+
+    override fun status(context: Context): SourceStatus {
+        if (!isMapsInstalled(context)) return SourceStatus(SourceState.UNAVAILABLE, "Google Maps isn't installed")
+        if (!isEnabled(context)) return SourceStatus(SourceState.NEEDS_ACCESS, "Needs to be allowed as an accessibility service")
+        unreadable?.let { return SourceStatus(SourceState.FAILED, it) }
+        val current = fresh()
+        return when {
+            current?.isGuiding == true || current?.speedLimit != null -> SourceStatus(SourceState.WORKING, "Reading Maps")
+            else -> SourceStatus(SourceState.READY, "Waiting for Maps to be on screen")
+        }
+    }
+
+    @Volatile private var installed: Pair<Long, Boolean>? = null
+
+    /** Asked often by the screens: looked up twice a minute at most. */
+    private fun isMapsInstalled(context: Context): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        installed?.let { (at, value) -> if (now - at < 30_000L) return value }
+        val value = context.packageManager.getInstalledApplications(0).any { it.packageName.endsWith(".android.apps.maps") }
+        installed = now to value
+        return value
+    }
+
+    override fun grantWithShell(context: Context): Boolean {
+        val ours = component(context).flattenToString()
+        val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            .orEmpty().split(':').filter { it.isNotBlank() && it != ours }
+        val list = (enabled + ours).joinToString(":")
+        val result = SUExecutor.execute(
+            "settings put secure enabled_accessibility_services '$list' && settings put secure accessibility_enabled 1"
+        )
+        if (!result.isSuccess) Log.w(TAG, "enabling failed: exit=${result.exitCode} ${result.stderr}")
+        return result.isSuccess
+    }
+
+    override fun accessIntent(context: Context) = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+}
+
+/**
+ * Looks at Google Maps' windows for [MapsScreenSource]. It reads at most once a second, only Maps'
+ * windows, and keeps nothing.
+ */
+class MapsScreenService : AccessibilityService() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var isScheduled = false
+    /** Since when Maps has been guiding without its navigation screen being found. */
+    private var missingSince = 0L
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val pkg = event?.packageName?.toString() ?: return
+        if (!pkg.endsWith(".android.apps.maps") || isScheduled) return
+        isScheduled = true
+        handler.postDelayed({
+            isScheduled = false
+            try {
+                read()
+            } catch (t: Throwable) {
+                Log.w(TAG, "Reading Maps failed", t)
+                MapsScreenSource.failed("Reading Maps failed: ${t.javaClass.simpleName}")
+            }
+        }, READ_MS)
+    }
+
+    override fun onInterrupt() = Unit
+
+    private fun read() {
+        val roots = windows.mapNotNull { it.root }.filter { it.packageName?.toString()?.endsWith(".android.apps.maps") == true }
+        if (roots.isEmpty()) return
+        var read = MapsScreen()
+        for (root in roots) {
+            val pkg = root.packageName.toString()
+            fun find(name: String) = root.findAccessibilityNodeInfosByViewId("$pkg:id/$name").orEmpty()
+            val steps = find("step_instruction_container") + find("top_cue_text")
+            if (steps.isNotEmpty()) {
+                val instruction = steps.firstNotNullOfOrNull { (it.contentDescription ?: it.text)?.toString()?.takeIf(String::isNotBlank) }
+                read = read.copy(isGuiding = true, instruction = read.instruction ?: instruction)
+            }
+            find("speed_limit").firstOrNull { it.isVisibleToUser }?.let { sign ->
+                val units = find("speedometer").joinToString(" ") { texts(it) }.lowercase(Locale.ROOT)
+                read = read.copy(speedLimit = MapsScreen.limit(texts(sign)), isMph = "mph" in units)
+            }
+            (find("place_details_title") + find("collapsed_querybox_destination_waypoint_text") + find("destination_textbox"))
+                .firstNotNullOfOrNull { it.text?.toString()?.trim()?.takeIf(String::isNotEmpty) }
+                ?.let { read = read.copy(place = it) }
+        }
+        // Maps guides (its notification says so) and is on screen, but its navigation screen can't be
+        // found for a while: a new Maps renamed its views. Briefly it may just show something else.
+        val now = SystemClock.elapsedRealtime()
+        if (CanboxNotificationListener.isGuiding && !read.isGuiding) {
+            if (missingSince == 0L) missingSince = now
+        } else {
+            missingSince = 0L
+        }
+        MapsScreenSource.failed(
+            if (missingSince != 0L && now - missingSince > MISSING_MS) "This Maps version's screen can't be read" else null
+        )
+        MapsScreenSource.update(read)
+    }
+
+    /** Its texts and descriptions and those of everything in it. */
+    private fun texts(node: AccessibilityNodeInfo, depth: Int = 0): String {
+        if (depth > 6) return ""
+        val out = StringBuilder()
+        node.text?.let { out.append(it).append(' ') }
+        node.contentDescription?.let { out.append(it).append(' ') }
+        for (i in 0 until node.childCount) node.getChild(i)?.let { out.append(texts(it, depth + 1)) }
+        return out.toString()
+    }
+
+    private companion object {
+        const val TAG = "MapsScreen"
+        const val READ_MS = 1_000L
+        const val MISSING_MS = 30_000L
+    }
+}

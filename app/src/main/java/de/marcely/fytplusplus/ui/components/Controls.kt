@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +101,28 @@ fun SwitchRow(
         TitleAndDescription(title, description, Modifier.weight(1f))
         Spacer(modifier = Modifier.width(8.dp))
         Switch(checked = isChecked, onCheckedChange = null, enabled = isEnabled)
+    }
+}
+
+/** One of several options that can be on at the same time; the whole row toggles it. */
+@Composable
+fun CheckRow(
+    title: String,
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    description: String? = null
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .toggleable(value = isChecked, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(checked = isChecked, onCheckedChange = null)
+        Spacer(modifier = Modifier.width(12.dp))
+        TitleAndDescription(title, description, Modifier.weight(1f))
     }
 }
 

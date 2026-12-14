@@ -5,8 +5,10 @@ import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import com.topjohnwu.superuser.Shell
 import de.marcely.fytplusplus.assistant.AssistantButton
+import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.speedfusion.SpeedFusionEngine
 import de.marcely.fytplusplus.ui.audio.AudioDsp
 import de.marcely.fytplusplus.ui.audio.SpeedVolume
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
@@ -97,6 +99,16 @@ class FytApplication : Application() {
         // Also takes back volume that a previous process added for the speed.
         if (prefs.isSpeedVolumeEnabled) {
             AppScope.scope.launch { SpeedVolume.apply(this@FytApplication) }
+        }
+
+        // The canbox forgets the frames it was given a few seconds after the process is gone.
+        if (prefs.canboxExtras.isNotEmpty()) {
+            CanboxEngine.apply(this)
+        }
+
+        // Also gives GPS back if a previous process died while standing in for it.
+        if (prefs.isSpeedFusionEnabled || prefs.isSpeedFusionReplacing) {
+            SpeedFusionEngine.apply(this)
         }
 
         // The notification access can get lost (e.g. reinstall); the keyboard service needs no care.

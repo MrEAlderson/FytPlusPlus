@@ -175,8 +175,8 @@ class SyuSoundConnection(context: Context) {
         /** Sound-module update code for the main (MCU amp) volume — `FinalSound.U_VOL`, confirmed in com.syu.*. */
         const val UPDATE_VOLUME = 2
 
-        /** Starting assumption for the main-volume range (FYT default is 0..40); auto-ranges upward. */
-        private const val DEFAULT_VOL_MAX = 40
+        /** Starting assumption for the main-volume range (FYT units go to 36); auto-ranges upward. */
+        private const val DEFAULT_VOL_MAX = 36
 
         /** Optical mode value for "bypass the built-in DSP entirely" — our effects don't reach optical. */
         const val MODE_FULL_BYPASS = 2

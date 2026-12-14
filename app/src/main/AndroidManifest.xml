@@ -15,15 +15,34 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- The spectrum as an overlay; only works once allowed in Android's settings. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- The GPS heading for the canbox, and GPS for the speed fusion. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Tunnel positioning, advanced mode: hands the canbox speed to Android's GPS. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCATION_EXTRA_COMMANDS" />
+    <!-- Speed fusion stands in for GPS with test providers. Only works once FYT++ is chosen as the
+         mock location app. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_MOCK_LOCATION"
+        tools:ignore="MockLocation,ProtectedPermissions" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Self-update (see the update package). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- Driveby Auto's route guidance, for the canbox's navigation. -->
+    <uses-permission android:name="de.marcely.testauto.permission.NAVIGATION" />
+
     <queries>
+        <intent>
+            <action android:name="de.marcely.testauto.action.NAVIGATION" />
+        </intent>
         <!-- FYT MCU service; the canbox logger binds to its com.syu.ms.toolkit service. -->
         <package android:name="com.syu.ms" />
+        <!-- Speed camera warner whose warning notification the canbox reads. -->
+        <package android:name="de.blitzer.plus" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
@@ -72,6 +91,12 @@
             android:label="Canbox logger"
             android:theme="@style/Theme.FytPlusPlus" />
 
+        <activity
+            android:name=".ui.features.canbox.CanboxTestActivity"
+            android:exported="false"
+            android:label="Canbox tests"
+            android:theme="@style/Theme.FytPlusPlus" />
+
         <!-- Target of the assistant button; enabled only while that fix is on (see AssistantButton). -->
         <activity
             android:name=".assistant.AssistantButtonActivity"
@@ -100,6 +125,16 @@
                 android:value="Listens for the car head unit's ACC and Bluetooth broadcasts and keeps its audio effects attached" />
         </service>
 
+        <!-- Runs only while the user has the canbox logger record in the background. -->
+        <service
+            android:name=".ui.canbus.CanbusLoggerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Records the frames of the car's CAN interface box while the user asked it to log in the background" />
+        </service>
+
         <!-- Does nothing with notifications: Android binding to it keeps the process alive. -->
         <service
             android:name=".util.KeepAliveListener"
@@ -112,6 +147,31 @@
             <meta-data
                 android:name="android.service.notification.disabled_filter_types"
                 android:value="conversations|alerting|silent|ongoing" />
+        </service>
+
+        <!-- Navigation and media titles for the canbox; only works once allowed. -->
+        <service
+            android:name=".canbus.tunnel.CanboxNotificationListener"
+            android:exported="true"
+            android:label="Canbox data"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- The canbox's navigation from Google Maps' own screen (MapsScreenSource); only Maps is read. -->
+        <service
+            android:name=".canbus.tunnel.MapsScreenService"
+            android:exported="false"
+            android:label="@string/maps_screen_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/maps_screen_service" />
         </service>
 
         <!-- Spares FYT++ from the firmware's force-stop at sleep (see SleepKillExemption). -->

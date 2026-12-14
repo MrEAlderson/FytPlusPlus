@@ -24,6 +24,11 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
 * **Keeps them running:** optional periodic checks start apps again that the firmware killed
 * **Survives sleep:** FYT++ protects itself from the firmware's app killer
 
+#### 📍 Keeps your position in tunnels
+* **Tunnel positioning:** when GPS is lost, the position moves on with the car's speed from the canbox, for every navigation app. Needs a Raise Hyundai/Kia canbox that reports speed
+
+Its advanced mode needs root with the Vector module: the speed then goes into Android's own GPS, which keeps running, so positions are also steadied while GPS works and apps see no mock location.
+
 #### 🔊 Sounds better on the road
 * **Speed-adaptive volume:** louder as you drive faster, with a curve you drag into shape
 * **Adaptive leveler:** quiet songs come up, sudden peaks are held back

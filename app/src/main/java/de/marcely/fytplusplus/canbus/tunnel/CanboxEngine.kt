@@ -1,0 +1,481 @@
+package de.marcely.fytplusplus.canbus.tunnel
+
+import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
+import android.util.Log
+import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.canbus.SyuCanbusConnection
+import de.marcely.fytplusplus.util.PreferenceManager
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
+
+enum class CanboxStatus {
+    OFF,
+    CONNECTING,
+    /** There is no com.syu.ms. */
+    NO_HEAD_UNIT,
+    /** The canbus profile set in the head unit's settings doesn't lead to the tunnel. */
+    WRONG_PROFILE,
+    /** The canbox doesn't answer: stock firmware, or not reachable. */
+    NO_ANSWER,
+    /** The box answers, but its firmware speaks another protocol version. */
+    OLD_FIRMWARE,
+    /** The box answers, but the car's bus takes no frames right now. */
+    BUS_ASLEEP,
+    RUNNING,
+}
+
+/** Everything the connection and test screen shows; refreshed while it is open. */
+data class CanboxDiagnostics(
+    val canbusId: Int? = null,
+    val reply: CanboxProtocol.Reply? = null,
+    val replyAgeMs: Long? = null,
+    /** Commands since the box answered first: sent by the app, and counted by the box. */
+    val commandsSent: Int = 0,
+    val commandsReceived: Int = 0,
+    /** The frames and texts the box was last given, by CAN ID. */
+    val data: Map<Int, ByteArray> = emptyMap(),
+    val car: CarSnapshot = CarSnapshot(),
+    val testing: CanboxExtra? = null,
+)
+
+/**
+ * Feeds the patched canbox while any [CanboxExtra] is switched on, a test runs or the test screen is
+ * open. All work happens on one thread of its own.
+ */
+@SuppressLint("StaticFieldLeak") // Holds the application context only.
+object CanboxEngine : SyuCarConnection.Listener {
+    private const val TAG = "CanboxEngine"
+
+    /** Sent by other apps: extra "kmh" or "mph" (0 = no limit). */
+    const val ACTION_SPEED_LIMIT = "de.marcely.fytplusplus.CANBOX_SPEED_LIMIT"
+    /** Sent by other apps: extra "text" (empty = none). */
+    const val ACTION_DESTINATION = "de.marcely.fytplusplus.CANBOX_DESTINATION"
+
+    private const val UPDATE_MS = 250L
+    private const val COMMAND_GAP_MS = 8L
+    private const val HELLO_MS = 1_000L
+    private const val SILENCE_MS = 5_000L
+    private const val RESYNC_MS = 10_000L
+    private const val CALL_ENDING_MS = 2_000L
+    const val TEST_MS = 8_000L
+
+    private val _status = MutableStateFlow(CanboxStatus.OFF)
+    val status: StateFlow<CanboxStatus> = _status.asStateFlow()
+
+    private val _diagnostics = MutableStateFlow(CanboxDiagnostics())
+    val diagnostics: StateFlow<CanboxDiagnostics> = _diagnostics.asStateFlow()
+
+    private val handler by lazy { Handler(HandlerThread("canbox").apply { start() }.looper) }
+
+    private var context: Context? = null
+    private var connection: SyuCarConnection? = null
+    private var hasHeadUnit = false
+    private var extras: Set<CanboxExtra> = emptySet()
+    private var arrows: Map<Maneuver, Int> = emptyMap()
+    private var icons: Map<Long, Maneuver> = emptyMap()
+    private val sender = CanboxSender()
+    private val queue = ArrayDeque<CanboxProtocol.Command>()
+    private var lastData: Map<Int, ByteArray> = emptyMap()
+
+    private var car = CarSnapshot()
+    private val channelNames = HashMap<Int, String>()
+    private var stationName = ""
+    private var canbusId: Int? = null
+    private var reply: CanboxProtocol.Reply? = null
+    private var repliedAt = 0L
+    private var helloAt = 0L
+    private var resyncAt = 0L
+    private var callEndedAt = 0L
+
+    private var isMonitoring = false
+    /** [CanboxProtocol.sniffMode] the canbox logger wants; 0 = off. */
+    private var sniffMode = 0
+    private var testQueue: List<CanboxExtra> = emptyList()
+    private var testValues = TestValues()
+    private var testUntil = 0L
+    /** A test that shows a single direction code instead of a U-turn. */
+    private var testDirection: Int? = null
+
+    private var commandsSent = 0
+    private var commandsAtHello = 0
+    /** App and box command counts: at the first answer, and at the latest. */
+    private var firstCounts = 0 to 0
+    private var lastCounts = 0 to 0
+
+    private var isListeningToLocation = false
+    private var isReceiving = false
+
+    /** Matches the engine to the settings: on every process start and settings change. */
+    fun apply(context: Context) {
+        val appContext = context.applicationContext
+        handler.post { sync(appContext) }
+    }
+
+    /** While the test screen is open the box is talked to even with nothing ticked. */
+    fun setMonitoring(context: Context, monitoring: Boolean) {
+        val appContext = context.applicationContext
+        handler.post {
+            isMonitoring = monitoring
+            if (!monitoring) testQueue = emptyList()
+            sync(appContext)
+        }
+    }
+
+    /**
+     * Has the box pass on the frames it receives from the car (see [CanboxProtocol.sniff]). Keeps the
+     * box talked to while on; [mode] 0 turns it off.
+     */
+    fun setSniffer(context: Context, mode: Int) {
+        val appContext = context.applicationContext
+        handler.post {
+            if (mode == sniffMode) return@post
+            sniffMode = mode
+            if (reply?.version == CanboxProtocol.VERSION) enqueue(listOf(CanboxProtocol.sniff(mode)))
+            sync(appContext)
+        }
+    }
+
+    /** Shows made up values for each of [tests] in turn, [TEST_MS] each, ticked or not. */
+    fun test(context: Context, tests: List<CanboxExtra>, values: TestValues, direction: Int? = null) {
+        val appContext = context.applicationContext
+        handler.post {
+            testQueue = tests
+            testValues = values
+            testDirection = direction
+            testUntil = SystemClock.elapsedRealtime() + TEST_MS
+            resendTested()
+            sync(appContext)
+        }
+    }
+
+    fun stopTest(context: Context) = test(context, emptyList(), TestValues())
+
+    /** Texts and events go out once: a test started again has to send them again. */
+    private fun resendTested() {
+        val tested = testQueue.firstOrNull() ?: return
+        sender.resend(tested.ids.map(CanboxProtocol::slot))
+    }
+
+    /** The cluster language the user picked; null follows the system's. */
+    @Volatile
+    private var chosenLanguage: String? = null
+
+    private fun sync(appContext: Context) {
+        val prefs = PreferenceManager.getInstance(appContext)
+        extras = prefs.canboxExtras
+        arrows = prefs.canboxArrows
+        chosenLanguage = prefs.canboxLanguage
+        // The user's names beat what was learned from the texts.
+        icons = prefs.canboxLearnedIcons + prefs.canboxIcons
+        if (extras.isEmpty() && !isMonitoring && testQueue.isEmpty() && sniffMode == 0) stop() else start(appContext)
+    }
+
+    private fun start(appContext: Context) {
+        context = appContext
+        if (connection == null) {
+            val created = SyuCarConnection(appContext, this)
+            hasHeadUnit = created.connect()
+            connection = created
+            _status.value = if (hasHeadUnit) CanboxStatus.CONNECTING else CanboxStatus.NO_HEAD_UNIT
+            sender.reset()
+            reply = null
+            helloAt = 0L
+            handler.post(update)
+        }
+        listenToLocation(appContext, CanboxExtra.HEADING in extras)
+        receive(appContext, CanboxExtra.SPEED_LIMIT in extras || CanboxExtra.DESTINATION in extras)
+        NavigationSources.follow(appContext, isMonitoring || extras.any { it.group == CanboxExtra.Group.NAVIGATION })
+    }
+
+    private fun stop() {
+        val active = connection ?: run {
+            _status.value = CanboxStatus.OFF
+            return
+        }
+        handler.removeCallbacks(update)
+        handler.removeCallbacks(drain)
+        queue.clear()
+        // Takes the texts off the cluster and hands every frame back at once instead of after the
+        // box's timeout. Waiting here is fine: nothing else is left to do on this thread.
+        if (isProfileRight() && reply?.version == CanboxProtocol.VERSION) {
+            val empty = CanboxPlan(emptyMap(), emptyMap(), emptyMap())
+            for (command in sender.update(empty) + CanboxProtocol.releaseAll) {
+                active.send(command)
+                SystemClock.sleep(COMMAND_GAP_MS)
+            }
+        }
+        sender.reset()
+        reply = null
+        lastData = emptyMap()
+        active.disconnect()
+        connection = null
+        context?.let {
+            listenToLocation(it, false)
+            receive(it, false)
+            NavigationSources.follow(it, false)
+        }
+        _status.value = CanboxStatus.OFF
+        _diagnostics.value = CanboxDiagnostics()
+    }
+
+    private fun isProfileRight() = canbusId?.and(0xFFFF) == CanboxProtocol.PROTOCOL
+
+    private val update = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, UPDATE_MS)
+            val context = context ?: return
+            val now = SystemClock.elapsedRealtime()
+
+            if (testQueue.isNotEmpty() && now >= testUntil) {
+                testQueue = testQueue.drop(1)
+                testUntil = now + TEST_MS
+                testDirection = null
+                resendTested()
+                // The last test is over and nothing else needs the connection.
+                if (testQueue.isEmpty() && extras.isEmpty() && !isMonitoring && sniffMode == 0) {
+                    stop()
+                    return
+                }
+            }
+            val snapshot = snapshot(context, now)
+            _status.value = work(snapshot, now)
+            if (isMonitoring) publish(snapshot, now)
+        }
+    }
+
+    private fun work(snapshot: CarSnapshot, now: Long): CanboxStatus {
+        if (!hasHeadUnit) return CanboxStatus.NO_HEAD_UNIT
+        // In other profiles command 4 means something else: say nothing.
+        if (!isProfileRight()) {
+            queue.clear()
+            return if (canbusId == null) CanboxStatus.CONNECTING else CanboxStatus.WRONG_PROFILE
+        }
+        if (now - helloAt >= HELLO_MS) {
+            helloAt = now
+            enqueue(listOf(CanboxProtocol.hello))
+            commandsAtHello = commandsSent + queue.size
+        }
+        if (reply != null && now - repliedAt > SILENCE_MS) {
+            sender.reset()
+            reply = null
+        }
+        // Nothing else until a box that understands it has answered.
+        val answer = reply ?: return CanboxStatus.NO_ANSWER
+        if (answer.version != CanboxProtocol.VERSION) return CanboxStatus.OLD_FIRMWARE
+
+        // The queue only holds one update at a time, so what it sends is never stale for long.
+        if (queue.size <= 1) {
+            if (now - resyncAt >= RESYNC_MS) {
+                resyncAt = now
+                sender.forgetFrames()
+            }
+            val plan = plan(snapshot)
+            enqueue(sender.update(plan))
+            lastData = (plan.frames + plan.texts + plan.events).mapKeys { CanboxProtocol.SLOT_IDS[it.key] }.toSortedMap()
+        }
+        return if (answer.isBusReady) CanboxStatus.RUNNING else CanboxStatus.BUS_ASLEEP
+    }
+
+    /** The ticked features from the car's state, a tested one from made up values instead. */
+    private fun plan(snapshot: CarSnapshot): CanboxPlan {
+        val tested = testQueue.firstOrNull()
+        val live = CanboxPlanner.plan(extras - setOfNotNull(tested), snapshot, arrows)
+        if (tested == null) return live
+        val codes = arrows + (Maneuver.U_TURN to (testDirection ?: CanboxFrames.TBT_U_TURN))
+        val test = CanboxPlanner.plan(setOf(tested), CanboxTest.snapshot(tested, testValues, snapshot), codes)
+        return CanboxPlan(live.frames + test.frames, live.texts + test.texts, live.events + test.events)
+    }
+
+    private fun publish(snapshot: CarSnapshot, now: Long) {
+        val answer = reply
+        _diagnostics.value = CanboxDiagnostics(
+            canbusId = canbusId,
+            reply = answer,
+            replyAgeMs = if (answer == null) null else now - repliedAt,
+            commandsSent = if (answer == null) 0 else lastCounts.first - firstCounts.first,
+            commandsReceived = if (answer == null) 0 else (lastCounts.second - firstCounts.second) and 0xFFFF,
+            data = lastData,
+            car = snapshot,
+            testing = testQueue.firstOrNull(),
+        )
+    }
+
+    private fun snapshot(context: Context, now: Long): CarSnapshot {
+        val playing = CanboxNotificationListener.playing(context)
+        NotificationNavigationSource.icons = icons
+        val navigation = NavigationSources.navigation()
+        // What another app sends beats Maps' sign.
+        val limit = car.speedLimit?.let { it to car.isSpeedLimitMph } ?: NavigationSources.speedLimit()
+        return car.copy(
+            stationName = stationName.ifBlank { channelNames[car.channel].orEmpty() },
+            isCallEnding = callEndedAt != 0L && now - callEndedAt < CALL_ENDING_MS,
+            language = chosenLanguage ?: Locale.getDefault().language,
+            isLanguageChosen = chosenLanguage != null,
+            mediaTitle = playing?.first,
+            mediaPackage = playing?.second,
+            navigation = navigation,
+            speedLimit = limit?.first,
+            isSpeedLimitMph = limit?.second ?: false,
+            speedCamera = NavigationSources.speedCamera(),
+        )
+    }
+
+    private fun enqueue(commands: List<CanboxProtocol.Command>) {
+        if (commands.isEmpty()) return
+        val wasIdle = queue.isEmpty()
+        queue.addAll(commands)
+        if (wasIdle) handler.post(drain)
+    }
+
+    private val drain = object : Runnable {
+        override fun run() {
+            val command = queue.removeFirstOrNull() ?: return
+            if (connection?.send(command) == true) commandsSent++
+            if (queue.isNotEmpty()) handler.postDelayed(this, COMMAND_GAP_MS)
+        }
+    }
+
+    override fun onUpdate(module: SyuCarConnection.Module, code: Int, ints: IntArray?, strings: Array<String?>?) {
+        // The arrays are fresh copies, safe to hand over.
+        handler.post { read(module, code, ints, strings) }
+    }
+
+    private fun read(module: SyuCarConnection.Module, code: Int, ints: IntArray?, strings: Array<String?>?) {
+        val value = ints?.firstOrNull()
+        val text = strings?.firstOrNull().orEmpty()
+        when (module) {
+            SyuCarConnection.Module.MAIN ->
+                if (code == SyuCarConnection.UPDATE_APP_ID && value != null) car = car.copy(appId = value)
+
+            SyuCarConnection.Module.RADIO -> when (code) {
+                SyuCarConnection.UPDATE_FREQUENCY -> if (value != null && value != car.frequency) {
+                    // The old station's name doesn't belong to the new frequency.
+                    stationName = ""
+                    car = car.copy(frequency = value.takeIf { it > 0 })
+                }
+                SyuCarConnection.UPDATE_CHANNEL -> if (value != null) car = car.copy(channel = value)
+                SyuCarConnection.UPDATE_CHANNEL_NAME -> if (value != null) channelNames[value] = text
+                SyuCarConnection.UPDATE_STATION_NAME -> stationName = text
+            }
+
+            SyuCarConnection.Module.BLUETOOTH -> when (code) {
+                SyuCarConnection.UPDATE_BT_TITLE -> car = car.copy(bluetoothTitle = text)
+                SyuCarConnection.UPDATE_PHONE_NAME -> car = car.copy(phoneName = text)
+                SyuCarConnection.UPDATE_PHONE_NUMBER -> car = car.copy(phoneNumber = text)
+                SyuCarConnection.UPDATE_PHONE_STATE -> if (value != null) {
+                    val wasInCall = car.isInCall
+                    car = car.copy(phoneState = value)
+                    if (wasInCall && !car.isInCall) callEndedAt = SystemClock.elapsedRealtime()
+                }
+            }
+
+            SyuCarConnection.Module.SOUND ->
+                if (code == SyuCarConnection.UPDATE_VOLUME && value != null && value in 0..1000) {
+                    car = car.copy(volume = value, volumeMax = maxOf(car.volumeMax, value))
+                }
+
+            SyuCarConnection.Module.CANBUS -> when (code) {
+                SyuCanbusConnection.UPDATE_CANBUS_ID -> if (value != null) canbusId = value
+                SyuCanbusConnection.UPDATE_RAW_FRAME -> {
+                    val frame = ints ?: return
+                    CanboxProtocol.parseReply(IntArray(frame.size) { frame[it] and 0xFF })?.let(::onReply)
+                }
+            }
+        }
+    }
+
+    private fun onReply(answer: CanboxProtocol.Reply) {
+        val previous = reply
+        reply = answer
+        repliedAt = SystemClock.elapsedRealtime()
+        lastCounts = commandsAtHello to answer.commandsReceived
+        if (answer.version != CanboxProtocol.VERSION) return
+        if (previous == null) {
+            // Starts from a known state: the box may still hold frames of an earlier run.
+            sender.reset()
+            firstCounts = lastCounts
+            // Releasing everything turns the sniffer off as well.
+            enqueue(listOfNotNull(CanboxProtocol.releaseAll, CanboxProtocol.sniff(sniffMode).takeIf { sniffMode != 0 }))
+            return
+        }
+        // The box restarted or timed out, or the command got lost.
+        if (answer.sniffMode != sniffMode) enqueue(listOf(CanboxProtocol.sniff(sniffMode)))
+        if (answer.isBusReady && !previous.isBusReady) {
+            // The car woke up: its cluster has forgotten the texts.
+            sender.resend()
+        }
+    }
+
+    private val locationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            // Standing still, GPS has no direction: keep the last one.
+            if (location.hasBearing() && location.speed > 1f) car = car.copy(heading = location.bearing)
+        }
+
+        override fun onProviderDisabled(provider: String) {
+            car = car.copy(heading = null)
+        }
+
+        override fun onProviderEnabled(provider: String) = Unit
+    }
+
+    private fun listenToLocation(context: Context, wanted: Boolean) {
+        if (wanted == isListeningToLocation) return
+        val manager = context.getSystemService(LocationManager::class.java) ?: return
+        try {
+            if (wanted) {
+                manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locationListener, handler.looper)
+            } else {
+                manager.removeUpdates(locationListener)
+                car = car.copy(heading = null)
+            }
+            isListeningToLocation = wanted
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No location access for the heading", e)
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "No GPS for the heading", e)
+        }
+    }
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                ACTION_SPEED_LIMIT -> {
+                    val isMph = intent.hasExtra("mph")
+                    val limit = intent.getIntExtra(if (isMph) "mph" else "kmh", 0)
+                    car = car.copy(speedLimit = limit.takeIf { it > 0 }, isSpeedLimitMph = isMph)
+                }
+                ACTION_DESTINATION ->
+                    car = car.copy(destination = intent.getStringExtra("text")?.takeIf { it.isNotBlank() })
+            }
+        }
+    }
+
+    private fun receive(context: Context, wanted: Boolean) {
+        if (wanted == isReceiving) return
+        if (wanted) {
+            val filter = IntentFilter().apply {
+                addAction(ACTION_SPEED_LIMIT)
+                addAction(ACTION_DESTINATION)
+            }
+            // Exported: these come from other apps. They can only change a text or a number on the cluster.
+            ContextCompat.registerReceiver(context, receiver, filter, null, handler, ContextCompat.RECEIVER_EXPORTED)
+        } else {
+            context.unregisterReceiver(receiver)
+            car = car.copy(speedLimit = null, destination = null)
+        }
+        isReceiving = wanted
+    }
+}

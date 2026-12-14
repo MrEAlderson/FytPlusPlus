@@ -140,6 +140,8 @@ class AccListenerService : Service() {
                 prefs.isExtraDimResyncEnabled ||
                 prefs.isAnyAudioDspEnabled ||
                 prefs.isSpeedVolumeEnabled ||
+                prefs.isSpeedFusionEnabled ||
+                prefs.canboxExtras.isNotEmpty() ||
                 AutoStartStore.parse(prefs.autoStartItemsJson).isNotEmpty()
 
         /**

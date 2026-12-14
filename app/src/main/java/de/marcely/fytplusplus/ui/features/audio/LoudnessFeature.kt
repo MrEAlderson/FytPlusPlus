@@ -71,12 +71,12 @@ object LoudnessFeature : Feature {
         }
 
         SettingsCard {
-            AudioLabel("Normal volume")
-            Note(
-                "Turn the volume to where music sounds full to you, then press the button. Below it bass and " +
-                    "treble are lifted, from there on nothing is changed.\n" +
-                    "Normal: ${uiState.normalVolume}%" +
-                    (uiState.volume?.let { " · now: $it%" } ?: "")
+            TuningSlider(
+                "Normal volume", uiState.normalVolume, 10, 100, "%",
+                "Below it bass and treble are lifted, from there on nothing is changed. Set it here, or turn " +
+                    "the volume to where music sounds full to you and press the button." +
+                    (uiState.volume?.let { "\nVolume now: $it%" } ?: ""),
+                viewModel::setNormalVolume
             )
             Button(onClick = viewModel::useCurrentVolume, enabled = uiState.isEnabled && uiState.volume != null) {
                 Text("This volume sounds full")

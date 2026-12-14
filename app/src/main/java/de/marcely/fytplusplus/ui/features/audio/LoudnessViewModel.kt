@@ -69,11 +69,17 @@ class LoudnessViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) { AudioDsp.apply(getApplication()) }
     }
 
-    /** Makes the volume that is set right now the one from which on nothing is boosted. */
-    fun useCurrentVolume() {
-        val volume = _uiState.value.volume ?: return
+    /** From this volume (percent) on nothing is boosted. */
+    fun setNormalVolume(volume: Int) {
         preferenceManager.loudnessNormalVolume = volume
-        _uiState.update { it.copy(normalVolume = preferenceManager.loudnessNormalVolume) }
+        val stored = preferenceManager.loudnessNormalVolume
+        if (stored == _uiState.value.normalVolume) return
+        _uiState.update { it.copy(normalVolume = stored) }
         viewModelScope.launch(Dispatchers.IO) { AudioDsp.apply(getApplication()) }
+    }
+
+    /** Makes the volume that is set right now the normal one. */
+    fun useCurrentVolume() {
+        setNormalVolume(_uiState.value.volume ?: return)
     }
 }

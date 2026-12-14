@@ -1,0 +1,318 @@
+package de.marcely.fytplusplus
+
+import de.marcely.fytplusplus.canbus.tunnel.MapsScreen
+import de.marcely.fytplusplus.canbus.tunnel.mergeNavigation
+import de.marcely.fytplusplus.canbus.tunnel.drivebyManeuver
+import de.marcely.fytplusplus.canbus.tunnel.drivebyState
+import de.marcely.fytplusplus.canbus.tunnel.drivebySpeedLimit
+import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
+import de.marcely.fytplusplus.canbus.tunnel.CanboxFrames
+import de.marcely.fytplusplus.canbus.tunnel.CanboxNotificationListener
+import de.marcely.fytplusplus.canbus.tunnel.CanboxTest
+import de.marcely.fytplusplus.canbus.tunnel.TestValues
+import de.marcely.fytplusplus.canbus.tunnel.withIcon
+import de.marcely.fytplusplus.canbus.tunnel.CanboxPlanner
+import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
+import de.marcely.fytplusplus.canbus.tunnel.CanboxSender
+import de.marcely.fytplusplus.canbus.tunnel.CarSnapshot
+import de.marcely.fytplusplus.canbus.tunnel.Maneuver
+import de.marcely.fytplusplus.canbus.tunnel.NavigationParser
+import de.marcely.fytplusplus.canbus.tunnel.NavigationState
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CanboxTunnelTest {
+
+    private fun hex(text: String) = text.split(' ').map { it.toInt(16).toByte() }.toByteArray()
+
+    private fun assertFrame(expected: String, actual: ByteArray) = assertArrayEquals(hex(expected), actual)
+
+    private fun slot(id: Int) = CanboxProtocol.slot(id)
+
+    private val radio = CarSnapshot(appId = CarSnapshot.APP_RADIO, frequency = 9980)
+
+    // ---- Frames, against what the OEM head unit was recorded sending ----
+
+    @Test
+    fun audioSource_matchesRecordings() {
+        assertFrame("11 81 ff ff ff ff e4 ce", CanboxFrames.audioSource(CanboxFrames.Source.FM, 9980))
+        assertFrame("14 01 ff ff ff ff e2 0a", CanboxFrames.audioSource(CanboxFrames.Source.AM, 522))
+        assertFrame("0a cd ff ff ff ff ff ff", CanboxFrames.audioSource(CanboxFrames.Source.OFF))
+    }
+
+    @Test
+    fun radioPreset_matchesRecordings() {
+        assertFrame("ff 00 3f fe 7f 00 00 00", CanboxFrames.radioPreset(null))
+        assertFrame("ff 00 38 3e 7f 00 00 00", CanboxFrames.radioPreset(0))
+        assertFrame("ff 00 38 7e 7f 00 00 00", CanboxFrames.radioPreset(1))
+    }
+
+    @Test
+    fun navigationFrames_matchRecordings() {
+        assertFrame("1f 00 00 24 00 0a 00 10", CanboxFrames.turn(CanboxFrames.TBT_U_TURN, 10))
+        assertFrame("ff ff ff 00 00 00 00 0a", CanboxFrames.turnBar(10))
+        assertFrame("ff ff ff 00 00 00 00 00", CanboxFrames.turnBar(null))
+        assertFrame("10 00 0b 24 00 03 0a 00", CanboxFrames.destination(3000, 11, 0x24, 10))
+        assertFrame("f0 ff ff 00 00 00 ff 00", CanboxFrames.noDestination)
+        assertFrame("00 0c 00 00 00 00 94 32", CanboxFrames.speedLimit(50, false))
+        assertFrame("00 0c 00 00 00 00 98 1f", CanboxFrames.speedLimit(31, true))
+        assertFrame("00 0c 00 00 00 00 04 00", CanboxFrames.speedLimit(null, false))
+    }
+
+    @Test
+    fun languageAndCall_matchRecordings() {
+        assertFrame("0b 2f f7 0f ff 00 00 00", CanboxFrames.languageVolume("de", 11))
+        assertFrame("3d ff 1f 00 00 00 00 00", CanboxFrames.phoneStatus(false))
+        assertFrame("3d ff 3f 00 00 00 00 00", CanboxFrames.phoneStatus(true))
+        assertEquals(35, CanboxFrames.clusterVolume(36, 36))
+    }
+
+    @Test
+    fun texts_areUtf16_andClearedLikeTheOemUnit() {
+        assertFrame("35 00 35 00 30 00 30 00", CanboxFrames.text("5500"))
+        assertFrame("00 00", CanboxFrames.text(""))
+        assertFrame("f4 00 00", CanboxFrames.text("", isDestination = true))
+        assertFrame("f4 00 41 00", CanboxFrames.text("A", isDestination = true))
+        assertEquals(128, CanboxFrames.text("x".repeat(200)).size)
+        assertEquals(128, CanboxFrames.text("x".repeat(200), isDestination = true).size)
+        // A surrogate pair at the limit is left out as a whole.
+        assertEquals(126, CanboxFrames.text("x".repeat(63) + "🎵").size)
+    }
+
+    // ---- Planner and sender ----
+
+    @Test
+    fun nothingTicked_plansNothing() {
+        val plan = CanboxPlanner.plan(emptySet(), radio, emptyMap())
+        assertTrue(plan.frames.isEmpty() && plan.texts.isEmpty() && plan.events.isEmpty())
+    }
+
+    @Test
+    fun everyExtra_usesOnlyItsOwnIds() {
+        val navigating = radio.copy(navigation = NavigationState(metersToTurn = 100))
+        for (extra in CanboxExtra.entries) {
+            val plan = CanboxPlanner.plan(setOf(extra), navigating, emptyMap())
+            val ids = (plan.frames.keys + plan.texts.keys + plan.events.keys).map { CanboxProtocol.SLOT_IDS[it] }
+            assertEquals(extra.name, extra.ids.toSet(), ids.toSet())
+        }
+    }
+
+    @Test
+    fun withoutARoute_theCompassFrameIsLeftToTheBox() {
+        val plan = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), radio, emptyMap())
+        assertEquals(setOf(slot(0x123)), plan.frames.keys)
+    }
+
+    @Test
+    fun source_followsCallsBeforeTheActiveApp() {
+        assertEquals(CanboxFrames.Source.FM, CanboxPlanner.source(radio))
+        assertEquals(CanboxFrames.Source.AM, CanboxPlanner.source(radio.copy(frequency = 522)))
+        assertEquals(CanboxFrames.Source.CALL_ACTIVE, CanboxPlanner.source(radio.copy(phoneState = CarSnapshot.PHONE_TALK)))
+        assertEquals(CanboxFrames.Source.OFF, CanboxPlanner.source(CarSnapshot()))
+        val dab = CarSnapshot(mediaTitle = "ANTENNE NDS", mediaPackage = "de.example.dabradio")
+        assertEquals(CanboxFrames.Source.DAB, CanboxPlanner.source(dab))
+    }
+
+    @Test
+    fun sender_sendsOnlyChanges_andReleasesWhatIsUnticked() {
+        val sender = CanboxSender()
+        val both = CanboxPlanner.plan(setOf(CanboxExtra.CALL_STATE, CanboxExtra.RADIO_PRESET), radio, emptyMap())
+        assertEquals(2 * 9, sender.update(both).size)
+        assertTrue(sender.update(both).isEmpty())
+
+        val one = CanboxPlanner.plan(setOf(CanboxExtra.CALL_STATE), radio, emptyMap())
+        assertEquals(listOf(CanboxProtocol.release(slot(0x195))), sender.update(one))
+
+        sender.forgetFrames()
+        assertEquals(9, sender.update(one).size)
+
+        // Unticked right after a refresh became due: the box still has to hear about it.
+        sender.forgetFrames()
+        val none = CanboxPlanner.plan(emptySet(), radio, emptyMap())
+        assertEquals(listOf(CanboxProtocol.release(slot(0x173))), sender.update(none))
+    }
+
+    @Test
+    fun sender_pulsesOnceWhenTheStationChanges() {
+        val sender = CanboxSender()
+        fun flags(commands: List<CanboxProtocol.Command>) = commands.first { it.op == 1 }.value
+        fun plan(frequency: Int) =
+            CanboxPlanner.plan(setOf(CanboxExtra.AUDIO_SOURCE), radio.copy(frequency = frequency), emptyMap())
+
+        assertEquals(0x81, flags(sender.update(plan(9980))))
+        assertEquals(0x85, flags(sender.update(plan(10050))))
+        assertEquals(0x81, flags(sender.update(plan(10050))))
+        assertTrue(sender.update(plan(10050)).isEmpty())
+    }
+
+    @Test
+    fun sender_clearsATextThatIsUnticked() {
+        val sender = CanboxSender()
+        val car = CarSnapshot(mediaTitle = "Onassis")
+        sender.update(CanboxPlanner.plan(setOf(CanboxExtra.TRACK_TITLE), car, emptyMap()))
+        val cleared = sender.update(CanboxPlanner.plan(emptySet(), car, emptyMap()))
+        assertEquals(CanboxProtocol.text(slot(0x4F6), byteArrayOf(0, 0)), cleared)
+    }
+
+    @Test
+    fun sender_sendsTheBootEventThreeTimes() {
+        val sender = CanboxSender()
+        val plan = CanboxPlanner.plan(setOf(CanboxExtra.IDENTITY), radio, emptyMap())
+        val commit = CanboxProtocol.Command(CanboxProtocol.OP_COMMIT, slot(0x0FA))
+        val commits = (1..5).sumOf { sender.update(plan).count { it == commit } }
+        assertEquals(3, commits)
+    }
+
+    @Test
+    fun reply_isReadFromTheForwardedFrame() {
+        val data = intArrayOf(2, 32, 1, 1, 0x04, 0, 0, 0x02, 0x10, 0x01, 7, 0, 0, 0, 1)
+        val reply = CanboxProtocol.parseReply(intArrayOf(19, 0xB5) + data)!!
+        assertEquals(CanboxProtocol.Reply(2, true, 100, 0x02000004L, 272, 7, 0, 1), reply)
+        assertEquals(listOf(0x122, 0x485), reply.heldIds)
+        // An earlier patched firmware is recognised as such.
+        assertEquals(1, CanboxProtocol.parseReply(intArrayOf(8, 0xB5, 1, 32, 1, 1))?.version)
+        assertNull(CanboxProtocol.parseReply(intArrayOf(8, 0x7F, 1, 32, 1, 1)))
+    }
+
+    // ---- Titles, tests and the apps that are read ----
+
+    @Test
+    fun bluetoothMusic_takesTheTitleTheHeadUnitReports() {
+        val car = CarSnapshot(appId = CarSnapshot.APP_BT_AUDIO, bluetoothTitle = "Phone song")
+        assertEquals("Phone song", car.title)
+        val plan = CanboxPlanner.plan(setOf(CanboxExtra.TRACK_TITLE), car, emptyMap())
+        assertArrayEquals(CanboxFrames.text("Phone song"), plan.texts[slot(0x4F6)])
+        // Left over from the phone while something else plays.
+        assertEquals("", car.copy(appId = CarSnapshot.APP_RADIO).title)
+    }
+
+    @Test
+    fun everyFeature_hasATestThatSendsSomething() {
+        for (extra in CanboxExtra.entries) {
+            val car = CanboxTest.snapshot(extra, TestValues(), CarSnapshot(language = "de"))
+            val plan = CanboxPlanner.plan(setOf(extra), car, mapOf(Maneuver.U_TURN to CanboxFrames.TBT_U_TURN))
+            val ids = (plan.frames.keys + plan.texts.keys + plan.events.keys).map { CanboxProtocol.SLOT_IDS[it] }
+            assertEquals(extra.name, extra.ids.toSet(), ids.toSet())
+            // Not just the empty text that clears the cluster.
+            plan.texts.values.forEach { assertTrue(extra.name, it.size > 3) }
+        }
+    }
+
+    @Test
+    fun bothGoogleMapsBuilds_areRead() {
+        assertTrue(CanboxNotificationListener.isNavigationApp("com.google.android.apps.maps"))
+        assertTrue(CanboxNotificationListener.isNavigationApp("org.ungoogled.android.apps.maps"))
+        assertTrue(CanboxNotificationListener.isNavigationApp("net.osmand.plus"))
+        assertFalse(CanboxNotificationListener.isNavigationApp("com.spotify.music"))
+    }
+
+    @Test
+    fun sender_sendsTextsAgainAfterTheCarSlept() {
+        val sender = CanboxSender()
+        val plan = CanboxPlanner.plan(setOf(CanboxExtra.TRACK_TITLE), CarSnapshot(mediaTitle = "A"), emptyMap())
+        sender.update(plan)
+        assertTrue(sender.update(plan).isEmpty())
+        sender.resend()
+        assertEquals(CanboxProtocol.text(slot(0x4F6), CanboxFrames.text("A")), sender.update(plan))
+    }
+
+    // ---- Navigation notifications ----
+
+    @Test
+    fun parser_readsEnglishGuidance() {
+        val state = NavigationParser.parse("200 m", "Turn left onto Main Street", "12 min · 5.4 km · 14:30 ETA")!!
+        assertEquals(NavigationState(200, Maneuver.LEFT, "Main Street", 5400, 12), state)
+    }
+
+    @Test
+    fun parser_readsGermanGuidance() {
+        val state = NavigationParser.parse("1,2 km – Leicht rechts auf B75", "", "1 Std. 5 Min. · 84 km")!!
+        assertEquals(1200, state.metersToTurn)
+        assertEquals(Maneuver.SLIGHT_RIGHT, state.maneuver)
+        assertEquals("B75", state.road)
+        assertEquals(84_000, state.metersLeft)
+        assertEquals(65, state.minutesLeft)
+    }
+
+    @Test
+    fun parser_takesATextThatIsOnlyTheStreetAsRoad() {
+        val state = NavigationParser.parse("300 m", "Hauptstraße", "8 min · 3,1 km")!!
+        assertEquals("Hauptstraße", state.road)
+        assertNull(state.maneuver)
+    }
+
+    /** As Google Maps 26.44 posted them during guidance. */
+    @Test
+    fun parser_readsTheNotificationsOfGoogleMaps() {
+        val start = NavigationParser.parse("", "toward Am bhf", "4 hr 9 min · 361 km · 6:06 AM ETA")!!
+        assertEquals(NavigationState(null, null, "Am bhf", 361_000, 249), start)
+
+        val turn = NavigationParser.parse("1.4 km", "Turn left", "2 min · 2.2 km · 1:57 AM ETA")!!
+        assertEquals(NavigationState(1400, Maneuver.LEFT, "", 2200, 2), turn)
+
+        val road = NavigationParser.parse("10 m", "Bassumer Str.", "2 min · 2.3 km · 1:57 AM ETA")!!
+        assertEquals(NavigationState(10, null, "Bassumer Str.", 2300, 2), road)
+        // The arrow picture learned from a step like the second one names the third.
+        assertEquals(Maneuver.LEFT, road.copy(icon = 7L).withIcon(mapOf(7L to Maneuver.LEFT)).maneuver)
+    }
+
+    @Test
+    fun parser_ignoresOtherNotifications() {
+        assertNull(NavigationParser.parse("Searching for GPS", "", ""))
+    }
+
+    @Test
+    fun drivebyState_mapsTurnEventsToArrows() {
+        val values = mapOf<String, Any?>(
+            "active" to true, "turnEvent" to 4, "turnSide" to 1, "meters" to 250, "road" to "Essener Str.",
+            "metersLeft" to 361000, "secondsLeft" to 14890L, "destination" to "Berlin",
+        )
+        assertEquals(
+            NavigationState(250, Maneuver.LEFT, "Essener Str.", 361000, 248, destination = "Berlin"),
+            drivebyState(values),
+        )
+        assertNull(drivebyState(values + ("active" to false)))
+        assertNull(drivebyState(mapOf("active" to true)))
+        assertEquals(Maneuver.ROUNDABOUT, drivebyManeuver(13, 3))
+        assertEquals(Maneuver.SLIGHT_RIGHT, drivebyManeuver(8, 2))
+        assertEquals(Maneuver.ARRIVE, drivebyManeuver(19, 3))
+        assertNull(drivebyManeuver(0, 1))
+        assertEquals(30 to true, drivebySpeedLimit(mapOf("active" to false, "speedLimit" to 30, "speedLimitMph" to true)))
+        assertNull(drivebySpeedLimit(mapOf("active" to true)))
+    }
+
+    @Test
+    fun mergeNavigation_takesEachFieldFromTheFirstThatHasIt() {
+        val screen = NavigationState(maneuver = Maneuver.ROUNDABOUT, destination = "Berlin")
+        val notification = NavigationState(400, Maneuver.STRAIGHT, "Bassumer Str.", 2300, 3)
+        assertEquals(
+            NavigationState(400, Maneuver.ROUNDABOUT, "Bassumer Str.", 2300, 3, destination = "Berlin"),
+            mergeNavigation(listOf(screen, notification)),
+        )
+        assertNull(mergeNavigation(emptyList()))
+    }
+
+    @Test
+    fun mapsScreen_readsInstructionsAndSigns() {
+        assertEquals(Maneuver.ROUNDABOUT, NavigationParser.maneuver("Exit the roundabout onto Bassumer Straße in 50 ft"))
+        assertEquals(Maneuver.LEFT, NavigationParser.maneuver("Turn left onto Bahnhofstraße"))
+        assertEquals(Maneuver.STRAIGHT, NavigationParser.maneuver("Head toward Bassumer Straße"))
+        assertNull(NavigationParser.maneuver("Bassumer Straße"))
+        assertEquals(50, MapsScreen.limit("50 "))
+        assertEquals(30, MapsScreen.limit("Speed limit 30 "))
+        assertNull(MapsScreen.limit("-- km/h"))
+    }
+
+    @Test
+    fun languageVolume_choosesConfirmedOrPicked() {
+        assertEquals(0x0B, CanboxFrames.languageVolume("de", 0)[0].toInt())
+        // A system language whose value is a guess goes out as English; picked, it is sent.
+        assertEquals(0x03, CanboxFrames.languageVolume("nl", 0)[0].toInt())
+        assertEquals(13, CanboxFrames.languageVolume("nl", 0, isChosen = true)[0].toInt())
+        assertEquals(0x03, CanboxFrames.languageVolume("xx", 0, isChosen = true)[0].toInt())
+    }
+}

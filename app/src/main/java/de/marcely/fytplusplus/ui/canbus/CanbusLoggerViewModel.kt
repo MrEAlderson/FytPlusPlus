@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
+import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
 import de.marcely.fytplusplus.canbus.raise.FrameAssembler
 import de.marcely.fytplusplus.canbus.raise.DecodedFrame
 import de.marcely.fytplusplus.canbus.raise.Profile
@@ -25,26 +26,19 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
-data class CanbusLogEntry(
-    val id: Long,
-    val timeMillis: Long,
-    val bytes: IntArray,
-    val decoded: DecodedFrame,
-)
-
 class CanbusLoggerViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val nextId = AtomicLong()
-
-    private val _entries = MutableStateFlow<List<CanbusLogEntry>>(emptyList())
-    /** Newest last. */
-    val entries: StateFlow<List<CanbusLogEntry>> = _entries.asStateFlow()
-
-    private val _paused = MutableStateFlow(false)
-    val paused: StateFlow<Boolean> = _paused.asStateFlow()
-
-    private val _skippedWhilePaused = MutableStateFlow(0)
-    val skippedWhilePaused: StateFlow<Int> = _skippedWhilePaused.asStateFlow()
+    val entries: StateFlow<List<CanbusLogEntry>> = CanbusLogger.entries
+    val paused: StateFlow<Boolean> = CanbusLogger.paused
+    val skippedWhilePaused: StateFlow<Int> = CanbusLogger.skippedWhilePaused
+    val isSnifferOn: StateFlow<Boolean> = CanbusLogger.isSnifferOn
+    val isChangesOnly: StateFlow<Boolean> = CanbusLogger.isChangesOnly
+    val isInBackground: StateFlow<Boolean> = CanbusLogger.isInBackground
+    val boxReply: StateFlow<CanboxProtocol.Reply?> = CanbusLogger.boxReply
+    val connectionState: StateFlow<SyuCanbusConnection.State> = CanbusLogger.connectionState
+    val connectionError: StateFlow<String?> = CanbusLogger.connectionError
+    val canbusId: StateFlow<Int?> = CanbusLogger.canbusId
+    val profile: StateFlow<Profile> = CanbusLogger.profile
 
     private val _showRaw = MutableStateFlow(false)
     val showRaw: StateFlow<Boolean> = _showRaw.asStateFlow()
@@ -52,68 +46,25 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    private val assembler = FrameAssembler()
-    private val connection = SyuCanbusConnection(application, ::onChunk)
-    val connectionState: StateFlow<SyuCanbusConnection.State> = connection.state
-    val connectionError: StateFlow<String?> = connection.error
-    val canbusId: StateFlow<Int?> = connection.canbusId
-
-    /** Decoding rules for the canbus ID the head unit uses. */
-    val profile: StateFlow<Profile> = connection.canbusId
-        .map(RaiseHyundai::profileFor)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, RaiseHyundai.profileFor(null))
-
     init {
-        connection.connect()
-        // Frames that arrived before the canbus ID was known get decoded again with the right rules.
-        viewModelScope.launch {
-            profile.collect { p ->
-                _entries.update { list -> list.map { it.copy(decoded = RaiseHyundai.decode(it.bytes, p)) } }
-            }
-        }
+        CanbusLogger.attach(application)
     }
 
-    /** Called on a binder thread. */
-    private fun onChunk(chunk: IntArray) {
-        // Assembled even while paused, so that no half frame is left over afterwards.
-        synchronized(assembler) { assembler.add(chunk) }.forEach(::onFrame)
-    }
-
-    private fun onFrame(bytes: IntArray) {
-        if (_paused.value) {
-            _skippedWhilePaused.update { it + 1 }
-            return
-        }
-        val entry = CanbusLogEntry(
-            id = nextId.getAndIncrement(),
-            timeMillis = System.currentTimeMillis(),
-            bytes = bytes,
-            decoded = RaiseHyundai.decode(bytes, RaiseHyundai.profileFor(connection.canbusId.value)),
-        )
-        _entries.update { list ->
-            if (list.size >= MAX_ENTRIES) list.subList(list.size - MAX_ENTRIES + 1, list.size) + entry else list + entry
-        }
-    }
-
-    fun togglePaused() {
-        _paused.update { !it }
-        if (!_paused.value) _skippedWhilePaused.value = 0
-    }
+    fun togglePaused() = CanbusLogger.togglePaused()
 
     fun setShowRaw(raw: Boolean) {
         _showRaw.value = raw
     }
 
-    fun clear() {
-        _entries.value = emptyList()
-        _skippedWhilePaused.value = 0
-    }
+    fun setSnifferOn(on: Boolean) = CanbusLogger.setSnifferOn(getApplication(), on)
 
-    fun reconnect() {
-        connection.disconnect()
-        synchronized(assembler) { assembler.reset() }
-        connection.connect()
-    }
+    fun setChangesOnly(changesOnly: Boolean) = CanbusLogger.setChangesOnly(getApplication(), changesOnly)
+
+    fun setInBackground(inBackground: Boolean) = CanbusLogger.setInBackground(getApplication(), inBackground)
+
+    fun clear() = CanbusLogger.clear()
+
+    fun reconnect() = CanbusLogger.reconnect()
 
     fun consumeMessage() {
         _message.value = null
@@ -124,7 +75,7 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
 
     /** Writes every entry in the log, raw and decoded, to [uri]. */
     fun save(uri: Uri) {
-        val snapshot = _entries.value
+        val snapshot = entries.value
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 try {
@@ -141,11 +92,12 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
     }
 
     override fun onCleared() {
-        connection.disconnect()
+        // With background logging on, the logger goes on without the screen.
+        CanbusLogger.detach()
     }
 
     companion object {
-        const val MAX_ENTRIES = 5000
+        const val MAX_ENTRIES = CanbusLogger.MAX_ENTRIES
 
         private val timeFormat = object : ThreadLocal<SimpleDateFormat>() {
             override fun initialValue() = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
@@ -159,6 +111,7 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
             appendLine("Canbus ID: " + (canbusId?.let { "$it (car ${it shr 16}, protocol ${it and 0xFFFF})" } ?: "unknown"))
             appendLine("Decoder: " + RaiseHyundai.profileFor(canbusId).description)
             appendLine("Frames: ${entries.size}. Bytes are [len, cmd, data...] as delivered by com.syu.ms (update 1019).")
+            appendLine("Cmd 0xB6 is a car bus frame from the sniffer: flags, ID (4 bytes, little endian), length, data.")
             appendLine("Fields marked with ? are guessed or unknown.")
             appendLine()
             for (e in entries) {
