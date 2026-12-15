@@ -210,8 +210,9 @@ object SpeedFusionFeature : Feature {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Note(
-                    "In a tunnel, how long GPS gets every 20 seconds to show it is back. Raise it if your position " +
-                        "lags after leaving a tunnel; lower it if the position pauses too long inside."
+                    "While bridging a gap, FYT++ listens for GPS at each check: the first after 15 seconds, then " +
+                        "every 20. This is how long it listens. Raise it if your position lags after leaving a " +
+                        "tunnel; lower it if the position pauses too long inside."
                 )
             }
         }

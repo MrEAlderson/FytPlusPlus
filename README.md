@@ -51,7 +51,7 @@ The leveler and de-esser have a simple mode without root. Their advanced modes n
 * **Clear overview:** every feature in one list, with its current state and what access it needs
 * **Built-in updates:** get new versions right in the app
 * **Event history:** see what FYT++ did and when, and filter for problems
-* **For tinkerers:** canbox logger (decodes Raise Hyundai/Kia) and diagnostics export
+* **For tinkerers** (Settings > Developer): canbox logger (decodes Raise Hyundai/Kia), generic and call diagnostics, and the canbox extras (only for a Raise canbox in a Hyundai i30 PD)
 * Light and dark theme
 
 <br />

@@ -57,12 +57,14 @@ import de.marcely.fytplusplus.ui.features.Privilege
 
 object CanboxFeature : Feature {
     override val id = "canbox_extras"
-    override val title = "Canbox extras"
+    override val title = "Canbox extras (Raise, Hyundai i30 PD)"
     override val description =
-        "Sends the car what your OEM head unit sent and the canbox leaves out. Needs the patched canbox firmware."
+        "Only for a Raise canbox in a Hyundai i30 PD: it was written for that car alone. Sends the car what " +
+            "your OEM head unit sent and the canbox leaves out. Needs the patched canbox firmware."
     override val icon: ImageVector = Icons.Rounded.DirectionsCar
-    override val category = FeatureCategory.CONNECTIVITY
+    override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
+    override val isSubpage = true
 
     @Composable
     override fun KeepFresh() {
@@ -98,6 +100,11 @@ object CanboxFeature : Feature {
         val status by viewModel.status.collectAsStateWithLifecycle()
         val context = LocalContext.current
 
+        Note(
+            "Any other canbox or car: leave everything here off. The frames are meant for that one car and may " +
+                "do nothing or confuse the cluster.",
+            tone = StatusTone.WARNING,
+        )
         if (uiState.extras.isNotEmpty()) StatusNote(status)
 
         FilledTonalButton(onClick = { context.open(Intent(context, CanboxTestActivity::class.java)) }) {
@@ -139,7 +146,9 @@ object CanboxFeature : Feature {
         }
 
         HelpSection(
-            "Each box sends one thing your OEM head unit put on the car's bus. While it is ticked, the canbox stops " +
+            "Built for one setup: a Raise canbox in a Hyundai i30 PD. Nothing here has been checked on any other " +
+                "car or canbox brand.\n\n" +
+                "Each box sends one thing your OEM head unit put on the car's bus. While it is ticked, the canbox stops " +
                 "sending its own version of that frame; unticked, or a few seconds after FYT++ stops, the canbox " +
                 "behaves as before.\n\n" +
                 "This needs the patched canbox firmware and a Raise Hyundai/Kia profile of protocol 362, such as " +

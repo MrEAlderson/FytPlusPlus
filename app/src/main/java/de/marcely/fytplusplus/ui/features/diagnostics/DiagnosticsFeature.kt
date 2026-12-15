@@ -20,11 +20,12 @@ import de.marcely.fytplusplus.ui.features.Privilege
 
 object DiagnosticsFeature : Feature {
     override val id = "diagnostics"
-    override val title = "Diagnostics export"
+    override val title = "Generic diagnostics"
     override val description =
-        "Dumps the live audio pipeline (AudioFlinger, ALSA, props) and system info to a text file in Downloads."
+        "One-off snapshot of the audio pipeline (AudioFlinger, ALSA, props) and system info, saved to " +
+            "Downloads. For a call problem use Call diagnostics instead."
     override val icon: ImageVector = Icons.Rounded.BugReport
-    override val category = FeatureCategory.SYSTEM
+    override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.SHELL
 
     @Composable

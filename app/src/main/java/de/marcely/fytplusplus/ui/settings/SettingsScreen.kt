@@ -14,6 +14,10 @@ import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,6 +32,7 @@ import de.marcely.fytplusplus.ui.components.OptionRow
 import de.marcely.fytplusplus.ui.components.SettingRow
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.ui.features.DEVELOPER_FEATURES
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import de.marcely.fytplusplus.ui.update.UpdateCard
 import de.marcely.fytplusplus.update.UpdateViewModel
@@ -74,7 +79,7 @@ fun SettingsScreen(
                     SettingsSection.APPEARANCE -> themeMode.displayName
                     SettingsSection.UPDATES -> updateState.release?.let { "Version ${it.version} available" }
                         ?: "Installed version: ${updateState.currentVersion}"
-                    SettingsSection.DEVELOPER -> "Command test, canbox logger"
+                    SettingsSection.DEVELOPER -> "Command test, logger, diagnostics, canbox extras"
                 }
                 val tone = when {
                     section == SettingsSection.ACCESS && !accessState.isAccessActive -> StatusTone.WARNING
@@ -114,12 +119,23 @@ fun SettingsScreen(
                 onShowUpdate = updateViewModel::showDialog
             )
             SettingsSection.DEVELOPER -> {
-                CommandVerificationCard(
-                    uiState = accessState,
-                    onUpdateTestCommand = accessViewModel::updateTestCommandInput,
-                    onRunTestCommand = accessViewModel::runTestCommand
-                )
-                CanbusLoggerCard()
+                val activeMode = accessState.activeMode?.takeIf { accessState.isAccessActive }
+                val openAccess = { onSelectedIdChange(SettingsSection.ACCESS.name) }
+                // Dropped with the page, so that Developer opens on its list again.
+                var openToolId by rememberSaveable { mutableStateOf<String?>(null) }
+                val openTool = DEVELOPER_FEATURES.firstOrNull { it.id == openToolId && it.isSubpage }
+                DEVELOPER_FEATURES.forEach { key(it.id) { it.KeepFresh() } }
+                if (openTool != null) {
+                    DeveloperToolPage(openTool, activeMode, onBack = { openToolId = null }, onOpenAccess = openAccess)
+                } else {
+                    CommandVerificationCard(
+                        uiState = accessState,
+                        onUpdateTestCommand = accessViewModel::updateTestCommandInput,
+                        onRunTestCommand = accessViewModel::runTestCommand
+                    )
+                    CanbusLoggerCard()
+                    DeveloperTools(activeMode, openAccess, onOpenPage = { openToolId = it.id })
+                }
             }
         }
     }

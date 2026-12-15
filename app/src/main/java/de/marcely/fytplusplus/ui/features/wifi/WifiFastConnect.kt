@@ -129,6 +129,10 @@ object WifiFastConnect {
      * starting right now. Returns the new session's job, or null if none was started.
      */
     fun start(context: Context, trigger: Trigger): Job? {
+        if (de.marcely.fytplusplus.ui.features.wifi.lab.WifiLab.isBusy) {
+            Log.d(TAG, "Wi-Fi lab is measuring; ignoring ${trigger.label}.")
+            return null
+        }
         val appContext = context.applicationContext ?: context
         val prefs = PreferenceManager.getInstance(appContext)
         if (!prefs.isWifiWithBluetoothEnabled) return null

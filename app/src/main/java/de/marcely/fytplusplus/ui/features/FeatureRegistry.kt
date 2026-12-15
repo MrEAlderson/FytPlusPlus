@@ -7,6 +7,7 @@ import de.marcely.fytplusplus.ui.features.audio.LevelerFeature
 import de.marcely.fytplusplus.ui.features.audio.LoudnessFeature
 import de.marcely.fytplusplus.ui.features.audio.SpeedVolumeFeature
 import de.marcely.fytplusplus.ui.features.canbox.CanboxFeature
+import de.marcely.fytplusplus.ui.features.diagnostics.CallDiagnosticsFeature
 import de.marcely.fytplusplus.ui.features.diagnostics.DiagnosticsFeature
 import de.marcely.fytplusplus.ui.features.extradim.ExtraDimFeature
 import de.marcely.fytplusplus.ui.features.keepalive.KeepAliveFeature
@@ -19,7 +20,6 @@ import de.marcely.fytplusplus.ui.features.wifi.WifiBluetoothFeature
 val FEATURES: List<Feature> = listOf(
     WifiBluetoothFeature,
     AndroidAutoFeature,
-    CanboxFeature,
     SpeedFusionFeature,
     LauncherFeature,
     ExtraDimFeature,
@@ -29,6 +29,16 @@ val FEATURES: List<Feature> = listOf(
     DeEsserFeature,
     MicFeature,
     AssistantFeature,
-    KeepAliveFeature,
-    DiagnosticsFeature
+    KeepAliveFeature
+)
+
+/**
+ * Tools for finding out what the unit does, or for one specific car. They are listed under
+ * Settings > Developer instead of the Features screen, and are built like any other [Feature].
+ */
+val DEVELOPER_FEATURES: List<Feature> = listOf(
+    CanboxFeature,
+    DiagnosticsFeature,
+    CallDiagnosticsFeature,
+    de.marcely.fytplusplus.ui.features.wifi.lab.WifiLabFeature
 )

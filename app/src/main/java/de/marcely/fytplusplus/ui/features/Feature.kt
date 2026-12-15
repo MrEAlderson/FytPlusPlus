@@ -25,7 +25,10 @@ enum class FeatureCategory(val title: String) {
     HOME_SCREEN("Home screen"),
     DISPLAY_AND_BUTTONS("Display and buttons"),
     AUDIO("Audio"),
-    SYSTEM("System")
+    SYSTEM("System"),
+
+    /** Not on the Features screen: these are listed under Settings > Developer. */
+    DEVELOPER("Developer")
 }
 
 /** The switch in a feature's list row. */
@@ -58,6 +61,12 @@ interface Feature {
     val icon: ImageVector
     val category: FeatureCategory
     val requires: Privilege get() = Privilege.NONE
+
+    /**
+     * Only for the tools under Settings > Developer: open on a page of their own instead of
+     * unfolding in the list. For the long ones.
+     */
+    val isSubpage: Boolean get() = false
 
     /**
      * Composed as long as the Features screen is, locked or not: re-read here what can change
