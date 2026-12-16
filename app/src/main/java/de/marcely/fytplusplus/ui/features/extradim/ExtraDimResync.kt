@@ -78,7 +78,13 @@ object ExtraDimResync {
     private const val CAR_ON_POLL_MS = 500L
 
     /** After the display comes on: time for the panel and hardware composer to power up, and for other apps to apply their values. */
-    private const val SETTLE_AFTER_WAKE_MS = 4_000L
+    private const val SETTLE_AFTER_WAKE_MS = 2_000L
+
+    /**
+     * Cold boot: FYT++ only starts at BOOT_COMPLETED, by which time the panel and hardware composer
+     * have been up for a long while (~40 s), so waiting for them to power up would only delay Extra Dim.
+     */
+    private const val SETTLE_AFTER_BOOT_MS = 1_000L
 
     private const val WAKE_ACCESS_WAIT_MS = 30_000L
     private const val MANUAL_ACCESS_WAIT_MS = 1_000L
@@ -100,13 +106,16 @@ object ExtraDimResync {
     /** Guarded by [lock]. */
     private var job: Job? = null
 
+    /** Guarded by [lock]. elapsedRealtime of the last cold-boot run; 0 = none in this process. */
+    private var lastColdBootRunAt = 0L
+
     private val _status = MutableStateFlow<Status?>(null)
 
     /** Live progress and the outcome of the latest run in this process. */
     val status: StateFlow<Status?> = _status.asStateFlow()
 
     /** Starts a run unless one is already running. WAKE runs only with the option switched on. */
-    fun start(context: Context, trigger: Trigger): Job? {
+    fun start(context: Context, trigger: Trigger, coldBoot: Boolean = false): Job? {
         val appContext = context.applicationContext ?: context
         if (trigger == Trigger.WAKE && !PreferenceManager.getInstance(appContext).isExtraDimResyncEnabled) return null
         synchronized(lock) {
@@ -114,7 +123,13 @@ object ExtraDimResync {
                 Log.i(TAG, "${trigger.label}: re-apply already running.")
                 return null
             }
-            val newJob = AppScope.scope.launch { execute(appContext, trigger) }
+            if (coldBoot) {
+                // The notification listener and BOOT_COMPLETED both report the same boot: run once.
+                val now = SystemClock.elapsedRealtime()
+                if (lastColdBootRunAt != 0L && now - lastColdBootRunAt in 0 until FRESH_BOOT_MS) return null
+                lastColdBootRunAt = now
+            }
+            val newJob = AppScope.scope.launch { execute(appContext, trigger, coldBoot) }
             job = newJob
             return newJob
         }
@@ -196,12 +211,12 @@ object ExtraDimResync {
         _status.value = Status(isRunning, message, System.currentTimeMillis())
     }
 
-    private suspend fun execute(context: Context, trigger: Trigger) {
+    private suspend fun execute(context: Context, trigger: Trigger, coldBoot: Boolean) {
         var message: String? = null
         var level: EventLevel? = null
         try {
             publish(true, "Re-applying Extra Dim (${trigger.label})...")
-            val result = run(context, trigger)
+            val result = run(context, trigger, coldBoot)
             message = result.message
             level = result.level
         } catch (e: CancellationException) {
@@ -215,6 +230,10 @@ object ExtraDimResync {
             val text = message ?: "Stopped."
             Log.i(TAG, text)
             publish(false, text)
+            // A failed cold-boot run must not stop the other boot signal (BOOT_COMPLETED) from trying again.
+            if (coldBoot && (level == EventLevel.WARNING || level == EventLevel.ERROR)) {
+                synchronized(lock) { lastColdBootRunAt = 0L }
+            }
             level?.let {
                 val title = when (it) {
                     EventLevel.SUCCESS -> "Extra Dim re-applied"
@@ -232,11 +251,11 @@ object ExtraDimResync {
     /** @param level for the event history; null = nothing happened, no entry. */
     private class RunResult(val message: String, val level: EventLevel?)
 
-    private suspend fun run(context: Context, trigger: Trigger): RunResult {
+    private suspend fun run(context: Context, trigger: Trigger, coldBoot: Boolean): RunResult {
         val startedAt = SystemClock.elapsedRealtime()
         if (trigger == Trigger.WAKE) {
             if (!awaitCarOn(context)) return RunResult("Skipped: the display did not come on.", null)
-            delay(SETTLE_AFTER_WAKE_MS)
+            delay(if (coldBoot) SETTLE_AFTER_BOOT_MS else SETTLE_AFTER_WAKE_MS)
             if (!DeviceState.isCarOn(context)) return RunResult("Skipped: the car was switched off.", null)
         }
         val waitMs = if (trigger == Trigger.WAKE) WAKE_ACCESS_WAIT_MS else MANUAL_ACCESS_WAIT_MS

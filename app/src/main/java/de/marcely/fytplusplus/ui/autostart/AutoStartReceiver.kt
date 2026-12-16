@@ -346,10 +346,11 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 // The firmware restores Wi-Fi after sleep (ro.fyt.sleep_airplane=1), and Android then
                 // scans only every 20-160 s. Search for the hotspot right away instead (no-op unless
                 // "Wi-Fi with Bluetooth" is configured; never switches Wi-Fi on by itself).
-                WifiFastConnect.start(appContext, WifiFastConnect.Trigger.WAKE)
+                WifiFastConnect.start(appContext, WifiFastConnect.Trigger.WAKE, coldBoot = event != ACTION_ACC_ON)
                 // The display hardware can lose (or never get) Extra Dim across sleep and boot, and
                 // Android never re-sends it by itself (no-op unless the option is switched on).
-                ExtraDimResync.start(appContext, ExtraDimResync.Trigger.WAKE)
+                // Any wake-up event other than ACC ON (BOOT_COMPLETED, quickboot) is a cold start: no panel power-up to wait for.
+                ExtraDimResync.start(appContext, ExtraDimResync.Trigger.WAKE, coldBoot = event != ACTION_ACC_ON)
                 // Re-attach the audio DSP chain (dropped if audioserver restarted in sleep).
                 if (prefs.isAnyAudioDspEnabled) {
                     AppScope.scope.launch { AudioDsp.apply(appContext) }

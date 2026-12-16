@@ -3,7 +3,10 @@ package de.marcely.fytplusplus.util
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
+import de.marcely.fytplusplus.ui.features.extradim.ExtraDimResync
+import de.marcely.fytplusplus.ui.features.wifi.WifiFastConnect
 import android.util.Log
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
@@ -23,6 +26,13 @@ class KeepAliveListener : NotificationListenerService() {
     override fun onListenerConnected() {
         // Android may have just started the process: bring the rest back with it.
         AccListenerService.sync(this)
+        // Android binds enabled listeners while the system is still booting, well before BOOT_COMPLETED
+        // reaches the receiver: start Extra Dim's re-apply then (no-op unless on, once per boot).
+        if (SystemClock.elapsedRealtime() < ExtraDimResync.FRESH_BOOT_MS) {
+            ExtraDimResync.start(this, ExtraDimResync.Trigger.WAKE, coldBoot = true)
+            // Same for the hotspot search (no-op unless "Wi-Fi with Bluetooth" is configured).
+            WifiFastConnect.start(this, WifiFastConnect.Trigger.WAKE, coldBoot = true)
+        }
     }
 
     override fun onListenerDisconnected() {

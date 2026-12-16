@@ -78,6 +78,11 @@ object WifiFastConnect {
 
     private const val POLL_MS = 500L
 
+    private const val COLD_BOOT_DEDUPE_MS = 3 * 60_000L
+
+    /** Guarded by [lock]. elapsedRealtime of the last cold-boot start; 0 = none in this process. */
+    private var lastColdBootStartAt = 0L
+
     /** A full 2.4 + 5 GHz scan (passive on DFS channels) usually takes 2-5 s. */
     private const val SCAN_SETTLE_MS = 4_000L
     private const val SCAN_RESULT_MAX_AGE_S = 15.0
@@ -128,7 +133,7 @@ object WifiFastConnect {
      * (the phone connecting via Bluetooth during the ACC ON search) means the hotspot is probably
      * starting right now. Returns the new session's job, or null if none was started.
      */
-    fun start(context: Context, trigger: Trigger): Job? {
+    fun start(context: Context, trigger: Trigger, coldBoot: Boolean = false): Job? {
         if (de.marcely.fytplusplus.ui.features.wifi.lab.WifiLab.isBusy) {
             Log.d(TAG, "Wi-Fi lab is measuring; ignoring ${trigger.label}.")
             return null
@@ -146,6 +151,12 @@ object WifiFastConnect {
             return null
         }
         synchronized(lock) {
+            if (coldBoot) {
+                // The notification listener and BOOT_COMPLETED both report the same boot: search once.
+                val nowMs = SystemClock.elapsedRealtime()
+                if (lastColdBootStartAt != 0L && nowMs - lastColdBootStartAt in 0 until COLD_BOOT_DEDUPE_MS) return null
+                lastColdBootStartAt = nowMs
+            }
             val current = active
             if (current != null && !current.closing) {
                 current.restartRequested = true
