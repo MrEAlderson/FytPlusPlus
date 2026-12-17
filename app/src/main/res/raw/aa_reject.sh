@@ -83,14 +83,22 @@ carlink_running() {
     pidof "$CARLINK" >/dev/null 2>&1
 }
 
+# True only if the given PID file names a live process that is this daemon. A bare "kill -0" is
+# not enough: PIDs are reused after a reboot, so a stale file can name an unrelated process.
+is_ours() {
+    p=$(cat "$1" 2>/dev/null)
+    [ -n "$p" ] && kill -0 "$p" 2>/dev/null && \
+        tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'aa_reject.sh'
+}
+
 stop() {
     # Stop the watchdog first, so it can't re-freeze after we restore CarLink.
     if [ -f "$WATCHFILE" ]; then
-        kill "$(cat "$WATCHFILE" 2>/dev/null)" 2>/dev/null
+        is_ours "$WATCHFILE" && kill "$(cat "$WATCHFILE" 2>/dev/null)" 2>/dev/null
         rm -f "$WATCHFILE"
     fi
     if [ -f "$PIDFILE" ]; then
-        kill "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null
+        is_ours "$PIDFILE" && kill "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null
         rm -f "$PIDFILE"
     fi
     unfreeze
@@ -136,8 +144,8 @@ handle_line() {
 }
 
 run() {
-    # Already running? (pid in the file is alive)
-    if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; then
+    # Already running? (pid in the file is alive and is this daemon)
+    if is_ours "$PIDFILE"; then
         log "already running, pid $(cat "$PIDFILE")"
         exit 0
     fi

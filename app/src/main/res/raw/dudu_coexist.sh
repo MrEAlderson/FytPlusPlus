@@ -60,9 +60,17 @@ top_activity() {
         grep -m1 -E 'mResumedActivity|topResumedActivity'
 }
 
+# True only if the PID file names a live process that is this daemon. A bare "kill -0" is not
+# enough: PIDs are reused after a reboot, so a stale file can name an unrelated process.
+is_ours() {
+    p=$(cat "$PIDFILE" 2>/dev/null)
+    [ -n "$p" ] && kill -0 "$p" 2>/dev/null && \
+        tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'dudu_coexist.sh'
+}
+
 stop() {
     if [ -f "$PIDFILE" ]; then
-        kill "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null
+        is_ours && kill "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null
         rm -f "$PIDFILE"
     fi
     log "stopped"
@@ -73,8 +81,8 @@ run() {
         log "no launcher chosen; nothing to overlay"
         exit 0
     fi
-    # Already running? (pid in the file is alive)
-    if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; then
+    # Already running? (pid in the file is alive and is this daemon)
+    if is_ours; then
         log "already running, pid $(cat "$PIDFILE")"
         exit 0
     fi

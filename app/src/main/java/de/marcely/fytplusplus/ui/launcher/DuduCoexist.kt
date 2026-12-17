@@ -62,10 +62,15 @@ object DuduCoexist {
         return result.stdout.trim().takeIf { it.isNotEmpty() }
     }
 
-    /** True if the daemon's PID file names a live process. Reads via the shell (root owns the file). */
+    /**
+     * True if the daemon's PID file names a live process that really is the daemon. Reads via the
+     * shell (root owns the file). The command line is checked too: PIDs are reused after a reboot,
+     * so a stale PID file can name an unrelated process.
+     */
     fun isActive(context: Context): Boolean {
         val pid = pidFile(context).absolutePath
-        val cmd = "if [ -f $pid ] && kill -0 \"\$(cat $pid)\" 2>/dev/null; then echo RUNNING; fi"
+        val cmd = "p=\$(cat $pid 2>/dev/null); if [ -n \"\$p\" ] && kill -0 \"\$p\" 2>/dev/null && " +
+            "tr '\\0' ' ' < \"/proc/\$p/cmdline\" 2>/dev/null | grep -q '$SCRIPT_NAME'; then echo RUNNING; fi"
         return SUExecutor.execute(cmd, asRootUser = true).stdout.contains("RUNNING")
     }
 
@@ -148,9 +153,9 @@ object DuduCoexist {
     /** Copies the bundled daemon from res/raw to the app's files dir, overwriting any older copy. */
     private fun writeScript(context: Context): String {
         val file = scriptFile(context)
-        context.resources.openRawResource(R.raw.dudu_coexist).use { input ->
-            file.outputStream().use { output -> input.copyTo(output) }
-        }
+        // Strip CRs: the unit's shell can't parse a script saved with Windows line endings.
+        val text = context.resources.openRawResource(R.raw.dudu_coexist).bufferedReader().use { it.readText() }
+        file.writeText(text.replace("\r", ""))
         return file.absolutePath
     }
 }
