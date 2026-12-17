@@ -150,6 +150,9 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
     fun test(context: Context, extras: List<CanboxExtra>, values: TestValues, direction: Int? = null) =
         CanboxEngine.test(context, extras, values, direction)
 
+    fun simulate(context: Context, extras: Set<CanboxExtra>, values: TestValues, manual: Map<Int, ByteArray>) =
+        CanboxEngine.simulate(context, extras, values, manual)
+
     fun stopTest(context: Context) = CanboxEngine.stopTest(context)
 
     /** The test screen needs what the listener reads, ticked or not. */

@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
+import de.marcely.fytplusplus.canbus.raise.FrameAssembler
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -94,6 +95,8 @@ object CanboxEngine : SyuCarConnection.Listener {
     private var stationName = ""
     private var canbusId: Int? = null
     private var reply: CanboxProtocol.Reply? = null
+    /** The box's reply arrives in chunks of about ten bytes; this joins them (only used on [handler]). */
+    private val assembler = FrameAssembler()
     private var repliedAt = 0L
     private var helloAt = 0L
     private var resyncAt = 0L
@@ -107,6 +110,12 @@ object CanboxEngine : SyuCarConnection.Listener {
     private var testUntil = 0L
     /** A test that shows a single direction code instead of a U-turn. */
     private var testDirection: Int? = null
+
+    /** Simulated head unit of the test screen: the extras it sends (with what goes along), and its values. */
+    private var simulated: Set<CanboxExtra> = emptySet()
+    private var simValues = TestValues()
+    /** Frames the user typed by hand, by CAN ID; they replace what would be sent. */
+    private var manualFrames: Map<Int, ByteArray> = emptyMap()
 
     private var commandsSent = 0
     private var commandsAtHello = 0
@@ -128,7 +137,11 @@ object CanboxEngine : SyuCarConnection.Listener {
         val appContext = context.applicationContext
         handler.post {
             isMonitoring = monitoring
-            if (!monitoring) testQueue = emptyList()
+            if (!monitoring) {
+                testQueue = emptyList()
+                simulated = emptySet()
+                manualFrames = emptyMap()
+            }
             sync(appContext)
         }
     }
@@ -160,12 +173,29 @@ object CanboxEngine : SyuCarConnection.Listener {
         }
     }
 
+    /**
+     * Sends [extras] from [values] as a real head unit would, until changed or the test screen closes.
+     * [manual] frames replace what the extras would send for their ID.
+     */
+    fun simulate(context: Context, extras: Set<CanboxExtra>, values: TestValues, manual: Map<Int, ByteArray>) {
+        val appContext = context.applicationContext
+        val effective = extras + extras.flatMap { CanboxTest.companions(it) }
+        handler.post {
+            val added = effective - simulated
+            simulated = effective
+            simValues = values
+            manualFrames = manual
+            sender.resend(added.flatMap { it.ids }.map(CanboxProtocol::slot))
+            sync(appContext)
+        }
+    }
+
     fun stopTest(context: Context) = test(context, emptyList(), TestValues())
 
     /** Texts and events go out once: a test started again has to send them again. */
     private fun resendTested() {
         val tested = testQueue.firstOrNull() ?: return
-        sender.resend(tested.ids.map(CanboxProtocol::slot))
+        sender.resend(withCompanions(tested).flatMap { it.ids }.map(CanboxProtocol::slot))
     }
 
     /** The cluster language the user picked; null follows the system's. */
@@ -185,6 +215,7 @@ object CanboxEngine : SyuCarConnection.Listener {
     private fun start(appContext: Context) {
         context = appContext
         if (connection == null) {
+            handler.post { assembler.reset() }
             val created = SyuCarConnection(appContext, this)
             hasHeadUnit = created.connect()
             connection = created
@@ -194,7 +225,7 @@ object CanboxEngine : SyuCarConnection.Listener {
             helloAt = 0L
             handler.post(update)
         }
-        listenToLocation(appContext, CanboxExtra.HEADING in extras)
+        listenToLocation(appContext, CanboxExtra.HEADING in extras || CanboxExtra.TURN_ARROWS in extras)
         receive(appContext, CanboxExtra.SPEED_LIMIT in extras || CanboxExtra.DESTINATION in extras)
         NavigationSources.follow(appContext, isMonitoring || extras.any { it.group == CanboxExtra.Group.NAVIGATION })
     }
@@ -291,12 +322,32 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** The ticked features from the car's state, a tested one from made up values instead. */
     private fun plan(snapshot: CarSnapshot): CanboxPlan {
         val tested = testQueue.firstOrNull()
-        val live = CanboxPlanner.plan(extras - setOfNotNull(tested), snapshot, arrows)
-        if (tested == null) return live
-        val codes = arrows + (Maneuver.U_TURN to (testDirection ?: CanboxFrames.TBT_U_TURN))
-        val test = CanboxPlanner.plan(setOf(tested), CanboxTest.snapshot(tested, testValues, snapshot), codes)
-        return CanboxPlan(live.frames + test.frames, live.texts + test.texts, live.events + test.events)
+        val live = withSimulation(CanboxPlanner.plan(extras - withCompanions(tested) - simulated, snapshot, arrows), snapshot)
+        if (tested == null) return withManual(live)
+        val codes = arrows + (Maneuver.U_TURN_LEFT to (testDirection ?: CanboxFrames.Direction.left(7)))
+        val test = CanboxPlanner.plan(withCompanions(tested), CanboxTest.snapshot(tested, testValues, snapshot), codes)
+        // Arrow codes tried by hand also vary the display type in byte 0.
+        if (tested == CanboxExtra.TURN_ARROWS && testDirection != null) {
+            test.frames[CanboxProtocol.slot(0x115)]?.set(0, testValues.displayType.toByte())
+        }
+        return withManual(CanboxPlan(live.frames + test.frames, live.texts + test.texts, live.events + test.events))
     }
+
+    private fun withSimulation(live: CanboxPlan, snapshot: CarSnapshot): CanboxPlan {
+        if (simulated.isEmpty()) return live
+        val sim = CanboxPlanner.plan(simulated, CanboxTest.simulation(simulated, simValues, snapshot), arrows)
+        return CanboxPlan(live.frames + sim.frames, live.texts + sim.texts, live.events + sim.events)
+    }
+
+    private fun withManual(plan: CanboxPlan): CanboxPlan {
+        if (manualFrames.isEmpty()) return plan
+        val frames = plan.frames.mapValues { (slot, data) -> manualFrames[CanboxProtocol.SLOT_IDS[slot]]?.copyOf() ?: data }
+        return plan.copy(frames = frames)
+    }
+
+    /** A test goes out with what the OEM unit sends along with it (see [CanboxTest.companions]). */
+    private fun withCompanions(tested: CanboxExtra?): Set<CanboxExtra> =
+        if (tested == null) emptySet() else setOf(tested) + CanboxTest.companions(tested)
 
     private fun publish(snapshot: CarSnapshot, now: Long) {
         val answer = reply
@@ -389,8 +440,11 @@ object CanboxEngine : SyuCarConnection.Listener {
             SyuCarConnection.Module.CANBUS -> when (code) {
                 SyuCanbusConnection.UPDATE_CANBUS_ID -> if (value != null) canbusId = value
                 SyuCanbusConnection.UPDATE_RAW_FRAME -> {
-                    val frame = ints ?: return
-                    CanboxProtocol.parseReply(IntArray(frame.size) { frame[it] and 0xFF })?.let(::onReply)
+                    val chunk = ints ?: return
+                    // com.syu.ms hands over the serial stream in pieces, a reply is never in one.
+                    for (frame in assembler.add(IntArray(chunk.size) { chunk[it] and 0xFF })) {
+                        CanboxProtocol.parseReply(frame)?.let(::onReply)
+                    }
                 }
             }
         }
@@ -422,6 +476,7 @@ object CanboxEngine : SyuCarConnection.Listener {
         override fun onLocationChanged(location: Location) {
             // Standing still, GPS has no direction: keep the last one.
             if (location.hasBearing() && location.speed > 1f) car = car.copy(heading = location.bearing)
+            car = car.copy(isLeftHandTraffic = DrivingSide.isLeftHand(location.latitude, location.longitude))
         }
 
         override fun onProviderDisabled(provider: String) {

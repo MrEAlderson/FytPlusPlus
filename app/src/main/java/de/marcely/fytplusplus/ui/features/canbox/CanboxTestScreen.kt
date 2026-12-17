@@ -24,10 +24,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +53,8 @@ import de.marcely.fytplusplus.canbus.tunnel.CanboxNotificationListener
 import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
 import de.marcely.fytplusplus.canbus.tunnel.CanboxStatus
 import de.marcely.fytplusplus.canbus.tunnel.CanboxTest
+import de.marcely.fytplusplus.canbus.tunnel.FrameDocs
+import de.marcely.fytplusplus.canbus.tunnel.SimSource
 import de.marcely.fytplusplus.canbus.tunnel.Maneuver
 import de.marcely.fytplusplus.canbus.tunnel.SeenNavigation
 import de.marcely.fytplusplus.canbus.tunnel.DrivebyNavigation
@@ -97,11 +102,11 @@ fun CanboxTestScreen(onBack: () -> Unit) {
             SectionLabel("Connection")
             ConnectionCard(status, diagnostics)
 
-            SectionLabel("Test each feature")
-            TestCard(status, diagnostics, uiState.arrows, values, onValues = { values = it }, viewModel)
+            SectionLabel("Simulated head unit")
+            SimulationCard(status, diagnostics, values, onValues = { values = it }, viewModel)
 
             SectionLabel("Arrow codes")
-            ArrowCodesCard(status, uiState.arrows, values, viewModel)
+            ArrowCodesCard(uiState.arrows, viewModel)
 
             SectionLabel("What the head unit reports")
             InputsCard(diagnostics, uiState.hasNotificationAccess, viewModel::allowNotifications)
@@ -186,112 +191,241 @@ private fun ConnectionCard(status: CanboxStatus, diagnostics: CanboxDiagnostics)
     }
 }
 
+/** A switch of the simulation: the frames it sends, and the options that shape them. */
+private class SimGroup(val title: String, val extras: List<CanboxExtra>)
+
+private val SIM_GROUPS = listOf(
+    SimGroup("Audio source", listOf(CanboxExtra.AUDIO_SOURCE, CanboxExtra.RADIO_PRESET)),
+    SimGroup("Audio titles", listOf(CanboxExtra.FM_NAME, CanboxExtra.DAB_NAME, CanboxExtra.TRACK_TITLE, CanboxExtra.USB_TITLE)),
+    SimGroup("Phone call", listOf(CanboxExtra.CALL_STATE, CanboxExtra.CALL_NUMBER, CanboxExtra.CALL_NAME)),
+    SimGroup("Turn arrows", listOf(CanboxExtra.TURN_ARROWS)),
+    SimGroup("Trip and destination", listOf(CanboxExtra.TRIP, CanboxExtra.DESTINATION)),
+    SimGroup("Speed limit and cameras", listOf(CanboxExtra.SPEED_LIMIT, CanboxExtra.SPEED_CAMERA)),
+    SimGroup("Compass heading", listOf(CanboxExtra.HEADING)),
+    SimGroup("Language and volume", listOf(CanboxExtra.LANGUAGE_VOLUME)),
+    SimGroup("Head unit identity", listOf(CanboxExtra.IDENTITY)),
+    SimGroup("Unused OEM frames", listOf(CanboxExtra.IDLE_FRAMES)),
+    SimGroup("Network management replay", listOf(CanboxExtra.NETWORK_MANAGEMENT)),
+)
+
+/**
+ * Simulates the OEM head unit: each group is a switch that keeps its frames on the bus, from the values
+ * set in it, until it is switched off or the screen closes. The frames are listed in hex with the option
+ * that sets each byte, and can be typed by hand.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TestCard(
+private fun SimulationCard(
     status: CanboxStatus,
     diagnostics: CanboxDiagnostics,
-    arrows: Map<Maneuver, Int>,
     values: TestValues,
     onValues: (TestValues) -> Unit,
     viewModel: CanboxViewModel,
 ) {
     val context = LocalContext.current
-    val canTest = status == CanboxStatus.RUNNING
+    var on by remember { mutableStateOf(emptySet<String>()) }
+    var manual by remember { mutableStateOf(emptyMap<Int, IntArray>()) }
+    val selected = SIM_GROUPS.filter { it.title in on }.flatMap { it.extras }.toSet()
+
+    LaunchedEffect(selected, values, manual) {
+        viewModel.simulate(context, selected, values, manual.mapValues { (_, v) -> ByteArray(8) { v[it].toByte() } })
+    }
+
     SettingsCard {
         Note(
-            "A test puts made up values on the car's bus for ${CanboxEngine.TEST_MS / 1000} seconds, whether the " +
-                "feature is ticked or not. Test with the car parked."
+            "Each switch keeps the frames of its group on the car's bus like the real head unit does, and follows " +
+                "the options below it. Test with the car parked."
         )
-        if (!canTest) Note("Tests need steps 1 to 4 above to be green.", tone = StatusTone.WARNING)
+        if (status != CanboxStatus.RUNNING) Note("Needs steps 1 to 4 above to be green.", tone = StatusTone.WARNING)
+    }
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("Title", values.title) { onValues(values.copy(title = it)) }
-            Field("Station name", values.stationName) { onValues(values.copy(stationName = it)) }
-            NumberField("FM (10 kHz)", values.frequency) { onValues(values.copy(frequency = it)) }
-            NumberField("Station button", values.preset) { onValues(values.copy(preset = it.coerceIn(1, 6))) }
-            Field("Caller name", values.callerName) { onValues(values.copy(callerName = it)) }
-            Field("Caller number", values.callerNumber) { onValues(values.copy(callerNumber = it)) }
-            Field("Road", values.road) { onValues(values.copy(road = it)) }
-            NumberField("Metres to turn", values.metersToTurn) { onValues(values.copy(metersToTurn = it)) }
-            NumberField("Metres left", values.metersLeft) { onValues(values.copy(metersLeft = it)) }
-            NumberField("Minutes left", values.minutesLeft) { onValues(values.copy(minutesLeft = it)) }
-            NumberField("Speed limit", values.speedLimit) { onValues(values.copy(speedLimit = it)) }
-            NumberField("Heading (deg)", values.heading) { onValues(values.copy(heading = it)) }
-            NumberField("Volume (0-40)", values.volume) { onValues(values.copy(volume = it.coerceIn(0, 40))) }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // The network management replay is left out: it has to be a deliberate choice.
-            FilledTonalButton(
-                enabled = canTest,
-                onClick = {
-                    viewModel.test(context, CanboxExtra.entries - CanboxExtra.NETWORK_MANAGEMENT, values)
-                },
-            ) { Text("Run all tests") }
-            TextButton(enabled = diagnostics.testing != null, onClick = { viewModel.stopTest(context) }) {
-                Text("Stop")
-            }
-        }
-
-        CanboxExtra.entries.forEach { extra ->
-            val isRunning = diagnostics.testing == extra
+    SIM_GROUPS.forEach { group ->
+        val isOn = group.title in on
+        val ids = group.extras.flatMap { it.ids }.distinct()
+        val alsoSent = group.extras.flatMap { CanboxTest.companions(it) }.toSet() - group.extras.toSet()
+        SettingsCard {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(extra.title, style = MaterialTheme.typography.titleSmall)
-                    Note(CanboxTest.expectation(extra, values))
-                    if (isRunning) Note("Running. " + sentState(extra, diagnostics), tone = StatusTone.ACTIVE)
+                    Text(group.title, style = MaterialTheme.typography.titleMedium)
+                    Note(ids.joinToString { id(it) })
                 }
-                TextButton(enabled = canTest, onClick = { viewModel.test(context, listOf(extra), values) }) {
-                    Text(if (isRunning) "Again" else "Test")
+                Switch(checked = isOn, onCheckedChange = { checked ->
+                    on = if (checked) on + group.title else on - group.title
+                    if (!checked) manual = manual - ids.toSet()
+                })
+            }
+            if (isOn && alsoSent.isNotEmpty()) {
+                Note("Also sends: " + alsoSent.joinToString { it.title } + " (the OEM unit sends these along).")
+            }
+            GroupOptions(group, values, onValues)
+            if (isOn) {
+                ids.forEach { canId ->
+                    val sent = diagnostics.data[canId] ?: return@forEach
+                    FrameRow(canId, sent, manual[canId]) { edited -> manual = if (edited == null) manual - canId else manual + (canId to edited) }
                 }
             }
         }
-        Note("The U-turn test uses the known code ${arrows[Maneuver.U_TURN] ?: 36}; other arrows are tried below.")
     }
 }
 
-/** Whether the box confirms what a running test gave it. */
-private fun sentState(extra: CanboxExtra, diagnostics: CanboxDiagnostics): String {
-    val reply = diagnostics.reply ?: return ""
-    // Texts and one-time events are sent once; only repeated frames stay listed by the box.
-    val repeated = extra.ids.filter { CanboxProtocol.slot(it) < TEXT_SLOT_START && it != EVENT_ID }
-    return when {
-        repeated.isEmpty() -> "Text handed to the canbox."
-        reply.heldIds.containsAll(repeated) -> "The canbox confirms it is sending ${repeated.size} frame(s)."
-        else -> "Waiting for the canbox to confirm..."
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GroupOptions(group: SimGroup, values: TestValues, onValues: (TestValues) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        when (group.title) {
+            "Audio source" -> {
+                SimSource.entries.forEach { source ->
+                    FilterChip(
+                        selected = values.source == source,
+                        onClick = { onValues(values.copy(source = source)) },
+                        label = { Text(source.title) },
+                    )
+                }
+                NumberField("FM (10 kHz)", values.frequency) { onValues(values.copy(frequency = it)) }
+                NumberField("AM (kHz)", values.amFrequency) { onValues(values.copy(amFrequency = it)) }
+                NumberField("Station button", values.preset) { onValues(values.copy(preset = it.coerceIn(1, 6))) }
+            }
+            "Audio titles" -> {
+                Field("Station name (FM)", values.stationName) { onValues(values.copy(stationName = it)) }
+                Field("Title (DAB, Bluetooth, USB)", values.title) { onValues(values.copy(title = it)) }
+                Note("Which one shows follows the source chosen under Audio source.")
+            }
+            "Phone call" -> {
+                Field("Caller name", values.callerName) { onValues(values.copy(callerName = it)) }
+                Field("Caller number", values.callerNumber) { onValues(values.copy(callerNumber = it)) }
+            }
+            "Turn arrows" -> {
+                Maneuver.entries.forEach { maneuver ->
+                    FilterChip(
+                        selected = values.maneuver == maneuver,
+                        onClick = { onValues(values.copy(maneuver = maneuver)) },
+                        label = { Text(maneuver.title) },
+                    )
+                }
+                NumberField("Metres to turn", values.metersToTurn) { onValues(values.copy(metersToTurn = it)) }
+            }
+            "Trip and destination" -> {
+                Field("Road (destination)", values.road) { onValues(values.copy(road = it)) }
+                NumberField("Metres left", values.metersLeft) { onValues(values.copy(metersLeft = it)) }
+                NumberField("Minutes left", values.minutesLeft) { onValues(values.copy(minutesLeft = it)) }
+            }
+            "Speed limit and cameras" -> NumberField("Speed limit", values.speedLimit) { onValues(values.copy(speedLimit = it)) }
+            "Compass heading" -> {
+                Text("Heading: ${values.heading} deg", modifier = Modifier.width(160.dp))
+                Slider(
+                    value = values.heading.toFloat(),
+                    onValueChange = { onValues(values.copy(heading = it.toInt())) },
+                    valueRange = 0f..359f,
+                    modifier = Modifier.width(360.dp),
+                )
+            }
+            "Language and volume" -> {
+                Text("Volume: ${values.volume} of 35", modifier = Modifier.width(160.dp))
+                Slider(
+                    value = values.volume.toFloat(),
+                    onValueChange = { onValues(values.copy(volume = it.toInt())) },
+                    valueRange = 0f..35f,
+                    steps = 34,
+                    modifier = Modifier.width(360.dp),
+                )
+            }
+            else -> Unit
+        }
     }
 }
 
-private val TEXT_SLOT_START = CanboxProtocol.slot(0x485)
-private const val EVENT_ID = 0x0FA
+/**
+ * One frame in hex, with the option behind each byte. With "By hand" the bytes are typed, and replace
+ * what the options would send for this ID.
+ */
+@Composable
+private fun FrameRow(canId: Int, sent: ByteArray, manual: IntArray?, onManual: (IntArray?) -> Unit) {
+    val labels = FrameDocs.bytes(canId)
+    val isFrame = sent.size == 8 && CanboxProtocol.slot(canId) < TEXT_SLOT_START
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                id(canId) + "  " + sent.take(if (isFrame) 8 else 24).joinToString(" ") { "%02x".format(it) } +
+                    if (!isFrame) " ..." else "",
+                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier.weight(1f),
+            )
+            if (isFrame) {
+                Text("By hand")
+                Switch(
+                    checked = manual != null,
+                    onCheckedChange = { onManual(if (it) IntArray(8) { i -> sent[i].toInt() and 0xFF } else null) },
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            } else {
+                Note("Text, UTF-16 (set by its option)")
+            }
+        }
+        if (isFrame) {
+            for (i in 0 until 8) {
+                val label = labels[i]
+                if (manual == null && label.isEmpty()) continue
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("b$i", fontFamily = FontFamily.Monospace, modifier = Modifier.width(32.dp))
+                    Text("%02x".format(sent[i]), fontFamily = FontFamily.Monospace, modifier = Modifier.width(36.dp))
+                    Note(
+                        if (canId == 0x115 && i == 0) FrameDocs.displayName(sent[0].toInt() and 0xFF) + " - " + label
+                        else label.ifEmpty { "fixed" },
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (manual != null) {
+                        TextButton(onClick = { onManual(manual.copyOf().also { it[i] = (it[i] - 1) and 0xFF }) }) { Text("-") }
+                        HexBox(manual[i]) { v -> onManual(manual.copyOf().also { it[i] = v }) }
+                        TextButton(onClick = { onManual(manual.copyOf().also { it[i] = (it[i] + 1) and 0xFF }) }) { Text("+") }
+                    }
+                }
+            }
+            if (canId == 0x115 && manual != null) {
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FrameDocs.QUICK_PICKS.forEach { (title, type, direction) ->
+                        FilterChip(
+                            selected = manual[0] == type,
+                            onClick = { onManual(manual.copyOf().also { it[0] = type; it[3] = direction }) },
+                            label = { Text(title) },
+                        )
+                    }
+                }
+            }
+            if (canId == 0x115) {
+                Note(
+                    "Display type 0D shows arrows (direction 0 forward, 3-15 right, 1B-2D left in 25 deg steps, 18 none). " +
+                        "Other types: 19 split, 20/21 roundabout, 2B-2E highways, 40+ highway view (see CanboxFrames). Types 11-14, 17 and 18 show a crossing: direction 0-2 forward, 0C-0E right and 24-26 left into it."
+                )
+            }
+        }
+    }
+}
 
 @Composable
-private fun ArrowCodesCard(status: CanboxStatus, arrows: Map<Maneuver, Int>, values: TestValues, viewModel: CanboxViewModel) {
-    val context = LocalContext.current
+private fun HexBox(value: Int, onChange: (Int) -> Unit) {
+    var text by remember(value) { mutableStateOf("%02x".format(value)) }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { entered ->
+            text = entered.filter { it in "0123456789abcdefABCDEF" }.take(2)
+            text.toIntOrNull(16)?.let(onChange)
+        },
+        singleLine = true,
+        modifier = Modifier.width(88.dp),
+    )
+}
+
+@Composable
+private fun ArrowCodesCard(arrows: Map<Maneuver, Int>, viewModel: CanboxViewModel) {
     SettingsCard {
         Note(
-            "Only the U-turn (36) is known. Enter a number, press Show, look at the cluster and keep the number " +
-                "for the maneuver it shows. 0 shows no arrow."
+            "The direction code each maneuver sends (byte 3 of 0x115, display type 0D). Right turns are 3 per 25 deg " +
+                "(3 to 15), left turns 2D down to 1B, 0 is forward and 18 no arrow. Roundabouts, forks and arrival pick their own display type."
         )
-        var probe by rememberSaveable { mutableStateOf("1") }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val code = probe.toIntOrNull()?.takeIf { it <= 255 }
-            fun show(value: Int) = viewModel.test(context, listOf(CanboxExtra.TURN_ARROWS), values, value)
-            NumberBox("Try code", probe) { probe = it }
-            FilledTonalButton(enabled = status == CanboxStatus.RUNNING && code != null, onClick = { show(code!!) }) {
-                Text("Show")
-            }
-            TextButton(
-                enabled = status == CanboxStatus.RUNNING,
-                onClick = {
-                    val next = ((code ?: 0) + 1) and 0xFF
-                    probe = next.toString()
-                    show(next)
-                },
-            ) { Text("Show next") }
-        }
-        Maneuver.entries.forEach { maneuver ->
+        // The exits and the ferry have a display type of their own: no direction code to set.
+        (Maneuver.entries - setOf(Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT, Maneuver.FERRY)).forEach { maneuver ->
             var text by remember(maneuver) { mutableStateOf((arrows[maneuver] ?: 0).toString()) }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(maneuver.title, modifier = Modifier.weight(1f))
@@ -303,6 +437,8 @@ private fun ArrowCodesCard(status: CanboxStatus, arrows: Map<Maneuver, Int>, val
         }
     }
 }
+
+private val TEXT_SLOT_START = CanboxProtocol.slot(0x485)
 
 @Composable
 private fun InputsCard(diagnostics: CanboxDiagnostics, hasNotificationAccess: Boolean, onAllow: () -> Unit) {

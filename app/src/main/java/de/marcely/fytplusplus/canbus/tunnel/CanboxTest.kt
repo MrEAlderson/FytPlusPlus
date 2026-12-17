@@ -15,7 +15,15 @@ data class TestValues(
     val speedLimit: Int = 50,
     val heading: Int = 90,
     val volume: Int = 20,
+    /** Byte 0 of 0x115 for the arrow codes tried by hand (see CanboxFrames.Display). */
+    val displayType: Int = CanboxFrames.Display.FORWARD_STREET,
+    val source: SimSource = SimSource.FM,
+    val amFrequency: Int = 531,
+    val maneuver: Maneuver = Maneuver.U_TURN_LEFT,
 )
+
+/** What the simulated head unit plays. */
+enum class SimSource(val title: String) { FM("FM"), AM("AM"), DAB("DAB"), BLUETOOTH("Bluetooth"), USB("USB"), OFF("Off") }
 
 /** What a test of one checkbox feeds the planner, and what should be seen then. */
 object CanboxTest {
@@ -36,7 +44,7 @@ object CanboxTest {
         )
         val navigation = NavigationState(
             metersToTurn = values.metersToTurn,
-            maneuver = Maneuver.U_TURN,
+            maneuver = Maneuver.U_TURN_LEFT,
             road = values.road,
             metersLeft = values.metersLeft,
             minutesLeft = values.minutesLeft,
@@ -56,15 +64,75 @@ object CanboxTest {
         }
     }
 
+    /**
+     * The state of a simulated head unit: the groups switched on show [values] the way the real head unit
+     * would report them. The volume is in the cluster's own steps (0-35).
+     */
+    fun simulation(extras: Set<CanboxExtra>, v: TestValues, car: CarSnapshot): CarSnapshot {
+        val base = CarSnapshot(
+            language = car.language, isLanguageChosen = car.isLanguageChosen, volume = v.volume, volumeMax = 35,
+        )
+        var s = when (v.source) {
+            SimSource.FM -> base.copy(
+                appId = CarSnapshot.APP_RADIO, frequency = v.frequency, channel = v.preset - 1, stationName = v.stationName,
+            )
+            SimSource.AM -> base.copy(appId = CarSnapshot.APP_RADIO, frequency = v.amFrequency, channel = v.preset - 1)
+            SimSource.DAB -> base.copy(mediaTitle = v.title, mediaPackage = "simulated.dab")
+            SimSource.BLUETOOTH -> base.copy(appId = CarSnapshot.APP_BT_AUDIO, bluetoothTitle = v.title)
+            SimSource.USB -> base.copy(
+                appId = CarSnapshot.APP_AUDIO_PLAYER, mediaTitle = v.title, mediaPackage = "com.syu.music",
+            )
+            SimSource.OFF -> base
+        }
+        if (extras.any { it.group == CanboxExtra.Group.PHONE }) {
+            s = s.copy(phoneState = CarSnapshot.PHONE_TALK, phoneName = v.callerName, phoneNumber = v.callerNumber)
+        }
+        if (CanboxExtra.TURN_ARROWS in extras || CanboxExtra.TRIP in extras || CanboxExtra.DESTINATION in extras) {
+            s = s.copy(
+                navigation = NavigationState(
+                    metersToTurn = v.metersToTurn, maneuver = v.maneuver, road = v.road,
+                    metersLeft = v.metersLeft, minutesLeft = v.minutesLeft,
+                ),
+            )
+        }
+        if (CanboxExtra.SPEED_LIMIT in extras || CanboxExtra.SPEED_CAMERA in extras) {
+            s = s.copy(
+                speedLimit = v.speedLimit,
+                speedCamera = SpeedCamera(SpeedCamera.Kind.FIXED, v.speedLimit, 300),
+            )
+        }
+        if (CanboxExtra.HEADING in extras) s = s.copy(heading = v.heading.toFloat())
+        return s
+    }
+
+    /**
+     * What the OEM unit has on the bus while [extra] is in use, sent along with it by a test. A cluster
+     * that gets a lone text or frame may show nothing of it: the OEM unit always announces itself (every
+     * view), names the audio source (audio and phone views) and flags a running call (phone view), and
+     * navigation texts and frames come together.
+     */
+    fun companions(extra: CanboxExtra): Set<CanboxExtra> {
+        if (extra == CanboxExtra.IDENTITY) return emptySet()
+        val own = when (extra) {
+            CanboxExtra.RADIO_PRESET, CanboxExtra.FM_NAME, CanboxExtra.DAB_NAME, CanboxExtra.TRACK_TITLE,
+            CanboxExtra.USB_TITLE, CanboxExtra.CALL_STATE -> setOf(CanboxExtra.AUDIO_SOURCE)
+            CanboxExtra.CALL_NUMBER, CanboxExtra.CALL_NAME -> setOf(CanboxExtra.AUDIO_SOURCE, CanboxExtra.CALL_STATE)
+            CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP, CanboxExtra.DESTINATION ->
+                setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP, CanboxExtra.DESTINATION)
+            else -> emptySet()
+        }
+        return own + CanboxExtra.IDENTITY - extra
+    }
+
     /** What to look for on the cluster. Assumed where the OEM recordings can't tell. */
     fun expectation(extra: CanboxExtra, values: TestValues): String {
         val mhz = "%.2f".format(values.frequency / 100.0)
         return when (extra) {
             CanboxExtra.AUDIO_SOURCE -> "Audio view shows FM $mhz MHz."
-            CanboxExtra.RADIO_PRESET -> "Audio view shows station button ${values.preset}. Test with audio source ticked."
+            CanboxExtra.RADIO_PRESET -> "Audio view shows station button ${values.preset}."
             CanboxExtra.FM_NAME -> "Audio view shows \"${values.stationName}\"."
             CanboxExtra.DAB_NAME, CanboxExtra.TRACK_TITLE, CanboxExtra.USB_TITLE ->
-                "Audio view shows \"${values.title}\". Test with audio source ticked if nothing appears."
+                "Audio view shows \"${values.title}\"."
             CanboxExtra.CALL_STATE -> "The car treats this as a running call."
             CanboxExtra.CALL_NUMBER -> "Phone view shows ${values.callerNumber}."
             CanboxExtra.CALL_NAME -> "Phone view shows ${values.callerName}."

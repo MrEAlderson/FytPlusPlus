@@ -8,6 +8,7 @@ import android.os.HandlerThread
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
+import de.marcely.fytplusplus.canboxupdate.CanboxUpdateRetryHook
 import de.marcely.fytplusplus.speedfusion.Fix
 import de.marcely.fytplusplus.speedfusion.FusionLink
 import de.marcely.fytplusplus.speedfusion.GnssFusion
@@ -39,6 +40,14 @@ class GnssHook : XposedModule() {
     @Volatile private var provider: Any? = null
     private var ownUid = -1
     private var handler: Handler? = null
+
+    override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
+        CanboxUpdateRetryHook.onModuleLoaded(this, param.processName)
+    }
+
+    override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
+        CanboxUpdateRetryHook.onPackageReady(this, param)
+    }
 
     override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
         if (Build.VERSION.SDK_INT < 31) return // LocationResult

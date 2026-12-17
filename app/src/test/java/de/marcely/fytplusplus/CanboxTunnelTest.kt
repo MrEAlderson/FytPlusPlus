@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus
 
+import de.marcely.fytplusplus.canbus.tunnel.DrivingSide
 import de.marcely.fytplusplus.canbus.tunnel.MapsScreen
 import de.marcely.fytplusplus.canbus.tunnel.mergeNavigation
 import de.marcely.fytplusplus.canbus.tunnel.drivebyManeuver
@@ -53,7 +54,7 @@ class CanboxTunnelTest {
 
     @Test
     fun navigationFrames_matchRecordings() {
-        assertFrame("1f 00 00 24 00 0a 00 10", CanboxFrames.turn(CanboxFrames.TBT_U_TURN, 10))
+        assertFrame("1f 00 00 24 00 0a 00 10", CanboxFrames.turn(0x24, 10, 0x1F))
         assertFrame("ff ff ff 00 00 00 00 0a", CanboxFrames.turnBar(10))
         assertFrame("ff ff ff 00 00 00 00 00", CanboxFrames.turnBar(null))
         assertFrame("10 00 0b 24 00 03 0a 00", CanboxFrames.destination(3000, 11, 0x24, 10))
@@ -194,12 +195,34 @@ class CanboxTunnelTest {
     fun everyFeature_hasATestThatSendsSomething() {
         for (extra in CanboxExtra.entries) {
             val car = CanboxTest.snapshot(extra, TestValues(), CarSnapshot(language = "de"))
-            val plan = CanboxPlanner.plan(setOf(extra), car, mapOf(Maneuver.U_TURN to CanboxFrames.TBT_U_TURN))
+            val plan = CanboxPlanner.plan(setOf(extra), car, mapOf(Maneuver.U_TURN_LEFT to CanboxFrames.Direction.left(7)))
             val ids = (plan.frames.keys + plan.texts.keys + plan.events.keys).map { CanboxProtocol.SLOT_IDS[it] }
             assertEquals(extra.name, extra.ids.toSet(), ids.toSet())
             // Not just the empty text that clears the cluster.
             plan.texts.values.forEach { assertTrue(extra.name, it.size > 3) }
         }
+    }
+
+    @Test
+    fun test_sendsWhatTheOemUnitSendsAlong() {
+        val codes = mapOf(Maneuver.U_TURN_LEFT to CanboxFrames.Direction.left(7))
+        fun ids(extra: CanboxExtra): Set<Int> {
+            val car = CanboxTest.snapshot(extra, TestValues(), CarSnapshot(language = "de"))
+            val plan = CanboxPlanner.plan(setOf(extra) + CanboxTest.companions(extra), car, codes)
+            return (plan.frames.keys + plan.texts.keys + plan.events.keys).map { CanboxProtocol.SLOT_IDS[it] }.toSet()
+        }
+        // Every view needs the head unit's identity; the phone view also the call source and call flag.
+        assertTrue(ids(CanboxExtra.SPEED_LIMIT).containsAll(listOf(0x1E5, 0x100)))
+        assertTrue(ids(CanboxExtra.CALL_NUMBER).containsAll(listOf(0x485, 0x173, 0x122, 0x100)))
+        assertTrue(ids(CanboxExtra.FM_NAME).containsAll(listOf(0x4E8, 0x122, 0x100)))
+        assertTrue(ids(CanboxExtra.DESTINATION).containsAll(listOf(0x49B, 0x115, 0x123, 0x1E7, 0x100)))
+        // The identity test stands alone, and none takes a frame of another feature's test.
+        assertEquals(CanboxExtra.IDENTITY.ids.toSet(), ids(CanboxExtra.IDENTITY))
+        assertTrue(CanboxTest.companions(CanboxExtra.CALL_NAME).none { it == CanboxExtra.CALL_NAME })
+        // The call source of a phone test says "call", not whatever the head unit plays.
+        val call = CanboxTest.snapshot(CanboxExtra.CALL_NUMBER, TestValues(), CarSnapshot())
+        val plan = CanboxPlanner.plan(setOf(CanboxExtra.AUDIO_SOURCE), call, codes)
+        assertEquals(CanboxFrames.Source.CALL_ACTIVE.code, plan.frames[slot(0x122)]!![0].toInt())
     }
 
     @Test
@@ -278,8 +301,9 @@ class CanboxTunnelTest {
         assertNull(drivebyState(values + ("active" to false)))
         assertNull(drivebyState(mapOf("active" to true)))
         assertEquals(Maneuver.ROUNDABOUT, drivebyManeuver(13, 3))
-        assertEquals(Maneuver.SLIGHT_RIGHT, drivebyManeuver(8, 2))
+        assertEquals(Maneuver.SLIGHT_RIGHT, drivebyManeuver(7, 2))
         assertEquals(Maneuver.ARRIVE, drivebyManeuver(19, 3))
+        assertEquals(Maneuver.ARRIVE_RIGHT, drivebyManeuver(19, 2))
         assertNull(drivebyManeuver(0, 1))
         assertEquals(30 to true, drivebySpeedLimit(mapOf("active" to false, "speedLimit" to 30, "speedLimitMph" to true)))
         assertNull(drivebySpeedLimit(mapOf("active" to true)))
@@ -314,5 +338,35 @@ class CanboxTunnelTest {
         assertEquals(0x03, CanboxFrames.languageVolume("nl", 0)[0].toInt())
         assertEquals(13, CanboxFrames.languageVolume("nl", 0, isChosen = true)[0].toInt())
         assertEquals(0x03, CanboxFrames.languageVolume("xx", 0, isChosen = true)[0].toInt())
+    }
+
+    @Test
+    fun roundaboutDirection_followsTheExitAngle() {
+        // Anti-clockwise (traffic keeps right): 180 straight on, 90 right, 270 left, 360 back.
+        assertEquals(0, CanboxFrames.roundaboutDirection(180, false))
+        assertEquals(0x0C, CanboxFrames.roundaboutDirection(90, false))
+        assertEquals(0x24, CanboxFrames.roundaboutDirection(270, false))
+        assertEquals(0x18, CanboxFrames.roundaboutDirection(360, false))
+        // Clockwise: the same angles mirrored.
+        assertEquals(0x24, CanboxFrames.roundaboutDirection(90, true))
+        assertEquals(0x0C, CanboxFrames.roundaboutDirection(270, true))
+    }
+
+    @Test
+    fun drivingSide_followsThePosition() {
+        assertEquals(true, DrivingSide.isLeftHand(51.5, -0.12))   // London
+        assertEquals(false, DrivingSide.isLeftHand(50.73, 1.61))  // Boulogne
+        assertEquals(false, DrivingSide.isLeftHand(52.52, 13.4))  // Berlin
+        assertEquals(true, DrivingSide.isLeftHand(35.68, 139.7))  // Tokyo
+        assertEquals(true, DrivingSide.isLeftHand(-33.9, 151.2))  // Sydney
+    }
+
+    @Test
+    fun drivebyEvents_pickTheirOwnDisplays() {
+        assertEquals(Maneuver.EXIT_RIGHT, drivebyManeuver(8, 2))
+        assertEquals(Maneuver.FORK_LEFT, drivebyManeuver(9, 1))
+        assertEquals(Maneuver.FERRY, drivebyManeuver(16, 3))
+        assertEquals(CanboxFrames.HighwayNext.EXIT_LEFT, CanboxFrames.displayFor(Maneuver.EXIT_LEFT))
+        assertNull(CanboxFrames.displayFor(Maneuver.LEFT))
     }
 }

@@ -35,6 +35,8 @@ data class CarSnapshot(
     val isSpeedLimitMph: Boolean = false,
     val speedCamera: SpeedCamera? = null,
     val heading: Float? = null,
+    /** The car is where traffic drives on the left (roundabouts go clockwise); see [DrivingSide]. */
+    val isLeftHandTraffic: Boolean = false,
 ) {
     companion object {
         const val APP_NONE = 0
@@ -94,6 +96,24 @@ object CanboxPlanner {
     private fun isRadio(car: CarSnapshot) =
         (car.appId == CarSnapshot.APP_RADIO || car.appId == CarSnapshot.APP_CAR_RADIO) && car.frequency != null
 
+    /** The 0x115 frame of a route: the display type that fits the maneuver, with its direction. */
+    private fun turnFrame(navigation: NavigationState, direction: Int, meters: Int, isLeftHand: Boolean): ByteArray {
+        val d = CanboxFrames.Display
+        val angle = navigation.roundaboutExitAngle
+        return when {
+            navigation.isRerouting -> CanboxFrames.turn(0, 0, d.RECALCULATING)
+            navigation.maneuver == Maneuver.ROUNDABOUT && angle != null -> {
+                // Maps says which way the roundabout goes; else the country decides.
+                val clockwise = navigation.isRoundaboutClockwise ?: isLeftHand
+                CanboxFrames.turn(
+                    CanboxFrames.roundaboutDirection(angle, clockwise), meters,
+                    if (clockwise) d.ROUNDABOUT_CLOCKWISE else d.ROUNDABOUT_ANTICLOCKWISE,
+                )
+            }
+            else -> CanboxFrames.turn(direction, meters, CanboxFrames.displayFor(navigation.maneuver) ?: d.FORWARD_STREET)
+        }
+    }
+
     fun plan(extras: Set<CanboxExtra>, car: CarSnapshot, arrows: Map<Maneuver, Int>): CanboxPlan {
         val frames = LinkedHashMap<Int, ByteArray>()
         val texts = LinkedHashMap<Int, ByteArray>()
@@ -126,7 +146,8 @@ object CanboxPlanner {
             CanboxExtra.TURN_ARROWS -> {
                 val meters = navigation?.metersToTurn
                 // Without a route 0x115 is left to the box, which shows its compass there.
-                if (meters != null) frame(0x115, CanboxFrames.turn(direction, meters))
+                if (navigation?.isRerouting == true) frame(0x115, turnFrame(navigation, direction, meters ?: 0, car.isLeftHandTraffic))
+                else if (meters != null) frame(0x115, turnFrame(navigation!!, direction, meters, car.isLeftHandTraffic))
                 frame(0x123, CanboxFrames.turnBar(meters))
             }
             CanboxExtra.TRIP -> frame(
@@ -146,6 +167,10 @@ object CanboxPlanner {
                 ),
             )
             CanboxExtra.HEADING -> {
+                // A route owns 0x115; without one it is the compass.
+                if (!(CanboxExtra.TURN_ARROWS in extras && navigation?.metersToTurn != null)) {
+                    frame(0x115, CanboxFrames.compass(car.heading))
+                }
                 frame(0x560, CanboxFrames.heading(car.heading))
                 frame(0x570, CanboxFrames.noPosition)
             }

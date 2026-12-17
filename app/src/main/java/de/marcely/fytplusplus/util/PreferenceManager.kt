@@ -318,23 +318,25 @@ class PreferenceManager(context: Context?) {
             memoryStore["canbox_language"] = value
         }
 
-    /** The turn-by-turn code per maneuver; only the U-turn's is known. */
+    /** The turn-by-turn direction code per maneuver (display type 0x0D); defaults from [CanboxFrames.defaultDirection]. */
     var canboxArrows: Map<Maneuver, Int>
         get() {
-            val saved = if (prefs != null) prefs.getString("canbox_arrows", null) else memoryStore["canbox_arrows"] as? String
+            // "canbox_arrows_v2": the old key held guesses from before the codes were known.
+            val saved = if (prefs != null) prefs.getString("canbox_arrows_v2", null) else memoryStore["canbox_arrows_v2"] as? String
             val codes = saved?.split(',').orEmpty().mapNotNull { entry ->
                 val maneuver = Maneuver.entries.firstOrNull { it.name == entry.substringBefore('=') }
                 val code = entry.substringAfter('=').toIntOrNull()
                 if (maneuver == null || code == null) null else maneuver to code
             }
-            return mapOf(Maneuver.U_TURN to CanboxFrames.TBT_U_TURN) + codes
+            val defaults = Maneuver.entries.mapNotNull { m -> CanboxFrames.defaultDirection(m)?.let { m to it } }
+            return defaults.toMap() + codes
         }
         set(value) {
             val saved = value.entries.joinToString(",") { "${it.key.name}=${it.value.coerceIn(0, 255)}" }
             try {
-                prefs?.edit()?.putString("canbox_arrows", saved)?.apply()
+                prefs?.edit()?.putString("canbox_arrows_v2", saved)?.apply()
             } catch (_: Exception) {}
-            memoryStore["canbox_arrows"] = saved
+            memoryStore["canbox_arrows_v2"] = saved
         }
 
     /** The arrow pictures of navigation notifications the user has named. */
@@ -351,7 +353,9 @@ class PreferenceManager(context: Context?) {
         val saved = if (prefs != null) prefs.getString(key, null) else memoryStore[key] as? String
         return saved?.split(',').orEmpty().mapNotNull { entry ->
             val signature = entry.substringBefore('=').toLongOrNull()
-            val maneuver = Maneuver.entries.firstOrNull { it.name == entry.substringAfter('=') }
+            val maneuver = Maneuver.entries.firstOrNull {
+                it.name == entry.substringAfter('=').let { name -> if (name == "U_TURN") "U_TURN_LEFT" else name }
+            }
             if (signature == null || maneuver == null) null else signature to maneuver
         }.toMap()
     }

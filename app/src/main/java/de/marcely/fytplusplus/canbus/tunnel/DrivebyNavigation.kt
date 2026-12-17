@@ -214,6 +214,9 @@ fun drivebyState(values: Map<String, Any?>): NavigationState? {
         metersLeft = values["metersLeft"] as? Int,
         minutesLeft = (values["secondsLeft"] as? Long)?.let { ((it + 30) / 60).toInt() },
         destination = values["destination"] as? String,
+        roundaboutExitAngle = if (event == 13) (values["turnAngle"] as? Int)?.takeIf { it in 1..360 } else null,
+        isRoundaboutClockwise = if (event == 13) when (values["turnSide"] as? Int) { 1 -> true; 2 -> false; else -> null } else null,
+        isRerouting = values["rerouting"] == true,
     )
 }
 
@@ -225,17 +228,20 @@ fun drivebyManeuver(event: Int, side: Int): Maneuver? {
         else -> neither
     }
     return when (event) {
-        // Depart, a new road name, straight on, ferries.
-        1, 2, 14, 16, 17 -> Maneuver.STRAIGHT
+        // Depart, a new road name, straight on.
+        1, 2, 14 -> Maneuver.STRAIGHT
+        16, 17 -> Maneuver.FERRY
         3 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
         4 -> sided(Maneuver.LEFT, Maneuver.RIGHT, null)
         5 -> sided(Maneuver.SHARP_LEFT, Maneuver.SHARP_RIGHT, null)
-        6 -> Maneuver.U_TURN
+        6 -> sided(Maneuver.U_TURN_LEFT, Maneuver.U_TURN_RIGHT, Maneuver.U_TURN_LEFT)
         // Ramps and forks: the side is which way to keep.
-        7, 8, 9 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
+        7 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
+        8 -> sided(Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT, Maneuver.STRAIGHT)
+        9 -> sided(Maneuver.FORK_LEFT, Maneuver.FORK_RIGHT, Maneuver.STRAIGHT)
         10 -> Maneuver.STRAIGHT
         11, 12, 13 -> Maneuver.ROUNDABOUT
-        19 -> Maneuver.ARRIVE
+        19 -> sided(Maneuver.ARRIVE_LEFT, Maneuver.ARRIVE_RIGHT, Maneuver.ARRIVE)
         else -> null
     }
 }

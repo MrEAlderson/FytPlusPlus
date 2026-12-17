@@ -3,7 +3,8 @@ package de.marcely.fytplusplus.canbus.tunnel
 import java.util.Locale
 
 enum class Maneuver(val title: String) {
-    U_TURN("U-turn"),
+    U_TURN_LEFT("U-turn left"),
+    U_TURN_RIGHT("U-turn right"),
     SHARP_LEFT("Sharp left"),
     SHARP_RIGHT("Sharp right"),
     SLIGHT_LEFT("Slight left"),
@@ -13,6 +14,15 @@ enum class Maneuver(val title: String) {
     RIGHT("Right"),
     STRAIGHT("Straight"),
     ARRIVE("Arrival"),
+    ARRIVE_LEFT("Arrival, left of the road"),
+    ARRIVE_RIGHT("Arrival, right of the road"),
+    /** The road splits and the route keeps left/right (fork). */
+    FORK_LEFT("Fork, keep left"),
+    FORK_RIGHT("Fork, keep right"),
+    /** Leave a highway (Android Auto's off-ramp). */
+    EXIT_LEFT("Exit left"),
+    EXIT_RIGHT("Exit right"),
+    FERRY("Ferry"),
 }
 
 /** A speed camera or hazard a warner app is warning of right now. */
@@ -37,6 +47,12 @@ data class NavigationState(
     val icon: Long? = null,
     /** Where the route goes; only Driveby Auto says. */
     val destination: String? = null,
+    /** At a roundabout: the exit's angle from the way in, degrees, positive to the right; null = unknown. */
+    val roundaboutExitAngle: Int? = null,
+    /** Maps is working out a new route. */
+    val isRerouting: Boolean = false,
+    /** At a roundabout: it is driven clockwise (traffic keeps left), as Maps says; null = not said. */
+    val isRoundaboutClockwise: Boolean? = null,
 )
 
 /** The maneuver its arrow picture stands for, where known, instead of what the text suggested. */
@@ -56,7 +72,9 @@ object NavigationParser {
 
     /** First match wins, so the more specific phrases come first. */
     private val MANEUVERS = listOf(
-        Maneuver.U_TURN to listOf("u-turn", "u turn", "wenden"),
+        Maneuver.U_TURN_RIGHT to listOf("u-turn right", "u turn right", "u-turn to the right", "wenden rechts"),
+        // Where traffic keeps right a U-turn is made to the left.
+        Maneuver.U_TURN_LEFT to listOf("u-turn", "u turn", "wenden"),
         Maneuver.ROUNDABOUT to listOf("roundabout", "kreisverkehr"),
         Maneuver.SHARP_LEFT to listOf("sharp left", "scharf links"),
         Maneuver.SHARP_RIGHT to listOf("sharp right", "scharf rechts"),

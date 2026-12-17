@@ -51,7 +51,11 @@ enum class CanboxExtra(
             "show nothing.",
         listOf(0x1E5),
     ),
-    HEADING("heading", Group.CAR, "GPS heading", "The driving direction. The position itself is not sent.", listOf(0x560, 0x570)),
+    HEADING(
+        "heading", Group.CAR, "GPS heading",
+        "The driving direction: the cluster's compass while no route is shown, and to the telematics unit. The position itself is not sent.",
+        listOf(0x115, 0x560, 0x570),
+    ),
     LANGUAGE_VOLUME("language_volume", Group.CAR, "Language and volume", "The cluster language (the system's, or one you pick) and the head unit's volume step.", listOf(0x197)),
     IDENTITY(
         "identity", Group.CAR, "Head unit identity and boot message",

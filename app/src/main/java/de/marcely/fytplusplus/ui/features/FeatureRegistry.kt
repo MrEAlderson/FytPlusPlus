@@ -7,6 +7,7 @@ import de.marcely.fytplusplus.ui.features.audio.LevelerFeature
 import de.marcely.fytplusplus.ui.features.audio.LoudnessFeature
 import de.marcely.fytplusplus.ui.features.audio.SpeedVolumeFeature
 import de.marcely.fytplusplus.ui.features.canbox.CanboxFeature
+import de.marcely.fytplusplus.ui.features.canbox.CanboxUpdateFeature
 import de.marcely.fytplusplus.ui.features.diagnostics.CallDiagnosticsFeature
 import de.marcely.fytplusplus.ui.features.diagnostics.DiagnosticsFeature
 import de.marcely.fytplusplus.ui.features.extradim.ExtraDimFeature
@@ -38,6 +39,7 @@ val FEATURES: List<Feature> = listOf(
  */
 val DEVELOPER_FEATURES: List<Feature> = listOf(
     CanboxFeature,
+    CanboxUpdateFeature,
     DiagnosticsFeature,
     CallDiagnosticsFeature,
     de.marcely.fytplusplus.ui.features.wifi.lab.WifiLabFeature
