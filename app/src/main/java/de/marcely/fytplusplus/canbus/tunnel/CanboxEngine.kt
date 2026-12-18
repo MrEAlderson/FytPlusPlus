@@ -366,6 +366,7 @@ object CanboxEngine : SyuCarConnection.Listener {
     private fun snapshot(context: Context, now: Long): CarSnapshot {
         val playing = CanboxNotificationListener.playing(context)
         NotificationNavigationSource.icons = icons
+        DrivebyNavigation.isLeftHandTraffic = car.isLeftHandTraffic
         val navigation = NavigationSources.navigation()
         // What another app sends beats Maps' sign.
         val limit = car.speedLimit?.let { it to car.isSpeedLimitMph } ?: NavigationSources.speedLimit()

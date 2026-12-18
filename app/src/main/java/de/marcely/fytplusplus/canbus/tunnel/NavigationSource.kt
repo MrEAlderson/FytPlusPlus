@@ -103,6 +103,12 @@ fun mergeNavigation(states: List<NavigationState>): NavigationState? {
         minutesLeft = states.firstNotNullOfOrNull { it.minutesLeft },
         icon = states.firstNotNullOfOrNull { it.icon },
         destination = states.firstNotNullOfOrNull { it.destination },
+        roundaboutExitAngle = states.firstNotNullOfOrNull { it.roundaboutExitAngle },
+        progress = states.firstNotNullOfOrNull { s -> s.progress.takeIf { it != RouteProgress.IDLE } } ?: RouteProgress.IDLE,
+        isRoundaboutClockwise = states.firstNotNullOfOrNull { it.isRoundaboutClockwise },
+        currentRoad = states.firstOrNull { it.currentRoad.isNotBlank() }?.currentRoad.orEmpty(),
+        roundaboutExitNumber = states.firstNotNullOfOrNull { it.roundaboutExitNumber },
+        waypoint = states.firstNotNullOfOrNull { it.waypoint },
     )
 }
 

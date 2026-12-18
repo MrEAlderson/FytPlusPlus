@@ -37,6 +37,14 @@ data class SpeedCamera(val kind: Kind, val limitKmh: Int? = null, val metersAway
     }
 }
 
+/** Mutually exclusive route progress / loading states. */
+enum class RouteProgress {
+    IDLE,
+    PREPARING,
+    CALCULATING,
+    REROUTING,
+}
+
 data class NavigationState(
     val metersToTurn: Int? = null,
     val maneuver: Maneuver? = null,
@@ -45,15 +53,26 @@ data class NavigationState(
     val minutesLeft: Int? = null,
     /** Signature of the notification's arrow picture, to tell maneuvers apart when the text doesn't. */
     val icon: Long? = null,
-    /** Where the route goes; only Driveby Auto says. */
+    /** Where the route goes; Driveby Auto or Maps screen says. */
     val destination: String? = null,
     /** At a roundabout: the exit's angle from the way in, degrees, positive to the right; null = unknown. */
     val roundaboutExitAngle: Int? = null,
-    /** Maps is working out a new route. */
-    val isRerouting: Boolean = false,
+    /** The active route progress state (preparing, calculating, rerouting, or idle). */
+    val progress: RouteProgress = RouteProgress.IDLE,
     /** At a roundabout: it is driven clockwise (traffic keeps left), as Maps says; null = not said. */
     val isRoundaboutClockwise: Boolean? = null,
-)
+    /** The road currently driven on, when reported separately from the next road. */
+    val currentRoad: String = "",
+    /** At a roundabout: the exit number (1..), when reported. */
+    val roundaboutExitNumber: Int? = null,
+    /** 1..4 when heading to an intermediate stop rather than the final destination. */
+    val waypoint: Int? = null,
+) {
+    val isPreparing: Boolean get() = progress == RouteProgress.PREPARING
+    val isCalculating: Boolean get() = progress == RouteProgress.CALCULATING
+    val isRerouting: Boolean get() = progress == RouteProgress.REROUTING
+    val isLoading: Boolean get() = progress != RouteProgress.IDLE
+}
 
 /** The maneuver its arrow picture stands for, where known, instead of what the text suggested. */
 fun NavigationState.withIcon(icons: Map<Long, Maneuver>): NavigationState =
@@ -61,29 +80,104 @@ fun NavigationState.withIcon(icons: Map<Long, Maneuver>): NavigationState =
 
 /**
  * Reads the notification a navigation app shows while it guides. The texts are meant for people and
- * differ by app, version and language: what can't be read is left out. English and German are known.
+ * differ by app, version and language: what can't be read is left out.
  */
 object NavigationParser {
 
-    private val DISTANCE = Regex("""(\d+(?:[.,]\d+)?)\s*(km|mi|ft|yd|m)(?![\p{L}])""")
-    private val HOURS = Regex("""(\d+)\s*(?:h|hr|hrs|Std\.?|Stunden?)(?![\p{L}])""")
-    private val MINUTES = Regex("""(\d+)\s*(?:min|Min\.?|mins)(?![\p{L}])""")
-    private val ROAD = Regex("""(?:\bonto|\btoward|\btowards|\bon|\bauf|\bRichtung|\bin die|\bin den)\s+(.+)""", RegexOption.IGNORE_CASE)
+    private val DISTANCE = Regex("""(\d+(?:[.,]\d+)*)\s*(km|mi|ft|yd|m)(?![\p{L}])""")
+    private val HOURS = Regex("""(\d+)\s*(?:h|hr|hrs|std\.?|stunden?|heures?|horas?|ore|uur|godz\.?)(?![\p{L}])""", RegexOption.IGNORE_CASE)
+    private val MINUTES = Regex("""(\d+)\s*(?:min\.?|mins|minuten?|minuti|minutos?|minuut)(?![\p{L}])""", RegexOption.IGNORE_CASE)
+    private val ROAD_PRIMARY = Regex(
+        """(?:\bonto|\btoward|\btowards|\bauf|\brichtung|\bin die|\bin den|\büber|\bvers|\bsur|\bhacia|\bsu|\bverso|\bnaar|\bw kierunku)\s+(.+)""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val ROAD_FALLBACK = Regex(
+        """(?:\bon|\bat)\s+(?!the\s+(?:left|right|roundabout|fork)\b)(.+)""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val EXIT_NUMBER = Regex("""\b(\d{1,2})\s*(?:st|nd|rd|th|\.|e|er|ère|ème|ª|º)?\s*(?:exit|ausfahrt|sortie|salida|uscita|afslag|zjazd|saída)\b""", RegexOption.IGNORE_CASE)
 
     /** First match wins, so the more specific phrases come first. */
     private val MANEUVERS = listOf(
-        Maneuver.U_TURN_RIGHT to listOf("u-turn right", "u turn right", "u-turn to the right", "wenden rechts"),
+        Maneuver.U_TURN_RIGHT to listOf(
+            "u-turn right", "u turn right", "u-turn to the right", "wenden rechts", "rechts wenden",
+            "demi-tour à droite", "cambio de sentido a la derecha", "inversione a destra",
+        ),
         // Where traffic keeps right a U-turn is made to the left.
-        Maneuver.U_TURN_LEFT to listOf("u-turn", "u turn", "wenden"),
-        Maneuver.ROUNDABOUT to listOf("roundabout", "kreisverkehr"),
-        Maneuver.SHARP_LEFT to listOf("sharp left", "scharf links"),
-        Maneuver.SHARP_RIGHT to listOf("sharp right", "scharf rechts"),
-        Maneuver.SLIGHT_LEFT to listOf("slight left", "slightly left", "keep left", "leicht links", "links halten"),
-        Maneuver.SLIGHT_RIGHT to listOf("slight right", "slightly right", "keep right", "leicht rechts", "rechts halten"),
-        Maneuver.LEFT to listOf("turn left", "links abbiegen", "nach links"),
-        Maneuver.RIGHT to listOf("turn right", "rechts abbiegen", "nach rechts"),
-        Maneuver.ARRIVE to listOf("arrive", "your destination", "ziel erreicht", "ihr ziel", "dein ziel"),
-        Maneuver.STRAIGHT to listOf("straight", "continue", "head ", "geradeaus", "weiter auf"),
+        Maneuver.U_TURN_LEFT to listOf(
+            "u-turn", "u turn", "wenden", "demi-tour", "cambio de sentido", "inversione", "omkeren", "zawróć",
+        ),
+        Maneuver.ROUNDABOUT to listOf(
+            "roundabout", "kreisverkehr", "rond-point", "carrefour giratoire", "rotonda", "rotatória", "rotonde", "rondo",
+        ),
+        Maneuver.EXIT_LEFT to listOf(
+            "exit left", "exit on the left", "take the exit on the left", "ausfahrt links", "abfahrt links",
+            "links ausfahren", "links abfahren", "sortie à gauche", "salida a la izquierda", "uscita a sinistra",
+        ),
+        Maneuver.EXIT_RIGHT to listOf(
+            "exit right", "exit on the right", "take the exit on the right", "take exit", "ausfahrt rechts",
+            "abfahrt rechts", "rechts ausfahren", "rechts abfahren", "ausfahrt", "sortie à droite",
+            "salida a la derecha", "uscita a destra",
+        ),
+        Maneuver.FORK_LEFT to listOf(
+            "fork left", "left at the fork", "keep left at the fork", "gabelung links", "links halten an der gabelung",
+        ),
+        Maneuver.FORK_RIGHT to listOf(
+            "fork right", "right at the fork", "keep right at the fork", "gabelung rechts", "rechts halten an der gabelung",
+        ),
+        Maneuver.FERRY to listOf("ferry", "fähre", "traghetto", "veerboot", "balsa"),
+        Maneuver.SHARP_LEFT to listOf(
+            "sharp left", "scharf links", "fortement à gauche", "girar fuerte a la izquierda", "svolta a gomito a sinistra",
+        ),
+        Maneuver.SHARP_RIGHT to listOf(
+            "sharp right", "scharf rechts", "fortement à droite", "girar fuerte a la derecha", "svolta a gomito a destra",
+        ),
+        Maneuver.SLIGHT_LEFT to listOf(
+            "slight left", "slightly left", "keep left", "merge left", "leicht links", "links halten", "links einfädeln",
+            "légèrement à gauche", "serrer à gauche", "levemente a la izquierda", "leggermente a sinistra",
+            "links aanhouden", "lekko w lewo",
+        ),
+        Maneuver.SLIGHT_RIGHT to listOf(
+            "slight right", "slightly right", "keep right", "merge right", "leicht rechts", "rechts halten", "rechts einfädeln",
+            "légèrement à droite", "serrer à droite", "levemente a la derecha", "leggermente a destra",
+            "rechts aanhouden", "lekko w prawo",
+        ),
+        Maneuver.LEFT to listOf(
+            "turn left", "links abbiegen", "nach links", "tourner à gauche", "à gauche", "gira a la izquierda",
+            "svolta a sinistra", "linksaf", "skręć w lewo", "vire à esquerda",
+        ),
+        Maneuver.RIGHT to listOf(
+            "turn right", "rechts abbiegen", "nach rechts", "tourner à droite", "à droite", "gira a la derecha",
+            "svolta a destra", "rechtsaf", "skręć w prawo", "vire à direita",
+        ),
+        Maneuver.ARRIVE_LEFT to listOf(
+            "destination is on the left", "destination on the left", "on your left", "ziel liegt links",
+            "ziel befindet sich links", "destination à gauche", "destino a la izquierda", "destinazione sulla sinistra",
+        ),
+        Maneuver.ARRIVE_RIGHT to listOf(
+            "destination is on the right", "destination on the right", "on your right", "ziel liegt rechts",
+            "ziel befindet sich rechts", "destination à droite", "destino a la derecha", "destinazione sulla destra",
+        ),
+        Maneuver.ARRIVE to listOf(
+            "arrive", "your destination", "ziel erreicht", "ihr ziel", "dein ziel", "vous êtes arrivé",
+            "destination", "destino", "destinazione", "bestemming", "cel podróży",
+        ),
+        Maneuver.STRAIGHT to listOf(
+            "straight", "continue", "head ", "merge", "geradeaus", "weiter auf", "einfädeln", "tout droit",
+            "continuer", "recto", "continúa", "dritto", "continua", "rechtdoor", "prosto", "em frente",
+        ),
+    )
+
+    private val PREPARING_WORDS = listOf(
+        "preparing", "vorbereitung", "préparation", "preparando", "preparazione", "przygotowywanie",
+    )
+    private val CALCULATING_WORDS = listOf(
+        "calculating", "route wird berechnet", "wird berechnet", "calcul de l'itinéraire",
+        "calculando", "calcolo", "obliczanie", "berekenen",
+    )
+    private val REROUTING_WORDS = listOf(
+        "rerouting", "neuberechnung", "route wird neu berechnet", "recalcul",
+        "recalculando", "ricalcolo", "przeliczanie", "herberekenden",
     )
 
     /**
@@ -93,7 +187,15 @@ object NavigationParser {
      * @return null if there is no distance to read at all
      */
     fun parse(title: String, text: String, subText: String): NavigationState? {
-        val instruction = "$title\n$text"
+        val instruction = "$title\n$text\n$subText"
+        val lower = instruction.lowercase(Locale.ROOT)
+        val progress = when {
+            PREPARING_WORDS.any { it in lower } -> RouteProgress.PREPARING
+            CALCULATING_WORDS.any { it in lower } -> RouteProgress.CALCULATING
+            REROUTING_WORDS.any { it in lower } -> RouteProgress.REROUTING
+            else -> RouteProgress.IDLE
+        }
+
         val toTurn = DISTANCE.find(title) ?: DISTANCE.find(text)
         // The trip summary is the line with a duration.
         val summary = listOf(subText, text, title).firstOrNull { MINUTES.containsMatchIn(it) || HOURS.containsMatchIn(it) }
@@ -103,12 +205,16 @@ object NavigationParser {
         }
         val left = summary?.let { DISTANCE.find(it) }?.let(::meters)
         val metersToTurn = toTurn?.let(::meters)
-        if (metersToTurn == null && left == null && minutes == null) return null
+        if (metersToTurn == null && left == null && minutes == null && progress == RouteProgress.IDLE) return null
 
-        val lower = instruction.lowercase(Locale.ROOT)
-        val road = instruction.lineSequence()
-            .mapNotNull { ROAD.find(it)?.groupValues?.get(1) }
-            .firstOrNull()
+        val maneuver = MANEUVERS.firstOrNull { (_, words) -> words.any { it in lower } }?.first
+        val exitNumber = if (maneuver == Maneuver.ROUNDABOUT) {
+            EXIT_NUMBER.find(instruction)?.groupValues?.get(1)?.toIntOrNull()
+        } else {
+            null
+        }
+        val road = (instruction.lineSequence().mapNotNull { ROAD_PRIMARY.find(it)?.groupValues?.get(1) }.firstOrNull()
+            ?: instruction.lineSequence().mapNotNull { ROAD_FALLBACK.find(it)?.groupValues?.get(1) }.firstOrNull())
             ?.substringBefore(" · ")
             ?.trim()
             // Some apps put just the street into the text.
@@ -118,10 +224,12 @@ object NavigationParser {
             }.orEmpty()
         return NavigationState(
             metersToTurn = metersToTurn,
-            maneuver = MANEUVERS.firstOrNull { (_, words) -> words.any { it in lower } }?.first,
+            maneuver = maneuver,
             road = road,
             metersLeft = left,
             minutesLeft = minutes,
+            progress = progress,
+            roundaboutExitNumber = exitNumber,
         )
     }
 
@@ -133,8 +241,8 @@ object NavigationParser {
 
     private fun meters(match: MatchResult): Int? {
         val (number, unit) = match.destructured
-        // "1,9" and "1.9" are decimals; a separator before three digits groups thousands.
-        val isGrouped = Regex("""\d[.,]\d{3}""").matches(number)
+        // "1,9" and "1.9" are decimals; separators before three-digit groups group thousands.
+        val isGrouped = Regex("""\d{1,3}(?:[.,]\d{3})+""").matches(number)
         val value = (if (isGrouped) number.replace(".", "").replace(",", "") else number.replace(',', '.'))
             .toDoubleOrNull() ?: return null
         val factor = when (unit) {

@@ -93,6 +93,15 @@ object MapsScreenSource : NavigationSource {
         readAt = now
     }
 
+    internal fun hasFreshScreen(): Boolean = fresh() != null
+
+    /** Clears what was last read on Maps' screen when Maps is no longer visible. */
+    internal fun clearScreen() {
+        screen = MapsScreen()
+        readAt = 0L
+        if (!CanboxNotificationListener.isGuiding) destination = null
+    }
+
     internal fun failed(reason: String?) {
         unreadable = reason
     }
@@ -156,7 +165,8 @@ class MapsScreenService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
-        if (!pkg.endsWith(".android.apps.maps") || isScheduled) return
+        if (isScheduled) return
+        if (!pkg.endsWith(".android.apps.maps") && !MapsScreenSource.hasFreshScreen()) return
         isScheduled = true
         handler.postDelayed({
             isScheduled = false
@@ -171,9 +181,23 @@ class MapsScreenService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        isScheduled = false
+        missingSince = 0L
+        MapsScreenSource.failed(null)
+        MapsScreenSource.clearScreen()
+        super.onDestroy()
+    }
+
     private fun read() {
         val roots = windows.mapNotNull { it.root }.filter { it.packageName?.toString()?.endsWith(".android.apps.maps") == true }
-        if (roots.isEmpty()) return
+        if (roots.isEmpty()) {
+            missingSince = 0L
+            MapsScreenSource.failed(null)
+            MapsScreenSource.clearScreen()
+            return
+        }
         var read = MapsScreen()
         for (root in roots) {
             val pkg = root.packageName.toString()

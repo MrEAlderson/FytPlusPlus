@@ -19,9 +19,11 @@ import de.marcely.fytplusplus.canbus.tunnel.CarSnapshot
 import de.marcely.fytplusplus.canbus.tunnel.Maneuver
 import de.marcely.fytplusplus.canbus.tunnel.NavigationParser
 import de.marcely.fytplusplus.canbus.tunnel.NavigationState
+import de.marcely.fytplusplus.canbus.tunnel.RouteProgress
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -368,5 +370,165 @@ class CanboxTunnelTest {
         assertEquals(Maneuver.FERRY, drivebyManeuver(16, 3))
         assertEquals(CanboxFrames.HighwayNext.EXIT_LEFT, CanboxFrames.displayFor(Maneuver.EXIT_LEFT))
         assertNull(CanboxFrames.displayFor(Maneuver.LEFT))
+    }
+
+    @Test
+    fun roundaboutFallback_usesExitNumberAndDrivingSideWhenAngleIsMissing() {
+        val nav = NavigationState(
+            metersToTurn = 120,
+            maneuver = Maneuver.ROUNDABOUT,
+            roundaboutExitNumber = 1,
+        )
+        val rightHand = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP), CarSnapshot(navigation = nav), emptyMap())
+        val turnRht = rightHand.frames[slot(0x115)]!!
+        assertEquals(CanboxFrames.Display.ROUNDABOUT_ANTICLOCKWISE, turnRht[0].toInt() and 0xFF)
+        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, turnRht[3].toInt() and 0xFF)
+        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, rightHand.frames[slot(0x1E7)]!![3].toInt() and 0xFF)
+
+        val leftHand = CanboxPlanner.plan(
+            setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP),
+            CarSnapshot(navigation = nav.copy(roundaboutExitNumber = 3), isLeftHandTraffic = true),
+            emptyMap(),
+        )
+        val turnLht = leftHand.frames[slot(0x115)]!!
+        assertEquals(CanboxFrames.Display.ROUNDABOUT_CLOCKWISE, turnLht[0].toInt() and 0xFF)
+        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, turnLht[3].toInt() and 0xFF)
+
+        // Without exit number or angle, defaults to forward exit (0) rather than no-arrow (0x18).
+        val unknownExit = CanboxPlanner.plan(
+            setOf(CanboxExtra.TURN_ARROWS),
+            CarSnapshot(navigation = nav.copy(roundaboutExitNumber = null)),
+            emptyMap(),
+        )
+        assertEquals(CanboxFrames.Direction.FORWARD, unknownExit.frames[slot(0x115)]!![3].toInt() and 0xFF)
+    }
+
+    @Test
+    fun heading_doesNotOverwriteReroutingInTurnFrame() {
+        val car = CarSnapshot(
+            heading = 90f,
+            navigation = NavigationState(progress = RouteProgress.REROUTING, metersToTurn = null),
+        )
+        for (order in listOf(setOf(CanboxExtra.HEADING, CanboxExtra.TURN_ARROWS), setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.HEADING))) {
+            val plan = CanboxPlanner.plan(order, car, emptyMap())
+            assertEquals(CanboxFrames.Display.RECALCULATING, plan.frames[slot(0x115)]!![0].toInt() and 0xFF)
+        }
+    }
+
+    @Test
+    fun arrival_usesArrivedAtZeroMetersAndWaypointDisplayWhenPresent() {
+        val waypoint = NavigationState(metersToTurn = 150, maneuver = Maneuver.ARRIVE_RIGHT, waypoint = 2)
+        val planWp = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP), CarSnapshot(navigation = waypoint), emptyMap())
+        assertEquals(CanboxFrames.HighwayNext.arriveAtPoint(2, 1), planWp.frames[slot(0x115)]!![0].toInt() and 0xFF)
+        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, planWp.frames[slot(0x1E7)]!![3].toInt() and 0xFF)
+
+        val arrived = NavigationState(metersToTurn = 0, maneuver = Maneuver.ARRIVE)
+        val planArrived = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), CarSnapshot(navigation = arrived), emptyMap())
+        assertEquals(CanboxFrames.Display.ARRIVED, planArrived.frames[slot(0x115)]!![0].toInt() and 0xFF)
+        assertEquals(0, planArrived.frames[slot(0x115)]!![3].toInt() and 0xFF)
+    }
+
+    @Test
+    fun destinationText_fallsBackToCurrentRoadAndTripIgnoresNegativeValues() {
+        val car = CarSnapshot(navigation = NavigationState(currentRoad = "Bundesstraße 1", metersLeft = -5, minutesLeft = -2, metersToTurn = -1))
+        val plan = CanboxPlanner.plan(setOf(CanboxExtra.DESTINATION, CanboxExtra.TRIP), car, emptyMap())
+        assertArrayEquals(CanboxFrames.text("Bundesstraße 1", isDestination = true), plan.texts[slot(0x49B)])
+        assertFrame("f0 ff ff 18 ff ff ff 00", plan.frames[slot(0x1E7)]!!)
+    }
+
+    @Test
+    fun drivebyState_handlesReroutingMergeLeftHandUTurnAndNewFields() {
+        assertEquals(NavigationState(progress = RouteProgress.REROUTING), drivebyState(mapOf("active" to true, "rerouting" to true)))
+        assertEquals(Maneuver.SLIGHT_LEFT, drivebyManeuver(10, 1))
+        assertEquals(Maneuver.SLIGHT_RIGHT, drivebyManeuver(10, 2))
+        assertEquals(Maneuver.U_TURN_LEFT, drivebyManeuver(6, 3, isLeftHand = false))
+        assertEquals(Maneuver.U_TURN_RIGHT, drivebyManeuver(6, 3, isLeftHand = true))
+
+        val roundabout = drivebyState(
+            mapOf(
+                "active" to true,
+                "turnEvent" to 11,
+                "turnSide" to 2,
+                "turnAngle" to 90,
+                "turnNumber" to 1,
+                "meters" to 180,
+                "currentRoad" to "Ringstraße",
+                "waypoint" to 2,
+                "destination" to "   ",
+                "metersLeft" to -10,
+                "secondsLeft" to -5L,
+            ),
+        )!!
+        assertEquals(Maneuver.ROUNDABOUT, roundabout.maneuver)
+        assertEquals(90, roundabout.roundaboutExitAngle)
+        assertEquals(false, roundabout.isRoundaboutClockwise)
+        assertEquals(1, roundabout.roundaboutExitNumber)
+        assertEquals("Ringstraße", roundabout.currentRoad)
+        assertEquals(2, roundabout.waypoint)
+        assertNull(roundabout.destination)
+        assertNull(roundabout.metersLeft)
+        assertNull(roundabout.minutesLeft)
+    }
+
+    @Test
+    fun parser_readsNewManeuversFiveDigitDistancesAndExitNumbers() {
+        val exit = NavigationParser.parse("10,000 ft", "Take the exit on the right onto I-95", "10 min · 12.000 m")!!
+        assertEquals(3048, exit.metersToTurn)
+        assertEquals(Maneuver.EXIT_RIGHT, exit.maneuver)
+        assertEquals("I-95", exit.road)
+        assertEquals(12_000, exit.metersLeft)
+
+        val roundabout = NavigationParser.parse("250 m", "At the roundabout, take the 2nd exit onto Oak Ave", "5 min · 2 km")!!
+        assertEquals(Maneuver.ROUNDABOUT, roundabout.maneuver)
+        assertEquals(2, roundabout.roundaboutExitNumber)
+
+        assertEquals(Maneuver.FORK_LEFT, NavigationParser.maneuver("Keep left at the fork"))
+        assertEquals(Maneuver.FERRY, NavigationParser.maneuver("Board the ferry"))
+        assertEquals(Maneuver.ARRIVE_LEFT, NavigationParser.maneuver("Your destination is on the left"))
+        assertEquals(Maneuver.SLIGHT_RIGHT, NavigationParser.maneuver("Merge right onto A1"))
+    }
+
+    @Test
+    fun mergeNavigation_preservesExtendedFieldsAndOtherNavAppsAreRecognised() {
+        val primary = NavigationState(metersToTurn = 100, roundaboutExitAngle = 90, progress = RouteProgress.REROUTING, currentRoad = "Main")
+        val secondary = NavigationState(
+            maneuver = Maneuver.ROUNDABOUT,
+            isRoundaboutClockwise = false,
+            roundaboutExitNumber = 3,
+            waypoint = 2,
+        )
+        val merged = mergeNavigation(listOf(primary, secondary))!!
+        assertEquals(90, merged.roundaboutExitAngle)
+        assertTrue(merged.isRerouting)
+        assertEquals(false, merged.isRoundaboutClockwise)
+        assertEquals("Main", merged.currentRoad)
+        assertEquals(3, merged.roundaboutExitNumber)
+        assertEquals(2, merged.waypoint)
+
+        assertTrue(CanboxNotificationListener.isNavigationApp("com.tomtom.gplay.navapp"))
+        assertTrue(CanboxNotificationListener.isNavigationApp("com.here.app.maps"))
+        assertTrue(CanboxNotificationListener.isNavigationApp("app.organicmaps"))
+    }
+
+    @Test
+    fun routeProgress_mapsToCorrectDisplayTypesInPlanner() {
+        val prep = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), CarSnapshot(navigation = NavigationState(progress = RouteProgress.PREPARING)), emptyMap())
+        assertEquals(CanboxFrames.Display.PREPARING, prep.frames[slot(0x115)]!![0].toInt() and 0xFF)
+
+        val calc = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), CarSnapshot(navigation = NavigationState(progress = RouteProgress.CALCULATING)), emptyMap())
+        assertEquals(CanboxFrames.Display.CALCULATING, calc.frames[slot(0x115)]!![0].toInt() and 0xFF)
+
+        val reroute = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), CarSnapshot(navigation = NavigationState(progress = RouteProgress.REROUTING)), emptyMap())
+        assertEquals(CanboxFrames.Display.RECALCULATING, reroute.frames[slot(0x115)]!![0].toInt() and 0xFF)
+
+        val parsedPrep = NavigationParser.parse("Preparing route...", "", "")
+        assertNotNull(parsedPrep)
+        assertEquals(RouteProgress.PREPARING, parsedPrep?.progress)
+        assertTrue(parsedPrep?.isPreparing == true)
+
+        val parsedCalc = NavigationParser.parse("Route wird berechnet...", "", "")
+        assertNotNull(parsedCalc)
+        assertEquals(RouteProgress.CALCULATING, parsedCalc?.progress)
+        assertTrue(parsedCalc?.isCalculating == true)
     }
 }

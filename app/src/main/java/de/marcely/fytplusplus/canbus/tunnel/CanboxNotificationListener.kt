@@ -84,11 +84,10 @@ class CanboxNotificationListener : NotificationListenerService() {
         val notification = posted.notification
         // The guidance stays up while it runs; a dismissible notification is something else.
         if (!posted.isOngoing && notification.category != Notification.CATEGORY_NAVIGATION) return
-        navigationKey = posted.key
-        isGuiding = true
         fun extra(key: String) = notification.extras.getCharSequence(key)?.toString().orEmpty()
         var title = extra(Notification.EXTRA_TITLE)
         var text = extra(Notification.EXTRA_TEXT)
+        if (text.isBlank()) text = extra(Notification.EXTRA_BIG_TEXT)
         val subText = extra(Notification.EXTRA_SUB_TEXT)
         // Some versions draw their own layout and leave the standard fields empty.
         if (title.isBlank() && text.isBlank()) {
@@ -96,11 +95,15 @@ class CanboxNotificationListener : NotificationListenerService() {
             title = lines.getOrNull(0).orEmpty()
             text = lines.drop(1).joinToString("\n")
         }
+        val state = NavigationParser.parse(title, text, subText)
+        // Don't let an unparseable secondary notification (e.g. map download) replace active guidance.
+        if (state == null && navigationKey != null && navigationKey != posted.key) return
         val icon = drawIcon(notification)
         val signature = icon?.let(::signature)
-        lastSeen = SeenNavigation(posted.packageName, title, text, subText, icon, signature)
-        val state = NavigationParser.parse(title, text, subText) ?: return
         navigationKey = posted.key
+        isGuiding = true
+        lastSeen = SeenNavigation(posted.packageName, title, text, subText, icon, signature)
+        if (state == null) return
         navigation = state.copy(icon = signature)
         learn(signature, state.maneuver)
     }
@@ -148,10 +151,17 @@ class CanboxNotificationListener : NotificationListenerService() {
         private const val TAG = "CanboxNotifications"
         private const val ICON_SIZE = 64
 
-        /** Google Maps, however a patched build renamed its package (e.g. org.ungoogled...). */
+        /** Navigation apps whose ongoing guidance notification can be read. */
         fun isNavigationApp(packageName: String): Boolean =
-            packageName.endsWith(".android.apps.maps") || packageName == "com.waze" ||
-                packageName.startsWith("net.osmand")
+            packageName.endsWith(".android.apps.maps") ||
+                packageName == "com.waze" ||
+                packageName.startsWith("net.osmand") ||
+                packageName == "com.tomtom.gplay.navapp" ||
+                packageName == "com.tomtom.speedcams.android.map" ||
+                packageName == "com.here.app.maps" ||
+                packageName == "com.sygic.aura" ||
+                packageName == "app.organicmaps" ||
+                packageName == "com.generalmagic.magicearth"
 
         /** 8x8 picture of the icon's shape as bits; the same arrow gives the same number. */
         fun signature(icon: Bitmap): Long {

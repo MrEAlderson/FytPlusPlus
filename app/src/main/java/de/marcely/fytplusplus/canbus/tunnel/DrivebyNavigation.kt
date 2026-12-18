@@ -45,12 +45,20 @@ object DrivebyNavigation : NavigationSource {
         "destination, speed limit. While Maps runs on Driveby Auto's car screen."
     override val isExclusive = true
 
+    /** Whether traffic drives on the left where the car is; kept in step by [CanboxEngine]. */
+    @Volatile
+    var isLeftHandTraffic: Boolean = false
+
+    @Volatile
+    private var lastValues: Map<String, Any?>? = null
+
     /** The guidance under way; null while there is none. */
     @Volatile
     var state: NavigationState? = null
         private set
 
-    override val navigation: NavigationState? get() = state
+    override val navigation: NavigationState?
+        get() = lastValues?.let { drivebyState(it, isLeftHandTraffic) } ?: state
 
     /** The limit Maps' sign shows, and whether in mph; null while it shows none. */
     @Volatile
@@ -76,11 +84,13 @@ object DrivebyNavigation : NavigationSource {
             // A newer Driveby Auto may send what this one doesn't know: never a crash.
             try {
                 val values = message.data.toMap()
-                state = drivebyState(values)
+                lastValues = values
+                state = drivebyState(values, isLeftHandTraffic)
                 speedLimit = drivebySpeedLimit(values)
                 error = values["error"] as? String
             } catch (t: Throwable) {
                 Log.w(TAG, "Driveby Auto's state can't be read", t)
+                lastValues = null
                 state = null
                 speedLimit = null
                 error = "Its data can't be read: update FYT++?"
@@ -166,6 +176,7 @@ object DrivebyNavigation : NavigationSource {
             override fun onServiceDisconnected(name: ComponentName) {
                 // Android binds it again by itself.
                 isConnected = false
+                lastValues = null
                 state = null
                 speedLimit = null
             }
@@ -188,6 +199,7 @@ object DrivebyNavigation : NavigationSource {
         connection?.let { runCatching { context?.unbindService(it) } }
         connection = null
         isConnected = false
+        lastValues = null
         state = null
         speedLimit = null
         error = null
@@ -202,26 +214,38 @@ fun drivebySpeedLimit(values: Map<String, Any?>): Pair<Int, Boolean>? {
 
 /**
  * Driveby Auto's state as FYT++ uses it. Null while nothing is guiding, or before the first turn is
- * known, so that the notification is read instead. The keys are those of its NavigationService.
+ * known (unless rerouting), so that the notification is read instead. The keys are those of its NavigationService.
  */
-fun drivebyState(values: Map<String, Any?>): NavigationState? {
+fun drivebyState(values: Map<String, Any?>, isLeftHand: Boolean = false): NavigationState? {
     if (values["active"] != true) return null
-    val event = values["turnEvent"] as? Int ?: return null
+    val progress = when {
+        values["preparing"] == true -> RouteProgress.PREPARING
+        values["calculating"] == true -> RouteProgress.CALCULATING
+        values["rerouting"] == true -> RouteProgress.REROUTING
+        else -> RouteProgress.IDLE
+    }
+    val event = values["turnEvent"] as? Int
+    if (event == null && progress == RouteProgress.IDLE) return null
+    val side = values["turnSide"] as? Int ?: 0
+    val isRoundabout = event in 11..13
     return NavigationState(
-        metersToTurn = values["meters"] as? Int,
-        maneuver = drivebyManeuver(event, values["turnSide"] as? Int ?: 0),
-        road = values["road"] as? String ?: "",
-        metersLeft = values["metersLeft"] as? Int,
-        minutesLeft = (values["secondsLeft"] as? Long)?.let { ((it + 30) / 60).toInt() },
-        destination = values["destination"] as? String,
-        roundaboutExitAngle = if (event == 13) (values["turnAngle"] as? Int)?.takeIf { it in 1..360 } else null,
-        isRoundaboutClockwise = if (event == 13) when (values["turnSide"] as? Int) { 1 -> true; 2 -> false; else -> null } else null,
-        isRerouting = values["rerouting"] == true,
+        metersToTurn = (values["meters"] as? Int)?.takeIf { it >= 0 },
+        maneuver = event?.let { drivebyManeuver(it, side, isLeftHand) },
+        road = (values["road"] as? String)?.trim().orEmpty(),
+        metersLeft = (values["metersLeft"] as? Int)?.takeIf { it >= 0 },
+        minutesLeft = (values["secondsLeft"] as? Number)?.toLong()?.takeIf { it >= 0 }?.let { ((it + 30) / 60).toInt() },
+        destination = (values["destination"] as? String)?.trim()?.takeIf { it.isNotEmpty() },
+        roundaboutExitAngle = if (isRoundabout) (values["turnAngle"] as? Int)?.takeIf { it in 1..360 } else null,
+        isRoundaboutClockwise = if (isRoundabout) when (side) { 1 -> true; 2 -> false; else -> null } else null,
+        progress = progress,
+        currentRoad = (values["currentRoad"] as? String)?.trim().orEmpty(),
+        roundaboutExitNumber = if (isRoundabout) (values["turnNumber"] as? Int)?.takeIf { it > 0 } else null,
+        waypoint = (values["waypoint"] as? Int)?.takeIf { it in 1..4 },
     )
 }
 
 /** Android Auto's turn event and side (1 left, 2 right) as one of the arrows the car can show. */
-fun drivebyManeuver(event: Int, side: Int): Maneuver? {
+fun drivebyManeuver(event: Int, side: Int, isLeftHand: Boolean = false): Maneuver? {
     fun sided(left: Maneuver, right: Maneuver, neither: Maneuver?) = when (side) {
         1 -> left
         2 -> right
@@ -234,12 +258,12 @@ fun drivebyManeuver(event: Int, side: Int): Maneuver? {
         3 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
         4 -> sided(Maneuver.LEFT, Maneuver.RIGHT, null)
         5 -> sided(Maneuver.SHARP_LEFT, Maneuver.SHARP_RIGHT, null)
-        6 -> sided(Maneuver.U_TURN_LEFT, Maneuver.U_TURN_RIGHT, Maneuver.U_TURN_LEFT)
-        // Ramps and forks: the side is which way to keep.
+        6 -> sided(Maneuver.U_TURN_LEFT, Maneuver.U_TURN_RIGHT, if (isLeftHand) Maneuver.U_TURN_RIGHT else Maneuver.U_TURN_LEFT)
+        // Ramps, forks and merges: the side is which way to keep.
         7 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
         8 -> sided(Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT, Maneuver.STRAIGHT)
         9 -> sided(Maneuver.FORK_LEFT, Maneuver.FORK_RIGHT, Maneuver.STRAIGHT)
-        10 -> Maneuver.STRAIGHT
+        10 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
         11, 12, 13 -> Maneuver.ROUNDABOUT
         19 -> sided(Maneuver.ARRIVE_LEFT, Maneuver.ARRIVE_RIGHT, Maneuver.ARRIVE)
         else -> null

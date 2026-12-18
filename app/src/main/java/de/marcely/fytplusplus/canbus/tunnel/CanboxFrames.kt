@@ -346,6 +346,35 @@ object CanboxFrames {
         return side.minByOrNull { (_, percent) -> Math.abs(percent - share) }?.key ?: Direction.FORWARD
     }
 
+    /**
+     * Roundabout exit direction when Google Maps / Car App did not give an exit angle, estimated from
+     * the exit number (assuming a 4-way roundabout: 1 = 90 deg, 2 = straight, 3 = 270 deg, 4+ = entry).
+     */
+    fun roundaboutFallbackDirection(exitNumber: Int?, isClockwise: Boolean): Int = when (exitNumber) {
+        1 -> if (isClockwise) Direction.LEFT_BRANCH else Direction.RIGHT_BRANCH
+        3 -> if (isClockwise) Direction.RIGHT_BRANCH else Direction.LEFT_BRANCH
+        null, 2 -> Direction.FORWARD
+        else -> 0x18
+    }
+
+    /** Direction code (byte 3) for `0x1E7` trip/next-turn frame, covering maneuvers with dedicated 0x115 displays too. */
+    fun tripDirection(navigation: NavigationState, arrows: Map<Maneuver, Int>, isLeftHand: Boolean): Int {
+        val maneuver = navigation.maneuver ?: return Direction.NONE
+        return when (maneuver) {
+            Maneuver.ROUNDABOUT -> {
+                val clockwise = navigation.isRoundaboutClockwise ?: isLeftHand
+                navigation.roundaboutExitAngle?.let { roundaboutDirection(it, clockwise) }
+                    ?: roundaboutFallbackDirection(navigation.roundaboutExitNumber, clockwise)
+            }
+            Maneuver.EXIT_LEFT -> Direction.left(1)
+            Maneuver.EXIT_RIGHT -> Direction.right(1)
+            Maneuver.FERRY, Maneuver.ARRIVE -> Direction.FORWARD
+            Maneuver.ARRIVE_LEFT -> Direction.LEFT_BRANCH
+            Maneuver.ARRIVE_RIGHT -> Direction.RIGHT_BRANCH
+            else -> arrows[maneuver] ?: Direction.NONE
+        }
+    }
+
     /** The arrow view counts the bar down over the last 300 m (assumed; 10 m was recorded as 10 %). */
     fun barLevel(metersToTurn: Int): Int = (metersToTurn.coerceIn(0, 300) + 29) / 30
 
@@ -372,11 +401,11 @@ object CanboxFrames {
     fun destination(metersLeft: Int?, minutesLeft: Int?, direction: Int, metersToTurn: Int?): ByteArray {
         // Unit nibble: 0 m (whole metres), 1 km (with tenths), 15 invalid.
         val (unit, whole, tenth) = when {
-            metersLeft == null -> Triple(15, 0xFFFF, 0)
+            metersLeft == null || metersLeft < 0 -> Triple(15, 0xFFFF, 0)
             metersLeft < 1000 -> Triple(0, metersLeft, 0)
-            else -> ((metersLeft + 50) / 100).let { Triple(1, it / 10, it % 10) }
+            else -> ((metersLeft + 50) / 100).let { Triple(1, (it / 10).coerceAtMost(0xFFFF), it % 10) }
         }
-        val minutes = minutesLeft?.coerceIn(0, 254 * 60 + 59)
+        val minutes = minutesLeft?.takeIf { it >= 0 }?.coerceIn(0, 254 * 60 + 59)
         return bytes(
             (unit shl 4) or tenth,
             minutes?.div(60) ?: 0xFF,
@@ -384,7 +413,7 @@ object CanboxFrames {
             direction,
             whole shr 8,
             whole and 0xFF,
-            metersToTurn?.coerceIn(0, 254) ?: 0xFF,
+            metersToTurn?.takeIf { it >= 0 }?.coerceIn(0, 254) ?: 0xFF,
         )
     }
 

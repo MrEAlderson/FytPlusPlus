@@ -424,8 +424,13 @@ private fun ArrowCodesCard(arrows: Map<Maneuver, Int>, viewModel: CanboxViewMode
             "The direction code each maneuver sends (byte 3 of 0x115, display type 0D). Right turns are 3 per 25 deg " +
                 "(3 to 15), left turns 2D down to 1B, 0 is forward and 18 no arrow. Roundabouts, forks and arrival pick their own display type."
         )
-        // The exits and the ferry have a display type of their own: no direction code to set.
-        (Maneuver.entries - setOf(Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT, Maneuver.FERRY)).forEach { maneuver ->
+        // Roundabouts, exits, ferries and arrival pick their own display types: no 0x0D arrow code to set.
+        (Maneuver.entries - setOf(
+            Maneuver.ROUNDABOUT,
+            Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT,
+            Maneuver.FERRY,
+            Maneuver.ARRIVE, Maneuver.ARRIVE_LEFT, Maneuver.ARRIVE_RIGHT,
+        )).forEach { maneuver ->
             var text by remember(maneuver) { mutableStateOf((arrows[maneuver] ?: 0).toString()) }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(maneuver.title, modifier = Modifier.weight(1f))
