@@ -7,7 +7,8 @@ package de.marcely.fytplusplus.canbus.raise
  * frame `FD len cmd data... checksumHi checksumLo`, where `len` counts everything after `FD` and the
  * checksum is the 16-bit sum of `len`, `cmd` and the data. Such a frame may be split over several
  * chunks. It is joined, verified and stripped to `[len, cmd, data...]` here. A frame that fails
- * verification is returned unchanged, still starting with `FD`.
+ * verification is returned unchanged, still starting with `FD`; one that only lacks its low checksum
+ * byte is taken (see [repaired]).
  *
  * Not thread safe.
  */
@@ -15,6 +16,10 @@ class FrameAssembler {
     private var buffer = IntArray(0)
     /** Set by the first `FD`; from then on every chunk belongs to the byte stream. */
     private var wireFramed = false
+
+    /** Frames that arrived without their low checksum byte and were taken as they were; counts from the start. */
+    var repaired = 0
+        private set
 
     fun reset() {
         buffer = IntArray(0)
@@ -47,6 +52,13 @@ class FrameAssembler {
             if (plausible && checksumMatches(total)) {
                 frames += buffer.copyOfRange(1, total - 2)
                 buffer = buffer.drop(total)
+            } else if (plausible && isMissingLowChecksumByte(total)) {
+                // The stream sometimes loses the last byte (0.6 % of the frames in the car logs, every one of
+                // them the low checksum byte). The high byte still proves the content, and the next frame
+                // starts where the lost byte should be, so nothing is guessed.
+                frames += buffer.copyOfRange(1, total - 2)
+                buffer = buffer.drop(total - 1)
+                repaired++
             } else {
                 // Give up on this header and continue with the next one.
                 var next = 1
@@ -57,10 +69,16 @@ class FrameAssembler {
         }
     }
 
-    private fun checksumMatches(total: Int): Boolean {
+    private fun checksumMatches(total: Int): Boolean = sum(total) == (buffer[total - 2] shl 8 or buffer[total - 1])
+
+    /** The frame is one byte short: its high checksum byte is right and the next header sits in the low one's place. */
+    private fun isMissingLowChecksumByte(total: Int): Boolean =
+        buffer[total - 1] == HEADER && (sum(total) shr 8) and 0xFF == buffer[total - 2]
+
+    private fun sum(total: Int): Int {
         var sum = 0
         for (i in 1 until total - 2) sum += buffer[i]
-        return sum == (buffer[total - 2] shl 8 or buffer[total - 1])
+        return sum
     }
 
     private fun IntArray.drop(n: Int) = copyOfRange(n, size)

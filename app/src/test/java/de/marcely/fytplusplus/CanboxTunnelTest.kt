@@ -12,7 +12,10 @@ import de.marcely.fytplusplus.canbus.tunnel.CanboxNotificationListener
 import de.marcely.fytplusplus.canbus.tunnel.CanboxTest
 import de.marcely.fytplusplus.canbus.tunnel.TestValues
 import de.marcely.fytplusplus.canbus.tunnel.withIcon
+import de.marcely.fytplusplus.canbus.tunnel.CanboxPlan
 import de.marcely.fytplusplus.canbus.tunnel.CanboxPlanner
+import de.marcely.fytplusplus.canbus.tunnel.CustomCanboxFrame
+import de.marcely.fytplusplus.canbus.tunnel.CustomSend
 import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
 import de.marcely.fytplusplus.canbus.tunnel.CanboxSender
 import de.marcely.fytplusplus.canbus.tunnel.CarSnapshot
@@ -96,7 +99,7 @@ class CanboxTunnelTest {
 
     @Test
     fun everyExtra_usesOnlyItsOwnIds() {
-        val navigating = radio.copy(navigation = NavigationState(metersToTurn = 100))
+        val navigating = radio.copy(navigation = NavigationState(metersToTurn = 100), heading = 90f)
         for (extra in CanboxExtra.entries) {
             val plan = CanboxPlanner.plan(setOf(extra), navigating, emptyMap())
             val ids = (plan.frames.keys + plan.texts.keys + plan.events.keys).map { CanboxProtocol.SLOT_IDS[it] }
@@ -108,6 +111,70 @@ class CanboxTunnelTest {
     fun withoutARoute_theCompassFrameIsLeftToTheBox() {
         val plan = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), radio, emptyMap())
         assertEquals(setOf(slot(0x123)), plan.frames.keys)
+    }
+
+    @Test
+    fun compass_needsAHeading_andComesWithTheIdentityOfTheHeadUnit() {
+        // Without a heading the box keeps its own compass.
+        val still = CanboxPlanner.plan(setOf(CanboxExtra.HEADING), radio, emptyMap())
+        assertFalse(slot(0x115) in still.frames)
+        val driving = CanboxPlanner.plan(CanboxExtra.withImplied(setOf(CanboxExtra.HEADING)), radio.copy(heading = 90f), emptyMap())
+        assertFrame("08 00 00 0C 00 00 00 00", driving.frames.getValue(slot(0x115)))
+        assertTrue(slot(0x100) in driving.frames && slot(0x560) in driving.frames)
+        assertEquals(setOf(CanboxExtra.TURN_ARROWS), CanboxExtra.withImplied(setOf(CanboxExtra.TURN_ARROWS)))
+    }
+
+    @Test
+    fun customFrame_staysInTheIdRangeOfTheFirmware() {
+        assertTrue(CustomCanboxFrame(canId = 0x7FF).isValidId)
+        assertFalse(CustomCanboxFrame(canId = 0x800).isValidId)
+        assertFalse(CustomCanboxFrame(canId = -1).isValidId)
+        assertArrayEquals(byteArrayOf(1, 2, 0, 0, 0, 0, 0, -1), CustomCanboxFrame(data = listOf(1, 2, 0, 0, 0, 0, 0, 255)).bytes())
+    }
+
+    @Test
+    fun customFrame_goesToACustomSlotWithItsId() {
+        val commands = CanboxProtocol.customFrame(2, 0x2A5, ByteArray(8) { it.toByte() })
+        assertEquals(11, commands.size)
+        assertEquals(
+            listOf(
+                CanboxProtocol.Command(CanboxProtocol.OP_CUSTOM_ID_LOW, 0xA5),
+                CanboxProtocol.Command(CanboxProtocol.OP_CUSTOM_ID_HIGH, 0x02),
+                CanboxProtocol.Command(CanboxProtocol.OP_COMMIT_CUSTOM, 2),
+            ),
+            commands.takeLast(3),
+        )
+        assertEquals(CanboxProtocol.Command(7, 7), commands[7])
+    }
+
+    @Test
+    fun sender_sendsCustomFramesOnlyOnChange_andReleasesThem() {
+        val sender = CanboxSender()
+        val data = ByteArray(8) { 5 }
+        val plan = CanboxPlan(emptyMap(), emptyMap(), emptyMap(), listOf(CustomSend(0x2A5, data), CustomSend(0x300, data)))
+        assertEquals(22, sender.update(plan).size)
+        assertTrue(sender.update(plan).isEmpty())
+        // A new ID in the same slot is sent anew.
+        val changed = plan.copy(custom = listOf(CustomSend(0x2A6, data), plan.custom[1]))
+        assertEquals(11, sender.update(changed).size)
+        // The box forgot: everything goes out again.
+        sender.forgetFrames()
+        assertEquals(22, sender.update(changed).size)
+        assertEquals(
+            listOf(CanboxProtocol.releaseCustom(1)),
+            sender.update(changed.copy(custom = listOf(changed.custom[0]))),
+        )
+        sender.reset()
+        assertEquals(11, sender.update(changed.copy(custom = listOf(changed.custom[0]))).size)
+    }
+
+    @Test
+    fun reply_version4_reportsTheCustomSlots() {
+        val data = intArrayOf(4, 32, 1, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0b101)
+        val reply = CanboxProtocol.parseReply(intArrayOf(23, 0xB5) + data)!!
+        assertEquals(4, reply.version)
+        assertEquals(0b101, reply.customSlots)
+        assertEquals(0, CanboxProtocol.parseReply(intArrayOf(22, 0xB5) + data.copyOf(20))!!.customSlots)
     }
 
     @Test

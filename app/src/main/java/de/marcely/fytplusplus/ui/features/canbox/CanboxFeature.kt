@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
 import de.marcely.fytplusplus.canbus.tunnel.CanboxStatus
 import de.marcely.fytplusplus.canbus.tunnel.DrivebyNavigation
+import de.marcely.fytplusplus.canbus.tunnel.MediaSources
 import de.marcely.fytplusplus.canbus.tunnel.NavigationSource
 import de.marcely.fytplusplus.canbus.tunnel.SourceState
 import de.marcely.fytplusplus.canbus.tunnel.SourceStatus
@@ -130,6 +131,9 @@ object CanboxFeature : Feature {
         CanboxExtra.Group.entries.forEach { group ->
             SectionLabel(group.title)
             if (group == CanboxExtra.Group.NAVIGATION) SourcesCard(uiState.sources, viewModel)
+            if (group == CanboxExtra.Group.AUDIO) {
+                MediaSourcesCard(uiState.seenMedia, uiState.disabledMedia, viewModel::setMediaEnabled)
+            }
             SettingsCard {
                 CanboxExtra.entries.filter { it.group == group }.forEach { extra ->
                     CheckRow(
@@ -143,6 +147,18 @@ object CanboxFeature : Feature {
                     }
                 }
             }
+        }
+
+        SectionLabel("Car bus")
+        SettingsCard {
+            CheckRow(
+                title = "Pause when the car goes to sleep",
+                description = "The cluster announces a few seconds before the bus falls silent. FYT++ then stops " +
+                    "sending, so the canbox does not keep the bus awake, and sends everything again after waking. " +
+                    "Untick it if you see no benefit or something misbehaves.",
+                isChecked = uiState.pauseOnSleep,
+                onCheckedChange = viewModel::setPauseOnSleep,
+            )
         }
 
         HelpSection(
@@ -237,7 +253,7 @@ object CanboxFeature : Feature {
     private fun StatusNote(status: CanboxStatus) {
         val (text, tone) = when (status) {
             CanboxStatus.RUNNING -> "Connected to the canbox." to StatusTone.ACTIVE
-            CanboxStatus.BUS_ASLEEP -> "Connected. The car's bus takes no frames right now." to StatusTone.NEUTRAL
+            CanboxStatus.BUS_ASLEEP -> "Connected. The car's bus takes no frames right now, or the car just announced that it goes to sleep." to StatusTone.NEUTRAL
             CanboxStatus.OFF, CanboxStatus.CONNECTING -> "Connecting to the head unit..." to StatusTone.NEUTRAL
             CanboxStatus.NO_HEAD_UNIT -> "The head unit's service (com.syu.ms) could not be reached." to StatusTone.WARNING
             CanboxStatus.WRONG_PROFILE ->
@@ -273,6 +289,46 @@ object CanboxFeature : Feature {
                     }) { Text("Allow ${source.title}") }
                 }
             }
+        }
+    }
+
+    /** Which audio sources the cluster is told about: the radio, Bluetooth audio and each media app seen playing. */
+    @Composable
+    private fun MediaSourcesCard(seen: Set<String>, disabled: Set<String>, onChange: (String, Boolean) -> Unit) {
+        val context = LocalContext.current
+        fun appName(packageName: String): String = try {
+            val manager = context.packageManager
+            manager.getApplicationLabel(manager.getApplicationInfo(packageName, 0)).toString()
+        } catch (_: Exception) {
+            packageName
+        }
+        SettingsCard {
+            Note(
+                "Which sources the audio view may show. A source that is off is treated as not playing. Apps " +
+                    "appear here once they have played with this page or the canbox running.",
+            )
+            CheckRow(
+                title = "Radio",
+                description = "The head unit's own FM and AM radio.",
+                isChecked = MediaSources.RADIO !in disabled,
+                onCheckedChange = { onChange(MediaSources.RADIO, it) },
+            )
+            CheckRow(
+                title = "Bluetooth audio",
+                description = "Music from a phone over Bluetooth.",
+                isChecked = MediaSources.BLUETOOTH !in disabled,
+                onCheckedChange = { onChange(MediaSources.BLUETOOTH, it) },
+            )
+            (seen + disabled - setOf(MediaSources.RADIO, MediaSources.BLUETOOTH))
+                .sortedBy { appName(it).lowercase() }
+                .forEach { packageName ->
+                    CheckRow(
+                        title = appName(packageName),
+                        description = packageName,
+                        isChecked = packageName !in disabled,
+                        onCheckedChange = { onChange(packageName, it) },
+                    )
+                }
         }
     }
 

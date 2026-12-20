@@ -2,6 +2,7 @@ package de.marcely.fytplusplus.util
 
 import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
 import de.marcely.fytplusplus.canbus.tunnel.CanboxFrames
+import de.marcely.fytplusplus.canbus.tunnel.CustomCanboxFrame
 import de.marcely.fytplusplus.canbus.tunnel.Maneuver
 import de.marcely.fytplusplus.ui.audio.AudioDefaults
 import de.marcely.fytplusplus.ui.audio.DeEsserMethod
@@ -11,6 +12,7 @@ import kotlin.math.roundToInt
 import android.content.Context
 import android.content.SharedPreferences
 import de.marcely.fytplusplus.shell.AccessMode
+import org.json.JSONArray
 
 /**
  * Manages persistent storage of application configurations including active access mode,
@@ -308,6 +310,19 @@ class PreferenceManager(context: Context?) {
             memoryStore["canbus_changes_only"] = value
         }
 
+    /**
+     * Stop sending while the cluster announces that the bus goes to sleep (see CarBusWatcher), and send
+     * everything again after waking. Off = send as before, whatever the cluster says.
+     */
+    var canboxPauseOnSleep: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("canbox_pause_on_sleep", true) else memoryStore["canbox_pause_on_sleep"] as? Boolean) ?: true
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("canbox_pause_on_sleep", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbox_pause_on_sleep"] = value
+        }
+
     /** The cluster language (ISO code) the user picked; null follows the system language. */
     var canboxLanguage: String?
         get() = if (prefs != null) prefs.getString("canbox_language", null) else memoryStore["canbox_language"] as? String
@@ -367,6 +382,54 @@ class PreferenceManager(context: Context?) {
         } catch (_: Exception) {}
         memoryStore[key] = saved
     }
+
+    /** Audio sources (see MediaSources) and media app packages the cluster should not show. */
+    var canboxDisabledMedia: Set<String>
+        get() = readStringSet("canbox_disabled_media")
+        set(value) = writeStringSet("canbox_disabled_media", value)
+
+    /** Media apps that have been seen playing, for the list of sources. */
+    var canboxSeenMedia: Set<String>
+        get() = readStringSet("canbox_seen_media")
+        set(value) = writeStringSet("canbox_seen_media", value)
+
+    private fun readStringSet(key: String): Set<String> {
+        val saved = if (prefs != null) prefs.getString(key, null) else memoryStore[key] as? String
+        return saved?.split(',').orEmpty().filter { it.isNotBlank() }.toSet()
+    }
+
+    private fun writeStringSet(key: String, value: Set<String>) {
+        val saved = value.joinToString(",")
+        try {
+            prefs?.edit()?.putString(key, saved)?.apply()
+        } catch (_: Exception) {}
+        memoryStore[key] = saved
+    }
+
+    /** User's custom CAN frames for testing. */
+    var canboxCustomFrames: List<CustomCanboxFrame>
+        get() {
+            val jsonStr = if (prefs != null) prefs.getString("canbox_custom_frames_json", "[]") else memoryStore["canbox_custom_frames_json"] as? String ?: "[]"
+            val list = mutableListOf<CustomCanboxFrame>()
+            try {
+                val jsonArray = JSONArray(jsonStr)
+                for (i in 0 until jsonArray.length()) {
+                    CustomCanboxFrame.fromJson(jsonArray.getJSONObject(i))?.let { list.add(it) }
+                }
+            } catch (_: Exception) {}
+            return list
+        }
+        set(value) {
+            val jsonArray = JSONArray()
+            for (frame in value) {
+                jsonArray.put(frame.toJson())
+            }
+            val jsonStr = jsonArray.toString()
+            try {
+                prefs?.edit()?.putString("canbox_custom_frames_json", jsonStr)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbox_custom_frames_json"] = jsonStr
+        }
 
     var speedCurve: SpeedCurve
         get() = SpeedCurve(

@@ -92,6 +92,7 @@ fun CanbusLoggerScreen(
     val isChangesOnly by viewModel.isChangesOnly.collectAsStateWithLifecycle()
     val isInBackground by viewModel.isInBackground.collectAsStateWithLifecycle()
     val boxReply by viewModel.boxReply.collectAsStateWithLifecycle()
+    val logFile by viewModel.logFile.collectAsStateWithLifecycle()
 
     var showInfo by rememberSaveable { mutableStateOf(false) }
     var showCommands by rememberSaveable { mutableStateOf(false) }
@@ -227,6 +228,15 @@ fun CanbusLoggerScreen(
                 color = if (profile.verified) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
+
+            logFile?.let {
+                Text(
+                    text = "Written to $it (newest ${CanbusLogFile.DEFAULT_KEEP} files)",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
 
             if (paused) {
                 Text(
@@ -395,12 +405,17 @@ private fun InfoDialog(onDismiss: () -> Unit) {
                         "CAN frames it receives from the car, shown as \"Car bus 0x…\". It sends at most 200 a " +
                         "second, and only while the link to the head unit has room, so on a busy bus some are left " +
                         "out; the count is shown. \"Only changes\" leaves out frames whose data is the same as the " +
-                        "last one with that ID or command, which the canbox already does for the car frames.",
+                        "last one with that ID or command, but repeats one every ${CanbusLogger.REPEAT_MS / 1000} s, so that " +
+                        "you can see what the bus keeps sending (the box then passes on every frame and this app filters). " +
+                        "Frames of known IDs are explained, e.g. speed, outside temperature and the engine.",
                 )
                 Text(
                     "The logger records while this screen is open. \"Keep logging in background\" lets it go on " +
-                        "after you close it, with a notification to stop it. The log is kept in memory only: save it " +
-                        "before FYT++ is stopped.",
+                        "after you close it, with a notification to stop it. The screen keeps the last " +
+                        "${CanbusLoggerViewModel.MAX_ENTRIES} entries (Save writes them), but everything is also written to " +
+                        "a file as it happens: ${CanbusLogFile.DEFAULT_KEEP} files of up to " +
+                        "${CanbusLogFile.DEFAULT_MAX_BYTES / (1024 * 1024)} MB are kept, the oldest is deleted. " +
+                        "Entries called \"Sent by FYT++\" are what the app gave the canbox.",
                 )
                 Text(
                     "Path: car CAN → canbox → MCU → com.syu.ms. FYT++ registers with com.syu.ms (service " +
@@ -426,7 +441,7 @@ private fun InfoDialog(onDismiss: () -> Unit) {
                         "? are guessed or unknown (no label in the stock UI), and any data byte the decoder didn't use " +
                         "is listed as unknown. Meanings come from the decompiled com.syu.ms and com.syu.canbus.",
                 )
-                Text("The log keeps the last ${CanbusLoggerViewModel.MAX_ENTRIES} frames. Save writes them as text, raw and decoded.")
+                Text("Save writes the entries on the screen as text, raw and decoded, with a count of every frame the logger received.")
             }
         },
     )

@@ -9,8 +9,10 @@ import de.marcely.fytplusplus.canbus.raise.FrameAssembler
 import de.marcely.fytplusplus.canbus.raise.Profile
 import de.marcely.fytplusplus.canbus.raise.RaiseHyundai
 import de.marcely.fytplusplus.canbus.raise.hex
+import de.marcely.fytplusplus.canbus.tunnel.CanboxActivity
 import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
 import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
+import de.marcely.fytplusplus.canbus.tunnel.CarBusDecoder
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 data class CanbusLogEntry(
@@ -34,24 +40,46 @@ data class CanbusLogEntry(
     val decoded: DecodedFrame,
     /** A frame from the car bus that the canbox's sniffer passed on, not one the canbox made. */
     val isRaw: Boolean = false,
+    /** What FYT++ gave the canbox or decided (see [CanboxActivity]), not a frame of the bus. */
+    val isSent: Boolean = false,
+    /** Unchanged since the entry before it, logged again to show that it still holds (see [ChangeFilter]). */
+    val isRepeat: Boolean = false,
 )
 
 /**
  * Lets a frame through only when its data differs from the last one with the same key: the command
- * of a canbox frame, the ID of a sniffed one. Not thread safe.
+ * of a canbox frame, the ID of a sniffed one. With a [repeatMs] a frame that did not change is let through
+ * once that long after the last one, so that a log shows what is still on the bus. Not thread safe.
  */
-class ChangeFilter {
-    private val last = HashMap<Long, IntArray>()
+class ChangeFilter(private val repeatMs: Long = Long.MAX_VALUE) {
+    enum class Verdict { SKIP, CHANGE, REPEAT }
+
+    private class State(var bytes: IntArray, var loggedAt: Long)
+
+    private val last = HashMap<Long, State>()
 
     fun reset() = last.clear()
 
-    fun isChange(bytes: IntArray): Boolean {
-        val key = CanboxProtocol.parseSniffed(bytes)
-            ?.let { (1L shl 40) or (it.id.toLong() and 0xFFFFFFFFL) or (if (it.isExtended) 1L shl 32 else 0L) }
-            ?: bytes.getOrElse(1) { -1 }.toLong()
-        val previous = last.put(key, bytes)
-        return previous == null || !previous.contentEquals(bytes)
+    fun check(bytes: IntArray, nowMs: Long): Verdict {
+        val key = frameKey(bytes)
+        val state = last[key]
+        if (state == null) {
+            last[key] = State(bytes, nowMs)
+            return Verdict.CHANGE
+        }
+        if (!state.bytes.contentEquals(bytes)) {
+            state.bytes = bytes
+            state.loggedAt = nowMs
+            return Verdict.CHANGE
+        }
+        if (nowMs - state.loggedAt >= repeatMs) {
+            state.loggedAt = nowMs
+            return Verdict.REPEAT
+        }
+        return Verdict.SKIP
     }
+
+    fun isChange(bytes: IntArray): Boolean = check(bytes, 0L) != Verdict.SKIP
 }
 
 /**
@@ -64,10 +92,20 @@ object CanbusLogger {
     private const val TAG = "CanbusLogger"
     const val MAX_ENTRIES = 5000
 
+    /** "Only changes" still repeats a frame that holds this long, so that the log shows what the bus sends. */
+    const val REPEAT_MS = 10_000L
+
+    /** The file is flushed this long after the first line that is not on disk yet. */
+    private const val FLUSH_MS = 1_000L
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val nextId = AtomicLong()
     private val assembler = FrameAssembler()
-    private val changes = ChangeFilter()
+    private val changes = ChangeFilter(REPEAT_MS)
+    private val stats = FrameStats()
+    private val fileExecutor = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "canbox-log-file").apply { isDaemon = true } }
+    private var file: CanbusLogFile? = null
+    private val isFlushScheduled = AtomicBoolean(false)
 
     private val _entries = MutableStateFlow<List<CanbusLogEntry>>(emptyList())
     /** Newest last. */
@@ -85,6 +123,10 @@ object CanbusLogger {
 
     private val _isChangesOnly = MutableStateFlow(false)
     val isChangesOnly: StateFlow<Boolean> = _isChangesOnly.asStateFlow()
+
+    private val _logFile = MutableStateFlow<String?>(null)
+    /** The file everything is written to while the logger records; null while it does not. */
+    val logFile: StateFlow<String?> = _logFile.asStateFlow()
 
     private val _isInBackground = MutableStateFlow(false)
     /** Goes on recording with no logger screen open. */
@@ -124,7 +166,7 @@ object CanbusLogger {
         // Frames that arrived before the canbus ID was known get decoded again with the right rules.
         scope.launch {
             profile.collect { p ->
-                _entries.update { list -> list.map { if (it.isRaw) it else it.copy(decoded = RaiseHyundai.decode(it.bytes, p)) } }
+                _entries.update { list -> list.map { if (it.isRaw || it.isSent) it else it.copy(decoded = RaiseHyundai.decode(it.bytes, p)) } }
             }
         }
     }
@@ -180,6 +222,7 @@ object CanbusLogger {
         _entries.value = emptyList()
         _skippedWhilePaused.value = 0
         synchronized(changes) { changes.reset() }
+        synchronized(stats) { stats.clear() }
     }
 
     @Synchronized
@@ -208,10 +251,15 @@ object CanbusLogger {
             if (wanted) {
                 synchronized(assembler) { assembler.reset() }
                 synchronized(changes) { changes.reset() }
+                synchronized(stats) { stats.clear() }
+                startFile(context)
+                CanboxActivity.listener = ::onActivity
                 val connection = _connection.value ?: SyuCanbusConnection(context, ::onChunk).also { _connection.value = it }
                 connection.connect()
             } else {
+                CanboxActivity.listener = null
                 _connection.value?.disconnect()
+                stopFile()
                 _boxReply.value = null
             }
         } catch (e: Exception) {
@@ -222,7 +270,9 @@ object CanbusLogger {
 
     private fun applySniffer() {
         val context = appContext ?: return
-        val mode = CanboxProtocol.sniffMode(isRunning && _isSnifferOn.value, _isChangesOnly.value)
+        // "Only changes" is done here and not by the box: the box would never repeat a frame, and a log
+        // without repeats cannot show which IDs the bus keeps sending (see [ChangeFilter]).
+        val mode = CanboxProtocol.sniffMode(isRunning && _isSnifferOn.value, isChangesOnly = false)
         CanboxEngine.setSniffer(context, mode)
     }
 
@@ -232,36 +282,99 @@ object CanbusLogger {
         synchronized(assembler) { assembler.add(chunk) }.forEach(::onFrame)
     }
 
+    /** How many frames lost their low checksum byte and were taken anyway (see [FrameAssembler.repaired]). */
+    val repairedFrames: Int get() = synchronized(assembler) { assembler.repaired }
+
     private fun onFrame(bytes: IntArray) {
         // Answers to the canbox extras' hello, one a second: they would push everything else out.
         CanboxProtocol.parseReply(bytes)?.let {
             _boxReply.value = it
             return
         }
+        val now = System.currentTimeMillis()
+        // Counted before anything is left out.
+        synchronized(stats) { stats.add(bytes, now) }
         if (_paused.value) {
             _skippedWhilePaused.update { it + 1 }
             return
         }
-        if (_isChangesOnly.value && !synchronized(changes) { changes.isChange(bytes) }) return
+        val verdict = if (_isChangesOnly.value) synchronized(changes) { changes.check(bytes, now) } else ChangeFilter.Verdict.CHANGE
+        if (verdict == ChangeFilter.Verdict.SKIP) return
         val raw = CanboxProtocol.parseSniffed(bytes)
-        val entry = CanbusLogEntry(
-            id = nextId.getAndIncrement(),
-            timeMillis = System.currentTimeMillis(),
-            bytes = bytes,
-            decoded = raw?.let(::decodeRaw) ?: RaiseHyundai.decode(bytes, profile.value),
-            isRaw = raw != null,
+        append(
+            CanbusLogEntry(
+                id = nextId.getAndIncrement(),
+                timeMillis = now,
+                bytes = bytes,
+                decoded = raw?.let(::decodeRaw) ?: RaiseHyundai.decode(bytes, profile.value),
+                isRaw = raw != null,
+                isRepeat = verdict == ChangeFilter.Verdict.REPEAT,
+            ),
         )
+    }
+
+    /** What FYT++ sends the canbox or decides; the engine calls this on its own thread. */
+    private fun onActivity(item: CanboxActivity.Item) {
+        if (_paused.value) return
+        val id = "0x%03X".format(item.canId)
+        val data = IntArray(item.data.size) { item.data[it].toInt() and 0xFF }
+        val (title, fields) = when (item.kind) {
+            CanboxActivity.Kind.FRAME -> "Sent by FYT++: frame $id" to listOf(DecodedField("Data", hex(data)))
+            CanboxActivity.Kind.TEXT -> {
+                val text = String(item.data, Charsets.UTF_16LE).removePrefix("\u00F4")
+                "Sent by FYT++: text for $id" to listOf(DecodedField("Text", if (text.isBlank()) "(cleared)" else text))
+            }
+            CanboxActivity.Kind.RELEASE -> "FYT++ stopped sending $id" to emptyList()
+            CanboxActivity.Kind.NOTE -> "FYT++: ${item.text}" to emptyList()
+        }
+        append(
+            CanbusLogEntry(
+                id = nextId.getAndIncrement(),
+                timeMillis = System.currentTimeMillis(),
+                bytes = if (item.kind == CanboxActivity.Kind.NOTE) IntArray(0) else data,
+                decoded = DecodedFrame(title, fields, known = true),
+                isSent = true,
+            ),
+        )
+    }
+
+    private fun append(entry: CanbusLogEntry) {
         _entries.update { list ->
             if (list.size >= MAX_ENTRIES) list.subList(list.size - MAX_ENTRIES + 1, list.size) + entry else list + entry
         }
+        val text = CanbusLoggerViewModel.formatEntry(entry)
+        fileExecutor.execute { file?.append(text) }
+        if (isFlushScheduled.compareAndSet(false, true)) {
+            fileExecutor.schedule({
+                isFlushScheduled.set(false)
+                file?.flush()
+            }, FLUSH_MS, TimeUnit.MILLISECONDS)
+        }
     }
 
-    fun decodeRaw(frame: CanboxProtocol.RawCanFrame): DecodedFrame {
-        val id = if (frame.isExtended) "0x%08X".format(frame.id) else "0x%03X".format(frame.id)
-        val fields = buildList {
-            add(DecodedField("Data", if (frame.isRemote) "remote frame, ${frame.data.size} bytes" else hex(frame.data)))
-            if (frame.isExtended) add(DecodedField("ID", "extended"))
+    private fun startFile(context: Context) {
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "canbox-logs")
+        val log = CanbusLogFile(dir, header = { CanbusLoggerViewModel.formatHeader(canbusId.value, _boxReply.value, repairedFrames, null) })
+        fileExecutor.execute {
+            file?.close()
+            file = log
         }
-        return DecodedFrame("Car bus $id", fields, known = true)
+        _logFile.value = dir.path
+    }
+
+    private fun stopFile() {
+        val footer = synchronized(stats) { CanbusLoggerViewModel.formatStats(stats) }
+        fileExecutor.execute {
+            file?.close(footer)
+            file = null
+        }
+        _logFile.value = null
+    }
+
+    fun decodeRaw(frame: CanboxProtocol.RawCanFrame): DecodedFrame = CarBusDecoder.decode(frame)
+
+    /** The text of "Save": the entries on the screen, with the counts of everything the logger received. */
+    fun snapshotText(entries: List<CanbusLogEntry>): String = synchronized(stats) {
+        CanbusLoggerViewModel.formatLog(entries, canbusId.value, _boxReply.value, repairedFrames, stats)
     }
 }

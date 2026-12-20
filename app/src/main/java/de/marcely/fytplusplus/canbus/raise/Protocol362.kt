@@ -41,9 +41,19 @@ object Protocol362 : RaiseProtocol {
             0x03, "Climate (A/C) state",
             "Temperatures left/right, fan speed, A/C, auto, sync, defrost, air direction (d6 bit 0 = windshield).",
         ) { climate() },
-        CommonCommands.radar,
+        command(
+            0x04, "Parking sensors",
+            "2 bytes, 3 zones each: bits 7–6 (left), 5–2 (centre, both middle sensors), 1–0 (right). d0 = front, d1 = rear.",
+        ) { radar362() },
         CommonCommands.doors,
         CommonCommands.statusValue80,
+        command(
+            0x07, "Illumination level",
+            "1 byte: the cluster's illumination (dimmer) level, 5–20 on a Hyundai with this canbox. " +
+                "The head unit ignores it.",
+        ) {
+            byte(0)?.let { field("Illumination level", "$it") }
+        },
         CommonCommands.cameraRequest,
         CommonCommands.cameraOnOff,
         CommonCommands.settingState(settings),
@@ -57,6 +67,7 @@ object Protocol362 : RaiseProtocol {
         ) {
             vehicleData { sub ->
                 when (sub) {
+                    0x04 -> odometerSub()
                     0x05 -> doorsSub()
                     0x09 -> temperatureSub()
                     else -> return@vehicleData false
@@ -78,6 +89,21 @@ object Protocol362 : RaiseProtocol {
             field("Air to windshield", onOff(s, 0))
             if (s and 0xFE != 0) field("d6 bits 7–1 (unknown)", bits(s and 0xFE), certain = false)
         }
+    }
+
+    /** Front d0, rear d1: the rear group reacted when reversing, the front one never did. */
+    private fun FrameBuilder.radar362() {
+        for ((i, name) in listOf("Front sensors (d0)", "Rear sensors (d1)").withIndex()) {
+            val v = byte(i) ?: return
+            field(name, "left ${(v shr 6) and 3}, centre ${(v shr 2) and 15}, right ${v and 3}", certain = i == 1)
+        }
+    }
+
+    /** 5 bytes the box derives from bytes 1–3 of the car's speed frame; the car sends the odometer there, 0 here. */
+    private fun FrameBuilder.odometerSub() {
+        if (size < 2) return
+        field("Sub", "0x04 (probably the odometer)", certain = false)
+        field("Value", "${(1 until size).joinToString(" ") { "%02X".format(byte(it)) }}", certain = false)
     }
 
     private fun FrameBuilder.doorsSub() {

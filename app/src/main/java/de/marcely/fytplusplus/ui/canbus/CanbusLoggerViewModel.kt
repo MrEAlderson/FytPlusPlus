@@ -35,6 +35,7 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
     val isChangesOnly: StateFlow<Boolean> = CanbusLogger.isChangesOnly
     val isInBackground: StateFlow<Boolean> = CanbusLogger.isInBackground
     val boxReply: StateFlow<CanboxProtocol.Reply?> = CanbusLogger.boxReply
+    val logFile: StateFlow<String?> = CanbusLogger.logFile
     val connectionState: StateFlow<SyuCanbusConnection.State> = CanbusLogger.connectionState
     val connectionError: StateFlow<String?> = CanbusLogger.connectionError
     val canbusId: StateFlow<Int?> = CanbusLogger.canbusId
@@ -80,7 +81,7 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
             val result = withContext(Dispatchers.IO) {
                 try {
                     getApplication<Application>().contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { out ->
-                        out.write(formatLog(snapshot, canbusId.value))
+                        out.write(CanbusLogger.snapshotText(snapshot))
                     } ?: error("Could not open the file")
                     "Saved ${snapshot.size} frames"
                 } catch (e: Exception) {
@@ -105,23 +106,59 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
 
         fun formatTime(millis: Long): String = timeFormat.get()!!.format(Date(millis))
 
-        fun formatLog(entries: List<CanbusLogEntry>, canbusId: Int?): String = buildString {
+        /** The file header: what the log is, where it comes from, and how the link behaved. */
+        fun formatHeader(canbusId: Int?, reply: CanboxProtocol.Reply?, repaired: Int, count: Int?): String = buildString {
             appendLine("FYT++ canbox log")
             appendLine("Saved: " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()))
             appendLine("Canbus ID: " + (canbusId?.let { "$it (car ${it shr 16}, protocol ${it and 0xFFFF})" } ?: "unknown"))
             appendLine("Decoder: " + RaiseHyundai.profileFor(canbusId).description)
-            appendLine("Frames: ${entries.size}. Bytes are [len, cmd, data...] as delivered by com.syu.ms (update 1019).")
+            appendLine(
+                (count?.let { "Frames: $it. " } ?: "") +
+                    "Bytes are [len, cmd, data...] as delivered by com.syu.ms (update 1019).",
+            )
             appendLine("Cmd 0xB6 is a car bus frame from the sniffer: flags, ID (4 bytes, little endian), length, data.")
+            if (reply != null && reply.version >= 3) {
+                appendLine(
+                    "Sniffer (now): ${reply.framesSniffed} car frames passed on, ${reply.framesNotSniffed} left out because " +
+                        "the link to the head unit was busy.",
+                )
+            }
+            appendLine(
+                "$repaired frames lost their low checksum byte on the way from the box and were taken as they are " +
+                    "(the high byte proves them).",
+            )
+            appendLine("\"(repeat)\" in a title: a frame that did not change, logged again after ${CanbusLogger.REPEAT_MS / 1000} s in \"Only changes\" mode.")
+            appendLine("\"Sent by FYT++\" and \"FYT++:\" entries are what the app gave the canbox or decided, not frames of the bus.")
             appendLine("Fields marked with ? are guessed or unknown.")
             appendLine()
-            for (e in entries) {
-                append(formatTime(e.timeMillis)).append("  ").appendLine(hex(e.bytes))
-                append("    ").appendLine(e.decoded.title)
-                for (f in e.decoded.fields) {
-                    append("      ").append(if (f.certain) "  " else "? ")
-                    append(f.name).append(": ").appendLine(f.value)
-                }
+        }
+
+        /** One line per ID or command the logger received, counted before any was left out. */
+        fun formatStats(stats: FrameStats): String = if (stats.isEmpty) "" else buildString {
+            appendLine()
+            appendLine("Everything received while the logger ran:")
+            stats.lines().forEach { appendLine("  $it") }
+        }
+
+        fun formatEntry(e: CanbusLogEntry): String = buildString {
+            append(formatTime(e.timeMillis)).append("  ").appendLine(hex(e.bytes))
+            append("    ").append(e.decoded.title).appendLine(if (e.isRepeat) " (repeat)" else "")
+            for (f in e.decoded.fields) {
+                append("      ").append(if (f.certain) "  " else "? ")
+                append(f.name).append(": ").appendLine(f.value)
             }
+        }
+
+        fun formatLog(
+            entries: List<CanbusLogEntry>,
+            canbusId: Int?,
+            reply: CanboxProtocol.Reply? = null,
+            repaired: Int = 0,
+            stats: FrameStats? = null,
+        ): String = buildString {
+            append(formatHeader(canbusId, reply, repaired, entries.size))
+            stats?.let { append(formatStats(it).trimStart('\n')).appendLine() }
+            for (e in entries) append(formatEntry(e))
         }
     }
 }

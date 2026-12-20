@@ -53,6 +53,7 @@ import de.marcely.fytplusplus.canbus.tunnel.CanboxNotificationListener
 import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
 import de.marcely.fytplusplus.canbus.tunnel.CanboxStatus
 import de.marcely.fytplusplus.canbus.tunnel.CanboxTest
+import de.marcely.fytplusplus.canbus.tunnel.CustomCanboxFrame
 import de.marcely.fytplusplus.canbus.tunnel.FrameDocs
 import de.marcely.fytplusplus.canbus.tunnel.SimSource
 import de.marcely.fytplusplus.canbus.tunnel.Maneuver
@@ -113,6 +114,9 @@ fun CanboxTestScreen(onBack: () -> Unit) {
 
             SectionLabel("Navigation")
             NavigationCard(diagnostics, uiState.icons, viewModel)
+
+            SectionLabel("Custom frames")
+            CustomFramesCard(uiState.customFrames, viewModel)
 
             SectionLabel("Frames given to the canbox")
             FramesCard(diagnostics)
@@ -590,4 +594,118 @@ private fun NumberBox(label: String, text: String, onChange: (String) -> Unit) {
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.width(140.dp),
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CustomFramesCard(
+    customFrames: List<CustomCanboxFrame>,
+    viewModel: CanboxViewModel,
+) {
+    SettingsCard {
+        Note(
+            "Add your own CAN frames with any ID (0x000 to 0x7FF) and 8 bytes. While switched on they are sent " +
+                "every 200 ms, as long as the canbox features or this screen run. IDs the box has a slot for " +
+                "(see the frame list) replace what that slot sends; at most ${CanboxProtocol.CUSTOM_SLOTS} other " +
+                "IDs can be sent at once. Needs the current canbox firmware.",
+        )
+        if (customFrames.isEmpty()) {
+            Note("No custom frames added yet.")
+        }
+    }
+
+    customFrames.forEach { frame ->
+        SettingsCard {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                // Keyed on the frame, not its ID: the text is what the user typed and is never rewritten.
+                var canIdText by remember(frame.id) { mutableStateOf("%03X".format(frame.canId)) }
+                OutlinedTextField(
+                    value = canIdText,
+                    onValueChange = { entered ->
+                        canIdText = entered
+                        val parsed = entered.trim().removePrefix("0x").removePrefix("0X").toIntOrNull(16)
+                        if (parsed != null && parsed in 0..CanboxProtocol.CUSTOM_ID_MAX) {
+                            viewModel.updateCustomFrame(frame.id, parsed, frame.data, frame.enabled)
+                        }
+                    },
+                    label = { Text("CAN ID") },
+                    singleLine = true,
+                    // Anything else than 0x000 to 0x7FF is not applied.
+                    prefix = { Text("0x") },
+                    isError = canIdText.trim().removePrefix("0x").removePrefix("0X").toIntOrNull(16)
+                        .let { it == null || it !in 0..CanboxProtocol.CUSTOM_ID_MAX },
+                    modifier = Modifier.width(120.dp),
+                )
+                val isKnown = frame.canId in CanboxProtocol.SLOT_IDS.take(CanboxProtocol.DATA_SLOTS)
+                val isOverflow = !isKnown && frame.enabled && customFrames.filter {
+                    it.enabled && it.isValidId && it.canId !in CanboxProtocol.SLOT_IDS.take(CanboxProtocol.DATA_SLOTS)
+                }.distinctBy { it.canId }.indexOfFirst { it.canId == frame.canId } >= CanboxProtocol.CUSTOM_SLOTS
+                Text(
+                    text = when {
+                        !frame.isValidId -> " (ID above 0x7FF)"
+                        isOverflow -> " (more than ${CanboxProtocol.CUSTOM_SLOTS} custom IDs on: not sent)"
+                        isKnown -> " (replaces the box's slot)"
+                        else -> ""
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (isKnown && frame.isValidId) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f),
+                )
+                TextButton(onClick = { viewModel.deleteCustomFrame(frame.id) }) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+                Switch(
+                    checked = frame.enabled,
+                    onCheckedChange = { viewModel.setCustomFrameEnabled(frame.id, it) },
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+
+            val labels = if (frame.canId in CanboxProtocol.SLOT_IDS) FrameDocs.bytes(frame.canId) else List(8) { "your data" }
+            for (i in 0 until 8) {
+                val label = labels[i]
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text("b$i", fontFamily = FontFamily.Monospace, modifier = Modifier.width(32.dp))
+                    Text("%02x".format(frame.data[i]), fontFamily = FontFamily.Monospace, modifier = Modifier.width(36.dp))
+                    Note(
+                        if (frame.canId == 0x115 && i == 0) FrameDocs.displayName(frame.data[0]) + " - " + label
+                        else label.ifEmpty { "fixed" },
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = {
+                        val newData = frame.data.toMutableList().also { it[i] = (it[i] - 1) and 0xFF }
+                        viewModel.updateCustomFrame(frame.id, frame.canId, newData, frame.enabled)
+                    }) { Text("-") }
+                    HexBox(frame.data[i]) { v ->
+                        val newData = frame.data.toMutableList().also { it[i] = v }
+                        viewModel.updateCustomFrame(frame.id, frame.canId, newData, frame.enabled)
+                    }
+                    TextButton(onClick = {
+                        val newData = frame.data.toMutableList().also { it[i] = (it[i] + 1) and 0xFF }
+                        viewModel.updateCustomFrame(frame.id, frame.canId, newData, frame.enabled)
+                    }) { Text("+") }
+                }
+            }
+            if (frame.canId == 0x115) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FrameDocs.QUICK_PICKS.forEach { (title, type, direction) ->
+                        FilterChip(
+                            selected = frame.data[0] == type,
+                            onClick = {
+                                val newData = frame.data.toMutableList().also { it[0] = type; it[3] = direction }
+                                viewModel.updateCustomFrame(frame.id, frame.canId, newData, frame.enabled)
+                            },
+                            label = { Text(title) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsCard {
+        FilledTonalButton(onClick = { viewModel.addCustomFrame(0x115, List(8) { 0 }) }) {
+            Text("Add custom frame")
+        }
+    }
 }

@@ -73,7 +73,12 @@ data class CanboxPlan(
     val texts: Map<Int, ByteArray>,
     /** Frames to send once per connection, three times in a row. */
     val events: Map<Int, ByteArray>,
+    /** Frames with any ID, by custom slot (the position in the list). */
+    val custom: List<CustomSend> = emptyList(),
 )
+
+/** A frame with an ID that has no slot of its own: [data] has 8 bytes. */
+class CustomSend(val canId: Int, val data: ByteArray)
 
 object CanboxPlanner {
 
@@ -212,7 +217,8 @@ object CanboxPlanner {
                 // A route (including preparing/calculating/rerouting) owns 0x115; without one it is the compass.
                 val routeOwnsTurnFrame = CanboxExtra.TURN_ARROWS in extras &&
                     navigation != null && (navigation.isPreparing || navigation.isCalculating || navigation.isRerouting || navigation.metersToTurn != null)
-                if (!routeOwnsTurnFrame) {
+                // Without a heading the compass would stand still at north: better the box's own.
+                if (!routeOwnsTurnFrame && car.heading != null) {
                     frame(0x115, CanboxFrames.compass(car.heading))
                 }
                 frame(0x560, CanboxFrames.heading(car.heading))

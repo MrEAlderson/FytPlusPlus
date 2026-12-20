@@ -28,12 +28,43 @@ class FrameAssemblerTest {
     }
 
     @Test
-    fun recoversAfterLostByte() {
+    fun repairsFrameThatLostItsLowChecksumByte() {
+        // Waits as long as the byte may still come.
         assertEquals(emptyList<String>(), add("FD 09 7D 03 90 1A 00 00 01"))
+        assertEquals(0, assembler.repaired)
+        // The next header shows that it is not coming: the high byte (01) proves the content.
         assertEquals(
-            listOf("FD 09 7D 03 90 1A 00 00 01", "09 7D 03 64 00 00 00"),
+            listOf("09 7D 03 90 1A 00 00", "09 7D 03 64 00 00 00"),
             add("FD 09 7D 03 64 00 00 00 00 ED"),
         )
+        assertEquals(1, assembler.repaired)
+    }
+
+    @Test
+    fun repairsInTheMiddleOfAChunk() {
+        // 0x169 as the car logs have it: the low checksum byte (99) is missing, the next frame follows at once.
+        assertEquals(
+            listOf("12 B6 00 69 01 00 00 08 1F 00 00 00 00 00 40 00", "09 7D 03 64 00 00 00"),
+            add("FD 12 B6 00 69 01 00 00 08 1F 00 00 00 00 00 40 00 01 FD 09 7D 03 64 00 00 00 00 ED"),
+        )
+        assertEquals(1, assembler.repaired)
+    }
+
+    @Test
+    fun doesNotRepairWhenTheHighByteIsWrong() {
+        assertEquals(emptyList<String>(), add("FD 09 7D 03 90 1A 00 00 02"))
+        assertEquals(
+            listOf("FD 09 7D 03 90 1A 00 00 02", "09 7D 03 64 00 00 00"),
+            add("FD 09 7D 03 64 00 00 00 00 ED"),
+        )
+        assertEquals(0, assembler.repaired)
+    }
+
+    @Test
+    fun resetKeepsNothingOfAnUnfinishedFrame() {
+        assertEquals(emptyList<String>(), add("FD 09 7D 03 90 1A"))
+        assembler.reset()
+        assertEquals(listOf("09 7D 03 64 00 00 00"), add("FD 09 7D 03 64 00 00 00 00 ED"))
     }
 
     @Test

@@ -17,12 +17,16 @@ object CanboxProtocol {
     const val REPLY_TYPE = 0xB5
     /** A car CAN frame the sniffer passes on. */
     const val SNIFF_TYPE = 0xB6
-    const val VERSION = 3
+    const val VERSION = 4
 
     const val OP_COMMIT = 0x10
     const val OP_RELEASE = 0x11
     const val OP_RELEASE_ALL = 0x12
     const val OP_HELLO = 0x14
+    const val OP_COMMIT_CUSTOM = 0x16
+    const val OP_RELEASE_CUSTOM = 0x17
+    const val OP_CUSTOM_ID_LOW = 0x18
+    const val OP_CUSTOM_ID_HIGH = 0x19
     const val OP_SEND_TEXT = 0x22
     const val OP_TEXT_LENGTH = 0x23
     const val OP_SNIFF = 0x30
@@ -31,6 +35,12 @@ object CanboxProtocol {
     const val SNIFF_CHANGES = 2
     const val OP_TEXT_BYTE = 0x80
     const val TEXT_MAX = 128
+
+    /** Frames with an ID of the app's choosing the box can send at once, and the highest ID (standard 11 bit). */
+    const val CUSTOM_SLOTS = 8
+    const val CUSTOM_ID_MAX = 0x7FF
+    /** Slots below this carry 8 bytes of a known ID; the others are texts. */
+    const val DATA_SLOTS = 25
 
     /** The frame the box sends on each slot; the index is the slot. Same list as `TABLE` in the firmware. */
     val SLOT_IDS = intArrayOf(
@@ -48,6 +58,19 @@ object CanboxProtocol {
         require(payload.size == 8)
         return payload.mapIndexed { i, b -> Command(i, b.toInt() and 0xFF) } + Command(OP_COMMIT, slot)
     }
+
+    /** Stages [payload] and sends it with [canId] (0..[CUSTOM_ID_MAX]) from custom slot [slot] (0 until [CUSTOM_SLOTS]). */
+    fun customFrame(slot: Int, canId: Int, payload: ByteArray): List<Command> {
+        require(payload.size == 8)
+        require(slot in 0 until CUSTOM_SLOTS && canId in 0..CUSTOM_ID_MAX)
+        return payload.mapIndexed { i, b -> Command(i, b.toInt() and 0xFF) } + listOf(
+            Command(OP_CUSTOM_ID_LOW, canId and 0xFF),
+            Command(OP_CUSTOM_ID_HIGH, canId shr 8),
+            Command(OP_COMMIT_CUSTOM, slot),
+        )
+    }
+
+    fun releaseCustom(slot: Int) = Command(OP_RELEASE_CUSTOM, slot)
 
     /** Sends [data] once as ISO-TP on the text slot [slot]. */
     fun text(slot: Int, data: ByteArray): List<Command> {
@@ -97,6 +120,8 @@ object CanboxProtocol {
         val framesSniffed: Int = 0,
         /** Frames the sniffer left out because the link to the head unit was busy. */
         val framesNotSniffed: Int = 0,
+        /** Bit n: the box is sending custom slot n. */
+        val customSlots: Int = 0,
     ) {
         /** The CAN IDs the box is sending. */
         val heldIds: List<Int> get() = SLOT_IDS.filterIndexed { slot, _ -> heldSlots and (1L shl slot) != 0L }
@@ -110,7 +135,7 @@ object CanboxProtocol {
         if (frame.size < 6 || frame[1] != REPLY_TYPE) return null
         val d = frame.copyOfRange(2, frame.size)
         fun word(i: Int) = d[i] or (d[i + 1] shl 8)
-        // Versions before 2 had a 4 byte reply; 3 added the sniffer at the end.
+        // Versions before 2 had a 4 byte reply; 3 added the sniffer, 4 the custom slots at the end.
         if (d[0] < 2 || d.size < 15) {
             return Reply(version = d[0], isBusReady = d[2] != 0, busKbit = d[3] * 100)
         }
@@ -126,6 +151,7 @@ object CanboxProtocol {
             sniffMode = if (d.size >= 20) d[15] else 0,
             framesSniffed = if (d.size >= 20) word(16) else 0,
             framesNotSniffed = if (d.size >= 20) word(18) else 0,
+            customSlots = if (d.size >= 21) d[20] else 0,
         )
     }
 }

@@ -53,7 +53,7 @@ enum class CanboxExtra(
     ),
     HEADING(
         "heading", Group.CAR, "GPS heading",
-        "The driving direction: the cluster's compass while no route is shown, and to the telematics unit. The position itself is not sent.",
+        "The driving direction: the cluster's compass while no route is shown, and to the telematics unit. The position itself is not sent. Sends the head unit identity along, as the cluster expects it.",
         listOf(0x115, 0x560, 0x570),
     ),
     LANGUAGE_VOLUME("language_volume", Group.CAR, "Language and volume", "The cluster language (the system's, or one you pick) and the head unit's volume step.", listOf(0x197)),
@@ -69,8 +69,9 @@ enum class CanboxExtra(
     ),
     NETWORK_MANAGEMENT(
         "network_management", Group.CAR, "Network management",
-        "Replays what the OEM unit says when it is alone on the bus. This is not real network management " +
-            "and may keep modules awake: watch the battery.",
+        "Replays what the OEM unit says when it is alone on the bus (\"limp home\"). This is not real network " +
+            "management: in the car logs the cluster and the gateway keep their own ring without the head unit. " +
+            "It may keep modules awake: watch the battery.",
         listOf(0x440),
     );
 
@@ -86,6 +87,13 @@ enum class CanboxExtra(
             this == USB_TITLE || this == DAB_NAME || this == AUDIO_SOURCE
 
     companion object {
+        /**
+         * What is sent along with [extras] without being ticked: the OEM unit announces itself on every view
+         * and a cluster that gets a lone compass frame may show nothing (the connection test does the same).
+         */
+        fun withImplied(extras: Set<CanboxExtra>): Set<CanboxExtra> =
+            if (HEADING in extras) extras + IDENTITY else extras
+
         fun fromIds(ids: Set<String>): Set<CanboxExtra> = entries.filterTo(mutableSetOf()) { it.id in ids }
     }
 }

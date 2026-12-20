@@ -64,6 +64,9 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** Sent by other apps: extra "text" (empty = none). */
     const val ACTION_DESTINATION = "de.marcely.fytplusplus.CANBOX_DESTINATION"
 
+    /** Only the changes of the car's frames: all [watcher] needs, and a light load for the link to the head unit. */
+    private val WATCH_SNIFF_MODE = CanboxProtocol.sniffMode(isOn = true, isChangesOnly = true)
+
     private const val UPDATE_MS = 250L
     private const val COMMAND_GAP_MS = 8L
     private const val HELLO_MS = 1_000L
@@ -85,6 +88,11 @@ object CanboxEngine : SyuCarConnection.Listener {
     private var hasHeadUnit = false
     private var extras: Set<CanboxExtra> = emptySet()
     private var arrows: Map<Maneuver, Int> = emptyMap()
+    private var customFrames: List<CustomCanboxFrame> = emptyList()
+    /** [MediaSources] ids the user switched off: "radio", "bluetooth" and the packages of media apps. */
+    private var disabledMedia: Set<String> = emptySet()
+    /** Media apps seen playing, which the settings list. */
+    private var seenMedia: Set<String> = emptySet()
     private var icons: Map<Long, Maneuver> = emptyMap()
     private val sender = CanboxSender()
     private val queue = ArrayDeque<CanboxProtocol.Command>()
@@ -104,7 +112,14 @@ object CanboxEngine : SyuCarConnection.Listener {
 
     private var isMonitoring = false
     /** [CanboxProtocol.sniffMode] the canbox logger wants; 0 = off. */
+    private var loggerSniffMode = 0
+    /**
+     * What the box is asked for: the logger's wish, else the changes of the car's frames while any extra is
+     * on, which [watcher] needs. The box stops sniffing by itself 3 s after the last command, so a stock
+     * setup without this app is not touched.
+     */
     private var sniffMode = 0
+    private val watcher = CarBusWatcher()
     private var testQueue: List<CanboxExtra> = emptyList()
     private var testValues = TestValues()
     private var testUntil = 0L
@@ -153,9 +168,8 @@ object CanboxEngine : SyuCarConnection.Listener {
     fun setSniffer(context: Context, mode: Int) {
         val appContext = context.applicationContext
         handler.post {
-            if (mode == sniffMode) return@post
-            sniffMode = mode
-            if (reply?.version == CanboxProtocol.VERSION) enqueue(listOf(CanboxProtocol.sniff(mode)))
+            if (mode == loggerSniffMode) return@post
+            loggerSniffMode = mode
             sync(appContext)
         }
     }
@@ -190,6 +204,14 @@ object CanboxEngine : SyuCarConnection.Listener {
         }
     }
 
+    /** The custom frames were edited: the plan picks them up on its next round. */
+    fun notifyCustomFramesChanged() {
+        handler.post {
+            val ctx = context ?: return@post
+            sync(ctx)
+        }
+    }
+
     fun stopTest(context: Context) = test(context, emptyList(), TestValues())
 
     /** Texts and events go out once: a test started again has to send them again. */
@@ -201,14 +223,29 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** The cluster language the user picked; null follows the system's. */
     @Volatile
     private var chosenLanguage: String? = null
+    private var pauseOnSleep = true
 
     private fun sync(appContext: Context) {
         val prefs = PreferenceManager.getInstance(appContext)
         extras = prefs.canboxExtras
         arrows = prefs.canboxArrows
         chosenLanguage = prefs.canboxLanguage
+        if (prefs.canboxPauseOnSleep != pauseOnSleep) {
+            pauseOnSleep = prefs.canboxPauseOnSleep
+            // Off: what the cluster announced no longer counts; on: it is learned again from the next frame.
+            watcher.reset()
+            sender.reset()
+        }
+        customFrames = prefs.canboxCustomFrames
+        disabledMedia = prefs.canboxDisabledMedia
+        seenMedia = prefs.canboxSeenMedia
         // The user's names beat what was learned from the texts.
         icons = prefs.canboxLearnedIcons + prefs.canboxIcons
+        val wantedSniff = if (loggerSniffMode != 0) loggerSniffMode else if (extras.isNotEmpty()) WATCH_SNIFF_MODE else 0
+        if (wantedSniff != sniffMode) {
+            sniffMode = wantedSniff
+            if (reply?.version == CanboxProtocol.VERSION) enqueue(listOf(CanboxProtocol.sniff(wantedSniff)))
+        }
         if (extras.isEmpty() && !isMonitoring && testQueue.isEmpty() && sniffMode == 0) stop() else start(appContext)
     }
 
@@ -221,6 +258,7 @@ object CanboxEngine : SyuCarConnection.Listener {
             connection = created
             _status.value = if (hasHeadUnit) CanboxStatus.CONNECTING else CanboxStatus.NO_HEAD_UNIT
             sender.reset()
+            watcher.reset()
             reply = null
             helloAt = 0L
             handler.post(update)
@@ -248,6 +286,7 @@ object CanboxEngine : SyuCarConnection.Listener {
             }
         }
         sender.reset()
+        watcher.reset()
         reply = null
         lastData = emptyMap()
         active.disconnect()
@@ -300,11 +339,17 @@ object CanboxEngine : SyuCarConnection.Listener {
         }
         if (reply != null && now - repliedAt > SILENCE_MS) {
             sender.reset()
+            watcher.reset()
             reply = null
+            CanboxActivity.note("The canbox stopped answering")
         }
         // Nothing else until a box that understands it has answered.
         val answer = reply ?: return CanboxStatus.NO_ANSWER
         if (answer.version != CanboxProtocol.VERSION) return CanboxStatus.OLD_FIRMWARE
+
+        watcher.onTick(now, answer.isBusReady)?.let(::onBusEvent)
+        // The car said that its bus goes to sleep: nothing is sent until it is awake again.
+        if (watcher.isSleepAnnounced) return CanboxStatus.BUS_ASLEEP
 
         // The queue only holds one update at a time, so what it sends is never stale for long.
         if (queue.size <= 1) {
@@ -314,7 +359,9 @@ object CanboxEngine : SyuCarConnection.Listener {
             }
             val plan = plan(snapshot)
             enqueue(sender.update(plan))
-            lastData = (plan.frames + plan.texts + plan.events).mapKeys { CanboxProtocol.SLOT_IDS[it.key] }.toSortedMap()
+            if (CanboxActivity.listener != null) sender.sent.forEach(CanboxActivity::report)
+            lastData = ((plan.frames + plan.texts + plan.events).mapKeys { CanboxProtocol.SLOT_IDS[it.key] } +
+                plan.custom.associate { it.canId to it.data }).toSortedMap()
         }
         return if (answer.isBusReady) CanboxStatus.RUNNING else CanboxStatus.BUS_ASLEEP
     }
@@ -322,15 +369,40 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** The ticked features from the car's state, a tested one from made up values instead. */
     private fun plan(snapshot: CarSnapshot): CanboxPlan {
         val tested = testQueue.firstOrNull()
-        val live = withSimulation(CanboxPlanner.plan(extras - withCompanions(tested) - simulated, snapshot, arrows), snapshot)
-        if (tested == null) return withManual(live)
-        val codes = arrows + (Maneuver.U_TURN_LEFT to (testDirection ?: CanboxFrames.Direction.left(7)))
-        val test = CanboxPlanner.plan(withCompanions(tested), CanboxTest.snapshot(tested, testValues, snapshot), codes)
-        // Arrow codes tried by hand also vary the display type in byte 0.
-        if (tested == CanboxExtra.TURN_ARROWS && testDirection != null) {
-            test.frames[CanboxProtocol.slot(0x115)]?.set(0, testValues.displayType.toByte())
+        val wanted = CanboxExtra.withImplied(extras)
+        val live = withSimulation(CanboxPlanner.plan(wanted - withCompanions(tested) - simulated, snapshot, arrows), snapshot)
+        val base = if (tested == null) {
+            withManual(live)
+        } else {
+            val codes = arrows + (Maneuver.U_TURN_LEFT to (testDirection ?: CanboxFrames.Direction.left(7)))
+            val test = CanboxPlanner.plan(withCompanions(tested), CanboxTest.snapshot(tested, testValues, snapshot), codes)
+            // Arrow codes tried by hand also vary the display type in byte 0.
+            if (tested == CanboxExtra.TURN_ARROWS && testDirection != null) {
+                test.frames[CanboxProtocol.slot(0x115)]?.set(0, testValues.displayType.toByte())
+            }
+            withManual(CanboxPlan(live.frames + test.frames, live.texts + test.texts, live.events + test.events))
         }
-        return withManual(CanboxPlan(live.frames + test.frames, live.texts + test.texts, live.events + test.events))
+        return withCustomFrames(base)
+    }
+
+    /**
+     * The user's own frames. An ID the box has a slot for replaces what that slot would send; any other
+     * goes to a custom slot (the first [CanboxProtocol.CUSTOM_SLOTS] of them; the same ID twice: the last wins).
+     */
+    private fun withCustomFrames(plan: CanboxPlan): CanboxPlan {
+        val enabled = customFrames.filter { it.enabled && it.isValidId }.associateBy { it.canId }.values
+        if (enabled.isEmpty()) return plan
+        val frames = plan.frames.toMutableMap()
+        val custom = ArrayList<CustomSend>()
+        for (frame in enabled) {
+            val slot = CanboxProtocol.SLOT_IDS.indexOf(frame.canId)
+            if (slot in 0 until CanboxProtocol.DATA_SLOTS) {
+                frames[slot] = frame.bytes()
+            } else if (custom.size < CanboxProtocol.CUSTOM_SLOTS) {
+                custom += CustomSend(frame.canId, frame.bytes())
+            }
+        }
+        return plan.copy(frames = frames, custom = custom)
     }
 
     private fun withSimulation(live: CanboxPlan, snapshot: CarSnapshot): CanboxPlan {
@@ -364,13 +436,21 @@ object CanboxEngine : SyuCarConnection.Listener {
     }
 
     private fun snapshot(context: Context, now: Long): CarSnapshot {
-        val playing = CanboxNotificationListener.playing(context)
+        val sessions = CanboxNotificationListener.playingSessions(context)
+        rememberMedia(context, sessions.map { it.second })
+        val playing = sessions.firstOrNull { it.second !in disabledMedia }
         NotificationNavigationSource.icons = icons
         DrivebyNavigation.isLeftHandTraffic = car.isLeftHandTraffic
         val navigation = NavigationSources.navigation()
         // What another app sends beats Maps' sign.
         val limit = car.speedLimit?.let { it to car.isSpeedLimitMph } ?: NavigationSources.speedLimit()
+        // A switched off source is as good as not there.
+        val isRadioOff = MediaSources.RADIO in disabledMedia &&
+            (car.appId == CarSnapshot.APP_RADIO || car.appId == CarSnapshot.APP_CAR_RADIO)
+        val isBluetoothOff = MediaSources.BLUETOOTH in disabledMedia && car.appId == CarSnapshot.APP_BT_AUDIO
         return car.copy(
+            appId = if (isRadioOff || isBluetoothOff) CarSnapshot.APP_NONE else car.appId,
+            bluetoothTitle = if (isBluetoothOff) "" else car.bluetoothTitle,
             stationName = stationName.ifBlank { channelNames[car.channel].orEmpty() },
             isCallEnding = callEndedAt != 0L && now - callEndedAt < CALL_ENDING_MS,
             language = chosenLanguage ?: Locale.getDefault().language,
@@ -382,6 +462,14 @@ object CanboxEngine : SyuCarConnection.Listener {
             isSpeedLimitMph = limit?.second ?: false,
             speedCamera = NavigationSources.speedCamera(),
         )
+    }
+
+    /** Media apps are listed in the settings once they have played. */
+    private fun rememberMedia(context: Context, packages: List<String>) {
+        val added = packages.filter { it !in seenMedia }
+        if (added.isEmpty()) return
+        seenMedia = seenMedia + added
+        PreferenceManager.getInstance(context).canboxSeenMedia = seenMedia
     }
 
     private fun enqueue(commands: List<CanboxProtocol.Command>) {
@@ -444,7 +532,8 @@ object CanboxEngine : SyuCarConnection.Listener {
                     val chunk = ints ?: return
                     // com.syu.ms hands over the serial stream in pieces, a reply is never in one.
                     for (frame in assembler.add(IntArray(chunk.size) { chunk[it] and 0xFF })) {
-                        CanboxProtocol.parseReply(frame)?.let(::onReply)
+                        val answer = CanboxProtocol.parseReply(frame)
+                        if (answer != null) onReply(answer) else CanboxProtocol.parseSniffed(frame)?.let(::onCarFrame)
                     }
                 }
             }
@@ -458,18 +547,61 @@ object CanboxEngine : SyuCarConnection.Listener {
         lastCounts = commandsAtHello to answer.commandsReceived
         if (answer.version != CanboxProtocol.VERSION) return
         if (previous == null) {
-            // Starts from a known state: the box may still hold frames of an earlier run.
+            // Starts from a known state: the box may still hold frames of an earlier run, and what the car
+            // announced before is no longer known.
             sender.reset()
+            watcher.reset()
             firstCounts = lastCounts
+            CanboxActivity.note(
+                "The canbox answers: tunnel version ${answer.version}, bus " +
+                    (if (answer.isBusReady) "ready" else "asleep") + ", ${answer.busKbit} kbit/s",
+            )
             // Releasing everything turns the sniffer off as well.
             enqueue(listOfNotNull(CanboxProtocol.releaseAll, CanboxProtocol.sniff(sniffMode).takeIf { sniffMode != 0 }))
             return
         }
         // The box restarted or timed out, or the command got lost.
         if (answer.sniffMode != sniffMode) enqueue(listOf(CanboxProtocol.sniff(sniffMode)))
+        watcher.onBusReady(answer.isBusReady, previous.isBusReady)?.let(::onBusEvent)
+        if (answer.isBusReady != previous.isBusReady) {
+            CanboxActivity.note(if (answer.isBusReady) "The bus is ready" else "The bus fell asleep")
+        }
         if (answer.isBusReady && !previous.isBusReady) {
             // The car woke up: its cluster has forgotten the texts.
             sender.resend()
+        }
+    }
+
+    /** A frame of the car's bus, passed on by the box's sniffer. */
+    private fun onCarFrame(frame: CanboxProtocol.RawCanFrame) {
+        if (frame.isExtended || frame.isRemote) return
+        // With the setting off the watcher never hears of a sleep announcement (the cluster restart hint stays).
+        if (!pauseOnSleep && frame.id == CarBusWatcher.ID_NM_CLUSTER) return
+        watcher.onFrame(frame.id, frame.data, SystemClock.elapsedRealtime())?.let(::onBusEvent)
+    }
+
+    private fun onBusEvent(event: CarBusWatcher.Event) {
+        Log.i(TAG, "Car bus: $event")
+        CanboxActivity.note(
+            when (event) {
+                CarBusWatcher.Event.SLEEP_ANNOUNCED -> "The cluster announced that the bus goes to sleep: sending stops"
+                CarBusWatcher.Event.SLEEP_CANCELLED -> "The sleep announcement is over: sending again"
+                CarBusWatcher.Event.CLUSTER_STARTED -> "The cluster announced its version: sending the texts again"
+            },
+        )
+        when (event) {
+            CarBusWatcher.Event.SLEEP_ANNOUNCED -> {
+                // The box gets everything back at once; the sender forgets what it sent, so that all of it
+                // goes out again when the bus is back (the cluster has lost the texts by then anyway).
+                queue.clear()
+                sender.reset()
+                if (reply?.version == CanboxProtocol.VERSION) {
+                    enqueue(listOfNotNull(CanboxProtocol.releaseAll, CanboxProtocol.sniff(sniffMode).takeIf { sniffMode != 0 }))
+                }
+            }
+            // The sender is empty after a pause: the next update sends everything.
+            CarBusWatcher.Event.SLEEP_CANCELLED -> Unit
+            CarBusWatcher.Event.CLUSTER_STARTED -> if (reply?.isBusReady == true) sender.resend()
         }
     }
 

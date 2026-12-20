@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
 import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
 import de.marcely.fytplusplus.canbus.tunnel.CanboxNotificationListener
+import de.marcely.fytplusplus.canbus.tunnel.CustomCanboxFrame
 import de.marcely.fytplusplus.canbus.tunnel.NavigationSource
 import de.marcely.fytplusplus.canbus.tunnel.NavigationSources
 import de.marcely.fytplusplus.canbus.tunnel.SourceState
@@ -38,12 +39,28 @@ data class CanboxUiState(
     val sources: List<Pair<NavigationSource, SourceStatus>> = emptyList(),
     /** The cluster language picked; null follows the system. */
     val language: String? = null,
+    val customFrames: List<CustomCanboxFrame> = emptyList(),
+    /** Audio sources and media app packages switched off; see MediaSources. */
+    val disabledMedia: Set<String> = emptySet(),
+    /** Media apps seen playing. */
+    val seenMedia: Set<String> = emptySet(),
+    val pauseOnSleep: Boolean = true,
 )
 
 class CanboxViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = PreferenceManager.getInstance(application)
 
-    private val _uiState = MutableStateFlow(CanboxUiState(preferences.canboxExtras, preferences.canboxArrows, allIcons()))
+    private val _uiState = MutableStateFlow(
+        CanboxUiState(
+            extras = preferences.canboxExtras,
+            arrows = preferences.canboxArrows,
+            icons = allIcons(),
+            customFrames = preferences.canboxCustomFrames,
+            disabledMedia = preferences.canboxDisabledMedia,
+            seenMedia = preferences.canboxSeenMedia,
+            pauseOnSleep = preferences.canboxPauseOnSleep,
+        )
+    )
     val uiState: StateFlow<CanboxUiState> = _uiState.asStateFlow()
 
     val status = CanboxEngine.status
@@ -52,20 +69,73 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
     /** Both accesses can change outside the app. */
     fun refresh() {
         val context = getApplication<Application>()
+        rememberPlayingApps(context)
         _uiState.update {
             it.copy(
+                disabledMedia = preferences.canboxDisabledMedia,
+                seenMedia = preferences.canboxSeenMedia,
                 // The test screen and the feature page change the same settings.
                 extras = preferences.canboxExtras,
                 arrows = preferences.canboxArrows,
                 icons = allIcons(),
+                customFrames = preferences.canboxCustomFrames,
                 hasNotificationAccess = CanboxNotificationListener.isGranted(context),
                 sources = sourceStatuses(),
                 language = preferences.canboxLanguage,
+                pauseOnSleep = preferences.canboxPauseOnSleep,
                 hasLocation = LOCATION_PERMISSIONS.all { permission ->
                     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
                 },
             )
         }
+    }
+
+    /** Whatever plays right now belongs in the list of sources, even if the canbox wasn't running. */
+    private fun rememberPlayingApps(context: Context) {
+        val playing = CanboxNotificationListener.playingSessions(context).map { it.second }
+        if (playing.isNotEmpty()) preferences.canboxSeenMedia = preferences.canboxSeenMedia + playing
+    }
+
+    /** Switches an audio source ([de.marcely.fytplusplus.canbus.tunnel.MediaSources]) or a media app on or off. */
+    fun setMediaEnabled(id: String, enabled: Boolean) {
+        val disabled = if (enabled) preferences.canboxDisabledMedia - id else preferences.canboxDisabledMedia + id
+        preferences.canboxDisabledMedia = disabled
+        _uiState.update { it.copy(disabledMedia = disabled) }
+        CanboxEngine.apply(getApplication())
+    }
+
+    fun addCustomFrame(canId: Int, data: List<Int>) {
+        val list = preferences.canboxCustomFrames + CustomCanboxFrame(canId = canId, data = data, enabled = true)
+        preferences.canboxCustomFrames = list
+        _uiState.update { it.copy(customFrames = list) }
+        CanboxEngine.notifyCustomFramesChanged()
+    }
+
+    fun updateCustomFrame(id: String, canId: Int, data: List<Int>, enabled: Boolean) {
+        val list = preferences.canboxCustomFrames.map { if (it.id == id) CustomCanboxFrame(id, canId, data, enabled) else it }
+        preferences.canboxCustomFrames = list
+        _uiState.update { it.copy(customFrames = list) }
+        CanboxEngine.notifyCustomFramesChanged()
+    }
+
+    fun setCustomFrameEnabled(id: String, enabled: Boolean) {
+        val list = preferences.canboxCustomFrames.map { if (it.id == id) it.copy(enabled = enabled) else it }
+        preferences.canboxCustomFrames = list
+        _uiState.update { it.copy(customFrames = list) }
+        CanboxEngine.notifyCustomFramesChanged()
+    }
+
+    fun deleteCustomFrame(id: String) {
+        val list = preferences.canboxCustomFrames.filter { it.id != id }
+        preferences.canboxCustomFrames = list
+        _uiState.update { it.copy(customFrames = list) }
+        CanboxEngine.notifyCustomFramesChanged()
+    }
+
+    fun setPauseOnSleep(enabled: Boolean) {
+        preferences.canboxPauseOnSleep = enabled
+        _uiState.update { it.copy(pauseOnSleep = enabled) }
+        CanboxEngine.apply(getApplication())
     }
 
     fun setLanguage(language: String?) {

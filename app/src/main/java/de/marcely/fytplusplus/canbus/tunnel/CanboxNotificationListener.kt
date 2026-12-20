@@ -203,20 +203,25 @@ class CanboxNotificationListener : NotificationListenerService() {
             return result.isSuccess
         }
 
-        /** Title and app of what is playing; null without access or while nothing plays. */
-        fun playing(context: Context): Pair<String, String>? {
-            val manager = context.getSystemService(MediaSessionManager::class.java) ?: return null
-            val controller = try {
-                manager.getActiveSessions(component(context)).firstOrNull {
+        /** Title and app of every media session that is playing, the first in line first; empty without access. */
+        fun playingSessions(context: Context): List<Pair<String, String>> {
+            val manager = context.getSystemService(MediaSessionManager::class.java) ?: return emptyList()
+            val controllers = try {
+                manager.getActiveSessions(component(context)).filter {
                     it.playbackState?.state == PlaybackState.STATE_PLAYING && !isNavigationApp(it.packageName)
                 }
             } catch (e: SecurityException) {
-                null
-            } ?: return null
-            val metadata = controller.metadata
-            val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
-                ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
-            return title.orEmpty() to controller.packageName
+                emptyList()
+            }
+            return controllers.map { controller ->
+                val metadata = controller.metadata
+                val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+                    ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+                title.orEmpty() to controller.packageName
+            }
         }
+
+        /** Title and app of what is playing; null without access or while nothing plays. */
+        fun playing(context: Context): Pair<String, String>? = playingSessions(context).firstOrNull()
     }
 }
