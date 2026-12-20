@@ -26,11 +26,11 @@ object CanSpeed {
 
     /**
      * km/h from a frame `[len, 0x7D, 0x03, low, high]` in hundredths of km/h, as com.syu.ms reads it;
-     * null for any other frame.
+     * null for any other frame, and for 255 km/h: what the canbox sends when the ignition goes off.
      */
     fun parse(frame: IntArray): Float? {
         if (frame.size < 5 || frame[1] != 0x7D || frame[2] != 0x03) return null
         val kmh = (frame[3] or (frame[4] shl 8)) / 100f
-        return kmh.takeIf { it <= 400f }
+        return kmh.takeIf { it < 255f }
     }
 }

@@ -9,6 +9,7 @@ import de.marcely.fytplusplus.speedfusion.FusionController
 import de.marcely.fytplusplus.speedfusion.FusionData
 import de.marcely.fytplusplus.speedfusion.Geo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -55,6 +56,8 @@ class SpeedFusionTest {
         assertEquals(72.5f, CanSpeed.parse(intArrayOf(7, 0x7D, 0x03, 0x52, 0x1C))!!, 0.001f)
         assertNull(CanSpeed.parse(intArrayOf(7, 0x7D, 0x08, 0x52, 0x1C)))
         assertNull(CanSpeed.parse(intArrayOf(5, 0x7D, 0x03)))
+        // Sent when the ignition goes off (car log 20-12, 02:58:24).
+        assertNull(CanSpeed.parse(intArrayOf(7, 0x7D, 0x03, 0x9C, 0x63)))
     }
 
     @Test
@@ -150,12 +153,21 @@ class SpeedFusionTest {
     fun silentCanboxEndsTheGap() {
         drive(0..10, gps = true)
         drive(11..15, gps = false)
-        drive(16..25, gps = false, speed = null)
+        drive(16..50, gps = false, speed = null)
         assertEquals(FusionController.Phase.GPS, controller.phase)
         assertTrue(!output.replacing)
         // Not again without a new position.
-        drive(26..30, gps = false)
+        drive(51..55, gps = false)
         assertTrue(!output.replacing)
+    }
+
+    @Test
+    fun steadySpeedNeedsNoNewFrames() {
+        // The canbox only reports changes: a quiet stretch at a steady speed is no loss of speed.
+        drive(0..10, gps = true)
+        drive(11..28, gps = false, speed = null)
+        assertNotNull(controller.speed(28_000L))
+        assertTrue(controller.phase != FusionController.Phase.GPS)
     }
 
     @Test

@@ -137,7 +137,7 @@ class FusionController(private val output: Output, data: FusionData = FusionData
         output.save(data)
     }
 
-    /** Meters per second, corrected; null when the canbox went silent. */
+    /** Meters per second, corrected; null when no speed has been heard for [SPEED_TIMEOUT_MS]. */
     fun speed(nowMs: Long): Float? =
         if (nowMs - speedAt > SPEED_TIMEOUT_MS) null else data.calibration.correct(speedKmh) / 3.6f
 
@@ -205,7 +205,7 @@ class FusionController(private val output: Output, data: FusionData = FusionData
     private fun calibrate(fix: Fix) {
         val gps = (fix.speed ?: return) * 3.6f
         // Only while driving steadily enough that both are comparable, and with a sharp position.
-        if (fix.accuracy > 15 || gps < 30 || speedKmh < 10 || fix.timeMs - speedAt !in -1500L..1500L) return
+        if (fix.accuracy > 15 || gps < 30 || speedKmh < 10 || fix.timeMs - speedAt !in -1500L..SPEED_TIMEOUT_MS) return
         val before = data.calibration.quality
         data = data.copy(calibration = data.calibration.add(speedKmh, gps))
         if (++samplesSinceSave >= 30 || before != data.calibration.quality) {
@@ -247,7 +247,11 @@ class FusionController(private val output: Output, data: FusionData = FusionData
         const val USABLE_ACCURACY = 50f
         const val GPS_TIMEOUT_MS = 3000L
         const val GAP_START_LIMIT_MS = 10_000L
-        const val SPEED_TIMEOUT_MS = 3000L
+        /**
+         * The canbox sends its speed frame when the speed changes, not periodically: at a steady speed
+         * (a tunnel, a motorway) it can stay quiet for 15 s or more. The last value stays valid that long.
+         */
+        const val SPEED_TIMEOUT_MS = 30_000L
         const val FIRST_CHECK_MS = 15_000L
         const val CHECK_INTERVAL_MS = 20_000L
         const val DEFAULT_HANDOVER_MS = 3000L
