@@ -7,6 +7,8 @@ import com.topjohnwu.superuser.Shell
 import de.marcely.fytplusplus.assistant.AssistantButton
 import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
 import de.marcely.fytplusplus.events.EventLog
+import de.marcely.fytplusplus.privacy.PrivacyController
+import de.marcely.fytplusplus.privacy.PrivacySettings
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.speedfusion.SpeedFusionEngine
 import de.marcely.fytplusplus.ui.audio.AudioDsp
@@ -86,6 +88,16 @@ class FytApplication : Application() {
             AppScope.scope.launch {
                 if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
                     DuduCoexist.ensureRunning(this@FytApplication)
+                }
+            }
+        }
+
+        // Privacy: the local GPS assistance provider lives in this process, and the firewall
+        // redirect and properties are gone after a reboot. Idempotent, so just apply again.
+        if (!PrivacySettings(this).isAllStock) {
+            AppScope.scope.launch {
+                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                    PrivacyController.apply(this@FytApplication)
                 }
             }
         }

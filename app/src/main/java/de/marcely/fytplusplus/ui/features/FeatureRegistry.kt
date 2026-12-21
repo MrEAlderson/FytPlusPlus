@@ -14,6 +14,7 @@ import de.marcely.fytplusplus.ui.features.extradim.ExtraDimFeature
 import de.marcely.fytplusplus.ui.features.keepalive.KeepAliveFeature
 import de.marcely.fytplusplus.ui.features.launcher.LauncherFeature
 import de.marcely.fytplusplus.ui.features.mic.MicFeature
+import de.marcely.fytplusplus.ui.features.privacy.PrivacyFeature
 import de.marcely.fytplusplus.ui.features.speedfusion.SpeedFusionFeature
 import de.marcely.fytplusplus.ui.features.wifi.WifiBluetoothFeature
 
@@ -30,7 +31,8 @@ val FEATURES: List<Feature> = listOf(
     DeEsserFeature,
     MicFeature,
     AssistantFeature,
-    KeepAliveFeature
+    KeepAliveFeature,
+    PrivacyFeature
 )
 
 /**
