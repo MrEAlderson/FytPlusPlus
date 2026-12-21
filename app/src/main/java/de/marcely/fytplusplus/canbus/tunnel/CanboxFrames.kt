@@ -96,7 +96,8 @@ object CanboxFrames {
 
     /**
      * TBT_Display_Type (byte 0 of 0x115), as seen on a real car. Everything not named here (0, 4-7, 0xB,
-     * 0xC, 0xE, 0xF, 0x10, 0x15, 0x16) only shows a loading circle.
+     * 0xC, 0xE, 0xF, 0x10, 0x15, 0x16) only shows a loading circle. Use these through [TurnView], which
+     * pairs each with the direction type it takes.
      */
     object Display {
         const val LOADING = 0
@@ -117,7 +118,7 @@ object CanboxFrames {
         /** The loading circle with "Recalculating...". */
         const val RECALCULATING = 0x0A
 
-        /** A street ahead, with the arrow's [Direction] (see there). */
+        /** A street ahead, with an [ArrowAngle]. */
         const val FORWARD_STREET = 0x0D
 
         /** A crossing on the right/left; the direction either drives on or into the crossing. */
@@ -138,7 +139,7 @@ object CanboxFrames {
         /** Turning around on the street one is in (OEM recording: direction 0C-0E right, 24-26 left). 0D with 15 is the U-turn onto another street. */
         const val U_TURN = 0x1F
 
-        /** A roundabout; the direction is the exit (see [Direction.ROUNDABOUT_EXITS]). */
+        /** A roundabout; the direction is a [RoundaboutExit]. */
         const val ROUNDABOUT_ANTICLOCKWISE = 0x20
         const val ROUNDABOUT_CLOCKWISE = 0x21
 
@@ -260,137 +261,25 @@ object CanboxFrames {
         fun clockwise(roundaboutCode: Int) = roundaboutCode + 0x60
     }
 
-    /**
-     * TBT_Direction codes (byte 3 of 0x115). Meaning depends on the display type; for
-     * [Display.FORWARD_STREET] it is the arrow's angle in steps of 3 (25 degrees each): right 3..0x15,
-     * left 0x30 minus the right code. Everything not named is no arrow.
-     */
-    object Direction {
-        const val FORWARD = 0
-
-        /** A street without any arrow. */
-        const val NONE = 0x18
-
-        /** [steps] x 25 degrees to the right (1..7; 7 is almost a reverse). */
-        fun right(steps: Int): Int = steps.coerceIn(1, 7) * 3
-
-        /** [steps] x 25 degrees to the left (1..7). */
-        fun left(steps: Int): Int = 0x30 - steps.coerceIn(1, 7) * 3
-
-        /** The crossing types: 0-2 drive forward (past the crossing), the others drive into it. */
-        const val CROSSING_RIGHT_ENTER = 0x0C
-        const val CROSSING_LEFT_ENTER = 0x24
-
-        /** Splits and highways: 0C-0E go right, 24-26 left. */
-        const val RIGHT_BRANCH = 0x0C
-        const val LEFT_BRANCH = 0x24
-
-        /**
-         * Roundabout exits (display types 0x20 and 0x21; both point to the same exit): direction to the share
-         * of the way around, estimated from the picture. Right: 0 forward exit, 3 10 %, 6 25 %, 9 40 %,
-         * 0C 50 %, 0F 60 %, 12 75 %, 15 85 %, 18 100 % (the entry). Left: 1B 85 %, 1E 75 %, 21 60 %,
-         * 24 50 %, 27 40 %, 2A 25 %, 2D 10 %. Anything else shows nothing.
-         */
-        val ROUNDABOUT_EXITS: Map<Int, Int> = mapOf(
-            0 to 0, 0x03 to 10, 0x06 to 25, 0x09 to 40, 0x0C to 50, 0x0F to 60, 0x12 to 75, 0x15 to 85, 0x18 to 100,
-            0x1B to 85, 0x1E to 75, 0x21 to 60, 0x24 to 50, 0x27 to 40, 0x2A to 25, 0x2D to 10,
-        )
-    }
-
-    const val TBT_NONE = Direction.NONE
-
-    /** The display type and direction a maneuver is shown with by default. */
-    fun defaultDirection(maneuver: Maneuver): Int? = when (maneuver) {
-        Maneuver.STRAIGHT -> Direction.FORWARD
-        Maneuver.SLIGHT_RIGHT -> Direction.right(1)
-        Maneuver.RIGHT -> Direction.right(4)
-        Maneuver.SHARP_RIGHT -> Direction.right(5)
-        // Turning around on the same street: display 1F, with the codes of the OEM recording.
-        Maneuver.U_TURN_RIGHT -> Direction.RIGHT_BRANCH
-        Maneuver.SLIGHT_LEFT -> Direction.left(1)
-        Maneuver.LEFT -> Direction.left(4)
-        Maneuver.SHARP_LEFT -> Direction.left(5)
-        Maneuver.U_TURN_LEFT -> Direction.LEFT_BRANCH
-        // Forks use the split view, whose codes are the crossing's branches.
-        Maneuver.FORK_RIGHT -> Direction.RIGHT_BRANCH
-        Maneuver.FORK_LEFT -> Direction.LEFT_BRANCH
-        // These pick their own display type (see displayFor); the direction does not matter there.
-        Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT, Maneuver.FERRY -> Direction.FORWARD
-        Maneuver.ROUNDABOUT, Maneuver.ARRIVE, Maneuver.ARRIVE_LEFT, Maneuver.ARRIVE_RIGHT -> null
-    }
-
-    /** The display type that shows [maneuver] by itself, instead of an arrow; null = arrows (0x0D). */
-    fun displayFor(maneuver: Maneuver?): Int? = when (maneuver) {
-        Maneuver.EXIT_RIGHT -> HighwayNext.EXIT_RIGHT
-        Maneuver.EXIT_LEFT -> HighwayNext.EXIT_LEFT
-        Maneuver.FERRY -> HighwayNext.ENTER_FERRY
-        Maneuver.FORK_LEFT, Maneuver.FORK_RIGHT -> Display.SPLIT
-        Maneuver.U_TURN_LEFT, Maneuver.U_TURN_RIGHT -> Display.U_TURN
-        Maneuver.ARRIVE -> Display.ARRIVING
-        Maneuver.ARRIVE_RIGHT -> HighwayNext.ARRIVE_RIGHT
-        Maneuver.ARRIVE_LEFT -> HighwayNext.ARRIVE_LEFT
-        else -> null
-    }
-
-    /**
-     * The roundabout direction for Maps' exit [angle] (1..360, along the roundabout's direction from the way in:
-     * 180 is straight on, 360 back where one came from). The exit's offset from straight is matched to the
-     * share of the way round; [isClockwise] (traffic keeps left) turns the exits below 180 to the left.
-     */
-    fun roundaboutDirection(angle: Int, isClockwise: Boolean): Int {
-        var offset = (if (isClockwise) angle - 180 else 180 - angle).coerceIn(-180, 180) // positive: right
-        // Back where one came from has no side: the table's 100 % is on the right.
-        if (offset == -180) offset = 180
-        val share = Math.abs(offset) * 100 / 180
-        val side = Direction.ROUNDABOUT_EXITS.filter { (code, _) -> if (offset >= 0) code <= 0x18 else code == 0 || code >= 0x1B }
-        return side.minByOrNull { (_, percent) -> Math.abs(percent - share) }?.key ?: Direction.FORWARD
-    }
-
-    /**
-     * Roundabout exit direction when Google Maps / Car App did not give an exit angle, estimated from
-     * the exit number (assuming a 4-way roundabout: 1 = 90 deg, 2 = straight, 3 = 270 deg, 4+ = entry).
-     */
-    fun roundaboutFallbackDirection(exitNumber: Int?, isClockwise: Boolean): Int = when (exitNumber) {
-        1 -> if (isClockwise) Direction.LEFT_BRANCH else Direction.RIGHT_BRANCH
-        3 -> if (isClockwise) Direction.RIGHT_BRANCH else Direction.LEFT_BRANCH
-        null, 2 -> Direction.FORWARD
-        else -> 0x18
-    }
-
-    /** Direction code (byte 3) for `0x1E7` trip/next-turn frame, covering maneuvers with dedicated 0x115 displays too. */
-    fun tripDirection(navigation: NavigationState, arrows: Map<Maneuver, Int>, isLeftHand: Boolean): Int {
-        val maneuver = navigation.maneuver ?: return Direction.NONE
-        return when (maneuver) {
-            Maneuver.ROUNDABOUT -> {
-                val clockwise = navigation.isRoundaboutClockwise ?: isLeftHand
-                navigation.roundaboutExitAngle?.let { roundaboutDirection(it, clockwise) }
-                    ?: roundaboutFallbackDirection(navigation.roundaboutExitNumber, clockwise)
-            }
-            Maneuver.EXIT_LEFT -> Direction.left(1)
-            Maneuver.EXIT_RIGHT -> Direction.right(1)
-            Maneuver.FERRY, Maneuver.ARRIVE -> Direction.FORWARD
-            Maneuver.ARRIVE_LEFT -> Direction.LEFT_BRANCH
-            Maneuver.ARRIVE_RIGHT -> Direction.RIGHT_BRANCH
-            else -> arrows[maneuver] ?: Direction.NONE
-        }
-    }
-
     /** The arrow view counts the bar down over the last 300 m (assumed; 10 m was recorded as 10 %). */
     fun barLevel(metersToTurn: Int): Int = (metersToTurn.coerceIn(0, 300) + 29) / 30
 
-    /** 0x115 with a route. */
-    fun turn(direction: Int, metersToTurn: Int, displayType: Int = Display.FORWARD_STREET): ByteArray {
+    /**
+     * 0x115 with a route: the view's two bytes and the distance. See [TurnView]. The distance stays in metres;
+     * [isImperial] only sets the scale nibble (4), as the OEM unit does in miles mode.
+     */
+    fun turn(view: TurnView, metersToTurn: Int, isImperial: Boolean = false): ByteArray {
         val distance = metersToTurn.coerceIn(0, 0xFFFF)
-        return bytes(displayType, 0, 0, direction, distance shr 8, distance and 0xFF, 0, barLevel(distance) shl 4)
+        return bytes(view.displayType, 0, 0, view.direction, distance shr 8, distance and 0xFF, if (isImperial) 0x40 else 0, barLevel(distance) shl 4)
     }
 
     /**
-     * 0x115 without a route: the cluster's compass ([Display.NO_NAVIGATION], direction in 16 steps of 3).
+     * 0x115 without a route: the cluster's compass ([Display.NO_NAVIGATION], a [Bearing]).
      * Which step is north is not confirmed; north is assumed to be 0.
      */
     fun compass(degrees: Float?): ByteArray {
-        val step = if (degrees == null) 0 else Math.floorMod(Math.round(degrees / 22.5f), 16)
-        return bytes(Display.NO_NAVIGATION, 0, 0, step * 3)
+        val view = TurnView.Compass(if (degrees == null) Bearing.AHEAD else Bearing.ofDegrees(degrees))
+        return bytes(view.displayType, 0, 0, view.direction)
     }
 
     /** 0x123; the bar in percent, null without a route. */
@@ -398,10 +287,12 @@ object CanboxFrames {
         bytes(0xFF, 0xFF, 0xFF, 0, 0, 0, 0, if (metersToTurn == null) 0 else barLevel(metersToTurn) * 10)
 
     /** 0x1E7 with a route. */
-    fun destination(metersLeft: Int?, minutesLeft: Int?, direction: Int, metersToTurn: Int?): ByteArray {
-        // Unit nibble: 0 m (whole metres), 1 km (with tenths), 15 invalid.
+    fun destination(metersLeft: Int?, minutesLeft: Int?, direction: Int, metersToTurn: Int?, isImperial: Boolean = false): ByteArray {
+        // Unit nibble: 0 m (whole metres), 1 km, 2 mi (both with tenths), 15 invalid.
         val (unit, whole, tenth) = when {
             metersLeft == null || metersLeft < 0 -> Triple(15, 0xFFFF, 0)
+            // Tenths of a mile, as recorded in miles mode (3.0 km went out as 1.9 mi).
+            isImperial -> Math.round(metersLeft / 160.9344).toInt().let { Triple(2, (it / 10).coerceAtMost(0xFFFF), it % 10) }
             metersLeft < 1000 -> Triple(0, metersLeft, 0)
             else -> ((metersLeft + 50) / 100).let { Triple(1, (it / 10).coerceAtMost(0xFFFF), it % 10) }
         }

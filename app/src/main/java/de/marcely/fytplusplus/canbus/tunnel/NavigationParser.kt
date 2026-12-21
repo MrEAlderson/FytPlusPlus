@@ -67,6 +67,8 @@ data class NavigationState(
     val roundaboutExitNumber: Int? = null,
     /** 1..4 when heading to an intermediate stop rather than the final destination. */
     val waypoint: Int? = null,
+    /** The navigation app shows miles (and feet or yards). */
+    val isImperial: Boolean = false,
 ) {
     val isPreparing: Boolean get() = progress == RouteProgress.PREPARING
     val isCalculating: Boolean get() = progress == RouteProgress.CALCULATING

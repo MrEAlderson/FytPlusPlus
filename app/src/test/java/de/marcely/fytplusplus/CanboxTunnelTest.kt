@@ -1,10 +1,16 @@
 package de.marcely.fytplusplus
 
+import de.marcely.fytplusplus.canbus.tunnel.ArrowAngle
+import de.marcely.fytplusplus.canbus.tunnel.Branch
+import de.marcely.fytplusplus.canbus.tunnel.TurnView
+import de.marcely.fytplusplus.canbus.tunnel.TurnViews
 import de.marcely.fytplusplus.canbus.tunnel.DrivingSide
 import de.marcely.fytplusplus.canbus.tunnel.MapsScreen
 import de.marcely.fytplusplus.canbus.tunnel.mergeNavigation
 import de.marcely.fytplusplus.canbus.tunnel.drivebyManeuver
 import de.marcely.fytplusplus.canbus.tunnel.drivebyState
+import de.marcely.fytplusplus.canbus.tunnel.roundaboutToKeep
+import de.marcely.fytplusplus.canbus.tunnel.withRoundabout
 import de.marcely.fytplusplus.canbus.tunnel.drivebySpeedLimit
 import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
 import de.marcely.fytplusplus.canbus.tunnel.CanboxFrames
@@ -59,7 +65,7 @@ class CanboxTunnelTest {
 
     @Test
     fun navigationFrames_matchRecordings() {
-        assertFrame("1f 00 00 24 00 0a 00 10", CanboxFrames.turn(0x24, 10, 0x1F))
+        assertFrame("1f 00 00 24 00 0a 00 10", CanboxFrames.turn(TurnView.UTurn(Branch.LEFT), 10))
         assertFrame("ff ff ff 00 00 00 00 0a", CanboxFrames.turnBar(10))
         assertFrame("ff ff ff 00 00 00 00 00", CanboxFrames.turnBar(null))
         assertFrame("10 00 0b 24 00 03 0a 00", CanboxFrames.destination(3000, 11, 0x24, 10))
@@ -264,7 +270,7 @@ class CanboxTunnelTest {
     fun everyFeature_hasATestThatSendsSomething() {
         for (extra in CanboxExtra.entries) {
             val car = CanboxTest.snapshot(extra, TestValues(), CarSnapshot(language = "de"))
-            val plan = CanboxPlanner.plan(setOf(extra), car, mapOf(Maneuver.U_TURN_LEFT to CanboxFrames.Direction.left(7)))
+            val plan = CanboxPlanner.plan(setOf(extra), car, mapOf(Maneuver.U_TURN_LEFT to ArrowAngle.left(7).direction))
             val ids = (plan.frames.keys + plan.texts.keys + plan.events.keys).map { CanboxProtocol.SLOT_IDS[it] }
             assertEquals(extra.name, extra.ids.toSet(), ids.toSet())
             // Not just the empty text that clears the cluster.
@@ -274,7 +280,7 @@ class CanboxTunnelTest {
 
     @Test
     fun test_sendsWhatTheOemUnitSendsAlong() {
-        val codes = mapOf(Maneuver.U_TURN_LEFT to CanboxFrames.Direction.left(7))
+        val codes = mapOf(Maneuver.U_TURN_LEFT to ArrowAngle.left(7).direction)
         fun ids(extra: CanboxExtra): Set<Int> {
             val car = CanboxTest.snapshot(extra, TestValues(), CarSnapshot(language = "de"))
             val plan = CanboxPlanner.plan(setOf(extra) + CanboxTest.companions(extra), car, codes)
@@ -410,15 +416,15 @@ class CanboxTunnelTest {
     }
 
     @Test
-    fun roundaboutDirection_followsTheExitAngle() {
+    fun roundaboutExit_followsTheExitAngle() {
         // Anti-clockwise (traffic keeps right): 180 straight on, 90 right, 270 left, 360 back.
-        assertEquals(0, CanboxFrames.roundaboutDirection(180, false))
-        assertEquals(0x0C, CanboxFrames.roundaboutDirection(90, false))
-        assertEquals(0x24, CanboxFrames.roundaboutDirection(270, false))
-        assertEquals(0x18, CanboxFrames.roundaboutDirection(360, false))
+        assertEquals(0, TurnViews.roundaboutExit(180, false).direction)
+        assertEquals(0x0C, TurnViews.roundaboutExit(90, false).direction)
+        assertEquals(0x24, TurnViews.roundaboutExit(270, false).direction)
+        assertEquals(0x18, TurnViews.roundaboutExit(360, false).direction)
         // Clockwise: the same angles mirrored.
-        assertEquals(0x24, CanboxFrames.roundaboutDirection(90, true))
-        assertEquals(0x0C, CanboxFrames.roundaboutDirection(270, true))
+        assertEquals(0x24, TurnViews.roundaboutExit(90, true).direction)
+        assertEquals(0x0C, TurnViews.roundaboutExit(270, true).direction)
     }
 
     @Test
@@ -435,39 +441,37 @@ class CanboxTunnelTest {
         assertEquals(Maneuver.EXIT_RIGHT, drivebyManeuver(8, 2))
         assertEquals(Maneuver.FORK_LEFT, drivebyManeuver(9, 1))
         assertEquals(Maneuver.FERRY, drivebyManeuver(16, 3))
-        assertEquals(CanboxFrames.HighwayNext.EXIT_LEFT, CanboxFrames.displayFor(Maneuver.EXIT_LEFT))
-        assertNull(CanboxFrames.displayFor(Maneuver.LEFT))
+        val nav = { m: Maneuver -> NavigationState(metersToTurn = 50, maneuver = m) }
+        assertEquals(CanboxFrames.HighwayNext.HIGHWAY_EXIT_CURVED_LEFT, TurnViews.of(nav(Maneuver.EXIT_LEFT), emptyMap(), false)!!.displayType)
+        assertEquals(CanboxFrames.Display.FORWARD_STREET, TurnViews.of(nav(Maneuver.LEFT), emptyMap(), false)!!.displayType)
     }
 
     @Test
-    fun roundaboutFallback_usesExitNumberAndDrivingSideWhenAngleIsMissing() {
-        val nav = NavigationState(
-            metersToTurn = 120,
-            maneuver = Maneuver.ROUNDABOUT,
-            roundaboutExitNumber = 1,
-        )
-        val rightHand = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP), CarSnapshot(navigation = nav), emptyMap())
-        val turnRht = rightHand.frames[slot(0x115)]!!
-        assertEquals(CanboxFrames.Display.ROUNDABOUT_ANTICLOCKWISE, turnRht[0].toInt() and 0xFF)
-        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, turnRht[3].toInt() and 0xFF)
-        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, rightHand.frames[slot(0x1E7)]!![3].toInt() and 0xFF)
+    fun roundaboutWithoutAnAngle_showsAStreetWithoutArrow() {
+        val nav = NavigationState(metersToTurn = 120, maneuver = Maneuver.ROUNDABOUT, roundaboutExitNumber = 1)
+        val turn = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), CarSnapshot(navigation = nav), emptyMap()).frames[slot(0x115)]!!
+        assertEquals(CanboxFrames.Display.FORWARD_STREET, turn[0].toInt() and 0xFF)
+        assertEquals(ArrowAngle.NONE.direction, turn[3].toInt() and 0xFF)
+    }
 
-        val leftHand = CanboxPlanner.plan(
-            setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP),
-            CarSnapshot(navigation = nav.copy(roundaboutExitNumber = 3), isLeftHandTraffic = true),
-            emptyMap(),
-        )
-        val turnLht = leftHand.frames[slot(0x115)]!!
-        assertEquals(CanboxFrames.Display.ROUNDABOUT_CLOCKWISE, turnLht[0].toInt() and 0xFF)
-        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, turnLht[3].toInt() and 0xFF)
+    @Test
+    fun roundaboutSide_isOnlyTheTrafficSideOnEvent13() {
+        fun clockwise(event: Int, extra: Map<String, Any> = emptyMap()) =
+            drivebyState(mapOf("active" to true, "turnEvent" to event, "turnSide" to 1) + extra)!!.isRoundaboutClockwise
+        assertEquals(true, clockwise(13))
+        assertNull(clockwise(11))
+        assertNull(clockwise(12))
+        assertEquals(false, clockwise(11, mapOf("roundaboutClockwise" to false)))
+    }
 
-        // Without exit number or angle, defaults to forward exit (0) rather than no-arrow (0x18).
-        val unknownExit = CanboxPlanner.plan(
-            setOf(CanboxExtra.TURN_ARROWS),
-            CarSnapshot(navigation = nav.copy(roundaboutExitNumber = null)),
-            emptyMap(),
-        )
-        assertEquals(CanboxFrames.Direction.FORWARD, unknownExit.frames[slot(0x115)]!![3].toInt() and 0xFF)
+    @Test
+    fun miles_setTheScaleAndTheTripUnit() {
+        // Recorded in miles mode: 3.0 km shown as 1.9 mi, scale nibble 4 with the distance still 10.
+        assertFrame("1f 00 00 24 00 0a 40 10", CanboxFrames.turn(TurnView.UTurn(Branch.LEFT), 10, isImperial = true))
+        assertFrame("29 00 0b 24 00 01 0a 00", CanboxFrames.destination(3000, 11, 0x24, 10, isImperial = true))
+        val values = mapOf("active" to true, "turnEvent" to 14, "distanceUnit" to 5)
+        assertEquals(true, drivebyState(values)!!.isImperial)
+        assertEquals(false, drivebyState(values + ("distanceUnit" to 1))!!.isImperial)
     }
 
     @Test
@@ -484,10 +488,10 @@ class CanboxTunnelTest {
 
     @Test
     fun arrival_usesArrivedAtZeroMetersAndWaypointDisplayWhenPresent() {
-        val waypoint = NavigationState(metersToTurn = 150, maneuver = Maneuver.ARRIVE_RIGHT, waypoint = 2)
+        val waypoint = NavigationState(metersToTurn = 40, maneuver = Maneuver.ARRIVE_RIGHT, waypoint = 2)
         val planWp = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS, CanboxExtra.TRIP), CarSnapshot(navigation = waypoint), emptyMap())
         assertEquals(CanboxFrames.HighwayNext.arriveAtPoint(2, 1), planWp.frames[slot(0x115)]!![0].toInt() and 0xFF)
-        assertEquals(CanboxFrames.Direction.RIGHT_BRANCH, planWp.frames[slot(0x1E7)]!![3].toInt() and 0xFF)
+        assertEquals(Branch.RIGHT.direction, planWp.frames[slot(0x1E7)]!![3].toInt() and 0xFF)
 
         val arrived = NavigationState(metersToTurn = 0, maneuver = Maneuver.ARRIVE)
         val planArrived = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), CarSnapshot(navigation = arrived), emptyMap())
@@ -514,7 +518,7 @@ class CanboxTunnelTest {
         val roundabout = drivebyState(
             mapOf(
                 "active" to true,
-                "turnEvent" to 11,
+                "turnEvent" to 13,
                 "turnSide" to 2,
                 "turnAngle" to 90,
                 "turnNumber" to 1,
@@ -597,5 +601,19 @@ class CanboxTunnelTest {
         assertNotNull(parsedCalc)
         assertEquals(RouteProgress.CALCULATING, parsedCalc?.progress)
         assertTrue(parsedCalc?.isCalculating == true)
+    }
+
+    @Test
+    fun roundaboutExit_isKeptWhileLeavingIt() {
+        // As Maps sent it on an emulated drive: 13 on the way there, 12 with -1 inside.
+        val approach = mapOf("active" to true, "turnEvent" to 13, "turnSide" to 2, "turnAngle" to 90, "turnNumber" to 1, "roundaboutClockwise" to false)
+        val inside = mapOf("active" to true, "turnEvent" to 12, "turnSide" to 2, "turnAngle" to -1, "turnNumber" to -1)
+        val kept = roundaboutToKeep(roundaboutToKeep(null, approach), inside)
+        val state = drivebyState(withRoundabout(inside, kept))!!
+        assertEquals(90, state.roundaboutExitAngle)
+        assertEquals(false, state.isRoundaboutClockwise)
+        // Forgotten after the next turn: a later roundabout doesn't inherit it.
+        assertNull(roundaboutToKeep(kept, mapOf("active" to true, "turnEvent" to 4)))
+        assertNull(roundaboutToKeep(kept, inside + ("rerouting" to true)))
     }
 }

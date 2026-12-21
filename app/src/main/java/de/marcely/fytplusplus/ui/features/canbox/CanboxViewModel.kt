@@ -15,6 +15,7 @@ import de.marcely.fytplusplus.canbus.tunnel.NavigationSource
 import de.marcely.fytplusplus.canbus.tunnel.NavigationSources
 import de.marcely.fytplusplus.canbus.tunnel.SourceState
 import de.marcely.fytplusplus.canbus.tunnel.SourceStatus
+import de.marcely.fytplusplus.canbus.tunnel.ArrowAngle
 import de.marcely.fytplusplus.canbus.tunnel.Maneuver
 import de.marcely.fytplusplus.canbus.tunnel.TestValues
 import de.marcely.fytplusplus.shell.SUExecutor
@@ -45,6 +46,7 @@ data class CanboxUiState(
     /** Media apps seen playing. */
     val seenMedia: Set<String> = emptySet(),
     val pauseOnSleep: Boolean = true,
+    val distanceCountdown: Boolean = true,
 )
 
 class CanboxViewModel(application: Application) : AndroidViewModel(application) {
@@ -59,6 +61,7 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
             disabledMedia = preferences.canboxDisabledMedia,
             seenMedia = preferences.canboxSeenMedia,
             pauseOnSleep = preferences.canboxPauseOnSleep,
+            distanceCountdown = preferences.canboxDistanceCountdown,
         )
     )
     val uiState: StateFlow<CanboxUiState> = _uiState.asStateFlow()
@@ -83,6 +86,7 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
                 sources = sourceStatuses(),
                 language = preferences.canboxLanguage,
                 pauseOnSleep = preferences.canboxPauseOnSleep,
+                distanceCountdown = preferences.canboxDistanceCountdown,
                 hasLocation = LOCATION_PERMISSIONS.all { permission ->
                     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
                 },
@@ -135,6 +139,12 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
     fun setPauseOnSleep(enabled: Boolean) {
         preferences.canboxPauseOnSleep = enabled
         _uiState.update { it.copy(pauseOnSleep = enabled) }
+        CanboxEngine.apply(getApplication())
+    }
+
+    fun setDistanceCountdown(enabled: Boolean) {
+        preferences.canboxDistanceCountdown = enabled
+        _uiState.update { it.copy(distanceCountdown = enabled) }
         CanboxEngine.apply(getApplication())
     }
 
@@ -200,6 +210,8 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setArrow(maneuver: Maneuver, code: Int) {
+        // Only a position the arrow view draws; anything else would show no arrow.
+        if (ArrowAngle.ofCode(code) == null) return
         preferences.canboxArrows = preferences.canboxArrows + (maneuver to code)
         _uiState.update { it.copy(arrows = preferences.canboxArrows) }
         CanboxEngine.apply(getApplication())

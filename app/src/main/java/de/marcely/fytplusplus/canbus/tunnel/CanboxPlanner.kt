@@ -101,54 +101,6 @@ object CanboxPlanner {
     private fun isRadio(car: CarSnapshot) =
         (car.appId == CarSnapshot.APP_RADIO || car.appId == CarSnapshot.APP_CAR_RADIO) && car.frequency != null
 
-    /** The 0x115 frame of a route: the display type that fits the maneuver, with its direction. */
-    private fun turnFrame(navigation: NavigationState, direction: Int, meters: Int, isLeftHand: Boolean): ByteArray {
-        val d = CanboxFrames.Display
-        val h = CanboxFrames.HighwayNext
-        val angle = navigation.roundaboutExitAngle
-        val clockwise = navigation.isRoundaboutClockwise ?: isLeftHand
-        val maneuver = navigation.maneuver
-        val progressDisplay = when (navigation.progress) {
-            RouteProgress.PREPARING -> d.PREPARING
-            RouteProgress.CALCULATING -> d.CALCULATING
-            RouteProgress.REROUTING -> d.RECALCULATING
-            RouteProgress.IDLE -> null
-        }
-        if (progressDisplay != null) return CanboxFrames.turn(0, 0, progressDisplay)
-
-        return when {
-            maneuver == Maneuver.ROUNDABOUT -> {
-                val exitDirection = if (angle != null) {
-                    CanboxFrames.roundaboutDirection(angle, clockwise)
-                } else {
-                    CanboxFrames.roundaboutFallbackDirection(navigation.roundaboutExitNumber, clockwise)
-                }
-                CanboxFrames.turn(
-                    exitDirection,
-                    meters,
-                    if (clockwise) d.ROUNDABOUT_CLOCKWISE else d.ROUNDABOUT_ANTICLOCKWISE,
-                )
-            }
-            maneuver == Maneuver.ARRIVE || maneuver == Maneuver.ARRIVE_LEFT || maneuver == Maneuver.ARRIVE_RIGHT -> {
-                val waypoint = navigation.waypoint
-                val display = when {
-                    meters == 0 -> d.ARRIVED
-                    waypoint != null -> {
-                        val side = when (maneuver) {
-                            Maneuver.ARRIVE_RIGHT -> 1
-                            Maneuver.ARRIVE_LEFT -> 2
-                            else -> 0
-                        }
-                        h.arriveAtPoint(waypoint, side)
-                    }
-                    else -> CanboxFrames.displayFor(maneuver) ?: d.ARRIVING
-                }
-                CanboxFrames.turn(if (meters == 0) 0 else direction, meters, display)
-            }
-            else -> CanboxFrames.turn(direction, meters, CanboxFrames.displayFor(maneuver) ?: d.FORWARD_STREET)
-        }
-    }
-
     fun plan(extras: Set<CanboxExtra>, car: CarSnapshot, arrows: Map<Maneuver, Int>): CanboxPlan {
         val frames = LinkedHashMap<Int, ByteArray>()
         val texts = LinkedHashMap<Int, ByteArray>()
@@ -161,7 +113,7 @@ object CanboxPlanner {
         val isMedia = source == Source.BLUETOOTH
         val title = car.title
         val navigation = car.navigation
-        val direction = navigation?.maneuver?.let { arrows[it] } ?: CanboxFrames.TBT_NONE
+        val view = navigation?.let { TurnViews.of(it, arrows, car.isLeftHandTraffic) }
 
         for (extra in extras) when (extra) {
             CanboxExtra.AUDIO_SOURCE -> frame(0x122, CanboxFrames.audioSource(source, car.frequency.takeIf { isRadio(car) }))
@@ -180,11 +132,8 @@ object CanboxPlanner {
             CanboxExtra.CALL_NAME -> text(0x4F8, if (car.isInCall) car.phoneName else "")
             CanboxExtra.TURN_ARROWS -> {
                 val meters = navigation?.metersToTurn
-                val isLoading = navigation != null &&
-                    (navigation.isPreparing || navigation.isCalculating || navigation.isRerouting)
                 // Without a route 0x115 is left to the box, which shows its compass there.
-                if (isLoading) frame(0x115, turnFrame(navigation!!, direction, meters ?: 0, car.isLeftHandTraffic))
-                else if (meters != null) frame(0x115, turnFrame(navigation!!, direction, meters, car.isLeftHandTraffic))
+                if (view != null) frame(0x115, CanboxFrames.turn(view, meters ?: 0, navigation?.isImperial == true))
                 frame(0x123, CanboxFrames.turnBar(meters))
             }
             CanboxExtra.TRIP -> frame(
@@ -193,8 +142,10 @@ object CanboxPlanner {
                 else CanboxFrames.destination(
                     navigation.metersLeft,
                     navigation.minutesLeft,
-                    CanboxFrames.tripDirection(navigation, arrows, car.isLeftHandTraffic),
+                    // The trip frame repeats the turn view's direction.
+                    view?.direction ?: ArrowAngle.NONE.direction,
                     navigation.metersToTurn,
+                    navigation.isImperial,
                 ),
             )
             CanboxExtra.DESTINATION -> {

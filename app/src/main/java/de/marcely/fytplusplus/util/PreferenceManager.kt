@@ -1,7 +1,9 @@
 package de.marcely.fytplusplus.util
 
 import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
+import de.marcely.fytplusplus.canbus.tunnel.ArrowAngle
 import de.marcely.fytplusplus.canbus.tunnel.CanboxFrames
+import de.marcely.fytplusplus.canbus.tunnel.TurnViews
 import de.marcely.fytplusplus.canbus.tunnel.CustomCanboxFrame
 import de.marcely.fytplusplus.canbus.tunnel.Maneuver
 import de.marcely.fytplusplus.ui.audio.AudioDefaults
@@ -323,6 +325,16 @@ class PreferenceManager(context: Context?) {
             memoryStore["canbox_pause_on_sleep"] = value
         }
 
+    /** The distance to the turn counts down with the car's speed between the navigation app's values. */
+    var canboxDistanceCountdown: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("canbox_distance_countdown", true) else memoryStore["canbox_distance_countdown"] as? Boolean) ?: true
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("canbox_distance_countdown", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbox_distance_countdown"] = value
+        }
+
     /** The cluster language (ISO code) the user picked; null follows the system language. */
     var canboxLanguage: String?
         get() = if (prefs != null) prefs.getString("canbox_language", null) else memoryStore["canbox_language"] as? String
@@ -333,7 +345,7 @@ class PreferenceManager(context: Context?) {
             memoryStore["canbox_language"] = value
         }
 
-    /** The turn-by-turn direction code per maneuver (display type 0x0D); defaults from [CanboxFrames.defaultDirection]. */
+    /** The turn-by-turn direction code per maneuver (display type 0x0D); defaults from [TurnViews.defaultArrow]. */
     var canboxArrows: Map<Maneuver, Int>
         get() {
             // "canbox_arrows_v2": the old key held guesses from before the codes were known.
@@ -343,8 +355,9 @@ class PreferenceManager(context: Context?) {
                 val code = entry.substringAfter('=').toIntOrNull()
                 if (maneuver == null || code == null) null else maneuver to code
             }
-            val defaults = Maneuver.entries.mapNotNull { m -> CanboxFrames.defaultDirection(m)?.let { m to it } }
-            return defaults.toMap() + codes
+            val defaults = Maneuver.entries.mapNotNull { m -> TurnViews.defaultArrow(m)?.let { m to it.direction } }
+            // Only bytes that are an arrow position; anything else saved (or typed) is dropped.
+            return defaults.toMap() + codes.filter { (_, code) -> ArrowAngle.ofCode(code) != null }
         }
         set(value) {
             val saved = value.entries.joinToString(",") { "${it.key.name}=${it.value.coerceIn(0, 255)}" }

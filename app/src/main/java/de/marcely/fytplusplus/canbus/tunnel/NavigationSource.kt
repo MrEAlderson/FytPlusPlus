@@ -109,6 +109,7 @@ fun mergeNavigation(states: List<NavigationState>): NavigationState? {
         currentRoad = states.firstOrNull { it.currentRoad.isNotBlank() }?.currentRoad.orEmpty(),
         roundaboutExitNumber = states.firstNotNullOfOrNull { it.roundaboutExitNumber },
         waypoint = states.firstNotNullOfOrNull { it.waypoint },
+        isImperial = states.any { it.isImperial },
     )
 }
 

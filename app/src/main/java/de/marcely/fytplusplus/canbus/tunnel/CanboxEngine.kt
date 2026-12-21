@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
+import de.marcely.fytplusplus.speedfusion.CanSpeed
 import de.marcely.fytplusplus.canbus.raise.FrameAssembler
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,6 +74,9 @@ object CanboxEngine : SyuCarConnection.Listener {
     private const val SILENCE_MS = 5_000L
     private const val RESYNC_MS = 10_000L
     private const val CALL_ENDING_MS = 2_000L
+    /** How long a speed counts; the canbox's as long as [de.marcely.fytplusplus.speedfusion] keeps it. */
+    private const val CAN_SPEED_MS = 30_000L
+    private const val GPS_SPEED_MS = 3_000L
     const val TEST_MS = 8_000L
 
     private val _status = MutableStateFlow(CanboxStatus.OFF)
@@ -99,6 +103,11 @@ object CanboxEngine : SyuCarConnection.Listener {
     private var lastData: Map<Int, ByteArray> = emptyMap()
 
     private var car = CarSnapshot()
+    private val countdown = DistanceCountdown()
+    private var isCountingDown = true
+    /** The last speed of the canbox and of GPS, each with when it came. */
+    private var canSpeed: Pair<Float, Long>? = null
+    private var gpsSpeed: Pair<Float, Long>? = null
     private val channelNames = HashMap<Int, String>()
     private var stationName = ""
     private var canbusId: Int? = null
@@ -232,6 +241,7 @@ object CanboxEngine : SyuCarConnection.Listener {
         chosenLanguage = prefs.canboxLanguage
         if (prefs.canboxPauseOnSleep != pauseOnSleep) {
             pauseOnSleep = prefs.canboxPauseOnSleep
+            isCountingDown = prefs.canboxDistanceCountdown
             // Off: what the cluster announced no longer counts; on: it is learned again from the next frame.
             watcher.reset()
             sender.reset()
@@ -374,7 +384,7 @@ object CanboxEngine : SyuCarConnection.Listener {
         val base = if (tested == null) {
             withManual(live)
         } else {
-            val codes = arrows + (Maneuver.U_TURN_LEFT to (testDirection ?: CanboxFrames.Direction.left(7)))
+            val codes = arrows + (Maneuver.U_TURN_LEFT to (testDirection ?: ArrowAngle.left(7).direction))
             val test = CanboxPlanner.plan(withCompanions(tested), CanboxTest.snapshot(tested, testValues, snapshot), codes)
             // Arrow codes tried by hand also vary the display type in byte 0.
             if (tested == CanboxExtra.TURN_ARROWS && testDirection != null) {
@@ -441,7 +451,9 @@ object CanboxEngine : SyuCarConnection.Listener {
         val playing = sessions.firstOrNull { it.second !in disabledMedia }
         NotificationNavigationSource.icons = icons
         DrivebyNavigation.isLeftHandTraffic = car.isLeftHandTraffic
-        val navigation = NavigationSources.navigation()
+        val received = NavigationSources.navigation()
+        val estimated = if (isCountingDown) countdown.apply(received, metersPerSecond(now), now) else received
+        val navigation = estimated?.copy(metersToTurn = estimated.metersToTurn?.let(::roundedTurnDistance))
         // What another app sends beats Maps' sign.
         val limit = car.speedLimit?.let { it to car.isSpeedLimitMph } ?: NavigationSources.speedLimit()
         // A switched off source is as good as not there.
@@ -463,6 +475,11 @@ object CanboxEngine : SyuCarConnection.Listener {
             speedCamera = NavigationSources.speedCamera(),
         )
     }
+
+    /** The canbox's speed, which also works in tunnels, else GPS's; null while neither is recent. */
+    private fun metersPerSecond(now: Long): Float? =
+        canSpeed?.takeIf { now - it.second < CAN_SPEED_MS }?.first
+            ?: gpsSpeed?.takeIf { now - it.second < GPS_SPEED_MS }?.first
 
     /** Media apps are listed in the settings once they have played. */
     private fun rememberMedia(context: Context, packages: List<String>) {
@@ -532,6 +549,7 @@ object CanboxEngine : SyuCarConnection.Listener {
                     val chunk = ints ?: return
                     // com.syu.ms hands over the serial stream in pieces, a reply is never in one.
                     for (frame in assembler.add(IntArray(chunk.size) { chunk[it] and 0xFF })) {
+                        CanSpeed.parse(frame)?.let { canSpeed = it / 3.6f to SystemClock.elapsedRealtime() }
                         val answer = CanboxProtocol.parseReply(frame)
                         if (answer != null) onReply(answer) else CanboxProtocol.parseSniffed(frame)?.let(::onCarFrame)
                     }
@@ -610,6 +628,7 @@ object CanboxEngine : SyuCarConnection.Listener {
             // Standing still, GPS has no direction: keep the last one.
             if (location.hasBearing() && location.speed > 1f) car = car.copy(heading = location.bearing)
             car = car.copy(isLeftHandTraffic = DrivingSide.isLeftHand(location.latitude, location.longitude))
+            if (location.hasSpeed()) gpsSpeed = location.speed to SystemClock.elapsedRealtime()
         }
 
         override fun onProviderDisabled(provider: String) {

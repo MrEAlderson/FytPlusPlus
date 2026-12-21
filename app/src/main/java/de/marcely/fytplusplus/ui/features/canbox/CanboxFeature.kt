@@ -146,6 +146,15 @@ object CanboxFeature : Feature {
                         LanguageChoice(uiState.language, viewModel::setLanguage)
                     }
                 }
+                if (group == CanboxExtra.Group.NAVIGATION) {
+                    CheckRow(
+                        title = "Count the distance down when an update is late",
+                        description = "When the navigation app's next distance to the turn takes longer than 1.5 " +
+                            "seconds, FYT++ counts it down with the car's speed, until 3 seconds after the last one.",
+                        isChecked = uiState.distanceCountdown,
+                        onCheckedChange = viewModel::setDistanceCountdown,
+                    )
+                }
             }
         }
 

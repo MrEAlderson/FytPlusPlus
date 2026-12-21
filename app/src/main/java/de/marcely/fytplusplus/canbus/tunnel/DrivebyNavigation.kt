@@ -52,6 +52,9 @@ object DrivebyNavigation : NavigationSource {
     @Volatile
     private var lastValues: Map<String, Any?>? = null
 
+    /** What the last "through the roundabout" said, for the "leave it" that follows. */
+    private var roundabout: Map<String, Any?>? = null
+
     /** The guidance under way; null while there is none. */
     @Volatile
     var state: NavigationState? = null
@@ -83,7 +86,9 @@ object DrivebyNavigation : NavigationSource {
         if (message.what == MSG_STATE && isWanted) {
             // A newer Driveby Auto may send what this one doesn't know: never a crash.
             try {
-                val values = message.data.toMap()
+                val received = message.data.toMap()
+                roundabout = roundaboutToKeep(roundabout, received)
+                val values = withRoundabout(received, roundabout)
                 lastValues = values
                 state = drivebyState(values, isLeftHandTraffic)
                 speedLimit = drivebySpeedLimit(values)
@@ -91,6 +96,7 @@ object DrivebyNavigation : NavigationSource {
             } catch (t: Throwable) {
                 Log.w(TAG, "Driveby Auto's state can't be read", t)
                 lastValues = null
+                roundabout = null
                 state = null
                 speedLimit = null
                 error = "Its data can't be read: update FYT++?"
@@ -200,11 +206,29 @@ object DrivebyNavigation : NavigationSource {
         connection = null
         isConnected = false
         lastValues = null
+        roundabout = null
         state = null
         speedLimit = null
         error = null
     }
 }
+
+private val ROUNDABOUT_KEYS = listOf("turnAngle", "turnNumber", "roundaboutClockwise")
+
+/**
+ * Maps says which exit to take only on the way to a roundabout (turn event 13). Inside it the event becomes 12,
+ * "leave it", without angle or number. [kept] is what [values] leaves to remember for that.
+ */
+fun roundaboutToKeep(kept: Map<String, Any?>?, values: Map<String, Any?>): Map<String, Any?>? = when {
+    values["active"] != true || values["rerouting"] == true -> null
+    values["turnEvent"] == 13 -> ROUNDABOUT_KEYS.filter { it in values }.associateWith { values[it] }
+    values["turnEvent"] == 12 -> kept
+    else -> null
+}
+
+/** [values] with the [kept] exit filled in while leaving that roundabout. */
+fun withRoundabout(values: Map<String, Any?>, kept: Map<String, Any?>?): Map<String, Any?> =
+    if (values["turnEvent"] == 12 && kept != null) values + kept else values
 
 /** The limit Maps' sign shows, guiding or not; null while there is none. */
 fun drivebySpeedLimit(values: Map<String, Any?>): Pair<Int, Boolean>? {
@@ -236,7 +260,11 @@ fun drivebyState(values: Map<String, Any?>, isLeftHand: Boolean = false): Naviga
         minutesLeft = (values["secondsLeft"] as? Number)?.toLong()?.takeIf { it >= 0 }?.let { ((it + 30) / 60).toInt() },
         destination = (values["destination"] as? String)?.trim()?.takeIf { it.isNotEmpty() },
         roundaboutExitAngle = if (isRoundabout) (values["turnAngle"] as? Int)?.takeIf { it in 1..360 } else null,
-        isRoundaboutClockwise = if (isRoundabout) when (side) { 1 -> true; 2 -> false; else -> null } else null,
+        // Only event 13 carries the traffic side in turnSide (see Maps); a Driveby Auto that knows better says so.
+        isRoundaboutClockwise = if (!isRoundabout) null else values["roundaboutClockwise"] as? Boolean
+            ?: if (event == 13) when (side) { 1 -> true; 2 -> false; else -> null } else null,
+        // Android Auto's distance units 4..7 are miles, feet and yards.
+        isImperial = (values["distanceUnit"] as? Int) in 4..7,
         progress = progress,
         currentRoad = (values["currentRoad"] as? String)?.trim().orEmpty(),
         roundaboutExitNumber = if (isRoundabout) (values["turnNumber"] as? Int)?.takeIf { it > 0 } else null,

@@ -57,6 +57,7 @@ import de.marcely.fytplusplus.canbus.tunnel.CustomCanboxFrame
 import de.marcely.fytplusplus.canbus.tunnel.FrameDocs
 import de.marcely.fytplusplus.canbus.tunnel.SimSource
 import de.marcely.fytplusplus.canbus.tunnel.Maneuver
+import de.marcely.fytplusplus.canbus.tunnel.TurnViews
 import de.marcely.fytplusplus.canbus.tunnel.SeenNavigation
 import de.marcely.fytplusplus.canbus.tunnel.DrivebyNavigation
 import de.marcely.fytplusplus.canbus.tunnel.TestValues
@@ -426,21 +427,17 @@ private fun ArrowCodesCard(arrows: Map<Maneuver, Int>, viewModel: CanboxViewMode
     SettingsCard {
         Note(
             "The direction code each maneuver sends (byte 3 of 0x115, display type 0D). Right turns are 3 per 25 deg " +
-                "(3 to 15), left turns 2D down to 1B, 0 is forward and 18 no arrow. Roundabouts, forks and arrival pick their own display type."
+                "(3 to 15), left turns 2D down to 1B, 0 is forward and 18 no arrow; other values are not saved. Roundabouts, forks and arrival pick their own display type."
         )
-        // Roundabouts, exits, ferries and arrival pick their own display types: no 0x0D arrow code to set.
-        (Maneuver.entries - setOf(
-            Maneuver.ROUNDABOUT,
-            Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT,
-            Maneuver.FERRY,
-            Maneuver.ARRIVE, Maneuver.ARRIVE_LEFT, Maneuver.ARRIVE_RIGHT,
-        )).forEach { maneuver ->
+        // The others pick a view of their own: no 0x0D arrow code to set.
+        Maneuver.entries.filter { TurnViews.usesArrow(it) }.forEach { maneuver ->
             var text by remember(maneuver) { mutableStateOf((arrows[maneuver] ?: 0).toString()) }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(maneuver.title, modifier = Modifier.weight(1f))
                 NumberBox("Code", text) { entered ->
                     text = entered
-                    entered.toIntOrNull()?.takeIf { it <= 255 }?.let { viewModel.setArrow(maneuver, it) }
+                    // Only the 16 arrow positions (multiples of 3 up to 2D) are saved.
+                    entered.toIntOrNull()?.let { viewModel.setArrow(maneuver, it) }
                 }
             }
         }
