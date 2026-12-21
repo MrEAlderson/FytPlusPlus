@@ -26,7 +26,7 @@ object SpeedVolumeFeature : Feature {
     override val title = "Speed-adaptive volume"
     override val description = "Turns the volume up as you drive faster, and back down as you slow."
     override val icon: ImageVector = Icons.Rounded.Speed
-    override val category = FeatureCategory.AUDIO
+    override val category = FeatureCategory.SOUND
     override val requires = Privilege.NONE
 
     @Composable

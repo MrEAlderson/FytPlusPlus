@@ -76,12 +76,12 @@ import kotlin.math.sqrt
 
 object MicFeature : Feature {
     override val id = "microphone"
-    override val title = "Microphone (experimental)"
+    override val title = "Microphone (broken)"
     override val description =
-        "See which microphone is used and who is holding it. Switch between the internal and external mic, " +
+        "Doesn't work properly yet. See which microphone is used and who is holding it. Switch between the internal and external mic, " +
             "turn on USB mics and test each one."
     override val icon: ImageVector = Icons.Rounded.Mic
-    override val category = FeatureCategory.AUDIO
+    override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
 
     // Follows the mic only while the Features screen is in front.
@@ -108,6 +108,7 @@ object MicFeature : Feature {
         val viewModel: MicViewModel = viewModel()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+        Note("Broken: switching and testing the microphones doesn't work reliably yet.", tone = StatusTone.WARNING)
         StatusHero(MicSummary.of(uiState))
         if (uiState.recorders.isNotEmpty()) RecordersCard(uiState.recorders, uiState.canNameApps)
 

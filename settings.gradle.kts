@@ -27,4 +27,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "FytPlusPlus"
 include(":app")
+include(":dudusettings")
  

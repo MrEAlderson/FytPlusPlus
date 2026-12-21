@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,8 +80,12 @@ fun SpeedGraph(
     modifier: Modifier = Modifier,
     height: Dp = 240.dp
 ) {
-    // The curve while a finger is on it; stored only once it is let go.
-    var dragged by remember(curve) { mutableStateOf<SpeedCurve?>(null) }
+    // The curve while a finger is on it; stored only once it is let go. One state for the graph's
+    // whole life: the gesture handler below keeps the state it started with, so a state re-created
+    // per curve would no longer show the drag after the first change.
+    var dragged by remember { mutableStateOf<SpeedCurve?>(null) }
+    // The stored curve has arrived (or changed elsewhere, e.g. reset): show it.
+    LaunchedEffect(curve) { dragged = null }
     val shown = dragged ?: curve
     val current by rememberUpdatedState(curve)
     val commit by rememberUpdatedState(onChange)
@@ -115,6 +120,7 @@ fun SpeedGraph(
                         }
                         change.consume()
                     }
+                    // Keeps showing the dragged curve until the stored one comes back, so it doesn't flicker.
                     if (finished && latest != start) commit(latest) else dragged = null
                 }
             }

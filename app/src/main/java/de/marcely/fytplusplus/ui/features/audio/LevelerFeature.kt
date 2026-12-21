@@ -40,7 +40,7 @@ object LevelerFeature : Feature {
     override val description =
         "Evens out loud and quiet passages for the noisy cabin — quiet detail comes up, sudden peaks are held back."
     override val icon: ImageVector = Icons.Rounded.Compress
-    override val category = FeatureCategory.AUDIO
+    override val category = FeatureCategory.SOUND
 
     // Only one of its methods needs root, so the feature itself does not.
     override val requires = Privilege.NONE

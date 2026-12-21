@@ -21,7 +21,7 @@ object AssistantFeature : Feature {
     override val description =
         "For when the assistant button always asks which app to use, or doesn't open your assistant properly."
     override val icon: ImageVector = Icons.Rounded.Mic
-    override val category = FeatureCategory.DISPLAY_AND_BUTTONS
+    override val category = FeatureCategory.SYSTEM
 
     // Apps, the default assistant and the button's route can change outside FYT++.
     @Composable

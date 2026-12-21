@@ -55,6 +55,27 @@ abstract class BuildSystemEffect @Inject constructor(private val exec: ExecOpera
     }
 }
 
+/** Packs the APK of :dudusettings as an asset, which FYT++ installs on request. */
+abstract class BundleApk : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val apkDirectory: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun bundle() {
+        val apk = apkDirectory.asFileTree.single { it.extension == "apk" }
+        apk.copyTo(outputDir.get().file("dudusettings.apk").asFile, overwrite = true)
+    }
+}
+
+val duduSettings = configurations.dependencyScope("duduSettings")
+val duduSettingsApk = configurations.resolvable("duduSettingsApk") {
+    extendsFrom(duduSettings.get())
+}
+
 android {
     namespace = "de.marcely.fytplusplus"
     compileSdk {
@@ -136,12 +157,17 @@ androidComponents {
         ndk = sdkComponents.ndkDirectory
         ndkVersion = android.ndkVersion
     }
+    val settingsApp = tasks.register<BundleApk>("bundleDuduSettings") {
+        apkDirectory.from(duduSettingsApk)
+    }
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(effect, BuildSystemEffect::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(settingsApp, BundleApk::outputDir)
     }
 }
 
 dependencies {
+    duduSettings(project(mapOf("path" to ":dudusettings", "configuration" to "bundledApk")))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material.icons.core)

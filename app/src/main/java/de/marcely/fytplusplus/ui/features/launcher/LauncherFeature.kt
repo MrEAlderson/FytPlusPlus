@@ -27,7 +27,7 @@ object LauncherFeature : Feature {
     override val title = "Default launcher"
     override val description = "Choose which home app the head unit starts."
     override val icon: ImageVector = Icons.Rounded.Home
-    override val category = FeatureCategory.HOME_SCREEN
+    override val category = FeatureCategory.SCREEN
     override val requires = Privilege.SHELL
 
     @Composable

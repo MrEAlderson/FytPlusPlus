@@ -46,7 +46,7 @@ object DeEsserFeature : Feature {
     override val title = "De-esser"
     override val description = "Softens harsh \"s\" sounds in your music."
     override val icon: ImageVector = Icons.Rounded.GraphicEq
-    override val category = FeatureCategory.AUDIO
+    override val category = FeatureCategory.SOUND
 
     // Only some of its methods need root, so the feature itself does not.
     override val requires = Privilege.NONE

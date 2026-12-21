@@ -41,6 +41,8 @@
         </intent>
         <!-- FYT MCU service; the canbox logger binds to its com.syu.ms.toolkit service. -->
         <package android:name="com.syu.ms" />
+        <!-- The DUDU Settings app FYT++ installs (see DuduSettingsViewModel). -->
+        <package android:name="de.marcely.fytplusplus.dudusettings" />
         <!-- Speed camera warner whose warning notification the canbox reads. -->
         <package android:name="de.blitzer.plus" />
         <intent>

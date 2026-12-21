@@ -61,7 +61,7 @@ object SpeedFusionFeature : Feature {
     override val description =
         "Keeps your position moving when GPS is lost, using the car's speed from the canbox. For every navigation app."
     override val icon: ImageVector = Icons.Rounded.Speed
-    override val category = FeatureCategory.CONNECTIVITY
+    override val category = FeatureCategory.SYSTEM
     override val requires = Privilege.NONE
 
     @Composable

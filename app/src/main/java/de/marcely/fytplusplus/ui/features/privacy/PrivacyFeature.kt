@@ -98,21 +98,14 @@ object PrivacyFeature : Feature {
             PrivacyVerdict.probe(ui.probeMode, ui.device),
             PrivacyVerdict.fileServer(ui.fileServerMode, ui.device)
         )
-        val parts = listOfNotNull(
-            when (ui.agnssMode) {
-                AgnssMode.STOCK -> null
-                AgnssMode.OFF -> "GPS assistance off"
-                AgnssMode.OWN -> "Own GPS assistance"
-            },
-            if (ui.probeMode == ProbeMode.GOOGLE) "Google check" else null,
-            if (ui.fileServerMode == FileServerMode.BLOCK) "File sharing blocked" else null
-        )
-        val tone = when {
-            verdicts.any { it.level == Verdict.Level.PROBLEM } -> StatusTone.WARNING
-            else -> StatusTone.ACTIVE
-        }
-        val suffix = if (tone == StatusTone.WARNING) ": needs attention" else ""
-        return FeatureState(parts.joinToString(" | ") + suffix, tone)
+        // Stock / Partly / Full: how many of the three are changed. Red if one of them isn't working.
+        val changed = listOf(
+            ui.agnssMode != AgnssMode.STOCK,
+            ui.probeMode != ProbeMode.STOCK,
+            ui.fileServerMode != FileServerMode.STOCK
+        ).count { it }
+        val tone = if (verdicts.any { it.level == Verdict.Level.PROBLEM }) StatusTone.WARNING else StatusTone.ACTIVE
+        return FeatureState(if (changed == 3) "Full" else "Partly", tone)
     }
 
     @Composable

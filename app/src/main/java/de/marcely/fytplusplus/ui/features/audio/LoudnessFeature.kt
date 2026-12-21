@@ -26,7 +26,7 @@ object LoudnessFeature : Feature {
     override val description =
         "Keeps bass and treble full at low volume and fades to flat as you turn up — your ears lose both when it's quiet."
     override val icon: ImageVector = Icons.Rounded.Hearing
-    override val category = FeatureCategory.AUDIO
+    override val category = FeatureCategory.SOUND
     override val requires = Privilege.NONE
 
     @Composable

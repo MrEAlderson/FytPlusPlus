@@ -21,11 +21,10 @@ enum class Privilege(val lockedText: String) {
 
 /** Groups of the feature list, in display order. */
 enum class FeatureCategory(val title: String) {
-    CONNECTIVITY("Connectivity"),
-    HOME_SCREEN("Home screen"),
-    DISPLAY_AND_BUTTONS("Display and buttons"),
-    AUDIO("Audio"),
     SYSTEM("System"),
+    SCREEN("Screen"),
+    SOUND("Sound"),
+    PHONE("Phone"),
 
     /** Not on the Features screen: these are listed under Settings > Developer. */
     DEVELOPER("Developer")

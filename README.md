@@ -45,6 +45,7 @@ The leveler and de-esser have a simple mode without root. Their advanced modes n
 * **Choose your launcher,** even if DUDUOS or another firmware insists on its own
 * **Keep DUDU usable** *(experimental)*: shows your launcher on top of DUDU, so DUDU's settings and system info keep working
 * **Assistant button fix:** pick your assistant once, instead of being asked on every press
+* **DUDU settings as an app:** open them from any launcher, without going through DUDU's own
 * **Extra Dim fix:** no more night-time flashbang because the screen forgot it should be dimmed
 
 #### 🧰 Made to be easy

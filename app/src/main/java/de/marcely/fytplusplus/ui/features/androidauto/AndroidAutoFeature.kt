@@ -26,7 +26,7 @@ object AndroidAutoFeature : Feature {
     override val description =
         "Stops the phone's stuck \"Connecting to Android Auto\" notification."
     override val icon: ImageVector = Icons.Rounded.NotificationsOff
-    override val category = FeatureCategory.CONNECTIVITY
+    override val category = FeatureCategory.PHONE
     override val requires = Privilege.ROOT
 
     @Composable

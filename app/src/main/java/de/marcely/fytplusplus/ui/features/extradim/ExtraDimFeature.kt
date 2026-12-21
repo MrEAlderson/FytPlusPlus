@@ -28,7 +28,7 @@ object ExtraDimFeature : Feature {
     override val description =
         "For when Extra Dim says on while the screen stays bright, or off while it stays dim."
     override val icon: ImageVector = Icons.Rounded.BrightnessMedium
-    override val category = FeatureCategory.DISPLAY_AND_BUTTONS
+    override val category = FeatureCategory.SCREEN
     override val requires = Privilege.SHELL
 
     @Composable
