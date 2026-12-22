@@ -49,6 +49,8 @@ object PrivacyController {
     val server = AgnssServer(provider = { now -> provide(now) }, onRequest = { _revision.update { it + 1 } })
 
     private val isRefreshing = AtomicBoolean(false)
+    /** Fresh data was asked for while a refresh was running, which may be getting the wrong country's. */
+    private val isRefreshPending = AtomicBoolean(false)
     @Volatile private var lastRefreshAttempt = 0L
     @Volatile private var lastRefreshFailed = false
     @Volatile var downloadProblem: String? = null
@@ -228,7 +230,13 @@ object PrivacyController {
             val wait = if (lastRefreshFailed) RETRY_AFTER_FAILURE_MS else RETRY_AFTER_SUCCESS_MS
             if (now - lastRefreshAttempt < wait) return
         }
-        if (!isRefreshing.compareAndSet(false, true)) return
+        if (!isRefreshing.compareAndSet(false, true)) {
+            if (!force) return
+            isRefreshPending.set(true)
+            // The running one may have ended just before that, and would not see it any more.
+            if (!isRefreshing.compareAndSet(false, true)) return
+            isRefreshPending.set(false)
+        }
         lastRefreshAttempt = now
         _revision.update { it + 1 }
         AppScope.scope.launch(Dispatchers.IO) {
@@ -245,6 +253,8 @@ object PrivacyController {
                         downloadProblem = null
                         lastRefreshFailed = false
                     }
+                    // A refresh for the new country follows.
+                    EphemerisStore.Result.Outdated -> Unit
                     is EphemerisStore.Result.Failed -> {
                         downloadProblem = result.reason
                         lastRefreshFailed = true
@@ -258,16 +268,19 @@ object PrivacyController {
             } finally {
                 isRefreshing.set(false)
                 _revision.update { it + 1 }
+                if (isRefreshPending.getAndSet(false)) refreshAsync(force = true)
             }
         }
     }
 
-    /** Throws the cached data away (the country changed) and downloads anew. */
+    /** Throws the cached data away (the country changed) and downloads anew (asynchronous). */
     fun resetData() {
-        store?.clear()
-        lastSource = null
-        downloadProblem = null
-        refreshAsync(force = true)
+        AppScope.scope.launch(Dispatchers.IO) {
+            store?.clear()
+            lastSource = null
+            downloadProblem = null
+            refreshAsync(force = true)
+        }
     }
 
     /** Called by the server for every request of the daemon: must answer within milliseconds. */

@@ -32,6 +32,12 @@ object CanboxUpdateRetryHook {
     /** "1" = on. Set by the app (see CanboxUpdateFeature); this runs inside com.syu.ms, so it can't share preferences. */
     const val PROP_ENABLED = "persist.fyt.canbox_update_retry"
 
+    /**
+     * "1" = also log what goes to and comes from the canbox, and listen to [DEBUG_PROP]. For finding faults
+     * only: set by hand as root (`setprop persist.fyt.canbox_debug 1`), read once when com.syu.ms starts.
+     */
+    private const val PROP_DEBUG = "persist.fyt.canbox_debug"
+
     private const val COMMAND: Byte = 0x69
     private const val READY: Byte = 0x01
     private const val FAILED: Byte = 0x84.toByte()
@@ -53,8 +59,10 @@ object CanboxUpdateRetryHook {
         }
     }
 
-    private fun isEnabled(): Boolean = try {
-        getProp?.invoke(null, PROP_ENABLED, "") == "1"
+    private fun isEnabled(): Boolean = isSet(PROP_ENABLED)
+
+    private fun isSet(property: String): Boolean = try {
+        getProp?.invoke(null, property, "") == "1"
     } catch (_: Throwable) {
         false
     }
@@ -69,23 +77,32 @@ object CanboxUpdateRetryHook {
         module.log(Log.INFO, TAG, "onModuleLoaded process=$processName enabled=${isEnabled()}")
         if (processName != PACKAGE) return
         Thread {
-            repeat(60) {
-                if (installed) return@Thread
-                val loader = try {
-                    val thread = Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null)
-                    (thread as? android.app.Application)?.classLoader
-                } catch (t: Throwable) {
-                    null
-                }
-                if (loader != null) {
-                    module.log(Log.INFO, TAG, "Found the classloader of $PACKAGE (onPackageReady didn't come)")
-                    installAll(module, loader)
-                    return@Thread
-                }
-                Thread.sleep(500)
+            // This is the firmware's own process, which runs the head unit: nothing may escape and end it.
+            try {
+                findLoaderAndInstall(module)
+            } catch (t: Throwable) {
+                module.log(Log.WARN, TAG, "Not hooking $PACKAGE: $t")
             }
-            module.log(Log.WARN, TAG, "Gave up looking for the classloader of $PACKAGE")
         }.apply { isDaemon = true; name = "FytPPCanboxUpdateInstall" }.start()
+    }
+
+    private fun findLoaderAndInstall(module: XposedModule) {
+        repeat(60) {
+            if (installed) return
+            val loader = try {
+                val thread = Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null)
+                (thread as? android.app.Application)?.classLoader
+            } catch (t: Throwable) {
+                null
+            }
+            if (loader != null) {
+                module.log(Log.INFO, TAG, "Found the classloader of $PACKAGE (onPackageReady didn't come)")
+                installAll(module, loader)
+                return
+            }
+            Thread.sleep(500)
+        }
+        module.log(Log.WARN, TAG, "Gave up looking for the classloader of $PACKAGE")
     }
 
     fun onPackageReady(module: XposedModule, param: XposedModuleInterface.PackageReadyParam) {
@@ -105,7 +122,12 @@ object CanboxUpdateRetryHook {
                 module.log(Log.WARN, TAG, "Not hooking $name (other firmware?): $t")
             }
         }
-        startDebugTrigger(module, loader)
+        if (!isSet(PROP_DEBUG)) return
+        try {
+            startDebugTrigger(module, loader)
+        } catch (t: Throwable) {
+            module.log(Log.WARN, TAG, "Debug trigger off: $t")
+        }
         logTunnelFrames(module, loader)
     }
 
@@ -227,17 +249,12 @@ object CanboxUpdateRetryHook {
 
     private fun startDebugTrigger(module: XposedModule, loader: ClassLoader) {
         val get = getProp ?: return
-        val d = try {
-            loader.loadClass("m0.d")
-        } catch (t: Throwable) {
-            module.log(Log.WARN, TAG, "No m0.d, debug trigger off: $t")
-            return
-        }
+        val d = loader.loadClass("m0.d")
         // f(): MCU 01 56 AA 55 11 (what the updater calls to reset the canbox); g(): the same ending in 12.
         val f = d.getMethod("f")
         val g = d.getMethod("g")
         Thread {
-            var last = get.invoke(null, DEBUG_PROP, "") as String
+            var last = try { get.invoke(null, DEBUG_PROP, "") as String } catch (_: Throwable) { "" }
             while (true) {
                 Thread.sleep(300)
                 val now = try { get.invoke(null, DEBUG_PROP, "") as String } catch (_: Throwable) { continue }
@@ -267,6 +284,12 @@ object CanboxUpdateRetryHook {
         val tick = outer.getDeclaredField(TICK_FIELD).apply { isAccessible = true }
         val owner = timer.declaredFields.single { it.type == outer && it.isSynthetic }.apply { isAccessible = true }
         val run = timer.getDeclaredMethod("run")
+        // The frame handler: (buffer, offset of the command byte 0x69, length). Sub-command at offset + 2.
+        val frame = outer.getDeclaredMethod("U2", ByteArray::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
+        val start = outer.getDeclaredMethod("Z0", Int::class.javaPrimitiveType, IntArray::class.java, FloatArray::class.java, Array<String>::class.java)
+        // Everything is looked up before anything is hooked: another firmware may use the same short names
+        // for something else, and then nothing of it must be touched.
+        check(tick.type == Int::class.javaPrimitiveType) { "$name.$TICK_FIELD is a ${tick.type}" }
 
         module.hook(run).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept { chain ->
             val on = isEnabled()
@@ -277,8 +300,6 @@ object CanboxUpdateRetryHook {
         }
         module.log(Log.INFO, TAG, "Canbox update: no repeated resets ($name)")
 
-        // The frame handler: (buffer, offset of the command byte 0x69, length). Sub-command at offset + 2.
-        val frame = outer.getDeclaredMethod("U2", ByteArray::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
         module.hook(frame).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept { chain ->
             if (!isEnabled()) return@intercept chain.proceed()
             val data = chain.args[0] as? ByteArray
@@ -296,7 +317,6 @@ object CanboxUpdateRetryHook {
             }
         }
         // START (confirmed on the update screen): allowed to start again.
-        val start = outer.getDeclaredMethod("Z0", Int::class.javaPrimitiveType, IntArray::class.java, FloatArray::class.java, Array<String>::class.java)
         module.hook(start).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept { chain ->
             failed = false
             chain.proceed()

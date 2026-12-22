@@ -77,6 +77,8 @@ object SpeedFusionEngine {
     private const val MOTION_MS = 500L
     /** The framework's "fused" provider, a name since Android 12. */
     private const val FUSED = "fused"
+    private val ALL_REPLACED = listOf(LocationManager.GPS_PROVIDER, FUSED)
+    private const val GIVE_BACK_RETRY_MS = 10_000L
 
     private val _status = MutableStateFlow(SpeedFusionStatus())
     val status: StateFlow<SpeedFusionStatus> = _status.asStateFlow()
@@ -98,6 +100,7 @@ object SpeedFusionEngine {
     private var gpsAt = 0L
     private var listening = false
     private var replacing = emptyList<String>()
+    private var giveBackTriedAt = 0L
     /** Whether FYT++ is the mock location app, as of the last tick (a binder call to find out). */
     private var canReplace = false
     private val turns = TurnMeter()
@@ -126,10 +129,12 @@ object SpeedFusionEngine {
 
     fun clearStatistics() {
         handler.post {
+            // Nothing was ever started, so there is nothing to clear either.
+            if (!::context.isInitialized) return@post
             val current = controller
             if (current != null) {
                 current.clearStatistics()
-            } else if (::context.isInitialized) {
+            } else {
                 val preferences = PreferenceManager.getInstance(context)
                 preferences.speedFusionData =
                     FusionData(calibration = FusionData.parse(preferences.speedFusionData).calibration).serialize()
@@ -142,7 +147,7 @@ object SpeedFusionEngine {
         val preferences = PreferenceManager.getInstance(context)
         // A process that died while replacing GPS leaves the test providers behind: GPS would stay dead.
         if (preferences.isSpeedFusionReplacing && replacing.isEmpty()) {
-            removeTestProviders(listOf(LocationManager.GPS_PROVIDER, FUSED))
+            removeTestProviders(ALL_REPLACED)
         }
 
         val wanted = preferences.isSpeedFusionEnabled || pageOpen
@@ -200,6 +205,12 @@ object SpeedFusionEngine {
             val awake = context.getSystemService(PowerManager::class.java)?.isInteractive != false
             guarded {
                 val preferences = PreferenceManager.getInstance(context)
+                // Android refused to take the test providers away: GPS stays dead until it does.
+                if (replacing.isEmpty() && preferences.isSpeedFusionReplacing &&
+                    SystemClock.elapsedRealtime() - giveBackTriedAt >= GIVE_BACK_RETRY_MS
+                ) {
+                    removeTestProviders(ALL_REPLACED)
+                }
                 listen(awake)
                 canReplace = canReplaceLocation()
                 current.handoverMs = preferences.speedFusionHandoverMs.toLong()
@@ -438,6 +449,8 @@ object SpeedFusionEngine {
         }
     }
 
+    // Criteria's constants have the same values as those of ProviderProperties, which Android 12 added.
+    @SuppressLint("WrongConstant")
     private fun addTestProviders() {
         val manager = context.getSystemService(LocationManager::class.java) ?: return
         val preferences = PreferenceManager.getInstance(context)
@@ -461,6 +474,7 @@ object SpeedFusionEngine {
     }
 
     private fun removeTestProviders(providers: List<String>) {
+        giveBackTriedAt = SystemClock.elapsedRealtime()
         val manager = context.getSystemService(LocationManager::class.java) ?: return
         var failed = false
         for (provider in providers) {

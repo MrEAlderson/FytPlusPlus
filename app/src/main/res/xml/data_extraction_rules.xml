@@ -3,12 +3,15 @@
    Backup / device-transfer rules for Android 12+.
    The app's preferences hold device-specific state (active access mode, ADB endpoint,
    last ACC status) and are excluded from both cloud backup and device-to-device transfer.
+   So are the Privacy choices, which FYT++ applies as root by itself.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="fyt_plus_plus_prefs.xml" />
+        <exclude domain="sharedpref" path="privacy.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="fyt_plus_plus_prefs.xml" />
+        <exclude domain="sharedpref" path="privacy.xml" />
     </device-transfer>
 </data-extraction-rules>

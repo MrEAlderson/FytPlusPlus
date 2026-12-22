@@ -46,6 +46,10 @@ object SystemEffect {
     private const val ROOT_ATTEMPTS = 6
     private const val ROOT_RETRY_MS = 5_000L
 
+    /** The script waits up to 18 s for audio to come back, twice if it has to take the effect out again. */
+    private const val SCRIPT_TIMEOUT_MS = 90_000L
+    private const val TIMED_OUT = "TIMED_OUT"
+
     // Must match fytdeess.c.
     private val TYPE = UUID.fromString("09e8ede0-ddde-11db-b4f6-0002a5d5c51b")
     private val IMPLEMENTATION = UUID.fromString("7b1c2a90-5e3d-4c8a-9f21-4d65a0e7c002")
@@ -74,6 +78,12 @@ object SystemEffect {
 
     private val mutex = Mutex()
     private var effect: AudioEffect? = null
+
+    /**
+     * Loading failed for a reason that may be gone next time. The user's methods stay chosen, but it is
+     * only tried again when the user asks or the app starts anew: every attempt can restart audio.
+     */
+    private var isWaitingForUser = false
 
     private val _state = MutableStateFlow<EngineState>(EngineState.Off)
     val state: StateFlow<EngineState> = _state.asStateFlow()
@@ -118,8 +128,10 @@ object SystemEffect {
                 try {
                     if (wanted(prefs)) {
                         if (!deEsserWanted(prefs)) _onlyRemoved.value = false
-                        run(app, prefs, byUser)
+                        if (byUser) isWaitingForUser = false
+                        if (!isWaitingForUser) run(app, prefs, byUser)
                     } else {
+                        isWaitingForUser = false
                         release()
                         _onlyRemoved.value = false
                         // It can still be loaded from before, also from before an app restart.
@@ -188,7 +200,7 @@ object SystemEffect {
         var attempt = 1
         while (!SUExecutor.rootImpl.checkPermission()) {
             if (byUser || attempt++ >= ROOT_ATTEMPTS) {
-                fallBack(context, prefs, "Root access is not available.")
+                waitForUser(context, prefs, "Root access is not available.")
                 return
             }
             delay(ROOT_RETRY_MS)
@@ -204,16 +216,22 @@ object SystemEffect {
             Log.e(TAG, "Could not install the effect", e)
             "FAILED ${e.message}"
         }
-        if (result != "READY") {
+        // After a timeout the script may have got there all the same.
+        val isReady = result == "READY" || result == TIMED_OUT && isKnownToAudio()
+        if (!isReady) {
             _isLoaded.value = false
             val reason = when {
                 result == "INTERRUPTED" -> "The unit went down while it was in use, so it was switched off."
                 result == "TRIPPED" -> "The audio service kept restarting, so it was switched off."
                 result.startsWith("UNSUPPORTED ") -> "Not for this device: ${result.removePrefix("UNSUPPORTED ")}."
                 result.startsWith("FAILED ") -> "Could not load it: ${result.removePrefix("FAILED ")}."
-                else -> "Root command failed: $result"
+                else -> null
             }
-            fallBack(context, prefs, reason)
+            when {
+                reason != null -> fallBack(context, prefs, reason)
+                result == TIMED_OUT -> waitForUser(context, prefs, "Loading it took too long.")
+                else -> waitForUser(context, prefs, "Root command failed: $result")
+            }
             return
         }
         _isLoaded.value = true
@@ -243,6 +261,13 @@ object SystemEffect {
         prefs.deEsserMethod = DeEsserMethod.SIMPLE
         prefs.levelerMethod = LevelerMethod.SIMPLE
         update(context, failed)
+    }
+
+    /** Leaves the methods chosen; until the next attempt the simple ones do the work. */
+    private fun waitForUser(context: Context, prefs: PreferenceManager, reason: String) {
+        isWaitingForUser = true
+        val hint = "Tap the method again to retry."
+        update(context, EngineState.Failed("$reason $hint", deEsserWanted(prefs), levelerWanted(prefs)))
     }
 
     private fun update(context: Context, state: EngineState) {
@@ -317,8 +342,13 @@ object SystemEffect {
     private fun script(context: Context, arguments: String): String {
         val script = File(context.filesDir, SCRIPT)
         context.assets.open(SCRIPT).use { input -> script.outputStream().use { input.copyTo(it) } }
-        val result = SUExecutor.rootImpl.execute("nsenter -t 1 -m sh ${shellQuote(script.path)} $arguments")
+        // In a shell of its own, or every other root command would wait until audio is back.
+        val result = SUExecutor.rootImpl.execute(
+            "nsenter -t 1 -m sh ${shellQuote(script.path)} $arguments",
+            timeoutMs = SCRIPT_TIMEOUT_MS, isolated = true
+        )
         Log.i(TAG, "$SCRIPT $arguments: ${result.exitCode} ${result.stdout} ${result.stderr}")
+        if (result.isTimedOut) return TIMED_OUT
         return result.stdout.trim().lines().last().ifBlank { result.stderr }
     }
 }

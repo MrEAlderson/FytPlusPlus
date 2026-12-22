@@ -83,6 +83,18 @@ class AgnssServer(
     }
 
     private fun acceptLoop(server: ServerSocket) {
+        try {
+            acceptUntilClosed(server)
+        } finally {
+            // However it ended: [isRunning] has to tell, so that the watchdog starts it again.
+            try {
+                server.close()
+            } catch (_: IOException) {
+            }
+        }
+    }
+
+    private fun acceptUntilClosed(server: ServerSocket) {
         while (!server.isClosed) {
             val client = try {
                 server.accept()

@@ -67,6 +67,14 @@ import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import de.marcely.fytplusplus.canbus.tunnel.NavigationSource
+import de.marcely.fytplusplus.canbus.tunnel.SourceStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -522,7 +530,16 @@ private fun NavigationCard(
     // Read on every refresh of the diagnostics.
     val seen: SeenNavigation? = diagnostics.let { CanboxNotificationListener.lastSeen }
     val navigation = diagnostics.car.navigation?.withIcon(icons)
-    val sources = remember(diagnostics) { viewModel.sourceStatuses() }
+    var sources by remember { mutableStateOf(emptyList<Pair<NavigationSource, SourceStatus>>()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                sources = withContext(Dispatchers.IO) { viewModel.sourceStatuses() }
+                delay(1_000)
+            }
+        }
+    }
     SettingsCard {
         sources.forEach { (source, status) -> CanboxFeature.SourceRow(source, status) }
         Note("What the car is given, from all of them together:")

@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
 import de.marcely.fytplusplus.speedfusion.CanSpeed
 import de.marcely.fytplusplus.canbus.raise.FrameAssembler
+import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -74,6 +75,13 @@ object CanboxEngine : SyuCarConnection.Listener {
     private val WATCH_SNIFF_MODE = CanboxProtocol.sniffMode(isOn = true, isChangesOnly = true)
 
     private const val UPDATE_MS = 250L
+    /** While the box doesn't answer there is only the hello to send. */
+    private const val IDLE_UPDATE_MS = 500L
+    /** After an update that failed: it may well fail again. */
+    private const val FAILED_UPDATE_MS = 5_000L
+    /** Reading what plays copies the cover along with the title, so not with every update. */
+    private const val SESSIONS_MS = 1_000L
+    private const val BIND_RETRY_MS = 10_000L
     private const val COMMAND_GAP_MS = 8L
     private const val HELLO_MS = 1_000L
     private const val SILENCE_MS = 5_000L
@@ -83,6 +91,10 @@ object CanboxEngine : SyuCarConnection.Listener {
     private const val CAN_SPEED_MS = 30_000L
     private const val GPS_SPEED_MS = 3_000L
     const val TEST_MS = 8_000L
+
+    /** What needs to know which app plays what. */
+    private val MEDIA_EXTRAS =
+        setOf(CanboxExtra.AUDIO_SOURCE, CanboxExtra.DAB_NAME, CanboxExtra.TRACK_TITLE, CanboxExtra.USB_TITLE)
 
     private val _status = MutableStateFlow(CanboxStatus.OFF)
     val status: StateFlow<CanboxStatus> = _status.asStateFlow()
@@ -95,6 +107,9 @@ object CanboxEngine : SyuCarConnection.Listener {
     private var context: Context? = null
     private var connection: SyuCarConnection? = null
     private var hasHeadUnit = false
+    private var bindTriedAt = 0L
+    private var sessions: List<Pair<String, String>> = emptyList()
+    private var sessionsReadAt = 0L
     private var extras: Set<CanboxExtra> = emptySet()
     private var arrows: Map<Maneuver, Int> = emptyMap()
     private var customFrames: List<CustomCanboxFrame> = emptyList()
@@ -161,16 +176,38 @@ object CanboxEngine : SyuCarConnection.Listener {
     private var isListeningToLocation = false
     private var isReceiving = false
 
+    /** All work goes through here, or [guarded] at least. */
+    private fun post(block: () -> Unit) {
+        handler.post { guarded(block) }
+    }
+
+    /**
+     * Runs [block]; a failure must not end the process and everything else that runs in it, least of all
+     * again after each restart. The box is told everything anew afterwards.
+     *
+     * @return whether it went well
+     */
+    private inline fun guarded(block: () -> Unit): Boolean = try {
+        block()
+        true
+    } catch (e: Exception) {
+        Log.e(TAG, "The canbox engine failed; carrying on", e)
+        handler.removeCallbacks(drain)
+        queue.clear()
+        sender.reset()
+        false
+    }
+
     /** Matches the engine to the settings: on every process start and settings change. */
     fun apply(context: Context) {
         val appContext = context.applicationContext
-        handler.post { sync(appContext) }
+        post { sync(appContext) }
     }
 
     /** While the test screen is open the box is talked to even with nothing ticked. */
     fun setMonitoring(context: Context, monitoring: Boolean) {
         val appContext = context.applicationContext
-        handler.post {
+        post {
             isMonitoring = monitoring
             if (!monitoring) {
                 testQueue = emptyList()
@@ -190,7 +227,7 @@ object CanboxEngine : SyuCarConnection.Listener {
      */
     fun setSniffer(context: Context, mode: Int) {
         val appContext = context.applicationContext
-        handler.post {
+        post {
             if (mode == loggerSniffMode) return@post
             loggerSniffMode = mode
             sync(appContext)
@@ -200,7 +237,7 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** Shows made up values for each of [tests] in turn, [TEST_MS] each, ticked or not. */
     fun test(context: Context, tests: List<CanboxExtra>, values: TestValues, direction: Int? = null) {
         val appContext = context.applicationContext
-        handler.post {
+        post {
             testQueue = tests
             testValues = values
             testDirection = direction
@@ -217,7 +254,7 @@ object CanboxEngine : SyuCarConnection.Listener {
     fun simulate(context: Context, extras: Set<CanboxExtra>, values: TestValues, manual: Map<Int, ByteArray>) {
         val appContext = context.applicationContext
         val effective = extras + extras.flatMap { CanboxTest.companions(it) }
-        handler.post {
+        post {
             val added = effective - simulated
             simulated = effective
             simValues = values
@@ -234,7 +271,7 @@ object CanboxEngine : SyuCarConnection.Listener {
      */
     fun lab(context: Context, frames: Map<Int, ByteArray>, watch: Set<Int>) {
         val appContext = context.applicationContext
-        handler.post {
+        post {
             labFrames = frames
             labWatch = watch
             watched.keys.retainAll(watch)
@@ -244,12 +281,12 @@ object CanboxEngine : SyuCarConnection.Listener {
 
     /** Forgets the answers seen so far, to see whether new ones come. */
     fun clearWatched() {
-        handler.post { watched.clear() }
+        post { watched.clear() }
     }
 
     /** The custom frames were edited: the plan picks them up on its next round. */
     fun notifyCustomFramesChanged() {
-        handler.post {
+        post {
             val ctx = context ?: return@post
             sync(ctx)
         }
@@ -301,9 +338,11 @@ object CanboxEngine : SyuCarConnection.Listener {
     private fun start(appContext: Context) {
         context = appContext
         if (connection == null) {
-            handler.post { assembler.reset() }
+            assembler.reset()
             val created = SyuCarConnection(appContext, this)
             hasHeadUnit = created.connect()
+            bindTriedAt = SystemClock.elapsedRealtime()
+            sessionsReadAt = 0L
             connection = created
             _status.value = if (hasHeadUnit) CanboxStatus.CONNECTING else CanboxStatus.NO_HEAD_UNIT
             sender.reset()
@@ -312,7 +351,7 @@ object CanboxEngine : SyuCarConnection.Listener {
             helloAt = 0L
             handler.post(update)
         }
-        listenToLocation(appContext, CanboxExtra.HEADING in extras || CanboxExtra.TURN_ARROWS in extras)
+        listenToLocation(appContext, needsLocation() && !isParked(appContext))
         receive(appContext, CanboxExtra.SPEED_LIMIT in extras || CanboxExtra.DESTINATION in extras)
         NavigationSources.follow(appContext, isMonitoring || extras.any { it.group == CanboxExtra.Group.NAVIGATION })
     }
@@ -353,9 +392,21 @@ object CanboxEngine : SyuCarConnection.Listener {
 
     private val update = object : Runnable {
         override fun run() {
-            handler.postDelayed(this, UPDATE_MS)
+            val isIdle = reply == null && !isMonitoring && testQueue.isEmpty()
+            handler.postDelayed(this, if (isIdle) IDLE_UPDATE_MS else UPDATE_MS)
+            if (guarded(::update) || connection == null) return
+            handler.removeCallbacks(this)
+            handler.postDelayed(this, FAILED_UPDATE_MS)
+        }
+
+        private fun update() {
             val context = context ?: return
             val now = SystemClock.elapsedRealtime()
+            if (!hasHeadUnit && now - bindTriedAt >= BIND_RETRY_MS) {
+                bindTriedAt = now
+                hasHeadUnit = connection?.connect() == true
+            }
+            listenToLocation(context, needsLocation() && !isParked(context))
 
             if (testQueue.isNotEmpty() && now >= testUntil) {
                 testQueue = testQueue.drop(1)
@@ -372,6 +423,26 @@ object CanboxEngine : SyuCarConnection.Listener {
             _status.value = work(snapshot, now)
             if (isMonitoring) publish(snapshot, now)
         }
+    }
+
+    private fun needsLocation() = CanboxExtra.HEADING in extras || CanboxExtra.TURN_ARROWS in extras
+
+    /**
+     * Nobody drives: GPS would only cost power. The display alone doesn't tell, as it can be switched off
+     * during a drive; but then the car's bus is awake.
+     */
+    private fun isParked(context: Context): Boolean =
+        DeviceState.isAccOff() || !DeviceState.isScreenOn(context) && reply?.isBusReady != true
+
+    /** What plays and in which app; empty unless something shows it. */
+    private fun playingSessions(context: Context, now: Long): List<Pair<String, String>> {
+        val isShown = isMonitoring || testQueue.isNotEmpty() || CanboxExtra.withImplied(extras).any { it in MEDIA_EXTRAS }
+        if (!isShown) return emptyList()
+        if (sessionsReadAt == 0L || now - sessionsReadAt >= SESSIONS_MS) {
+            sessionsReadAt = now
+            sessions = CanboxNotificationListener.playingSessions(context)
+        }
+        return sessions
     }
 
     private fun work(snapshot: CarSnapshot, now: Long): CanboxStatus {
@@ -502,7 +573,7 @@ object CanboxEngine : SyuCarConnection.Listener {
     }
 
     private fun snapshot(context: Context, now: Long): CarSnapshot {
-        val sessions = CanboxNotificationListener.playingSessions(context)
+        val sessions = playingSessions(context, now)
         rememberMedia(context, sessions.map { it.second })
         val playing = sessions.firstOrNull { it.second !in disabledMedia }
         NotificationNavigationSource.icons = icons
@@ -555,6 +626,7 @@ object CanboxEngine : SyuCarConnection.Listener {
 
     private val drain = object : Runnable {
         override fun run() {
+            // Neither of these throws: a command that can't be sent counts as not sent.
             val command = queue.removeFirstOrNull() ?: return
             if (connection?.send(command) == true) commandsSent++
             if (queue.isNotEmpty()) handler.postDelayed(this, COMMAND_GAP_MS)
@@ -563,7 +635,7 @@ object CanboxEngine : SyuCarConnection.Listener {
 
     override fun onUpdate(module: SyuCarConnection.Module, code: Int, ints: IntArray?, strings: Array<String?>?) {
         // The arrays are fresh copies, safe to hand over.
-        handler.post { read(module, code, ints, strings) }
+        post { read(module, code, ints, strings) }
     }
 
     private fun read(module: SyuCarConnection.Module, code: Int, ints: IntArray?, strings: Array<String?>?) {
@@ -718,6 +790,15 @@ object CanboxEngine : SyuCarConnection.Listener {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            try {
+                read(intent)
+            } catch (e: RuntimeException) {
+                // Any app can send these, also with extras that can't be unpacked here.
+                Log.w(TAG, "Unreadable broadcast ${intent.action}", e)
+            }
+        }
+
+        private fun read(intent: Intent) {
             when (intent.action) {
                 ACTION_SPEED_LIMIT -> {
                     val isMph = intent.hasExtra("mph")

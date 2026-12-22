@@ -17,6 +17,7 @@ import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -98,6 +99,9 @@ object CanbusLogger {
     /** The file is flushed this long after the first line that is not on disk yet. */
     private const val FLUSH_MS = 1_000L
 
+    /** The car's bus brings hundreds of frames a second: copying the whole log for each would be all it does. */
+    private const val PUBLISH_MS = 200L
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val nextId = AtomicLong()
     private val assembler = FrameAssembler()
@@ -107,8 +111,12 @@ object CanbusLogger {
     private var file: CanbusLogFile? = null
     private val isFlushScheduled = AtomicBoolean(false)
 
+    /** The log itself, guarded by itself. [entries] follows it a few times a second. */
+    private val log = ArrayDeque<CanbusLogEntry>()
+    private val isPublishScheduled = AtomicBoolean(false)
+
     private val _entries = MutableStateFlow<List<CanbusLogEntry>>(emptyList())
-    /** Newest last. */
+    /** Newest last; up to [PUBLISH_MS] behind. See [currentEntries]. */
     val entries: StateFlow<List<CanbusLogEntry>> = _entries.asStateFlow()
 
     private val _paused = MutableStateFlow(false)
@@ -166,7 +174,13 @@ object CanbusLogger {
         // Frames that arrived before the canbus ID was known get decoded again with the right rules.
         scope.launch {
             profile.collect { p ->
-                _entries.update { list -> list.map { if (it.isRaw || it.isSent) it else it.copy(decoded = RaiseHyundai.decode(it.bytes, p)) } }
+                synchronized(log) {
+                    for (i in log.indices) {
+                        val entry = log[i]
+                        if (!entry.isRaw && !entry.isSent) log[i] = entry.copy(decoded = RaiseHyundai.decode(entry.bytes, p))
+                    }
+                }
+                publish()
             }
         }
     }
@@ -219,7 +233,8 @@ object CanbusLogger {
     }
 
     fun clear() {
-        _entries.value = emptyList()
+        synchronized(log) { log.clear() }
+        publish()
         _skippedWhilePaused.value = 0
         synchronized(changes) { changes.reset() }
         synchronized(stats) { stats.clear() }
@@ -338,9 +353,24 @@ object CanbusLogger {
         )
     }
 
+    /** Everything in the log, up to the last frame. */
+    fun currentEntries(): List<CanbusLogEntry> = synchronized(log) { log.toList() }
+
+    // Set while locked, so that an older copy never replaces a newer one.
+    private fun publish() = synchronized(log) { _entries.value = log.toList() }
+
     private fun append(entry: CanbusLogEntry) {
-        _entries.update { list ->
-            if (list.size >= MAX_ENTRIES) list.subList(list.size - MAX_ENTRIES + 1, list.size) + entry else list + entry
+        synchronized(log) {
+            if (log.size >= MAX_ENTRIES) log.removeFirst()
+            log.addLast(entry)
+        }
+        if (isPublishScheduled.compareAndSet(false, true)) {
+            scope.launch {
+                delay(PUBLISH_MS)
+                // First, so that a frame from now on schedules the next one.
+                isPublishScheduled.set(false)
+                publish()
+            }
         }
         val text = CanbusLoggerViewModel.formatEntry(entry)
         fileExecutor.execute { file?.append(text) }

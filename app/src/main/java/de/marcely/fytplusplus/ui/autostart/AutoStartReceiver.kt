@@ -216,6 +216,9 @@ open class AutoStartReceiver : BroadcastReceiver() {
                 val triggerAt = SystemClock.elapsedRealtime() + intervalMillis
                 // Non-wakeup alarm: it does not wake the head unit during ACC-off sleep (car battery).
                 // A check that comes due while asleep is delivered on the next wake-up.
+                // Exact alarms are only for Android 11 and older: the permission they need since then isn't
+                // asked for, so on newer versions a check may come later than its interval says. That does
+                // no harm: a missed ACC ON is measured against it with room to spare (MissedAccOnDetector).
                 try {
                     val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
                     if (canExact) {
@@ -281,6 +284,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
             if (prefs.isAutoStartPeriodicEnabled) MissedAccOnDetector.onCarOff(prefs)
             WifiFastConnect.abort("ACC OFF")
             // Remembers whether Extra Dim was on as the display goes dark (one quick read, if enabled).
+            // Not moved to another thread on purpose: it has to be on disk before the unit suspends.
             ExtraDimResync.onAccOff(context)
             return
         }

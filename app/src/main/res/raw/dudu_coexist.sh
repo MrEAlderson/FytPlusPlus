@@ -35,6 +35,15 @@ LOGFILE="$DIR/dudu_coexist.log"
 # without polling dumpsys too hard.
 POLL=1
 
+# While the display is off nobody presses HOME; it is only checked whether it came back.
+OFF_POLL=2
+# The display is looked at every this many rounds.
+DISPLAY_EVERY=10
+
+# If the launcher doesn't come up this many times in a row (uninstalled, crashing), it is tried less often.
+MAX_FAILS=5
+FAIL_WAIT=15
+
 log() {
     echo "$(date '+%m-%d %H:%M:%S') $1" >> "$LOGFILE" 2>/dev/null
     tail -n 200 "$LOGFILE" > "$LOGFILE.tmp" 2>/dev/null && mv "$LOGFILE.tmp" "$LOGFILE" 2>/dev/null
@@ -58,6 +67,11 @@ overlay() {
 top_activity() {
     dumpsys activity activities 2>/dev/null | \
         grep -m1 -E 'mResumedActivity|topResumedActivity'
+}
+
+# Anything but a clear "off" counts as on.
+display_off() {
+    dumpsys power 2>/dev/null | grep -m1 'mWakefulness=' | grep -qE 'Asleep|Dozing'
 }
 
 # True only if the PID file names a live process that is this daemon. A bare "kill -0" is not
@@ -95,14 +109,28 @@ run() {
     # Redirect loop: while DUDU's launcher is what the HOME press landed on, pop the chosen
     # launcher back in front of it. Only DUDU's LauncherActivity is bounced, so its Settings
     # and system-info activities (different activities) stay reachable.
+    fails=0
+    rounds=0
     while [ -f "$PIDFILE" ]; do
         sleep "$POLL"
+        rounds=$((rounds + 1))
+        if [ $rounds -ge $DISPLAY_EVERY ]; then
+            rounds=0
+            while [ -f "$PIDFILE" ] && display_off; do sleep "$OFF_POLL"; done
+        fi
         top=$(top_activity)
         case "$top" in
             *"$DUDU_PKG/"*[Ll]auncher*)
-                log "DUDU launcher in front -> overlay $PREF"
+                # Still there right after the last overlay: that one didn't work.
+                fails=$((fails + 1))
+                [ $fails -le $MAX_FAILS ] && log "DUDU launcher in front -> overlay $PREF"
+                [ $fails -eq $MAX_FAILS ] && log "it doesn't come up; trying every ${FAIL_WAIT}s from now on"
                 pin_dudu_home
                 overlay
+                [ $fails -ge $MAX_FAILS ] && sleep "$FAIL_WAIT"
+                ;;
+            *)
+                fails=0
                 ;;
         esac
     done

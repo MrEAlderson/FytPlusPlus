@@ -1,7 +1,11 @@
 package de.marcely.fytplusplus.ui.canbus
 
 import android.app.Application
+import android.content.ContentResolver
+import android.content.ContentValues
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
@@ -21,6 +25,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -75,15 +81,35 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
         "canbox-log-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".txt"
 
     /** Writes every entry in the log, raw and decoded, to [uri]. */
-    fun save(uri: Uri) {
-        val snapshot = entries.value
+    fun save(uri: Uri) = save { resolver -> resolver.openOutputStream(uri) to "" }
+
+    /** The same without asking where to: for units without a file picker. */
+    fun saveToDownloads(name: String) = save { resolver ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+                put(MediaStore.Downloads.RELATIVE_PATH, "Download")
+            }
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+            uri?.let(resolver::openOutputStream) to " to Download/$name"
+        } else {
+            val file = File(getApplication<Application>().getExternalFilesDir(null) ?: error("No storage"), name)
+            file.outputStream() to " to ${file.path}"
+        }
+    }
+
+    /** @param open the stream to write to, and where that is, for the message */
+    private fun save(open: (ContentResolver) -> Pair<OutputStream?, String>) {
+        val snapshot = CanbusLogger.currentEntries()
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 try {
-                    getApplication<Application>().contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { out ->
+                    val (stream, place) = open(getApplication<Application>().contentResolver)
+                    stream?.bufferedWriter()?.use { out ->
                         out.write(CanbusLogger.snapshotText(snapshot))
                     } ?: error("Could not open the file")
-                    "Saved ${snapshot.size} frames"
+                    "Saved ${snapshot.size} frames$place"
                 } catch (e: Exception) {
                     "Saving failed: ${e.message ?: e.javaClass.simpleName}"
                 }

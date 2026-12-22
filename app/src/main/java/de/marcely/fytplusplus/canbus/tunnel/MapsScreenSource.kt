@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
@@ -13,6 +14,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import de.marcely.fytplusplus.shell.SUExecutor
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** What Google Maps' own screen shows, as [MapsScreenService] read it last. */
 data class MapsScreen(
@@ -155,65 +157,120 @@ object MapsScreenSource : NavigationSource {
 /**
  * Looks at Google Maps' windows for [MapsScreenSource]. It reads at most once a second, only Maps'
  * windows, and keeps nothing.
+ *
+ * Every look into a window asks Maps itself and can take seconds while Maps is busy. So that happens on
+ * a thread of its own; what was read is handed over on the main thread.
  */
 class MapsScreenService : AccessibilityService() {
 
-    private val handler = Handler(Looper.getMainLooper())
-    private var isScheduled = false
+    private val main = Handler(Looper.getMainLooper())
+    private var thread: HandlerThread? = null
+    private var reader: Handler? = null
+    /** Set on the main thread, taken back by the reader. */
+    private val isScheduled = AtomicBoolean(false)
+    @Volatile private var isStopped = false
+
+    // Only used on the main thread.
     /** Since when Maps has been guiding without its navigation screen being found. */
     private var missingSince = 0L
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
-        if (isScheduled) return
+        val reader = reader ?: return
+        if (isScheduled.get()) return
         if (!pkg.endsWith(".android.apps.maps") && !MapsScreenSource.hasFreshScreen()) return
-        isScheduled = true
-        handler.postDelayed({
-            isScheduled = false
+        isScheduled.set(true)
+        reader.postDelayed({
+            // First, so that what changes during the read is looked at again.
+            isScheduled.set(false)
             try {
-                read()
+                val screen = read()
+                onMain { publish(screen) }
+            } catch (_: TooSlowException) {
+                // Maps is busy. What was read before counts until it is too old.
+                Log.i(TAG, "Maps answers too slowly; trying again later")
             } catch (t: Throwable) {
                 Log.w(TAG, "Reading Maps failed", t)
-                MapsScreenSource.failed("Reading Maps failed: ${t.javaClass.simpleName}")
+                onMain { MapsScreenSource.failed("Reading Maps failed: ${t.javaClass.simpleName}") }
             }
         }, READ_MS)
     }
 
+    private fun onMain(block: () -> Unit) {
+        main.post { if (!isStopped) block() }
+    }
+
     override fun onInterrupt() = Unit
 
+    override fun onCreate() {
+        super.onCreate()
+        val created = HandlerThread("maps-screen").apply { start() }
+        thread = created
+        reader = Handler(created.looper)
+    }
+
     override fun onDestroy() {
-        handler.removeCallbacksAndMessages(null)
-        isScheduled = false
+        isStopped = true
+        reader?.removeCallbacksAndMessages(null)
+        reader = null
+        // Not waited for: a read that is stuck in Maps ends by itself and is no longer published.
+        thread?.quit()
+        thread = null
+        main.removeCallbacksAndMessages(null)
         missingSince = 0L
         MapsScreenSource.failed(null)
         MapsScreenSource.clearScreen()
         super.onDestroy()
     }
 
-    private fun read() {
-        val roots = windows.mapNotNull { it.root }.filter { it.packageName?.toString()?.endsWith(".android.apps.maps") == true }
-        if (roots.isEmpty()) {
-            missingSince = 0L
-            MapsScreenSource.failed(null)
-            MapsScreenSource.clearScreen()
-            return
+    private class TooSlowException : Exception()
+
+    /** Checked between the calls into Maps, each of which can take up to 5 s. */
+    private class Deadline(private val at: Long = SystemClock.elapsedRealtime() + READ_LIMIT_MS) {
+        fun check() {
+            if (SystemClock.elapsedRealtime() > at) throw TooSlowException()
         }
+    }
+
+    /** What Maps shows; null if it isn't on screen. */
+    private fun read(): MapsScreen? {
+        val deadline = Deadline()
+        val roots = windows.mapNotNull { deadline.check(); it.root }
+            .filter { it.packageName?.toString()?.endsWith(".android.apps.maps") == true }
+        // Also when nothing was found: a window that didn't answer in time looks the same as none.
+        deadline.check()
+        if (roots.isEmpty()) return null
         var read = MapsScreen()
         for (root in roots) {
             val pkg = root.packageName.toString()
-            fun find(name: String) = root.findAccessibilityNodeInfosByViewId("$pkg:id/$name").orEmpty()
+            fun find(name: String): List<AccessibilityNodeInfo> {
+                deadline.check()
+                return root.findAccessibilityNodeInfosByViewId("$pkg:id/$name").orEmpty()
+            }
             val steps = find("step_instruction_container") + find("top_cue_text")
             if (steps.isNotEmpty()) {
                 val instruction = steps.firstNotNullOfOrNull { (it.contentDescription ?: it.text)?.toString()?.takeIf(String::isNotBlank) }
                 read = read.copy(isGuiding = true, instruction = read.instruction ?: instruction)
             }
             find("speed_limit").firstOrNull { it.isVisibleToUser }?.let { sign ->
-                val units = find("speedometer").joinToString(" ") { texts(it) }.lowercase(Locale.ROOT)
-                read = read.copy(speedLimit = MapsScreen.limit(texts(sign)), isMph = "mph" in units)
+                val units = find("speedometer").joinToString(" ") { texts(it, deadline) }.lowercase(Locale.ROOT)
+                read = read.copy(speedLimit = MapsScreen.limit(texts(sign, deadline)), isMph = "mph" in units)
             }
             (find("place_details_title") + find("collapsed_querybox_destination_waypoint_text") + find("destination_textbox"))
                 .firstNotNullOfOrNull { it.text?.toString()?.trim()?.takeIf(String::isNotEmpty) }
                 ?.let { read = read.copy(place = it) }
+        }
+        // An answer that came too late may be missing something, which would look like the end of guidance.
+        deadline.check()
+        return read
+    }
+
+    private fun publish(read: MapsScreen?) {
+        if (read == null) {
+            missingSince = 0L
+            MapsScreenSource.failed(null)
+            MapsScreenSource.clearScreen()
+            return
         }
         // Maps guides (its notification says so) and is on screen, but its navigation screen can't be
         // found for a while: a new Maps renamed its views. Briefly it may just show something else.
@@ -230,18 +287,24 @@ class MapsScreenService : AccessibilityService() {
     }
 
     /** Its texts and descriptions and those of everything in it. */
-    private fun texts(node: AccessibilityNodeInfo, depth: Int = 0): String {
+    private fun texts(node: AccessibilityNodeInfo, deadline: Deadline, depth: Int = 0): String {
         if (depth > 6) return ""
+        deadline.check()
         val out = StringBuilder()
         node.text?.let { out.append(it).append(' ') }
         node.contentDescription?.let { out.append(it).append(' ') }
-        for (i in 0 until node.childCount) node.getChild(i)?.let { out.append(texts(it, depth + 1)) }
+        for (i in 0 until node.childCount) node.getChild(i)?.let { out.append(texts(it, deadline, depth + 1)) }
         return out.toString()
     }
 
     private companion object {
         const val TAG = "MapsScreen"
         const val READ_MS = 1_000L
+        /**
+         * A read that takes longer than this is given up. Android answers with nothing after 5 s, which
+         * must not be taken for what Maps shows; a slow unit may still take its time.
+         */
+        const val READ_LIMIT_MS = 4_500L
         const val MISSING_MS = 30_000L
     }
 }

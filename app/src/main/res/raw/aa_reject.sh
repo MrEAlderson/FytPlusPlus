@@ -91,12 +91,26 @@ is_ours() {
         tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'aa_reject.sh'
 }
 
-stop() {
-    # Stop the watchdog first, so it can't re-freeze after we restore CarLink.
+stop_watchdog() {
     if [ -f "$WATCHFILE" ]; then
         is_ours "$WATCHFILE" && kill "$(cat "$WATCHFILE" 2>/dev/null)" 2>/dev/null
         rm -f "$WATCHFILE"
     fi
+}
+
+# FYT++ was uninstalled: its folder is gone, and the package manager answers but doesn't know it.
+# <files_dir> is /data/user/0/<package>/files.
+app_gone() {
+    [ -d "$DIR" ] && return 1
+    pkg=${DIR%/files}
+    pkg=${pkg##*/}
+    pm path "$pkg" >/dev/null 2>&1 && return 1
+    pm path android >/dev/null 2>&1
+}
+
+stop() {
+    # Stop the watchdog first, so it can't re-freeze after we restore CarLink.
+    stop_watchdog
     if [ -f "$PIDFILE" ]; then
         is_ours "$PIDFILE" && kill "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null
         rm -f "$PIDFILE"
@@ -149,6 +163,8 @@ run() {
         log "already running, pid $(cat "$PIDFILE")"
         exit 0
     fi
+    # One that outlived its daemon would go on freezing CarLink even after a stop.
+    stop_watchdog
     echo $$ > "$PIDFILE"
     log "started pid $$ mode=$MODE"
 
@@ -160,9 +176,19 @@ run() {
 
     # Watchdog: the firmware re-enables CarLink on its own, so re-freeze it whenever
     # it comes back to life. This is what keeps the channel ours over time.
+    # It also gives CarLink back once FYT++ is gone (seen three times in a row, so never during an update).
     (
+        gone=0
         while :; do
             sleep "$WATCH_INTERVAL"
+            if app_gone; then gone=$((gone + 1)); else gone=0; fi
+            if [ $gone -ge 3 ]; then
+                unfreeze
+                kill $$ 2>/dev/null
+                exit 0
+            fi
+            # Without the daemon there is nothing to guard. ($$ is the daemon's PID here, too.)
+            kill -0 $$ 2>/dev/null || exit 0
             if carlink_running; then
                 freeze
                 log "CarLink was started again; re-froze it"

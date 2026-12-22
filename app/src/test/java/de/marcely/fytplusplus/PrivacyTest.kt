@@ -342,4 +342,29 @@ G01 2026 12 21 04 00 00 1.035910099745e-04-7.503331289627e-12 0.000000000000e+00
      9.999000000000e+08
 """.trimStart('\n')
     }
+
+    @Test
+    fun store_answersWhileDownloading_andDropsWhatWasClearedMeanwhile() {
+        val isDownloading = java.util.concurrent.CountDownLatch(1)
+        val mayFinish = java.util.concurrent.CountDownLatch(1)
+        val dir = tmp.newFolder("agnss")
+        val store = EphemerisStore(dir) {
+            isDownloading.countDown()
+            mayFinish.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            ByteArray(32).also { it[0] = 0x1F; it[1] = 0x8B.toByte() }
+        }
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+        try {
+            val refresh = pool.submit(java.util.concurrent.Callable { store.refresh("DEU", System.currentTimeMillis()) })
+            assertTrue(isDownloading.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            // Neither may wait for the download: records() answers the GPS, clear() follows a tap.
+            pool.submit { store.records(); store.clear() }.get(2, java.util.concurrent.TimeUnit.SECONDS)
+            mayFinish.countDown()
+            assertEquals(EphemerisStore.Result.Outdated, refresh.get(5, java.util.concurrent.TimeUnit.SECONDS))
+            assertTrue(dir.listFiles().orEmpty().isEmpty())
+        } finally {
+            mayFinish.countDown()
+            pool.shutdownNow()
+        }
+    }
 }

@@ -1,6 +1,7 @@
 package de.marcely.fytplusplus.ui.canbus
 
 import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
+import android.content.ActivityNotFoundException
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -162,7 +163,15 @@ fun CanbusLoggerScreen(
                     Text(if (paused) "Continue" else "Pause")
                 }
                 FilledTonalButton(
-                    onClick = { saveLauncher.launch(viewModel.suggestedFileName()) },
+                    onClick = {
+                        val name = viewModel.suggestedFileName()
+                        try {
+                            saveLauncher.launch(name)
+                        } catch (_: ActivityNotFoundException) {
+                            // Some head units come without Android's file picker.
+                            viewModel.saveToDownloads(name)
+                        }
+                    },
                     enabled = entries.isNotEmpty(),
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null)

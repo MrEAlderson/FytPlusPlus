@@ -22,6 +22,7 @@ import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,9 +34,10 @@ data class CanboxUiState(
     val extras: Set<CanboxExtra> = emptySet(),
     val arrows: Map<Maneuver, Int> = emptyMap(),
     val icons: Map<Long, Maneuver> = emptyMap(),
-    val hasNotificationAccess: Boolean = false,
+    // Both count as given until they were looked up: nobody should be asked for what is there already.
+    val hasNotificationAccess: Boolean = true,
     /** Location also while the app is not on screen, which the heading needs. */
-    val hasLocation: Boolean = false,
+    val hasLocation: Boolean = true,
     /** Each navigation source with how far it is from working. */
     val sources: List<Pair<NavigationSource, SourceStatus>> = emptyList(),
     /** The cluster language picked; null follows the system. */
@@ -71,10 +73,36 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
     val status = CanboxEngine.status
     val diagnostics = CanboxEngine.diagnostics
 
-    /** Both accesses can change outside the app. */
+    private var refreshJob: Job? = null
+
+    /** Both accesses can change outside the app. Asynchronous: it asks other apps and Android a lot. */
     fun refresh() {
-        val context = getApplication<Application>()
-        rememberPlayingApps(context)
+        // Only the latest one counts.
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            val context = getApplication<Application>()
+            val access = withContext(Dispatchers.IO) {
+                rememberPlayingApps(context)
+                Access(
+                    hasNotificationAccess = CanboxNotificationListener.isGranted(context),
+                    sources = sourceStatuses(),
+                    hasLocation = LOCATION_PERMISSIONS.all { permission ->
+                        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+                    },
+                )
+            }
+            show(access)
+        }
+    }
+
+    private class Access(
+        val hasNotificationAccess: Boolean,
+        val sources: List<Pair<NavigationSource, SourceStatus>>,
+        val hasLocation: Boolean,
+    )
+
+    private fun show(access: Access) {
+        // The settings are read in here: if one is changed meanwhile, this runs again.
         _uiState.update {
             it.copy(
                 disabledMedia = preferences.canboxDisabledMedia,
@@ -84,15 +112,13 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
                 arrows = preferences.canboxArrows,
                 icons = allIcons(),
                 customFrames = preferences.canboxCustomFrames,
-                hasNotificationAccess = CanboxNotificationListener.isGranted(context),
-                sources = sourceStatuses(),
+                hasNotificationAccess = access.hasNotificationAccess,
+                sources = access.sources,
                 language = preferences.canboxLanguage,
                 pauseOnSleep = preferences.canboxPauseOnSleep,
                 distanceCountdown = preferences.canboxDistanceCountdown,
                 distanceRounding = preferences.canboxDistanceRounding,
-                hasLocation = LOCATION_PERMISSIONS.all { permission ->
-                    ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-                },
+                hasLocation = access.hasLocation,
             )
         }
     }
@@ -196,6 +222,7 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
         CanboxEngine.apply(context)
     }
 
+    /** Blocking: asks the package manager and the settings. */
     fun sourceStatuses(): List<Pair<NavigationSource, SourceStatus>> {
         val context = getApplication<Application>()
         return NavigationSources.all.map { it to NavigationSources.status(context, it) }

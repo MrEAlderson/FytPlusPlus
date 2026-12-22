@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.shell.CommandResult
+import de.marcely.fytplusplus.shell.INSTALL_TIMEOUT_MS
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
 import kotlinx.coroutines.Dispatchers
@@ -49,8 +50,10 @@ class DuduSettingsViewModel(application: Application) : AndroidViewModel(applica
     fun install() = change("Could not install") { context ->
         val apk = unpack(context)
         // Piped, because the package manager itself may not open files of an app.
-        SUExecutor.execute("cat ${shellQuote(apk.absolutePath)} | pm install -r -S ${apk.length()}")
-            .also { apk.delete() }
+        SUExecutor.execute(
+            "cat ${shellQuote(apk.absolutePath)} | pm install -r -S ${apk.length()}",
+            timeoutMs = INSTALL_TIMEOUT_MS, isolated = true
+        ).also { if (!it.isTimedOut) apk.delete() }
     }
 
     fun uninstall() = change("Could not uninstall") { SUExecutor.execute("pm uninstall $PACKAGE") }
@@ -58,7 +61,11 @@ class DuduSettingsViewModel(application: Application) : AndroidViewModel(applica
     fun open() {
         val context = getApplication<Application>()
         val intent = context.packageManager.getLaunchIntentForPackage(PACKAGE) ?: return refresh()
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            _uiState.update { it.copy(message = "Could not open it: ${e.message ?: e.javaClass.simpleName}") }
+        }
     }
 
     private fun change(
@@ -80,9 +87,12 @@ class DuduSettingsViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    /** The external cache: the shell user (Shizuku, ADB) can't read the app's private storage. */
+    /**
+     * The external cache: the shell user (Shizuku, ADB) can't read the app's private storage. A new file
+     * each time, because the version may be looked up (and its file deleted) during an install.
+     */
     private fun unpack(context: Context): File {
-        val target = File(context.externalCacheDir ?: context.cacheDir, ASSET)
+        val target = File.createTempFile("dudusettings", ".apk", context.externalCacheDir ?: context.cacheDir)
         context.assets.open(ASSET).use { input -> target.outputStream().use { input.copyTo(it) } }
         return target
     }

@@ -9,6 +9,7 @@ import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.privacy.PrivacyController
 import de.marcely.fytplusplus.privacy.PrivacySettings
+import de.marcely.fytplusplus.shell.RootImpl
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.speedfusion.SpeedFusionEngine
 import de.marcely.fytplusplus.ui.audio.AudioDsp
@@ -37,7 +38,7 @@ class FytApplication : Application() {
         // Must run before the first Shell is created. Bounds how long a root request may wait for
         // su (e.g. an unanswered prompt at boot) so callers are never stuck on it.
         try {
-            Shell.setDefaultBuilder(Shell.Builder.create().setTimeout(ROOT_SHELL_TIMEOUT_SECONDS))
+            Shell.setDefaultBuilder(Shell.Builder.create().setTimeout(RootImpl.ROOT_SHELL_TIMEOUT_SECONDS))
         } catch (_: Throwable) {
             // A shell already exists (should not happen this early); keep libsu defaults.
         }
@@ -148,7 +149,6 @@ class FytApplication : Application() {
     }
 
     private companion object {
-        const val ROOT_SHELL_TIMEOUT_SECONDS = 10L
         const val KEEP_ALIVE_ACCESS_WAIT_MS = 45_000L
     }
 }

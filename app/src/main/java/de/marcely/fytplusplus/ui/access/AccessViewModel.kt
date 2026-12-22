@@ -141,7 +141,8 @@ class AccessViewModel : ViewModel() {
         _uiState.update { it.copy(isExecutingCommand = true) }
 
         viewModelScope.launch(Dispatchers.IO) {
-            val result = SUExecutor.execute(command)
+            // Whatever was typed (logcat, exit, an open quote) stays out of the shell the app works with.
+            val result = SUExecutor.execute(command, isolated = true)
             _uiState.update {
                 it.copy(
                     isExecutingCommand = false,

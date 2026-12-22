@@ -49,23 +49,34 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
         data class UpToDate(val source: String) : Result
         data class Downloaded(val source: String, val bytes: Int) : Result
         data class Failed(val reason: String) : Result
+        /** [clear] was called during the download, so what came was thrown away. */
+        data object Outdated : Result
     }
 
+    /** Held for a whole [refresh], downloads included. Never wait for it anywhere else. */
+    private val refreshLock = Any()
+
+    // The files and these are guarded by the store itself, which is only ever held for a moment: the GPS
+    // daemon waits just 100 ms for an answer.
     private var cachedKey: String? = null
     private var cachedRecords: List<NavRecord> = emptyList()
+    /** Counts the calls of [clear]. */
+    private var generation = 0
 
     /**
      * Makes sure the newest hourly file of [countryIso3]'s stations (or of the worldwide file for
      * [StationCatalog.WORLDWIDE]) is here. Blocking: call off the main thread.
      */
-    @Synchronized
-    fun refresh(countryIso3: String, nowMillis: Long): Result {
-        dir.mkdirs()
-        prune(nowMillis)
-        if (countryIso3 == StationCatalog.WORLDWIDE) return refreshWorldwide(nowMillis)
+    fun refresh(countryIso3: String, nowMillis: Long): Result = synchronized(refreshLock) {
+        val generation = synchronized(this) {
+            dir.mkdirs()
+            prune(nowMillis)
+            this.generation
+        }
+        if (countryIso3 == StationCatalog.WORLDWIDE) return refreshWorldwide(nowMillis, generation)
 
         val stations = StationCatalog.stationsFor(countryIso3)
-        if (stations.isEmpty()) return refreshWorldwide(nowMillis)
+        if (stations.isEmpty()) return refreshWorldwide(nowMillis, generation)
         val currentHour = Math.floorDiv(nowMillis, HOUR_MS)
         var attempts = 0
         // An hour's file appears some minutes after the hour ends: try the last one, then the one before.
@@ -82,16 +93,16 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
                         return Result.Failed("No connection to BKG (${e.message ?: e.javaClass.simpleName})")
                     } ?: continue
                     if (!looksLikeGzip(body)) continue
-                    write(cacheFile(name(station), hour), body)
+                    if (!store(cacheFile(name(station), hour), body, generation)) return Result.Outdated
                     return Result.Downloaded(name(station), body.size)
                 }
             }
         }
         // None of the stations has published lately.
-        return refreshWorldwide(nowMillis)
+        return refreshWorldwide(nowMillis, generation)
     }
 
-    private fun refreshWorldwide(nowMillis: Long): Result {
+    private fun refreshWorldwide(nowMillis: Long, generation: Int): Result {
         val day = Math.floorDiv(nowMillis, DAY_MS)
         val newest = dir.listFiles()?.filter { it.name.startsWith(WORLD_PREFIX) }?.maxByOrNull { it.lastModified() }
         if (newest != null && nowMillis - newest.lastModified() < WORLDWIDE_MAX_AGE_MS && newest.name.contains(dayTag(day))) {
@@ -104,8 +115,7 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
         } ?: return Result.Failed("BKG has no data right now")
         if (!looksLikeGzip(body)) return Result.Failed("BKG sent something unexpected")
         val file = File(dir, "$WORLD_PREFIX${dayTag(day)}.rnx.gz")
-        write(file, body)
-        file.setLastModified(nowMillis)
+        if (!store(file, body, generation, nowMillis)) return Result.Outdated
         return Result.Downloaded("worldwide", body.size)
     }
 
@@ -143,6 +153,16 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
         dir.listFiles()?.forEach { it.delete() }
         cachedKey = null
         cachedRecords = emptyList()
+        generation++
+    }
+
+    /** False if the store was cleared since [expected]: then nothing is written. */
+    @Synchronized
+    private fun store(file: File, body: ByteArray, expected: Int, modifiedMillis: Long? = null): Boolean {
+        if (generation != expected) return false
+        write(file, body)
+        modifiedMillis?.let(file::setLastModified)
+        return true
     }
 
     private fun prune(nowMillis: Long) {

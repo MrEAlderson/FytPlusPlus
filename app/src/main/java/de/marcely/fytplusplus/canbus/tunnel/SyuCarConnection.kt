@@ -1,14 +1,8 @@
 package de.marcely.fytplusplus.canbus.tunnel
 
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.content.ServiceConnection
-import android.os.Binder
-import android.os.IBinder
-import android.os.Parcel
-import android.util.Log
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
+import de.marcely.fytplusplus.canbus.SyuLink
 
 /**
  * The parts of FYT's `com.syu.ms` the canbox frames are built from, and the way to the box.
@@ -29,139 +23,24 @@ class SyuCarConnection(context: Context, private val listener: Listener) {
         fun onUpdate(module: Module, code: Int, ints: IntArray?, strings: Array<String?>?)
     }
 
-    private val appContext = context.applicationContext
-    private var bound = false
-
-    @Volatile
-    private var canbus: IBinder? = null
-    private val connected = mutableMapOf<Module, IBinder>()
-
-    /** Every module numbers its updates from 0, so each needs a callback of its own. */
-    private val callbacks = Module.entries.associateWith { module ->
-        object : Binder() {
-            init {
-                attachInterface(null, CALLBACK_DESCRIPTOR)
-            }
-
-            override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-                if (code != IBinder.FIRST_CALL_TRANSACTION) return super.onTransact(code, data, reply, flags)
-                data.enforceInterface(CALLBACK_DESCRIPTOR)
-                val updateCode = data.readInt()
-                val ints = data.createIntArray()
-                data.createFloatArray()
-                listener.onUpdate(module, updateCode, ints, data.createStringArray())
-                return true
-            }
-        }
-    }
-
-    private val serviceConnection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName, service: IBinder) {
-            for (module in Module.entries) {
-                try {
-                    val binder = getModule(service, module.id) ?: continue
-                    connected[module] = binder
-                    module.updates.forEach { register(binder, module, it, true) }
-                    if (module == Module.CANBUS) canbus = binder
-                } catch (e: Exception) {
-                    Log.e(TAG, "Connecting to module $module failed", e)
-                }
-            }
-        }
-
-        override fun onServiceDisconnected(name: ComponentName) {
-            canbus = null
-            connected.clear()
-        }
+    /** Each module counts by itself: without the radio's, say, everything else still works. */
+    private val link = SyuLink(
+        context, "SyuCar", Module.entries.associate { it.id to it.updates },
+        needsAll = false, withStrings = true,
+    ) { id, code, ints, strings ->
+        listener.onUpdate(Module.entries.first { it.id == id }, code, ints, strings)
     }
 
     /** False if there is no head unit service to bind to. */
-    fun connect(): Boolean {
-        if (bound) return true
-        val intent = Intent(ACTION_TOOLKIT).setPackage(SyuCanbusConnection.MS_PACKAGE)
-        bound = try {
-            appContext.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
-        } catch (e: SecurityException) {
-            false
-        }
-        return bound
-    }
+    fun connect(): Boolean = link.connect()
 
-    fun disconnect() {
-        try {
-            connected.forEach { (module, binder) -> module.updates.forEach { register(binder, module, it, false) } }
-        } catch (_: Exception) {
-            // ms already gone
-        }
-        canbus = null
-        connected.clear()
-        if (bound) {
-            try {
-                appContext.unbindService(serviceConnection)
-            } catch (_: IllegalArgumentException) {
-            }
-            bound = false
-        }
-    }
+    fun disconnect() = link.disconnect()
 
     /** Hands one tunnel command to the canbox; false while there is no connection. */
-    fun send(command: CanboxProtocol.Command): Boolean {
-        val module = canbus ?: return false
-        val data = Parcel.obtain()
-        return try {
-            data.writeInterfaceToken(MODULE_DESCRIPTOR)
-            data.writeInt(CanboxProtocol.MODULE_COMMAND)
-            data.writeIntArray(intArrayOf(command.op, command.value))
-            data.writeFloatArray(null)
-            data.writeStringArray(null)
-            // IRemoteModule.cmd (1), oneway.
-            module.transact(IBinder.FIRST_CALL_TRANSACTION, data, null, IBinder.FLAG_ONEWAY)
-        } catch (e: Exception) {
-            Log.w(TAG, "Command failed", e)
-            false
-        } finally {
-            data.recycle()
-        }
-    }
-
-    private fun getModule(toolkit: IBinder, moduleId: Int): IBinder? {
-        val data = Parcel.obtain()
-        val reply = Parcel.obtain()
-        try {
-            data.writeInterfaceToken(TOOLKIT_DESCRIPTOR)
-            data.writeInt(moduleId)
-            toolkit.transact(IBinder.FIRST_CALL_TRANSACTION, data, reply, 0)
-            reply.readException()
-            return reply.readStrongBinder()
-        } finally {
-            reply.recycle()
-            data.recycle()
-        }
-    }
-
-    /** IRemoteModule.register (3) / unregister (4), both oneway. */
-    private fun register(binder: IBinder, module: Module, updateCode: Int, register: Boolean) {
-        val data = Parcel.obtain()
-        try {
-            data.writeInterfaceToken(MODULE_DESCRIPTOR)
-            data.writeStrongBinder(callbacks.getValue(module))
-            data.writeInt(updateCode)
-            // 1: send the current value right away.
-            if (register) data.writeInt(1)
-            val transaction = IBinder.FIRST_CALL_TRANSACTION + if (register) 2 else 3
-            binder.transact(transaction, data, null, IBinder.FLAG_ONEWAY)
-        } finally {
-            data.recycle()
-        }
-    }
+    fun send(command: CanboxProtocol.Command): Boolean =
+        link.send(Module.CANBUS.id, CanboxProtocol.MODULE_COMMAND, command.op, command.value)
 
     companion object {
-        private const val TAG = "SyuCar"
-        private const val ACTION_TOOLKIT = "com.syu.ms.toolkit"
-        private const val TOOLKIT_DESCRIPTOR = "com.syu.ipc.IRemoteToolkit"
-        private const val MODULE_DESCRIPTOR = "com.syu.ipc.IRemoteModule"
-        private const val CALLBACK_DESCRIPTOR = "com.syu.ipc.IModuleCallback"
-
         const val UPDATE_APP_ID = 0
         const val UPDATE_FREQUENCY = 1
         const val UPDATE_CHANNEL = 3

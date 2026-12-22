@@ -28,7 +28,12 @@ class WifiBluetoothReceiver : BroadcastReceiver() {
         private const val EXTRA_BT_VISIBLE = "BT_Visible"
 
         /** Only an explicit `BT_Visible=false` counts; a firmware without the extra keeps working. */
-        internal fun isDisconnect(intent: Intent): Boolean = !intent.getBooleanExtra(EXTRA_BT_VISIBLE, true)
+        internal fun isDisconnect(intent: Intent): Boolean = try {
+            !intent.getBooleanExtra(EXTRA_BT_VISIBLE, true)
+        } catch (e: RuntimeException) {
+            // Any app can send this broadcast, also with extras that can't be unpacked here.
+            false
+        }
 
         @Volatile
         private var runtimeReceiver: WifiBluetoothReceiver? = null

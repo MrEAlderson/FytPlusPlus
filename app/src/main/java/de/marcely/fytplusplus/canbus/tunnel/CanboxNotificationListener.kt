@@ -50,7 +50,10 @@ class CanboxNotificationListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         BlitzerDeSource.onDisconnected()
         navigation = null
+        navigationKey = null
         isGuiding = false
+        // Android doesn't always come back by itself. No effect if the access was taken away.
+        requestRebind(component(this))
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) = read(notification)

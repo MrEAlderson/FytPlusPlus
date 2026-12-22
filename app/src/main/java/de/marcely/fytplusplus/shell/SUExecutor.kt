@@ -17,6 +17,7 @@ import rikka.shizuku.Shizuku
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.InputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
@@ -25,9 +26,13 @@ import java.nio.ByteOrder
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantLock
 
-/** Upper bound for a single shell command in any access mode. */
+/** Upper bound for a single shell command in any access mode, unless the caller asks for another one. */
 internal const val COMMAND_TIMEOUT_MS = 30_000L
+
+/** For installing an APK, which can take minutes on a busy unit. */
+internal const val INSTALL_TIMEOUT_MS = 5 * 60_000L
 
 /**
  * Access execution modes supported by FYT++.
@@ -56,7 +61,9 @@ enum class AccessStatus {
 data class CommandResult(
     val exitCode: Int,
     val stdout: String = "",
-    val stderr: String = ""
+    val stderr: String = "",
+    /** It took too long and was given up on: whether it did its work, or still does, is unknown. */
+    val isTimedOut: Boolean = false
 ) {
     val isSuccess: Boolean get() = exitCode == 0
 }
@@ -67,10 +74,17 @@ data class CommandResult(
 interface SUImplementation {
     fun checkPermission(): Boolean
     fun runShell(cmd: String, asRootUser: Boolean = false): Int
-    fun execute(cmd: String, asRootUser: Boolean = false): CommandResult {
-        val code = runShell(cmd, asRootUser)
-        return CommandResult(code)
-    }
+
+    /**
+     * @param isolated run it in a shell of its own, for commands that take long or come from the user:
+     *   nothing else has to wait for them, and they can't leave anything behind in a shared shell
+     */
+    fun execute(
+        cmd: String,
+        asRootUser: Boolean = false,
+        timeoutMs: Long = COMMAND_TIMEOUT_MS,
+        isolated: Boolean = false
+    ): CommandResult
 }
 
 /**
@@ -115,24 +129,109 @@ class RootImpl : SUImplementation {
         return execute(cmd, asRootUser).exitCode
     }
 
-    override fun execute(cmd: String, asRootUser: Boolean): CommandResult {
+    /**
+     * One command at a time goes into the shared shell. libsu would queue them itself, but then a
+     * command that hangs would use up the time of those behind it, and closing its shell would take
+     * them down with it.
+     */
+    private val sharedShell = ReentrantLock(true)
+
+    override fun execute(cmd: String, asRootUser: Boolean, timeoutMs: Long, isolated: Boolean): CommandResult {
         return try {
-            dropStaleNonRootShell()
-            if (!Shell.getShell().isRoot) {
-                return CommandResult(-1, "", "Root access not available")
+            if (isolated) executeIsolated(cmd, timeoutMs) else executeShared(cmd, timeoutMs)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            CommandResult(-1, "", "Root command interrupted")
+        } catch (_: Exception) {
+            CommandResult(-1, "", "Root execution error")
+        }
+    }
+
+    private fun executeShared(cmd: String, timeoutMs: Long): CommandResult {
+        // Longer than the command in front may take, or the first one waiting would give up with it.
+        if (!sharedShell.tryLock(COMMAND_TIMEOUT_MS * 2, TimeUnit.MILLISECONDS)) {
+            return CommandResult(-1, "", "Root shell is busy")
+        }
+        try {
+            // The shell may have died unnoticed since the last command, for example in sleep: then the
+            // command never started, and gets a new shell.
+            repeat(2) {
+                dropStaleNonRootShell()
+                val shell = Shell.getShell()
+                if (!shell.isRoot) return CommandResult(-1, "", "Root access not available")
+                run(shell, cmd, timeoutMs)?.let { return it }
             }
-            // Bounded wait: a hanging command must not block the caller (receivers, IO pool) forever.
-            val result = Shell.cmd(cmd).enqueue().get(COMMAND_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            CommandResult(
+            return CommandResult(-1, "", "Root shell died")
+        } finally {
+            sharedShell.unlock()
+        }
+    }
+
+    private fun executeIsolated(cmd: String, timeoutMs: Long): CommandResult {
+        val shell = Shell.Builder.create().setTimeout(ROOT_SHELL_TIMEOUT_SECONDS).build()
+        try {
+            if (!shell.isRoot) return CommandResult(-1, "", "Root access not available")
+            return run(shell, cmd, timeoutMs) ?: CommandResult(-1, "", "Root shell died")
+        } finally {
+            close(shell)
+        }
+    }
+
+    /**
+     * Bounded wait: a hanging command must not block the caller (receivers, IO pool) forever. It can't
+     * be cancelled and keeps its shell busy, so the shell is closed; the next command gets a new one.
+     *
+     * @return null if [shell] was dead already, so that [cmd] certainly did not run
+     */
+    private fun run(shell: Shell, cmd: String, timeoutMs: Long): CommandResult? {
+        var isFinished = false
+        val start = StartMarker()
+        try {
+            // A job of this very shell: those of Shell.cmd() are queued for whichever shell is there.
+            val result = shell.newJob().to(ArrayList()).add(start).add(cmd).enqueue()
+                .get(timeoutMs, TimeUnit.MILLISECONDS)
+            isFinished = true
+            if (!start.isReached) return null
+            return CommandResult(
                 exitCode = result.code,
                 stdout = result.out.joinToString("\n"),
                 stderr = result.err.joinToString("\n")
             )
         } catch (_: TimeoutException) {
-            CommandResult(-1, "", "Root command timed out after ${COMMAND_TIMEOUT_MS}ms")
-        } catch (_: Exception) {
-            CommandResult(-1, "", "Root execution error")
+            return CommandResult(-1, "", "Root command timed out after ${timeoutMs}ms", isTimedOut = true)
+        } finally {
+            if (!isFinished) close(shell)
         }
+    }
+
+    /** Adds nothing to the job it is put in front of, but tells that the job was begun. */
+    private class StartMarker : InputStream() {
+        @Volatile
+        var isReached = false
+            private set
+
+        override fun read(): Int {
+            isReached = true
+            return -1
+        }
+    }
+
+    /** On another thread, because closing the pipes of a stuck process may block as well. */
+    private fun close(shell: Shell) {
+        val closer = Thread({ try { shell.close() } catch (_: Throwable) {} }, "root-shell-closer")
+        closer.isDaemon = true
+        closer.start()
+        try {
+            closer.join(CLOSE_WAIT_MS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+    }
+
+    companion object {
+        /** How long a request may wait for su, for example on a prompt nobody answers. */
+        const val ROOT_SHELL_TIMEOUT_SECONDS = 10L
+        private const val CLOSE_WAIT_MS = 2_000L
     }
 }
 
@@ -186,7 +285,8 @@ class ShizukuImpl : SUImplementation {
         return execute(cmd, asRootUser).exitCode
     }
 
-    override fun execute(cmd: String, asRootUser: Boolean): CommandResult {
+    /** Every command is a process of its own here, so [isolated] makes no difference. */
+    override fun execute(cmd: String, asRootUser: Boolean, timeoutMs: Long, isolated: Boolean): CommandResult {
         var process: Process? = null
         return try {
             if (!checkPermission()) {
@@ -233,8 +333,8 @@ class ShizukuImpl : SUImplementation {
             stdoutThread.start()
             stderrThread.start()
 
-            if (!process.waitFor(COMMAND_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-                return CommandResult(-1, "", "Shizuku command timed out after ${COMMAND_TIMEOUT_MS}ms")
+            if (!process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)) {
+                return CommandResult(-1, "", "Shizuku command timed out after ${timeoutMs}ms", isTimedOut = true)
             }
             val exitCode = process.exitValue()
             stdoutThread.join(1000)
@@ -283,7 +383,7 @@ class AdbImpl(
     override fun checkPermission(): Boolean {
         // Only a command that actually round-trips proves access. A bare TCP connect, an AUTH
         // challenge or a read error does not.
-        val result = runAdbShell("echo $PROBE_TOKEN", HANDSHAKE_TIMEOUT_CHECK_MS)
+        val result = runAdbShell("echo $PROBE_TOKEN", HANDSHAKE_TIMEOUT_CHECK_MS, COMMAND_TIMEOUT_MS)
         val granted = result.isSuccess && result.stdout.contains(PROBE_TOKEN)
         if (granted) {
             lastConnectionError = null
@@ -297,12 +397,13 @@ class AdbImpl(
         return execute(cmd, asRootUser).exitCode
     }
 
-    override fun execute(cmd: String, asRootUser: Boolean): CommandResult {
+    /** Every command has a connection of its own here, so [isolated] makes no difference. */
+    override fun execute(cmd: String, asRootUser: Boolean, timeoutMs: Long, isolated: Boolean): CommandResult {
         val targetCmd = if (asRootUser) "su -c ${shellQuote(cmd)}" else cmd
-        return runAdbShell(targetCmd, HANDSHAKE_TIMEOUT_EXEC_MS)
+        return runAdbShell(targetCmd, HANDSHAKE_TIMEOUT_EXEC_MS, timeoutMs)
     }
 
-    private fun runAdbShell(command: String, handshakeTimeoutMs: Int): CommandResult {
+    private fun runAdbShell(command: String, handshakeTimeoutMs: Int, timeoutMs: Long): CommandResult {
         // The v1 "shell:" service carries no exit status, so print it after the command and parse it back.
         val wrapped = "$command\necho \"$EXIT_MARKER\$?\""
         return try {
@@ -326,19 +427,18 @@ class AdbImpl(
 
                 writeMessage(out, A_OPEN, LOCAL_ID, 0, "shell:$wrapped\u0000".toByteArray(Charsets.UTF_8))
 
-                // Per-read timeout as long as the overall deadline: silent commands may take a while.
-                socket.soTimeout = COMMAND_TIMEOUT_MS.toInt()
-                val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(COMMAND_TIMEOUT_MS)
+                val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
                 val output = ByteArrayOutputStream()
 
                 while (true) {
-                    if (System.nanoTime() > deadline) {
-                        return CommandResult(-1, output.toString(Charsets.UTF_8.name()).trimEnd(), "ADB command timed out after ${COMMAND_TIMEOUT_MS}ms")
-                    }
+                    val remainingMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+                    if (remainingMs <= 0) return adbTimeout(output, timeoutMs)
+                    // A silent command may take all the time that is left, but no more.
+                    socket.soTimeout = remainingMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                     val msg = try {
                         readMessage(input)
                     } catch (_: SocketTimeoutException) {
-                        return CommandResult(-1, output.toString(Charsets.UTF_8.name()).trimEnd(), "ADB command timed out after ${COMMAND_TIMEOUT_MS}ms")
+                        return adbTimeout(output, timeoutMs)
                     }
                     when (msg.command) {
                         A_WRTE -> {
@@ -364,6 +464,10 @@ class AdbImpl(
             CommandResult(-1, "", message)
         }
     }
+
+    private fun adbTimeout(output: ByteArrayOutputStream, timeoutMs: Long) = CommandResult(
+        -1, output.toString(Charsets.UTF_8.name()).trimEnd(), "ADB command timed out after ${timeoutMs}ms", isTimedOut = true
+    )
 
     private fun parseExitMarker(text: String): CommandResult {
         val idx = text.lastIndexOf(EXIT_MARKER)
@@ -663,9 +767,15 @@ object SUExecutor {
         return impl.runShell(cmd, asRootUser)
     }
 
-    fun execute(cmd: String, asRootUser: Boolean = false): CommandResult {
+    /** Blocking. See [SUImplementation.execute]. */
+    fun execute(
+        cmd: String,
+        asRootUser: Boolean = false,
+        timeoutMs: Long = COMMAND_TIMEOUT_MS,
+        isolated: Boolean = false
+    ): CommandResult {
         val impl = getActiveImplementation()
             ?: return CommandResult(-1, "", "No active access mode selected")
-        return impl.execute(cmd, asRootUser)
+        return impl.execute(cmd, asRootUser, timeoutMs, isolated)
     }
 }

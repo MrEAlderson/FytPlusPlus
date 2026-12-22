@@ -9,6 +9,7 @@ import android.os.Build
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
+import de.marcely.fytplusplus.shell.INSTALL_TIMEOUT_MS
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
 import de.marcely.fytplusplus.util.PreferenceManager
@@ -113,9 +114,14 @@ open class UpdateInstaller(context: Context) {
 
         if (SUExecutor.isAccessActive.value) {
             // Piped, because the package manager itself may not open files of an app.
-            val result = SUExecutor.execute("cat ${shellQuote(apk.absolutePath)} | pm install -r -S ${apk.length()}")
+            val result = SUExecutor.execute(
+                "cat ${shellQuote(apk.absolutePath)} | pm install -r -S ${apk.length()}",
+                timeoutMs = INSTALL_TIMEOUT_MS, isolated = true
+            )
             // Normally not reached: replacing the app kills this process.
             if (result.isSuccess) return@withContext
+            // It may still be at it, and must not be joined by a second install.
+            if (result.isTimedOut) throw IOException("The installation took too long")
         }
         installWithPackageInstaller(apk)
     }

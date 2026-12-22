@@ -21,7 +21,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = URI.create("https://jitpack.io") }
+        // Only libsu, which isn't on Maven Central: nothing else may come from here.
+        maven {
+            url = URI.create("https://jitpack.io")
+            content { includeGroup("com.github.topjohnwu.libsu") }
+        }
     }
 }
 

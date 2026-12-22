@@ -8,6 +8,9 @@ import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.os.Build
+import android.os.SystemClock
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -107,6 +110,7 @@ class MicMeter(private val channels: Int) {
 
 /** Records a few seconds from a chosen input to show a level meter, and plays them back. */
 object MicTester {
+    private const val TAG = "MicTester"
     const val SAMPLE_RATE = 16_000
     const val DURATION_MS = 4_000L
 
@@ -208,10 +212,43 @@ object MicTester {
         return null
     }
 
-    /** Plays a finished test through the speakers. Returns when it is over or cancelled. */
-    suspend fun play(pcm: ShortArray) = withContext(Dispatchers.IO) {
-        if (pcm.isEmpty()) return@withContext
-        val track = AudioTrack.Builder()
+    /**
+     * Plays a finished test through the speakers. Returns when it is over or cancelled; false if the
+     * audio system refused, as it may while it restarts.
+     */
+    suspend fun play(pcm: ShortArray): Boolean = withContext(Dispatchers.IO) {
+        if (pcm.isEmpty()) return@withContext true
+        val track = try {
+            createTrack(pcm.size)
+        } catch (e: Exception) {
+            Log.w(TAG, "No audio track", e)
+            return@withContext false
+        }
+        try {
+            if (track.write(pcm, 0, pcm.size) < 0) return@withContext false
+            track.play()
+            val lengthMs = pcm.size * 1000L / SAMPLE_RATE
+            val start = SystemClock.elapsedRealtime()
+            while (currentCoroutineContext().isActive && SystemClock.elapsedRealtime() - start < lengthMs + 150) {
+                delay(50)
+            }
+            true
+        } catch (e: IllegalStateException) {
+            // Being cancelled is one of these, too.
+            if (e is CancellationException) throw e
+            Log.w(TAG, "Playing failed", e)
+            false
+        } finally {
+            try {
+                track.stop()
+            } catch (_: IllegalStateException) {
+            }
+            track.release()
+        }
+    }
+
+    private fun createTrack(samples: Int): AudioTrack =
+        AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -226,22 +263,6 @@ object MicTester {
                     .build()
             )
             .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(pcm.size * 2)
+            .setBufferSizeInBytes(samples * 2)
             .build()
-        try {
-            track.write(pcm, 0, pcm.size)
-            track.play()
-            val lengthMs = pcm.size * 1000L / SAMPLE_RATE
-            val start = System.currentTimeMillis()
-            while (currentCoroutineContext().isActive && System.currentTimeMillis() - start < lengthMs + 150) {
-                delay(50)
-            }
-        } finally {
-            try {
-                track.stop()
-            } catch (_: IllegalStateException) {
-            }
-            track.release()
-        }
-    }
 }

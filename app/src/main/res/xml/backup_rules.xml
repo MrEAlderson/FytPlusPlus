@@ -3,8 +3,9 @@
    Auto Backup rules for Android 11 and lower (Android 12+ uses data_extraction_rules.xml).
    The app's preferences hold device-specific state (active access mode, ADB endpoint,
    last ACC status). Restoring them onto another unit or a reinstall would bring back a stale
-   access mode, so they are excluded.
+   access mode, so they are excluded. So are the Privacy choices, which FYT++ applies as root by itself.
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="fyt_plus_plus_prefs.xml" />
+    <exclude domain="sharedpref" path="privacy.xml" />
 </full-backup-content>

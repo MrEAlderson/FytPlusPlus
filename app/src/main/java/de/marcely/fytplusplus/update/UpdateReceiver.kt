@@ -55,7 +55,6 @@ class UpdateReceiver : BroadcastReceiver() {
     private fun onUpdated(context: Context) {
         val prefs = PreferenceManager.getInstance(context)
         val requestedAt = prefs.updateRelaunchRequestedAt
-        prefs.updateRelaunchRequestedAt = 0L
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
         EventLog.add(EventCategory.SYSTEM, EventLevel.SUCCESS, "Updated to version $version")
         // Not for updates installed some other way (Android Studio, a file manager).
@@ -63,6 +62,8 @@ class UpdateReceiver : BroadcastReceiver() {
 
         val pending = goAsync()
         val work = AppScope.scope.launch {
+            // Written to disk at once, so not on the main thread.
+            prefs.updateRelaunchRequestedAt = 0L
             // Opening FYT++ runs auto-start itself. Running it here as well would race the relaunch
             // and could put another app back over FYT++.
             if (!relaunch || !reopen(context)) AutoStartReceiver.runAfterUpdate(context)

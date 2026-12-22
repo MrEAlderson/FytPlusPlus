@@ -47,6 +47,8 @@ data class MicUiState(
     val isTesting: Boolean = false,
     /** The recorded mic that is being played back, as an index into the result. */
     val playingMic: Int? = null,
+    /** The last attempt to play a recording back failed. */
+    val hasPlaybackFailed: Boolean = false,
     /** How loud each mic is right now, 0..1. Only while testing. */
     val levels: List<Float> = emptyList(),
     val testResult: MicTestResult? = null,
@@ -112,14 +114,14 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun stop() {
+        // A test that nobody sees any more must not keep the mic, or go on playing.
+        testJob?.cancel()
+        _uiState.update { it.copy(isTesting = false, playingMic = null, levels = emptyList()) }
         monitor.stop()
         micSwitch.disconnect()
     }
 
-    override fun onCleared() {
-        stop()
-        testJob?.cancel()
-    }
+    override fun onCleared() = stop()
 
     // ------------------------------------------------------------------ internal / external
 
@@ -218,7 +220,9 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.isTesting) return
         val state = _uiState.value
         val input = state.inputs.firstOrNull { it.device.id == state.testInputId }
-        _uiState.update { it.copy(isTesting = true, playingMic = null, testResult = null, levels = emptyList()) }
+        _uiState.update {
+            it.copy(isTesting = true, playingMic = null, hasPlaybackFailed = false, testResult = null, levels = emptyList())
+        }
         testJob?.cancel()
         testJob = viewModelScope.launch {
             val result = MicTester.record(input?.device) { levels -> _uiState.update { it.copy(levels = levels) } }
@@ -239,14 +243,14 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         if (state.isTesting) return
         testJob?.cancel()
-        _uiState.update { it.copy(playingMic = null) }
+        _uiState.update { it.copy(playingMic = null, hasPlaybackFailed = false) }
         if (state.playingMic == index) return
         val pcm = state.testResult?.mics?.getOrNull(index)?.pcm?.takeIf { it.isNotEmpty() } ?: return
         _uiState.update { it.copy(playingMic = index) }
         testJob = viewModelScope.launch {
-            MicTester.play(pcm)
+            val isPlayed = MicTester.play(pcm)
             // Not reached when stopped: whoever cancelled this has set the state already.
-            _uiState.update { it.copy(playingMic = null) }
+            _uiState.update { it.copy(playingMic = null, hasPlaybackFailed = !isPlayed) }
         }
     }
 

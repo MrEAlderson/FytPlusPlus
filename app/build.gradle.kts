@@ -137,8 +137,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     lint {
-        // Lint took longer than any other step of a release build. Run it on demand instead:
-        // gradlew lintDebug
+        // Lint took longer than any other step of a release build. Run it on demand instead
+        // (the build workflow does): gradlew lintDebug
         checkReleaseBuilds = false
     }
     testOptions {
@@ -170,7 +170,8 @@ dependencies {
     duduSettings(project(mapOf("path" to ":dudusettings", "configuration" to "bundledApk")))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -178,10 +179,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.savedstate)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.libsu.core)
     compileOnly(libs.libxposed.api)
     implementation(libs.shizuku.api)

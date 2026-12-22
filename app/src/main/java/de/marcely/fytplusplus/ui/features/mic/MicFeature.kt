@@ -445,6 +445,7 @@ private fun TestCard(viewModel: MicViewModel, state: MicUiState) {
             }
         }
         if (wasDenied) Note("Allow microphone access for FYT++ to run the test.", tone = StatusTone.WARNING)
+        if (state.hasPlaybackFailed) Note("Couldn't play it back. Try again in a moment.", tone = StatusTone.WARNING)
         state.testResult?.let { TestResultNote(it, state) }
     }
 }

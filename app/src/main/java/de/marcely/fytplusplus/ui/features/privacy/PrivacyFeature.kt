@@ -64,6 +64,9 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
 import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 
 object PrivacyFeature : Feature {
     override val id = "privacy"
@@ -116,10 +119,14 @@ object PrivacyFeature : Feature {
         var isPickingCountry by remember { mutableStateOf(false) }
 
         // "2 min ago" and the daemon's log move on while the details are open.
-        LaunchedEffect(Unit) {
-            while (true) {
-                delay(STATUS_INTERVAL_MS)
-                viewModel.refresh()
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(lifecycle) {
+            // Not behind other apps: each time runs a script as root.
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(STATUS_INTERVAL_MS)
+                    viewModel.refresh()
+                }
             }
         }
 
