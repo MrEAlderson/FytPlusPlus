@@ -4,59 +4,74 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
 ### Screenshots
 
 <p align="center">
-  <img width="48%" alt="Screenshot of: Wi-Fi with Bluetooth" src="https://github.com/user-attachments/assets/0083d9a1-b649-4cf6-b23e-a5c8b20bc3fb" />
+  <img width="48%" alt="Screenshot of: Auto start" src="docs/screenshots/auto-start.png" />
   &nbsp;
-  <img width="48%" alt="Screenshot of: De-esser" src="https://github.com/user-attachments/assets/c071f6c1-37a1-4be0-95c1-fbdc041ebb0c" />
-  <img width="48%"alt="Screenshot of: Assistant button fix" src="https://github.com/user-attachments/assets/bec2ceb3-17f6-4aed-b41c-9917978ebd9e" />
+  <img width="48%" alt="Screenshot of: Low battery warning" src="docs/screenshots/low-battery-warning.png" />
+  <img width="48%" alt="Screenshot of: Speed-adaptive volume" src="docs/screenshots/speed-adaptive-volume.png" />
   &nbsp;
-  <img width="48%" alt="Screenshot of: Auto start" src="https://github.com/user-attachments/assets/4820c743-fd72-489a-a894-231195c6bdc6" />
+  <img width="48%" alt="Screenshot of: Privacy" src="docs/screenshots/privacy.png" />
+  <img width="48%" alt="Screenshot of: Wi-Fi with Bluetooth" src="docs/screenshots/wifi-with-bluetooth.png" />
+  &nbsp;
+  <img width="48%" alt="Screenshot of: De-esser" src="docs/screenshots/de-esser.png" />
 </p>
 
 
 ### Features
 
-**Your head unit, the way it should have worked from the start.** Fix the daily annoyances, make your music sound better and decide what happens when you turn the key.
+#### Auto start
+* Starts your apps, screens and services, after a normal boot as well as a fast boot
+* They start in the background as far as possible. With root there is also an experimental hidden screen, so that splash screens don't pop up
+* Optionally waits until there is internet over Wi-Fi
+* Optionally checks from time to time and restarts apps that the firmware killed
+* FYT++ protects itself from the firmware's app killer, so it survives sleep
 
-#### 🚀 Starts with your car
-* **Auto-start** your apps, screens and services, after a normal boot as well as a fast boot
-* **Stays out of your way:** apps start in the background, with an experimental hidden screen (root) against splash screens
-* **Only when it makes sense:** optionally wait for a Wi-Fi internet connection
-* **Keeps them running:** optional periodic checks start apps again that the firmware killed
-* **Low battery warning:** tells you when the car battery gets low, with a limit you choose and a history of the last 7 days. Measures nothing while the car is off
-* **Survives sleep:** FYT++ protects itself from the firmware's app killer
-* **Dead sound fix:** when the sound chip loses its settings, for example while the engine starts, the sound comes back by itself instead of after a reboot. Needs root and a unit with the AK7739 sound chip
+#### Sound
+* Speed-adaptive volume: gets louder as you drive faster. You drag the curve into shape
+* Adaptive leveler: raises quiet songs and holds back sudden peaks
+* Loudness compensation: keeps bass and treble at low volume
+* De-esser: softens harsh "s" sounds
+* Dead sound fix: sometimes the sound chip loses its settings, for example while the engine starts, and everything stays silent until you reboot. This brings the sound back by itself. Needs root and a unit with the AK7739 sound chip
 
-#### 📍 Keeps your position in tunnels
-* **Tunnel positioning:** when GPS is lost, the position moves on with the car's speed from the canbox, for every navigation app. Needs a Raise Hyundai/Kia canbox that reports speed
+The leveler and de-esser have a simple mode that works without root. Their advanced modes need root and load an effect into the head unit's audio system (supported units only). A fault there can stop the sound until you reboot, and the app asks before switching it on.
 
-Its advanced mode needs root with the Vector module: the speed then goes into Android's own GPS, which keeps running, so positions are also steadied while GPS works and apps see no mock location.
+#### Car and driving
+* Low battery warning: tells you when the car battery gets low
+  * You choose the limit, and there is a history of the last 7 days
+  * Can stay quiet while the engine is off
+  * Measures nothing while the car is off
+* Tunnel positioning: when GPS is lost, your position moves on with the car's speed from the canbox
+  * Works for every navigation app
+  * Needs a Raise Hyundai/Kia canbox that reports speed
+  * The advanced mode needs root with the Vector module. It puts the speed into Android's own GPS, which keeps running. Positions are then also steadied while GPS works, and apps see no mock location
+* Real sleep (experimental, in Settings > Developer): the firmware keeps the processor awake while the car is parked, which drains the battery. This lets it really sleep and measures whether that helped. Needs root and Vector (LSPosed)
 
-#### 🔊 Sounds better on the road
-* **Speed-adaptive volume:** louder as you drive faster, with a curve you drag into shape
-* **Adaptive leveler:** quiet songs come up, sudden peaks are held back
-* **Loudness compensation:** keeps bass and treble full at low volume
-* **De-esser:** softens harsh "s" sounds
+#### Phone and Wi-Fi
+* Wi-Fi with Bluetooth: joins your phone's hotspot as soon as the phone connects via Bluetooth. Normally that takes a long time
+* Android Auto popup fix: gets rid of the "Connecting to Android Auto" notification that is stuck on the phone. While it is on, CarLink is disabled, including wired Android Auto
 
-The leveler and de-esser have a simple mode without root. Their advanced modes need root and load an effect into the head unit's audio system (supported units only). A fault there can stop the sound until you reboot, and the app asks before switching it on.
+#### Launcher, buttons and screen
+* Default launcher: use the one you want, even though DUDUOS and others force their own
+* Keep DUDU usable (experimental): shows your launcher on top of DUDU, so that DUDU's settings and system info keep working
+* DUDU settings as an app of its own, so that you can open them from any launcher (found under Default launcher)
+* Assistant button fix: pick your assistant once, instead of being asked every time you press the button
+* Extra Dim fix: the head unit sometimes forgets that Extra Dim is on when you get back into the car, and you get flashbanged at night. This turns it back on
 
-#### 📶 Connects by itself
-* **Wi-Fi with Bluetooth:** as soon as your phone connects via Bluetooth, the head unit joins its hotspot, without the long wait
-* **Android Auto popup fix**: stops the phone's stuck "Connecting to Android Auto" notification. It disables CarLink, including wired Android Auto, while it is on
+#### Privacy
+Needs root. Nothing here is changed unless you choose it.
+* GPS assistance: the firmware asks a server in China for satellite data, which often fails in other countries. You can use public stations near you instead, or turn it off
+* Internet check: ask only Google and not Huawei, like most phones do
+* File Manager sharing: DUDU's File Manager can share files over Wi-Fi without a password, so anyone on the same network can read, change and delete them. This can be blocked
 
-#### 🏠 Your home screen and buttons
-* **Choose your launcher,** even if DUDUOS or another firmware insists on its own
-* **Keep DUDU usable** *(experimental)*: shows your launcher on top of DUDU, so DUDU's settings and system info keep working
-* **DUDU settings as an app** *(under Default launcher)*: open them from any launcher, without going through DUDU's own
-* **Assistant button fix:** pick your assistant once, instead of being asked on every press
-* **Extra Dim fix:** no more night-time flashbang because the screen forgot it should be dimmed
-
-#### 🧰 Made to be easy
-* **Clear overview:** every feature in one list, with its current state and what access it needs
-* **Built-in updates:** get new versions right in the app
-* **Event history:** see what FYT++ did and when, and filter for problems
-* **Real sleep** *(experimental, Settings > Developer)*: the firmware keeps the processor awake while the car is parked, which drains the battery. This lets it really sleep, and measures whether that helped. Needs root and Vector (LSPosed)
-* **For tinkerers** (Settings > Developer): canbox logger (decodes Raise Hyundai/Kia), generic and call diagnostics, and the canbox extras (only for a Raise canbox in a Hyundai i30 PD)
+#### Other
+* All features are in one list that shows their state and what access they need
+* New versions can be installed from within the app
+* An event history shows what FYT++ did and when
 * Light and dark theme
+* In Settings > Developer:
+  * Canbox logger (decodes Raise Hyundai/Kia)
+  * Generic diagnostics, call diagnostics, microphone test and Wi-Fi lab
+  * Canbox update retry (experimental)
+  * Canbox extras, only for a Raise canbox with patched firmware in a Hyundai i30 PD
 
 <br />
 
