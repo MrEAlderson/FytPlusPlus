@@ -55,7 +55,7 @@ class BatteryMonitorTest {
     @Test
     fun `nothing is left while the display is off`() {
         assertTrue(isRunning)
-        assertEquals(1, connections)
+        assertEquals(ALL, connections)
 
         setDisplay(false)
         assertFalse(isRunning)
@@ -63,7 +63,7 @@ class BatteryMonitorTest {
 
         setDisplay(true)
         assertTrue(isRunning)
-        assertEquals(1, connections)
+        assertEquals(ALL, connections)
     }
 
     @Test
@@ -81,7 +81,7 @@ class BatteryMonitorTest {
     @Test
     fun `asking again and again neither starts nor binds it twice`() {
         repeat(5) { BatteryMonitor.update(app) }
-        assertEquals(1, connections)
+        assertEquals(ALL, connections)
     }
 
     @Test
@@ -95,5 +95,10 @@ class BatteryMonitorTest {
         BatteryMonitor.setPageOpen(app, false)
         assertFalse(isRunning)
         assertEquals(0, connections)
+    }
+
+    private companion object {
+        /** One for the voltage, one for the side of the driver. */
+        const val ALL = 2
     }
 }

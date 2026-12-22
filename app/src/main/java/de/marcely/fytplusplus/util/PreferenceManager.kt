@@ -922,6 +922,11 @@ class PreferenceManager(context: Context?) {
         get() = readInt("low_battery_limit", CarBattery.DEFAULT_LIMIT)
         set(value) = writeInt("low_battery_limit", value.coerceIn(CarBattery.LIMITS))
 
+    /** Leave the warning out while the engine is off (see EngineWatch). */
+    var isLowBatteryOnlyWhenRunning: Boolean
+        get() = readBoolean("low_battery_only_when_running", false)
+        set(value) = writeBoolean("low_battery_only_when_running", value)
+
     /** Keep the battery voltage of the last 7 days; only while the warning is on. */
     var isBatteryHistoryEnabled: Boolean
         get() = readBoolean("battery_history_enabled", true)

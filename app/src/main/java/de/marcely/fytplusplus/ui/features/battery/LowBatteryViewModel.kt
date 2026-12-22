@@ -24,6 +24,7 @@ data class LowBatteryUiState(
     val isEnabled: Boolean = false,
     /** Tenths of a volt. */
     val limit: Int = CarBattery.DEFAULT_LIMIT,
+    val isOnlyWhenRunning: Boolean = false,
     val isHistoryEnabled: Boolean = true,
     /** Whether the warning may be shown above other apps. */
     val isOverlayAllowed: Boolean = true,
@@ -36,8 +37,8 @@ class LowBatteryViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _uiState = MutableStateFlow(
         LowBatteryUiState(
-            prefs.isLowBatteryWarningEnabled, prefs.lowBatteryLimit, prefs.isBatteryHistoryEnabled,
-            LowBatteryOverlay.isAllowed(application)
+            prefs.isLowBatteryWarningEnabled, prefs.lowBatteryLimit, prefs.isLowBatteryOnlyWhenRunning,
+            prefs.isBatteryHistoryEnabled, LowBatteryOverlay.isAllowed(application)
         )
     )
     val uiState: StateFlow<LowBatteryUiState> = _uiState.asStateFlow()
@@ -64,6 +65,11 @@ class LowBatteryViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { it.copy(limit = prefs.lowBatteryLimit) }
     }
 
+    fun setOnlyWhenRunning(enabled: Boolean) {
+        prefs.isLowBatteryOnlyWhenRunning = enabled
+        _uiState.update { it.copy(isOnlyWhenRunning = enabled) }
+    }
+
     fun setHistoryEnabled(enabled: Boolean) {
         prefs.isBatteryHistoryEnabled = enabled
         _uiState.update { it.copy(isHistoryEnabled = enabled) }
@@ -80,7 +86,7 @@ class LowBatteryViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun showTest() {
-        LowBatteryOverlay.show(getApplication(), battery.value.tenths ?: prefs.lowBatteryLimit, isTest = true)
+        LowBatteryOverlay.show(getApplication(), battery.value.tenths ?: prefs.lowBatteryLimit)
     }
 
     /**

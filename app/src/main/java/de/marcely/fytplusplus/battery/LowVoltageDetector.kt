@@ -15,7 +15,7 @@ internal class LowVoltageDetector {
     fun onInterrupted() = recent.clear()
 
     /**
-     * @param tenths the current voltage, null if it isn't known
+     * @param tenths the current voltage, null if it isn't known or doesn't count
      * @param onForMs how long the unit has been on
      * @return the voltage to warn about now, otherwise null
      */

@@ -89,6 +89,14 @@ object LowBatteryFeature : Feature {
         SettingsCard { CurrentVoltage(battery, ui.limit) }
         if (ui.isEnabled && !ui.isOverlayAllowed) OverlayHint(viewModel)
         SettingsCard { LimitControl(ui.limit, viewModel::setLimit, viewModel::showTest) }
+        SettingsCard {
+            SwitchRow(
+                title = "Only when car is running",
+                description = "No warning while the engine is off.",
+                isChecked = ui.isOnlyWhenRunning,
+                onCheckedChange = viewModel::setOnlyWhenRunning
+            )
+        }
 
         SectionLabel("Last 7 days")
         SettingsCard {
@@ -113,6 +121,11 @@ object LowBatteryFeature : Feature {
             "The head unit measures the voltage it is supplied with. If it stays below your limit for half a minute, a " +
                 "warning is shown above whatever is on the screen. That happens a minute after the start at the " +
                 "earliest, and once per drive. Short dips, like those from the starter, don't count.\n\n" +
+                "Swipe the warning away or tap OK, which is on the driver's side. That side comes from the head unit's " +
+                "own settings.\n\n" +
+                "With \"Only when car is running\", you aren't warned when the battery gets low with the engine off, e.g. " +
+                "while you listen to music. If your canbox doesn't report the engine speed, the car only counts as " +
+                "running while it drives.\n\n" +
                 "A 12 V battery that isn't in use has about 12.7 V when full and 11.8 V when almost empty. While the " +
                 "engine runs it is charged, usually with 13.5 to 14.5 V. If that stays low during a drive, the " +
                 "alternator may be the problem.\n\n" +

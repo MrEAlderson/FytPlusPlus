@@ -53,6 +53,17 @@ object BatteryMonitor {
     /** `U_CAR_BATTERY_VATAGE` in the firmware's apps. */
     private const val UPDATE_BATTERY_VOLTAGE = 114
 
+    /** In km/h, from the car or from GPS. */
+    private const val UPDATE_SPEED = 101
+
+    private const val MODULE_CANBUS = 7
+
+    /** `U_DRIVER_ON_RIGHT` in the firmware's apps. */
+    private const val UPDATE_DRIVER_ON_RIGHT = 1003
+
+    /** `U_ENGINE_SPEED`; stays 0 with a canbox that doesn't report it. */
+    private const val UPDATE_ENGINE_SPEED = 1032
+
     /** How often the history gets a new entry. The first comes a minute after the start. */
     internal const val RECORD_INTERVAL_MS = 5 * 60_000L
 
@@ -81,9 +92,17 @@ object BatteryMonitor {
     /** Held by the job as long as it runs: one that was cancelled may still be writing. */
     private val watchLock = Mutex()
 
+    /** On which side the driver sits, as set in the head unit. The left until it tells otherwise. */
+    @Volatile
+    var isDriverOnRight = false
+        private set
+
     // Guarded by this.
     private var job: Job? = null
     private var link: SyuLink? = null
+
+    /** All that is nice to know. On its own, so that a unit without it doesn't affect the voltage. */
+    private var sideLink: SyuLink? = null
     private var displayReceiver: BroadcastReceiver? = null
     private var isPageOpen = false
     private var stoppedAt = 0L
@@ -133,10 +152,26 @@ object BatteryMonitor {
             val tenths = ints?.firstOrNull()?.let(CarBattery::fromUnit)
             if (tenths != null) _state.update { if (it.isRunning) it.copy(tenths = tenths, isMissing = false) else it }
         }.also { it.connect() }
+        val engine = EngineWatch()
+        sideLink = SyuLink(
+            context, TAG,
+            mapOf(
+                MODULE_CANBUS to listOf(UPDATE_DRIVER_ON_RIGHT, UPDATE_ENGINE_SPEED),
+                MODULE_MAIN to listOf(UPDATE_SPEED)
+            ),
+            needsAll = false
+        ) { module, code, ints, _ ->
+            val value = ints?.firstOrNull() ?: return@SyuLink
+            when {
+                module == MODULE_MAIN -> engine.onSpeed(value, SystemClock.elapsedRealtime())
+                code == UPDATE_ENGINE_SPEED -> engine.onEngineSpeed(value, SystemClock.elapsedRealtime())
+                else -> isDriverOnRight = value != 0
+            }
+        }.also { it.connect() }
         job = AppScope.scope.launch {
             watchLock.withLock {
                 if (isNew) detector.onNewDrive() else detector.onInterrupted()
-                watch(context, onSince = now)
+                watch(context, engine, onSince = now)
             }
         }
     }
@@ -148,6 +183,8 @@ object BatteryMonitor {
         job = null
         link?.disconnect()
         link = null
+        sideLink?.disconnect()
+        sideLink = null
         _state.value = BatteryState()
         LowBatteryOverlay.close()
     }
@@ -157,9 +194,9 @@ object BatteryMonitor {
     private fun reconnect(current: Job) {
         if (job !== current) return
         Log.i(TAG, "No connection yet, trying again")
-        link?.run {
-            disconnect()
-            connect()
+        listOfNotNull(link, sideLink).forEach {
+            it.disconnect()
+            it.connect()
         }
     }
 
@@ -180,7 +217,7 @@ object BatteryMonitor {
         displayReceiver = receiver
     }
 
-    private suspend fun watch(context: Context, onSince: Long) {
+    private suspend fun watch(context: Context, engine: EngineWatch, onSince: Long) {
         val prefs = PreferenceManager.getInstance(context)
         val unsaved = mutableListOf<Int>()
         var saveAt = onSince + LowVoltageDetector.MIN_ON_MS
@@ -203,7 +240,9 @@ object BatteryMonitor {
                         unsaved.clear()
                         continue
                     }
-                    detector.onSample(tenths, now - onSince, prefs.lowBatteryLimit)?.let { warn(context, it, prefs.lowBatteryLimit) }
+                    // If wanted, only what is measured with the engine running counts.
+                    val counts = !prefs.isLowBatteryOnlyWhenRunning || engine.isRunning(now)
+                    detector.onSample(tenths.takeIf { counts }, now - onSince, prefs.lowBatteryLimit)?.let { warn(context, it, prefs.lowBatteryLimit) }
 
                     if (tenths != null) unsaved += tenths
                     if (now >= saveAt) {

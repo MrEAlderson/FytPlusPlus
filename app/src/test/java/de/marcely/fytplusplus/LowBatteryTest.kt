@@ -4,9 +4,12 @@ import de.marcely.fytplusplus.battery.BatteryDay
 import de.marcely.fytplusplus.battery.BatteryHistory
 import de.marcely.fytplusplus.battery.BatteryRecord
 import de.marcely.fytplusplus.battery.CarBattery
+import de.marcely.fytplusplus.battery.EngineWatch
 import de.marcely.fytplusplus.battery.LowVoltageDetector
+import de.marcely.fytplusplus.ui.common.SwipeAwayLayout
 import de.marcely.fytplusplus.ui.features.battery.hourRange
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -81,6 +84,65 @@ class LowBatteryTest {
         listOf(0, 255, -1, 20).forEach { assertNull(CarBattery.fromUnit(it)) }
         assertEquals(124, CarBattery.fromUnit(124))
         assertTrue(CarBattery.DEFAULT_LIMIT in CarBattery.LIMITS)
+    }
+
+    @Test
+    fun `the warning is swiped away far enough or quickly`() {
+        fun away(offset: Float, speed: Float) = SwipeAwayLayout.isSwipedAway(offset, size = 900, speed, flingSpeed = 750f)
+        assertTrue(away(350f, 0f))
+        assertTrue(away(-350f, 0f))
+        assertFalse(away(200f, 100f))
+        assertTrue(away(40f, 2000f))
+        assertTrue(away(-40f, -2000f))
+        // Back to where it was.
+        assertFalse(away(500f, -2000f))
+        assertFalse(away(0f, -2000f))
+    }
+
+    @Test
+    fun `driving means running, standing still doesn't`() {
+        val engine = EngineWatch()
+        assertFalse(engine.isRunning(1_000))
+        engine.onSpeed(3, 2_000)
+        assertFalse(engine.isRunning(3_000))
+        engine.onSpeed(100, 4_000)
+        // At a constant speed there is nothing new to report.
+        assertTrue(engine.isRunning(900_000))
+        engine.onSpeed(0, 910_000)
+        assertTrue(engine.isRunning(920_000))
+        assertFalse(engine.isRunning(920_001))
+    }
+
+    @Test
+    fun `the engine speed counts while standing, too`() {
+        val engine = EngineWatch()
+        engine.onSpeed(0, 0)
+        for (now in 0L..100_000L step 1_000) engine.onEngineSpeed(800 + (now / 1_000 % 3).toInt(), now)
+        assertTrue(engine.isRunning(105_000))
+        engine.onEngineSpeed(0, 106_000)
+        assertFalse(engine.isRunning(117_000))
+    }
+
+    @Test
+    fun `an engine speed that never changes is an old one`() {
+        val engine = EngineWatch()
+        engine.onEngineSpeed(800, 1_000)
+        assertTrue(engine.isRunning(60_000))
+        assertFalse(engine.isRunning(80_000))
+    }
+
+    @Test
+    fun `no warning right after the engine was switched off`() {
+        val engine = EngineWatch()
+        engine.onSpeed(50, 0)
+        val warnings = (1..60).mapNotNull {
+            val now = it * LowVoltageDetector.SAMPLE_INTERVAL_MS
+            if (it == 30) engine.onSpeed(0, now)
+            // Charged up to the stop, low from then on.
+            val tenths = if (it <= 30) 140 else 115
+            detector.onSample(tenths.takeIf { engine.isRunning(now) }, now, 118)
+        }
+        assertEquals(emptyList<Int>(), warnings)
     }
 
     @Test
