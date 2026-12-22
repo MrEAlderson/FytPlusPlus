@@ -134,7 +134,7 @@ class AutoStartReceiverTest {
     fun preferenceManager_defaultPeriodicSettings_areCorrect() {
         val prefs = PreferenceManager(null)
 
-        assertFalse(prefs.isAutoStartPeriodicEnabled)
+        assertTrue(prefs.isAutoStartPeriodicEnabled)
         assertEquals(30, prefs.autoStartPeriodicIntervalSeconds)
     }
 }

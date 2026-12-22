@@ -47,7 +47,7 @@ object WifiBluetoothFeature : Feature {
     override val title = "Wi-Fi with Bluetooth"
     override val description = "Connects to your hotspot as soon as a phone connects via Bluetooth."
     override val icon: ImageVector = Icons.Rounded.Wifi
-    override val category = FeatureCategory.PHONE
+    override val category = FeatureCategory.SYSTEM
 
     @Composable
     override fun state(): FeatureState {

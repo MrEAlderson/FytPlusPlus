@@ -15,11 +15,12 @@ val appVersionCode = appVersion.substringBefore('-').split('.')
     .let { parts -> (0..2).fold(0) { code, i -> code * 100 + (parts.getOrNull(i)?.toIntOrNull() ?: 0) } }
 
 /**
- * Compiles the system effect (src/main/cpp). The unit's audio service loads it and is 32-bit, whatever
- * the app itself runs as. So it is packed as an asset: as a native library of the app it would be left
- * out whenever Android Studio builds for a 64-bit device only.
+ * Compiles the native parts (src/main/cpp), which other processes than the app run. They are packed as
+ * assets: as native libraries of the app they would be left out or not be found there.
+ * - The system effect is loaded by the unit's audio service, which is 32-bit whatever the app runs as.
+ * - The sound chip reader is a program for the root shell.
  */
-abstract class BuildSystemEffect @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+abstract class BuildNativeAssets @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: DirectoryProperty
@@ -43,13 +44,20 @@ abstract class BuildSystemEffect @Inject constructor(private val exec: ExecOpera
         }
         val suffix = if (host.startsWith("windows")) ".exe" else ""
         val clang = ndk.get().file("toolchains/llvm/prebuilt/$tag/bin/clang$suffix").asFile
+        fun source(name: String) = sources.get().file(name).asFile.path
+        fun output(name: String) = outputDir.get().file(name).asFile.path
         exec.exec {
             commandLine(
                 clang.path, "--target=armv7a-linux-androideabi28", "-shared", "-fPIC",
                 "-O3", "-ffast-math", "-fno-finite-math-only", "-fvisibility=hidden", "-Wall", "-Wextra",
                 "-Wl,--no-undefined", "-Wl,-soname,libfytdeess.so", "-s",
-                sources.get().file("fytdeess.c").asFile.path,
-                "-o", outputDir.get().file("libfytdeess.so").asFile.path, "-lm"
+                source("fytdeess.c"), "-o", output("libfytdeess.so"), "-lm"
+            )
+        }
+        exec.exec {
+            commandLine(
+                clang.path, "--target=aarch64-linux-android28", "-Os", "-Wall", "-Wextra", "-s",
+                source("fytdsp.c"), "-o", output("fytdsp")
             )
         }
     }
@@ -152,7 +160,7 @@ android {
 }
 
 androidComponents {
-    val effect = tasks.register<BuildSystemEffect>("buildSystemEffect") {
+    val native = tasks.register<BuildNativeAssets>("buildNativeAssets") {
         sources = layout.projectDirectory.dir("src/main/cpp")
         ndk = sdkComponents.ndkDirectory
         ndkVersion = android.ndkVersion
@@ -161,7 +169,7 @@ androidComponents {
         apkDirectory.from(duduSettingsApk)
     }
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(effect, BuildSystemEffect::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(native, BuildNativeAssets::outputDir)
         variant.sources.assets?.addGeneratedSourceDirectory(settingsApp, BundleApk::outputDir)
     }
 }

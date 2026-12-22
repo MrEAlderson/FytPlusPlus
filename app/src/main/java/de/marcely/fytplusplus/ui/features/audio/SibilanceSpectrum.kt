@@ -1,9 +1,6 @@
 package de.marcely.fytplusplus.ui.features.audio
 
 import android.Manifest
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,12 +33,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.marcely.fytplusplus.ui.audio.SpectrumMeter
 import de.marcely.fytplusplus.ui.audio.SpectrumSnapshot
 import de.marcely.fytplusplus.ui.audio.outputSpectrum
+import de.marcely.fytplusplus.ui.common.openOverlaySettings
 import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.StatusTone
 
@@ -122,16 +119,6 @@ fun SibilanceSpectrum(range: ClosedFloatingPointRange<Float>) {
         }
     }
     overlayProblem?.let { Note(it, tone = StatusTone.WARNING) }
-}
-
-private fun openOverlaySettings(context: Context): Boolean = try {
-    context.startActivity(
-        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri())
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    )
-    true
-} catch (_: ActivityNotFoundException) {
-    false
 }
 
 /** The frequency readout and the bars, read from the output for as long as they are on screen. */

@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.Close
@@ -81,6 +82,7 @@ private val EventCategory.label: String
         EventCategory.CAR -> "Car"
         EventCategory.AUTO_START -> "Auto start"
         EventCategory.EXTRA_DIM -> "Extra Dim"
+        EventCategory.SOUND -> "Sound"
         EventCategory.WIFI -> "Wi-Fi"
         EventCategory.SYSTEM -> "System"
     }
@@ -90,6 +92,7 @@ private val EventCategory.icon: ImageVector
         EventCategory.CAR -> Icons.Rounded.DirectionsCar
         EventCategory.AUTO_START -> Icons.Rounded.PlayArrow
         EventCategory.EXTRA_DIM -> Icons.Rounded.BrightnessMedium
+        EventCategory.SOUND -> Icons.AutoMirrored.Rounded.VolumeUp
         EventCategory.WIFI -> Icons.Rounded.Wifi
         EventCategory.SYSTEM -> Icons.Rounded.Settings
     }

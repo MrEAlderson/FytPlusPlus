@@ -22,7 +22,9 @@ A utility app for FYT-based android headunits, such as 7870, 7862 and alike. Bes
 * **Stays out of your way:** apps start in the background, with an experimental hidden screen (root) against splash screens
 * **Only when it makes sense:** optionally wait for a Wi-Fi internet connection
 * **Keeps them running:** optional periodic checks start apps again that the firmware killed
+* **Low battery warning:** tells you when the car battery gets low, with a limit you choose and a history of the last 7 days. Measures nothing while the car is off
 * **Survives sleep:** FYT++ protects itself from the firmware's app killer
+* **Dead sound fix:** when the sound chip loses its settings, for example while the engine starts, the sound comes back by itself instead of after a reboot. Needs root and a unit with the AK7739 sound chip
 
 #### 📍 Keeps your position in tunnels
 * **Tunnel positioning:** when GPS is lost, the position moves on with the car's speed from the canbox, for every navigation app. Needs a Raise Hyundai/Kia canbox that reports speed
@@ -44,14 +46,15 @@ The leveler and de-esser have a simple mode without root. Their advanced modes n
 #### 🏠 Your home screen and buttons
 * **Choose your launcher,** even if DUDUOS or another firmware insists on its own
 * **Keep DUDU usable** *(experimental)*: shows your launcher on top of DUDU, so DUDU's settings and system info keep working
+* **DUDU settings as an app** *(under Default launcher)*: open them from any launcher, without going through DUDU's own
 * **Assistant button fix:** pick your assistant once, instead of being asked on every press
-* **DUDU settings as an app:** open them from any launcher, without going through DUDU's own
 * **Extra Dim fix:** no more night-time flashbang because the screen forgot it should be dimmed
 
 #### 🧰 Made to be easy
 * **Clear overview:** every feature in one list, with its current state and what access it needs
 * **Built-in updates:** get new versions right in the app
 * **Event history:** see what FYT++ did and when, and filter for problems
+* **Real sleep** *(experimental, Settings > Developer)*: the firmware keeps the processor awake while the car is parked, which drains the battery. This lets it really sleep, and measures whether that helped. Needs root and Vector (LSPosed)
 * **For tinkerers** (Settings > Developer): canbox logger (decodes Raise Hyundai/Kia), generic and call diagnostics, and the canbox extras (only for a Raise canbox in a Hyundai i30 PD)
 * Light and dark theme
 

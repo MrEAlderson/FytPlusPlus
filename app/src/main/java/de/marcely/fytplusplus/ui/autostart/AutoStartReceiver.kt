@@ -11,6 +11,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import de.marcely.fytplusplus.assistant.AssistantButton
+import de.marcely.fytplusplus.battery.BatteryMonitor
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
@@ -279,6 +280,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
             // Nothing waits here (no access wait, no alarms): the unit is about to suspend.
             EventLog.add(EventCategory.CAR, EventLevel.INFO, "Car switched off", "ACC OFF received")
             DeviceState.onAccOff()
+            BatteryMonitor.update(context)
             fallbackWakeAt = 0L
             val prefs = PreferenceManager.getInstance(context)
             if (prefs.isAutoStartPeriodicEnabled) MissedAccOnDetector.onCarOff(prefs)
@@ -325,6 +327,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
                     // Running it all again would restart the Wi-Fi search and the auto-start run.
                     Log.i(TAG, "ACC ON arrived after this wake-up had already been handled.")
                     DeviceState.onAccOn()
+                    BatteryMonitor.update(context)
                     return
                 }
             }
@@ -347,6 +350,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
 
             if (isWakeOrBoot) {
                 DeviceState.onAccOn()
+                BatteryMonitor.update(appContext)
                 // The firmware restores Wi-Fi after sleep (ro.fyt.sleep_airplane=1), and Android then
                 // scans only every 20-160 s. Search for the hotspot right away instead (no-op unless
                 // "Wi-Fi with Bluetooth" is configured; never switches Wi-Fi on by itself).

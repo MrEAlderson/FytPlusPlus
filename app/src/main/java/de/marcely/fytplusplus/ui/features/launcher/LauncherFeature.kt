@@ -27,14 +27,16 @@ object LauncherFeature : Feature {
     override val title = "Default launcher"
     override val description = "Choose which home app the head unit starts."
     override val icon: ImageVector = Icons.Rounded.Home
-    override val category = FeatureCategory.SCREEN
+    override val category = FeatureCategory.SYSTEM
     override val requires = Privilege.SHELL
 
     @Composable
     override fun KeepFresh() {
         val duduViewModel: DuduCoexistViewModel = viewModel()
+        val duduSettingsViewModel: DuduSettingsViewModel = viewModel()
         LifecycleResumeEffect(Unit) {
             duduViewModel.refresh()
+            duduSettingsViewModel.refresh()
             onPauseOrDispose { }
         }
     }
@@ -50,29 +52,48 @@ object LauncherFeature : Feature {
 
     @Composable
     override fun Details(isUnlocked: Boolean) {
-        if (!isUnlocked) return
-        val viewModel: LauncherViewModel = viewModel()
-        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val duduViewModel: DuduCoexistViewModel = viewModel()
         val duduUiState by duduViewModel.uiState.collectAsStateWithLifecycle()
+        val duduSettingsViewModel: DuduSettingsViewModel = viewModel()
+        val duduSettingsUiState by duduSettingsViewModel.uiState.collectAsStateWithLifecycle()
         val activeMode by SUExecutor.activeMode.collectAsStateWithLifecycle()
-        // DUDU coexistence overlays the launcher chosen above.
-        LaunchedEffect(uiState.currentDefault, uiState.isSettingDefault) {
-            duduViewModel.refresh()
+        // Unlike the choice of the launcher, coexistence needs root.
+        val isRoot = duduUiState.isAccessActive && Privilege.ROOT.isMetBy(activeMode)
+
+        if (isUnlocked) {
+            LauncherChoice(onChanged = duduViewModel::refresh)
+            DuduCoexistCard(
+                uiState = duduUiState,
+                isRoot = isRoot,
+                onEnabledChanged = duduViewModel::setEnabled
+            )
         }
+        // Also while locked: opening the installed app needs no access.
+        DuduSettingsCard(
+            uiState = duduSettingsUiState,
+            isUnlocked = isUnlocked,
+            onInstall = duduSettingsViewModel::install,
+            onUninstall = duduSettingsViewModel::uninstall,
+            onOpen = duduSettingsViewModel::open
+        )
+
+        if (isUnlocked) DuduCoexistHelp()
+        DuduSettingsHelp()
+        if (isUnlocked && isRoot) DuduCoexistLog(log = duduUiState.log, onRefresh = duduViewModel::refresh)
+    }
+
+    /** @param onChanged the default may be another one now; DUDU coexistence overlays the one chosen here */
+    @Composable
+    private fun LauncherChoice(onChanged: () -> Unit) {
+        val viewModel: LauncherViewModel = viewModel()
+        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+        LaunchedEffect(uiState.currentDefault, uiState.isSettingDefault) { onChanged() }
 
         DefaultLauncherContent(
             uiState = uiState,
             onSelectLauncher = viewModel::selectLauncher,
             onResetDefault = viewModel::resetDefaultLauncher,
             onClearActionMessage = viewModel::clearActionMessage
-        )
-        DuduCoexistSection(
-            uiState = duduUiState,
-            // Unlike the list above, coexistence needs root.
-            isRoot = duduUiState.isAccessActive && Privilege.ROOT.isMetBy(activeMode),
-            onEnabledChanged = duduViewModel::setEnabled,
-            onRefreshLog = duduViewModel::refresh
         )
     }
 

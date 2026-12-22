@@ -5,12 +5,15 @@ import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import com.topjohnwu.superuser.Shell
 import de.marcely.fytplusplus.assistant.AssistantButton
+import de.marcely.fytplusplus.battery.BatteryMonitor
 import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
+import de.marcely.fytplusplus.deepsleep.SleepMonitor
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.privacy.PrivacyController
 import de.marcely.fytplusplus.privacy.PrivacySettings
 import de.marcely.fytplusplus.shell.RootImpl
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.soundchip.SoundChipMonitor
 import de.marcely.fytplusplus.speedfusion.SpeedFusionEngine
 import de.marcely.fytplusplus.ui.audio.AudioDsp
 import de.marcely.fytplusplus.ui.audio.SpeedVolume
@@ -50,6 +53,7 @@ class FytApplication : Application() {
         // receiver doesn't get.
         AutoStartReceiver.registerRuntimeReceiver(this)
         WifiBluetoothReceiver.registerRuntimeReceiver(this)
+        SleepMonitor.register(this)
 
         // Both receivers only hear anything while the process lives.
         AccListenerService.sync(this)
@@ -120,6 +124,14 @@ class FytApplication : Application() {
             AppScope.scope.launch { SpeedVolume.apply(this@FytApplication) }
         }
 
+        if (prefs.isSoundChipMonitorEnabled) {
+            SoundChipMonitor.apply(this)
+        }
+
+        if (prefs.isLowBatteryWarningEnabled) {
+            BatteryMonitor.update(this)
+        }
+
         // The canbox forgets the frames it was given a few seconds after the process is gone.
         if (prefs.canboxExtras.isNotEmpty()) {
             CanboxEngine.apply(this)
@@ -130,12 +142,12 @@ class FytApplication : Application() {
             SpeedFusionEngine.apply(this)
         }
 
-        // The notification access can get lost (e.g. reinstall); the keyboard service needs no care.
-        if (prefs.sleepProtection == SleepProtection.LISTENER) {
-            AppScope.scope.launch {
-                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
-                    SleepProtection.LISTENER.apply(this@FytApplication)
-                }
+        // The notification access can get lost (e.g. reinstall). The keyboard service stands in until
+        // there is access to grant it again.
+        AppScope.scope.launch {
+            SleepProtection.ensure(this@FytApplication, hasAccess = false)
+            if (prefs.sleepProtection == SleepProtection.LISTENER && SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                SleepProtection.ensure(this@FytApplication, hasAccess = true)
             }
         }
 

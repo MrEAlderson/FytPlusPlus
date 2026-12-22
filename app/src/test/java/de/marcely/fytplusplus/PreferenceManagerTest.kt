@@ -19,7 +19,7 @@ class PreferenceManagerTest {
         assertEquals(5555, prefs.adbPort)
         assertNull(prefs.preferredLauncherComponent)
         assertEquals("[]", prefs.autoStartItemsJson)
-        assertFalse(prefs.isAutoStartPeriodicEnabled)
+        assertTrue(prefs.isAutoStartPeriodicEnabled)
         assertEquals(30, prefs.autoStartPeriodicIntervalSeconds)
         assertEquals(AppThemeMode.SYSTEM, prefs.appThemeMode)
         assertFalse(prefs.isWifiWithBluetoothEnabled)

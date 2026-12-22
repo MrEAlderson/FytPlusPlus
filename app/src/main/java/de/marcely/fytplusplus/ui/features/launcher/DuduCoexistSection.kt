@@ -13,11 +13,10 @@ import de.marcely.fytplusplus.ui.components.SwitchRow
 
 /** Keeping DUDU as the system HOME with the chosen launcher on top; part of the launcher details. */
 @Composable
-internal fun DuduCoexistSection(
+internal fun DuduCoexistCard(
     uiState: DuduCoexistUiState,
     isRoot: Boolean,
-    onEnabledChanged: (Boolean) -> Unit,
-    onRefreshLog: () -> Unit
+    onEnabledChanged: (Boolean) -> Unit
 ) {
     SettingsCard {
         SwitchRow(
@@ -34,6 +33,10 @@ internal fun DuduCoexistSection(
         if (!isRoot) Note("Needs root (Settings > Access).", tone = StatusTone.WARNING)
         uiState.message?.let { Note(it, tone = StatusTone.WARNING) }
     }
+}
+
+@Composable
+internal fun DuduCoexistHelp() {
     HelpSection(
         title = "About DUDU coexistence",
         text = "Instead of demoting the DUDU launcher (which leaves its settings all-white and system info blank), " +
@@ -47,11 +50,13 @@ internal fun DuduCoexistSection(
             "• Reversible: only the HOME assignment is changed; \"Reset Default Launcher\" above restores it.\n" +
             "• Survives sleep and reboot (re-armed when the app starts)."
     )
-    if (isRoot) {
-        LogSection(
-            log = uiState.log,
-            emptyText = "No activity yet. Turn this on to keep DUDU as HOME and overlay your launcher; what the daemon does shows up here.",
-            onRefresh = onRefreshLog
-        )
-    }
+}
+
+@Composable
+internal fun DuduCoexistLog(log: String?, onRefresh: () -> Unit) {
+    LogSection(
+        log = log,
+        emptyText = "No activity yet. Turn on \"Keep DUDU usable\" to keep DUDU as HOME and overlay your launcher; what the daemon does shows up here.",
+        onRefresh = onRefresh
+    )
 }

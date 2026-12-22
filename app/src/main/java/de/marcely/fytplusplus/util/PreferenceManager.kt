@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus.util
 
+import de.marcely.fytplusplus.battery.CarBattery
 import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
 import de.marcely.fytplusplus.canbus.tunnel.ArrowAngle
 import de.marcely.fytplusplus.canbus.tunnel.CanboxFrames
@@ -657,8 +658,9 @@ class PreferenceManager(context: Context?) {
             memoryStore["last_car_on_check_elapsed"] = value
         }
 
+    /** On unless the user switched it off: it also notices an ACC ON that never arrived (see MissedAccOnDetector). */
     var isAutoStartPeriodicEnabled: Boolean
-        get() = (if (prefs != null) prefs.getBoolean("auto_start_periodic_enabled", false) else memoryStore["auto_start_periodic_enabled"] as? Boolean) ?: false
+        get() = (if (prefs != null) prefs.getBoolean("auto_start_periodic_enabled", true) else memoryStore["auto_start_periodic_enabled"] as? Boolean) ?: true
         set(value) {
             try {
                 prefs?.edit()?.putBoolean("auto_start_periodic_enabled", value)?.apply()
@@ -699,7 +701,7 @@ class PreferenceManager(context: Context?) {
     /** How FYT++ gets through the firmware's force-stop at sleep. */
     var sleepProtection: SleepProtection
         get() = SleepProtection.entries.firstOrNull { it.name == readString("sleep_protection") }
-            ?: SleepProtection.KEYBOARD
+            ?: SleepProtection.DEFAULT
         set(value) {
             try {
                 prefs?.edit()?.putString("sleep_protection", value.name)?.apply()
@@ -836,6 +838,26 @@ class PreferenceManager(context: Context?) {
             memoryStore["wifi_fast_connect_last_at"] = value
         }
 
+    /** Watch the sound chip and repair it when it stops working (see SoundChipMonitor). */
+    var isSoundChipMonitorEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("sound_chip_monitor_enabled", false) else memoryStore["sound_chip_monitor_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("sound_chip_monitor_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["sound_chip_monitor_enabled"] = value
+        }
+
+    /** The firmware the chip was last seen working with, so that its settings are known to be the expected ones. */
+    var soundChipFirmware: String
+        get() = (if (prefs != null) prefs.getString("sound_chip_firmware", "") else memoryStore["sound_chip_firmware"] as? String) ?: ""
+        set(value) {
+            try {
+                prefs?.edit()?.putString("sound_chip_firmware", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["sound_chip_firmware"] = value
+        }
+
     /** Re-apply Extra Dim to the display after ACC ON / boot (see ExtraDimResync). */
     var isExtraDimResyncEnabled: Boolean
         get() = (if (prefs != null) prefs.getBoolean("extra_dim_resync_enabled", false) else memoryStore["extra_dim_resync_enabled"] as? Boolean) ?: false
@@ -876,6 +898,44 @@ class PreferenceManager(context: Context?) {
             } catch (_: Exception) {}
             memoryStore["extra_dim_resync_last_at"] = value
         }
+
+    /**
+     * Real sleep is switched on (see SleepMonitor). The system property is what counts; this only keeps
+     * the process alive to measure it.
+     */
+    var isDeepSleepEnabled: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("deep_sleep_enabled", false) else memoryStore["deep_sleep_enabled"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("deep_sleep_enabled", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["deep_sleep_enabled"] = value
+        }
+
+    /** Warn when the car battery is low (see BatteryMonitor). */
+    var isLowBatteryWarningEnabled: Boolean
+        get() = readBoolean("low_battery_warning_enabled", false)
+        set(value) = writeBoolean("low_battery_warning_enabled", value)
+
+    /** Warn below this voltage, in tenths of a volt. */
+    var lowBatteryLimit: Int
+        get() = readInt("low_battery_limit", CarBattery.DEFAULT_LIMIT)
+        set(value) = writeInt("low_battery_limit", value.coerceIn(CarBattery.LIMITS))
+
+    /** Keep the battery voltage of the last 7 days; only while the warning is on. */
+    var isBatteryHistoryEnabled: Boolean
+        get() = readBoolean("battery_history_enabled", true)
+        set(value) = writeBoolean("battery_history_enabled", value)
+
+    private fun readBoolean(key: String, default: Boolean): Boolean =
+        (if (prefs != null) prefs.getBoolean(key, default) else memoryStore[key] as? Boolean) ?: default
+
+    private fun writeBoolean(key: String, value: Boolean) {
+        try {
+            prefs?.edit()?.putBoolean(key, value)?.apply()
+        } catch (_: Exception) {}
+        memoryStore[key] = value
+    }
 
     companion object {
         @Volatile

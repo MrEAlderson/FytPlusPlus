@@ -153,6 +153,25 @@ class SyuLinkTest {
         link.disconnect()
     }
 
+    /** What BatteryMonitor does once the link has given up. */
+    @Test
+    fun givenUpLink_canBeConnectedAgain() {
+        val main = FakeModule()
+        var isMainThere = false
+        serve(FakeToolkit { main.takeIf { isMainThere } })
+        val link = link(mapOf(0 to listOf(114)))
+        link.connect()
+        await("the first attempt") { states.lastOrNull() == SyuLink.Status.FAILED }
+
+        isMainThere = true
+        link.disconnect()
+        assertTrue(link.connect())
+        await("the connection") { states.lastOrNull() == SyuLink.Status.CONNECTED }
+        assertEquals(listOf(Triple(0, 114, 114)), updates.toList())
+        assertEquals(1, main.callbacks.size)
+        link.disconnect()
+    }
+
     @Test
     fun withoutNeedsAll_whatIsThereWorks() {
         val radio = FakeModule()

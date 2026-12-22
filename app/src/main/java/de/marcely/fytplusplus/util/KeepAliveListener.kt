@@ -19,7 +19,7 @@ import de.marcely.fytplusplus.shell.SUExecutor
  * better than the app's own [AccListenerService]. The manifest tells Android not to send it any
  * notification types.
  *
- * One of the two [SleepProtection] methods, disabled unless the user picks it.
+ * One of the two [SleepProtection] methods. Disabled in the manifest: it takes access to switch it on.
  */
 class KeepAliveListener : NotificationListenerService() {
 
@@ -45,24 +45,31 @@ class KeepAliveListener : NotificationListenerService() {
 
         private fun component(context: Context) = ComponentName(context, KeepAliveListener::class.java)
 
-        private fun isGranted(context: Context): Boolean = context.getSystemService(NotificationManager::class.java)
+        internal fun isGranted(context: Context): Boolean = context.getSystemService(NotificationManager::class.java)
             ?.isNotificationListenerAccessGranted(component(context)) == true
 
-        /** Grants or revokes the notification access. Blocking (shell I/O); needs an active access mode. */
-        fun setAccess(context: Context, enabled: Boolean) {
-            if (isGranted(context) == enabled) return
+        /**
+         * Grants or revokes the notification access. Blocking (shell I/O); needs an active access mode.
+         *
+         * @return whether it is now as asked for
+         */
+        fun setAccess(context: Context, enabled: Boolean): Boolean {
+            if (isGranted(context) == enabled) return true
             val verb = if (enabled) "allow_listener" else "disallow_listener"
             val result = SUExecutor.execute("cmd notification $verb ${component(context).flattenToString()}")
             if (!result.isSuccess) {
                 Log.w(TAG, "$verb failed: exit=${result.exitCode} ${result.stderr}")
-                return
+                return false
             }
+            // The command also succeeds where it does nothing.
+            if (isGranted(context) != enabled) return false
             if (enabled) {
                 EventLog.add(
                     EventCategory.SYSTEM, EventLevel.INFO, "Notification access granted",
                     "Helps Android keep FYT++ running. Notifications are not read."
                 )
             }
+            return true
         }
     }
 }

@@ -1,4 +1,4 @@
-package de.marcely.fytplusplus.ui.features.dudusettings
+package de.marcely.fytplusplus.ui.features.launcher
 
 import android.app.Application
 import android.content.Context

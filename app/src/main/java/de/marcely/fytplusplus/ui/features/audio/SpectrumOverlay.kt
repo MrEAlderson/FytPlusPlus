@@ -30,13 +30,9 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import de.marcely.fytplusplus.ui.common.OverlayOwner
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import de.marcely.fytplusplus.util.PreferenceManager
 import kotlin.math.roundToInt
@@ -166,12 +162,5 @@ object SpectrumOverlay {
                 }
             }
         }
-    }
-
-    /** What Compose needs of its host, which for a bare window is nobody else. */
-    private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner {
-        override val lifecycle = LifecycleRegistry(this)
-        private val savedState = SavedStateRegistryController.create(this).also { it.performRestore(null) }
-        override val savedStateRegistry: SavedStateRegistry get() = savedState.savedStateRegistry
     }
 }

@@ -3,7 +3,7 @@ package de.marcely.fytplusplus.ui.features.keepalive
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,8 +27,8 @@ object KeepAliveFeature : Feature {
     override val id = "keep_alive"
     override val title = "Keep alive during sleep"
     override val description = "Keeps FYT++ working after the car was switched off."
-    override val icon: ImageVector = Icons.Rounded.Bedtime
-    override val category = FeatureCategory.SYSTEM
+    override val icon: ImageVector = Icons.Rounded.Shield
+    override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.ROOT
 
     // The exemption can change outside the app (firmware, DUDU settings, another tool).
@@ -68,16 +68,20 @@ object KeepAliveFeature : Feature {
                     OptionRow(
                         title = protection.title,
                         description = protection.description,
+                        tag = "Default".takeIf { protection == SleepProtection.DEFAULT },
                         isSelected = uiState.protection == protection,
                         isEnabled = protection == SleepProtection.KEYBOARD || uiState.isAccessActive,
                         onClick = { viewModel.setProtection(protection) }
                     )
                 }
             }
+            if (uiState.protection == SleepProtection.LISTENER && uiState.activeProtection == SleepProtection.KEYBOARD) {
+                Note("The notification access is still missing. Until then, the keyboard service protects FYT++.")
+            }
         }
         SettingsCard {
             Note(statusText(uiState))
-            if (uiState.status?.isExempt == false) {
+            if (uiState.status?.isExempt == false && uiState.status?.isAvailable != false) {
                 Note(
                     "The entry is currently missing. FYT++ adds it on its own while Root access is active.",
                     tone = StatusTone.WARNING

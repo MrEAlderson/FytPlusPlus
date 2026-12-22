@@ -49,6 +49,30 @@ class AccListenerServiceTest {
     }
 
     @Test
+    fun `started for watching the sound chip`() {
+        prefs.isSoundChipMonitorEnabled = true
+
+        AccListenerService.sync(app)
+
+        assertEquals(
+            AccListenerService::class.java.name,
+            shadowOf(app).nextStartedService?.component?.className
+        )
+    }
+
+    @Test
+    fun `started for the low battery warning`() {
+        prefs.isLowBatteryWarningEnabled = true
+
+        AccListenerService.sync(app)
+
+        assertEquals(
+            AccListenerService::class.java.name,
+            shadowOf(app).nextStartedService?.component?.className
+        )
+    }
+
+    @Test
     fun `started for an audio effect, which would be dropped with the process`() {
         prefs.isLoudnessEnabled = true
 

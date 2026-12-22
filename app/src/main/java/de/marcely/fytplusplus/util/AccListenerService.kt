@@ -141,6 +141,9 @@ class AccListenerService : Service() {
                 prefs.isAnyAudioDspEnabled ||
                 prefs.isSpeedVolumeEnabled ||
                 prefs.isSpeedFusionEnabled ||
+                prefs.isDeepSleepEnabled ||
+                prefs.isSoundChipMonitorEnabled ||
+                prefs.isLowBatteryWarningEnabled ||
                 prefs.canboxExtras.isNotEmpty() ||
                 AutoStartStore.parse(prefs.autoStartItemsJson).isNotEmpty()
 
