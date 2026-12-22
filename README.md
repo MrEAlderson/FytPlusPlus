@@ -19,12 +19,16 @@ Best known by DUDOS / DUDUAUTO.
     <td width="50%" align="center"><a href="docs/screenshots/speed-adaptive-volume.png"><img alt="Screenshot of: Speed-adaptive volume" src="docs/screenshots/preview/speed-adaptive-volume.png" /></a><br />Speed-adaptive volume</td>
   </tr>
   <tr>
+    <td width="50%" align="center"><a href="docs/screenshots/tunnel-positioning.png"><img alt="Screenshot of: Tunnel positioning" src="docs/screenshots/preview/tunnel-positioning.png" /></a><br />Tunnel positioning</td>
     <td width="50%" align="center"><a href="docs/screenshots/low-battery-warning.png"><img alt="Screenshot of: Low battery warning" src="docs/screenshots/preview/low-battery-warning.png" /></a><br />Low battery warning</td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><a href="docs/screenshots/privacy.png"><img alt="Screenshot of: Privacy" src="docs/screenshots/preview/privacy.png" /></a><br />Privacy</td>
+    <td width="50%" align="center"><a href="docs/screenshots/wifi-with-bluetooth.png"><img alt="Screenshot of: Wi-Fi with Bluetooth" src="docs/screenshots/preview/wifi-with-bluetooth.png" /></a><br />Wi-Fi with Bluetooth</td>
   </tr>
 </table>
 
-<p align="center"><sub>Click an image to see the whole screen</sub></p>
+<p align="center">And there's a lot more to discover, see the <a href="#features">full list</a> below.<br /><sub>Click an image to see the whole screen</sub></p>
 
 ## Features
 
