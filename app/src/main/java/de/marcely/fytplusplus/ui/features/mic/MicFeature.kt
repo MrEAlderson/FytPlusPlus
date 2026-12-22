@@ -55,9 +55,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import de.marcely.fytplusplus.mic.MicInput
 import de.marcely.fytplusplus.mic.MicKind
+import de.marcely.fytplusplus.mic.MicMeter
 import de.marcely.fytplusplus.mic.MicRecorder
+import de.marcely.fytplusplus.mic.MicTestResult
+import de.marcely.fytplusplus.mic.RecordedMic
 import de.marcely.fytplusplus.ui.common.rememberAppIconBitmap
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
@@ -70,16 +72,14 @@ import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
-import kotlin.math.log10
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 object MicFeature : Feature {
     override val id = "microphone"
-    override val title = "Microphone (broken)"
+    override val title = "Microphone"
     override val description =
-        "Doesn't work properly yet. See which microphone is used and who is holding it. Switch between the internal and external mic, " +
-            "turn on USB mics and test each one."
+        "See who is using the microphone and test which of the unit's mics picks you up. Switch between the internal " +
+            "and external mic and turn on USB mics."
     override val icon: ImageVector = Icons.Rounded.Mic
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
@@ -108,9 +108,7 @@ object MicFeature : Feature {
         val viewModel: MicViewModel = viewModel()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-        Note("Broken: switching and testing the microphones doesn't work reliably yet.", tone = StatusTone.WARNING)
         StatusHero(MicSummary.of(uiState))
-        if (uiState.recorders.isNotEmpty()) RecordersCard(uiState.recorders, uiState.canNameApps)
 
         // ---- internal / external
         SectionLabel("Which mic")
@@ -142,9 +140,14 @@ object MicFeature : Feature {
                     "The head unit hasn't said which mic is on. If switching does nothing, this model has no switchable mic.",
                     tone = StatusTone.WARNING
                 )
+                uiState.recordsBothMics -> Note(
+                    "The test below recorded two mics at once, so this unit doesn't pick one of them for apps. " +
+                        "The switch may change nothing. Test in both positions to compare.",
+                    tone = StatusTone.WARNING
+                )
                 else -> Note(
-                    "This is the same switch as \"Back MIC switch\" in the stock settings. Plug an external mic " +
-                        "into the unit's mic input, choose External, then test it below."
+                    "This is the same switch as \"Back MIC switch\" in the stock settings. Not every unit reacts to it: " +
+                        "test below in both positions to compare."
                 )
             }
             uiState.switchNote?.let { Note(it, tone = StatusTone.WARNING) }
@@ -184,13 +187,16 @@ object MicFeature : Feature {
         SectionLabel("Test")
         TestCard(viewModel, uiState)
 
+        // Below the test: it appears as soon as the test records and would push the level bars away.
+        if (uiState.recorders.isNotEmpty()) RecordersCard(uiState.recorders, uiState.canNameApps)
+
         HelpSection(
-            "The head unit has an internal mic and an input for an external one on the back. A hardware switch " +
-                "(the stock \"Back MIC switch\") chooses which of the two reaches Android, " +
-                "so Android only ever sees \"Built-in mic\". That is why the switch lives here and the test " +
-                "listens to whatever it is set to.\n\n" +
+            "The head unit has an internal mic and an input for an external one on the back. The switch above " +
+                "(the stock \"Back MIC switch\") is meant to choose between them. Some units confirm the change but " +
+                "always record both, each on its own channel. The test shows every mic it finds separately.\n\n" +
+                "To find out which bar belongs to which mic, record and tap one of the mics with a finger. Its bar jumps.\n\n" +
                 "Android lets only one app really record at a time. The others keep \"recording\" but get " +
-                "silence. The list at the top shows who is recording and who is being silenced. Voice assistants " +
+                "silence. The \"Recording now\" list shows who is recording and who is being silenced. Voice assistants " +
                 "that listen all the time are the usual reason another app hears nothing.\n\n" +
                 "Naming the apps needs shell access (Settings > Access). Without it you still see that the mic is busy."
         )
@@ -232,7 +238,7 @@ data class MicSummary(
             }
             return MicSummary(
                 title = "Free",
-                detail = "Apps will use $route.",
+                detail = "Apps will record from $route.",
                 tone = StatusTone.NEUTRAL,
                 icon = Icons.Rounded.Mic
             )
@@ -245,10 +251,12 @@ data class MicSummary(
                 else -> MicKind.BUILT_IN
             }
             return if (effective == MicKind.BUILT_IN) {
-                when (state.isBackMic) {
-                    true -> "the external mic"
-                    false -> "the internal mic"
-                    null -> "the built-in mic"
+                when {
+                    state.recordsBothMics -> "the unit's two mics at once"
+                    // The switch position is all that is known; not every unit follows it.
+                    state.isBackMic == true -> "the unit's mic (set to external)"
+                    state.isBackMic == false -> "the unit's mic (set to internal)"
+                    else -> "the unit's mic"
                 }
             } else {
                 "the ${effective.label.replaceFirstChar { it.lowercase() }}"
@@ -404,56 +412,89 @@ private fun TestCard(viewModel: MicViewModel, state: MicUiState) {
     }
 
     SettingsCard {
-        Text("Listen to", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            InputChip("What apps get", state.testInputId == null, !state.isTesting) { viewModel.selectTestInput(null) }
-            state.inputs.forEach { input ->
-                InputChip(input.chipLabel(state), state.testInputId == input.device.id, !state.isTesting) {
-                    viewModel.selectTestInput(input.device.id)
+        // Nothing to choose from while there is only the unit's own input.
+        if (state.inputs.size > 1) {
+            Text("Listen to", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                InputChip("What apps get", state.testInputId == null, !state.isTesting) { viewModel.selectTestInput(null) }
+                state.inputs.forEach { input ->
+                    InputChip(input.name, state.testInputId == input.device.id, !state.isTesting) {
+                        viewModel.selectTestInput(input.device.id)
+                    }
                 }
             }
         }
 
-        // Quiet rooms peak far below full scale; the square root makes the bar readable.
-        val shown = sqrt(state.level).coerceIn(0f, 1f)
-        LinearProgressIndicator(
-            progress = { if (state.isTesting) shown else 0f },
-            modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-        )
+        Button(onClick = ::startTest, enabled = !state.isTesting && state.playingMic == null) {
+            Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(if (state.isTesting) "Listening..." else "Record 4 s", maxLines = 1)
+        }
+        Note(if (state.isTesting) "Say something." else "Records what you say and shows which mic picks it up.")
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(onClick = ::startTest, enabled = !state.isTesting && !state.isPlaying) {
-                Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (state.isTesting) "Listening..." else "Record 4 s", maxLines = 1)
+        if (state.isTesting) {
+            state.levels.forEachIndexed { index, level ->
+                MicLevelRow(micName(index, state.levels.size), level, detail = null)
             }
-            val canPlay = state.testResult?.let { it.pcm.isNotEmpty() && !state.isTesting } == true
-            OutlinedButton(onClick = viewModel::togglePlayback, enabled = canPlay) {
-                Icon(
-                    if (state.isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(if (state.isPlaying) "Stop" else "Play back", maxLines = 1)
+        } else {
+            val mics = state.testResult?.mics.orEmpty().takeIf { state.testResult?.wasSilenced == false }.orEmpty()
+            mics.forEachIndexed { index, mic ->
+                MicLevelRow(micName(index, mics.size), mic.peak, mic.describe(), mic.verdict == RecordedMic.Verdict.HEARD) {
+                    PlayButton(isPlaying = state.playingMic == index) { viewModel.togglePlayback(index) }
+                }
             }
         }
-        if (state.isTesting) Note("Say something.")
         if (wasDenied) Note("Allow microphone access for FYT++ to run the test.", tone = StatusTone.WARNING)
         state.testResult?.let { TestResultNote(it, state) }
     }
 }
 
-private fun MicInput.chipLabel(state: MicUiState): String {
-    if (kind != MicKind.BUILT_IN) return name
-    return when (state.isBackMic) {
-        true -> "Built-in mic (external)"
-        false -> "Built-in mic (internal)"
-        null -> name
+/** The unit's two mics can't be told apart from here, so they only get a number. */
+private fun micName(index: Int, count: Int): String = if (count > 1) "Mic ${index + 1}" else "Mic"
+
+private fun RecordedMic.describe(): String {
+    val db = MicMeter.toDb(peak).roundToInt()
+    return when (verdict) {
+        RecordedMic.Verdict.HEARD -> "Heard you. Loudest point $db dB."
+        RecordedMic.Verdict.FAINT -> "Only very quiet sound ($db dB). Speak up or get closer."
+        RecordedMic.Verdict.NOTHING -> "Heard nothing ($db dB). Not connected, or not used by this unit."
+    }
+}
+
+/** One mic of the test: its name, how loud it is and, once finished, what it heard. */
+@Composable
+private fun MicLevelRow(
+    name: String,
+    level: Float,
+    detail: String?,
+    isHeard: Boolean = false,
+    action: @Composable () -> Unit = {}
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            LinearProgressIndicator(
+                progress = { MicMeter.barPosition(level) },
+                modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                drawStopIndicator = {}
+            )
+            if (detail != null) Note(detail, tone = if (isHeard) StatusTone.ACTIVE else StatusTone.NEUTRAL)
+        }
+        action()
+    }
+}
+
+@Composable
+private fun PlayButton(isPlaying: Boolean, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.padding(start = 16.dp)) {
+        Icon(
+            if (isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(if (isPlaying) "Stop" else "Play back", maxLines = 1)
     }
 }
 
@@ -462,30 +503,18 @@ private fun InputChip(label: String, isSelected: Boolean, isEnabled: Boolean, on
     FilterChip(selected = isSelected, onClick = onClick, enabled = isEnabled, label = { Text(label) })
 }
 
+/** Why a test has nothing to show, if it doesn't. */
 @Composable
-private fun TestResultNote(result: de.marcely.fytplusplus.mic.MicTestResult, state: MicUiState) {
-    val holders = state.recorders.filter { !it.isSilenced && it.app?.isSelf != true }
-    val routed = result.routedTo?.let { MicKind.of(it.type).label }
+private fun TestResultNote(result: MicTestResult, state: MicUiState) {
     when {
         result.error != null -> Note(result.error, tone = StatusTone.WARNING)
         result.wasSilenced -> {
+            val holders = state.recorders.filter { !it.isSilenced && it.app?.isSelf != true }
             val who = holders.mapNotNull { it.app?.label }.distinct().joinToString(" and ")
             Note(
                 "Blocked: Android gave this test silence because " +
                     (if (who.isNotEmpty()) who else "another app") + " has the mic.",
                 tone = StatusTone.WARNING
-            )
-        }
-        result.isSilent -> Note(
-            "Heard nothing" + (routed?.let { " from the $it" } ?: "") +
-                ". Check that the mic is connected, or try the other input.",
-            tone = StatusTone.WARNING
-        )
-        else -> {
-            val db = (20 * log10(result.peak.coerceAtLeast(0.0001f))).roundToInt()
-            Note(
-                "Heard you" + (routed?.let { " on the $it" } ?: "") + ". Loudest point $db dB (0 dB is the maximum).",
-                tone = StatusTone.ACTIVE
             )
         }
     }

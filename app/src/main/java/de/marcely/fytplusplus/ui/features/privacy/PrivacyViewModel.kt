@@ -12,6 +12,7 @@ import de.marcely.fytplusplus.privacy.PrivacySettings
 import de.marcely.fytplusplus.privacy.ProbeMode
 import de.marcely.fytplusplus.privacy.gnss.StationCatalog
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.util.AppScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,14 +40,15 @@ data class PrivacyUiState(
 
 class PrivacyViewModel(application: Application) : AndroidViewModel(application) {
     private val settings = PrivacySettings(application)
-    private val applyLock = Mutex()
+    private val readLock = Mutex()
 
     private val _uiState = MutableStateFlow(
         PrivacyUiState(
             agnssMode = settings.agnssMode,
             country = settings.agnssCountry,
             probeMode = settings.probeMode,
-            fileServerMode = settings.fileServerMode
+            fileServerMode = settings.fileServerMode,
+            isApplying = PrivacyController.applyState.value.running > 0
         )
     )
     val uiState: StateFlow<PrivacyUiState> = _uiState.asStateFlow()
@@ -56,6 +58,12 @@ class PrivacyViewModel(application: Application) : AndroidViewModel(application)
             SUExecutor.isAccessActive.collect { active ->
                 _uiState.update { it.copy(isAccessActive = active) }
                 refresh()
+            }
+        }
+        // Changes are applied here, but also at app start and by the watchdog.
+        viewModelScope.launch {
+            PrivacyController.applyState.collect { state ->
+                if (state.running > 0) _uiState.update { it.copy(isApplying = true) } else refresh()
             }
         }
         // Requests and downloads happen in the background: show them as they happen.
@@ -71,9 +79,18 @@ class PrivacyViewModel(application: Application) : AndroidViewModel(application)
     /** Re-reads everything, the device included (root; called on resume and every few seconds). */
     fun refresh() {
         viewModelScope.launch(Dispatchers.IO) {
-            val device = PrivacyController.readDeviceStatus()
-            _uiState.update { it.copy(device = device) }
-            refreshOwn()
+            readLock.withLock {
+                val before = PrivacyController.applyState.value
+                val device = PrivacyController.readDeviceStatus()
+                val now = System.currentTimeMillis()
+                val own = PrivacyController.ownInfo(getApplication(), now)
+                // Published together: a new device status with old provider info looks broken. If
+                // something was applied meanwhile this is outdated, and another read follows.
+                _uiState.update {
+                    val isSettled = before.running == 0 && PrivacyController.applyState.value == before
+                    if (isSettled) it.copy(device = device, own = own, nowMillis = now, isApplying = false) else it
+                }
+            }
         }
     }
 
@@ -89,8 +106,7 @@ class PrivacyViewModel(application: Application) : AndroidViewModel(application)
     fun setAgnssMode(mode: AgnssMode) {
         if (mode == _uiState.value.agnssMode) return
         settings.agnssMode = mode
-        _uiState.update { it.copy(agnssMode = mode) }
-        applyAll()
+        applyAll { it.copy(agnssMode = mode) }
     }
 
     fun setCountry(iso3: String?) {
@@ -104,37 +120,39 @@ class PrivacyViewModel(application: Application) : AndroidViewModel(application)
     fun setProbeMode(mode: ProbeMode) {
         if (mode == _uiState.value.probeMode) return
         settings.probeMode = mode
-        _uiState.update { it.copy(probeMode = mode) }
-        applyAll()
+        applyAll { it.copy(probeMode = mode) }
     }
 
     fun setFileServerMode(mode: FileServerMode) {
         if (mode == _uiState.value.fileServerMode) return
         settings.fileServerMode = mode
-        _uiState.update { it.copy(fileServerMode = mode) }
-        applyAll()
+        applyAll { it.copy(fileServerMode = mode) }
     }
 
     /** Applies again (repairs whatever is missing), gets fresh data and re-reads the status. */
     fun checkNow() {
         if (settings.agnssMode == AgnssMode.OWN) PrivacyController.refreshAsync(force = true)
-        applyAll()
+        applyAll { it }
     }
 
-    private fun applyAll() {
+    /** Shows [change] and applies the settings; the applyState collector then re-reads the status. */
+    private fun applyAll(change: (PrivacyUiState) -> PrivacyUiState) {
         val application = getApplication<Application>()
-        _uiState.update { it.copy(isApplying = true, applyProblem = null) }
-        viewModelScope.launch(Dispatchers.IO) {
-            applyLock.withLock {
+        // Before the change is shown, so no read in between can publish the old status with it.
+        PrivacyController.beginApply()
+        _uiState.update { change(it).copy(isApplying = true, applyProblem = null) }
+        // Not in viewModelScope: leaving the screen must not stop it halfway.
+        AppScope.scope.launch(Dispatchers.IO) {
+            try {
                 val problem = if (SUExecutor.isAccessActive.value) {
                     PrivacyController.apply(application)
                 } else {
                     "Needs root access"
                 }
-                val device = PrivacyController.readDeviceStatus()
-                _uiState.update { it.copy(isApplying = false, applyProblem = problem, device = device) }
+                _uiState.update { it.copy(applyProblem = problem) }
+            } finally {
+                PrivacyController.endApply()
             }
-            refreshOwn()
         }
     }
 }

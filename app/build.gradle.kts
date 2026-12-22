@@ -79,7 +79,7 @@ val duduSettingsApk = configurations.resolvable("duduSettingsApk") {
 android {
     namespace = "de.marcely.fytplusplus"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {

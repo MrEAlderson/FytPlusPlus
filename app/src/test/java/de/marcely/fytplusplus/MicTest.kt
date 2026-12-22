@@ -2,7 +2,9 @@ package de.marcely.fytplusplus
 
 import de.marcely.fytplusplus.mic.MicApp
 import de.marcely.fytplusplus.mic.MicAppResolver
+import de.marcely.fytplusplus.mic.MicMeter
 import de.marcely.fytplusplus.mic.MicRecorder
+import de.marcely.fytplusplus.mic.RecordedMic
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.features.mic.MicSummary
 import de.marcely.fytplusplus.ui.features.mic.MicUiState
@@ -10,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.sin
 
 class MicTest {
     // Captured from an Android 13 emulator while an app was recording.
@@ -59,13 +62,13 @@ class MicTest {
         val summary = MicSummary.of(MicUiState())
         assertEquals("Free", summary.title)
         assertEquals(StatusTone.NEUTRAL, summary.tone)
-        assertTrue(summary.detail.contains("built-in mic"))
+        assertTrue(summary.detail.contains("the unit's mic"))
     }
 
     @Test
     fun internalAndExternalAreNamedWhenTheUnitSaysSo() {
-        assertTrue(MicSummary.of(MicUiState(isBackMic = false)).detail.contains("internal mic"))
-        assertTrue(MicSummary.of(MicUiState(isBackMic = true)).detail.contains("external mic"))
+        assertTrue(MicSummary.of(MicUiState(isBackMic = false)).detail.contains("set to internal"))
+        assertTrue(MicSummary.of(MicUiState(isBackMic = true)).detail.contains("set to external"))
     }
 
     @Test
@@ -83,5 +86,55 @@ class MicTest {
         val victim = MicRecorder(2, 1, true, null)
         val summary = MicSummary.of(MicUiState(recorders = listOf(victim)))
         assertEquals("An app hears silence because another app has the mic.", summary.detail)
+    }
+
+    @Test
+    fun aUnitThatRecordsBothMicsDoesNotClaimToUseOne() {
+        val detail = MicSummary.of(MicUiState(isBackMic = true, recordsBothMics = true)).detail
+        assertEquals("Apps will record from the unit's two mics at once.", detail)
+    }
+
+    /** Interleaves two channels of 1000 samples each. */
+    private fun stereo(left: (Int) -> Int, right: (Int) -> Int) =
+        ShortArray(2000) { (if (it % 2 == 0) left(it / 2) else right(it / 2)).toShort() }
+
+    @Test
+    fun differentChannelsAreTwoMics() {
+        // As on the real unit: only noise on the left (-70 dB), speech on the right (-45 dB).
+        val meter = MicMeter(2)
+        val levels = meter.add(stereo({ it % 7 - 3 }, { (184 * sin(it / 5.0)).toInt() }), 2000)
+        assertEquals(listOf(0, 1), meter.micChannels)
+        assertEquals(2, levels.size)
+        assertEquals(RecordedMic.Verdict.NOTHING, RecordedMic(0, meter.peak(0), ShortArray(0)).verdict)
+        assertEquals(RecordedMic.Verdict.HEARD, RecordedMic(1, meter.peak(1), ShortArray(0)).verdict)
+    }
+
+    @Test
+    fun oneMicOnBothChannelsCountsOnce() {
+        val meter = MicMeter(2)
+        val speech = { i: Int -> (184 * sin(i / 5.0)).toInt() }
+        assertEquals(1, meter.add(stereo(speech, speech), 2000).size)
+        assertEquals(listOf(0), meter.micChannels)
+    }
+
+    @Test
+    fun anUnusedChannelIsNotAMic() {
+        val meter = MicMeter(2)
+        meter.add(stereo({ 0 }, { it % 50 }), 2000)
+        assertEquals(listOf(1), meter.micChannels)
+    }
+
+    @Test
+    fun monoIsOneMic() {
+        val meter = MicMeter(1)
+        assertEquals(1, meter.add(ShortArray(100) { 16384 }, 100).size)
+        assertEquals(0.5f, meter.peak(0), 0.001f)
+    }
+
+    @Test
+    fun speechMovesTheLevelBar() {
+        assertEquals(0f, MicMeter.barPosition(0f), 0f)
+        assertTrue(MicMeter.barPosition(0.0056f) in 0.35f..0.5f) // -45 dB
+        assertEquals(1f, MicMeter.barPosition(1f), 0f)
     }
 }

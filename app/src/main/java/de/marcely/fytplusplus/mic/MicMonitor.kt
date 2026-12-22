@@ -123,6 +123,8 @@ class MicMonitor(context: Context) {
                 val name = if (kind == MicKind.BUILT_IN || product.isBlank()) kind.label else product
                 MicInput(device, kind, name)
             }
+            // FYT units list the front and the back mic, but record both whichever one is asked for.
+            .distinctBy { if (it.kind == MicKind.BUILT_IN) MicKind.BUILT_IN else it.device.id }
             .sortedBy { it.kind.ordinal }
     }
 

@@ -47,7 +47,7 @@ object SystemEffect {
     private const val ROOT_RETRY_MS = 5_000L
 
     // Must match fytdeess.c.
-    private val TYPE = UUID.fromString("7b1c2a90-5e3d-4c8a-9f21-4d65a0e7c001")
+    private val TYPE = UUID.fromString("09e8ede0-ddde-11db-b4f6-0002a5d5c51b")
     private val IMPLEMENTATION = UUID.fromString("7b1c2a90-5e3d-4c8a-9f21-4d65a0e7c002")
     private const val PARAM_LOW_HZ = 0
     private const val PARAM_HIGH_HZ = 1

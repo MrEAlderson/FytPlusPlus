@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * - 1 = front microphone (the default),
  * - 0 = back microphone (the extra input on the unit's back).
  *
+ * On a UIS7870 (platform 6318) ms confirms and stores the change, but recordings sound the same in both
+ * positions: the audio HAL always records both mics, one per channel (see [MicMeter]).
+ *
  * ms only reacts on some boards (the platform list is in `u0/i.java e3()`); on any other it never
  * answers, so [isBackMic] stays null. Binding `com.syu.ms.toolkit` needs no permission. Mirrors
  * [de.marcely.fytplusplus.canbus.SyuSoundConnection].

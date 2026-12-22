@@ -14,34 +14,94 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
-import kotlin.math.sqrt
+import kotlin.math.log10
+
+/** One microphone in a recording test. */
+class RecordedMic(
+    /** The channel it was recorded on: 0 = left, 1 = right. */
+    val channel: Int,
+    /** Loudest sample, 0..1. */
+    val peak: Float,
+    /** What it recorded, for playback. */
+    val pcm: ShortArray
+) {
+    enum class Verdict { NOTHING, FAINT, HEARD }
+
+    val verdict: Verdict
+        get() = when {
+            peak < NOTHING_PEAK -> Verdict.NOTHING
+            peak < HEARD_PEAK -> Verdict.FAINT
+            else -> Verdict.HEARD
+        }
+
+    companion object {
+        // Measured on a UIS7870 unit: speech peaks around -45 dB, a quiet room around -58 dB and an
+        // input that picks up nothing around -70 dB.
+        /** -65 dB: below this there is only the noise of the electronics. */
+        const val NOTHING_PEAK = 0.00056f
+
+        /** -50 dB */
+        const val HEARD_PEAK = 0.0032f
+    }
+}
 
 /** What a recording test heard. */
-data class MicTestResult(
-    /** Loudest sample, 0..1. */
-    val peak: Float = 0f,
-    /** Average loudness (RMS), 0..1. */
-    val rms: Float = 0f,
+class MicTestResult(
+    /** The separate microphones in the recording. Two if the unit records both of its mics at once. */
+    val mics: List<RecordedMic> = emptyList(),
     /** Android delivered silence on purpose because another app has the mic. */
     val wasSilenced: Boolean = false,
     /** The input the system actually routed the test to, if it said. */
     val routedTo: AudioDeviceInfo? = null,
-    val error: String? = null,
-    /** What was recorded, for playback. Not part of equality: it is big. */
-    val pcm: ShortArray = ShortArray(0)
-) {
-    /** Nothing but (near) silence came in. */
-    val isSilent: Boolean get() = error == null && peak < SILENCE_PEAK
+    val error: String? = null
+)
 
-    override fun equals(other: Any?): Boolean =
-        other is MicTestResult && peak == other.peak && rms == other.rms && wasSilenced == other.wasSilenced &&
-            routedTo == other.routedTo && error == other.error && pcm.size == other.pcm.size
+/**
+ * Measures a recording while it runs and tells whether its two channels are separate microphones.
+ * FYT units put one mic on the left channel and the other one on the right; elsewhere both channels
+ * carry the same mic.
+ */
+class MicMeter(private val channels: Int) {
+    private val peaks = IntArray(channels)
+    private val energy = DoubleArray(channels)
+    private var difference = 0.0
 
-    override fun hashCode(): Int = 31 * peak.hashCode() + pcm.size
+    /** The channels that carry a microphone of their own, going by everything heard so far. */
+    val micChannels: List<Int>
+        get() = when {
+            channels == 1 || energy[1] == 0.0 -> listOf(0)
+            energy[0] == 0.0 -> listOf(1)
+            difference <= SAME_MIC_DIFFERENCE * (energy[0] + energy[1]) -> listOf(0)
+            else -> listOf(0, 1)
+        }
+
+    fun peak(channel: Int): Float = peaks[channel] / FULL_SCALE
+
+    /** Takes in [count] interleaved samples and returns the loudness of each mic in them, 0..1. */
+    fun add(samples: ShortArray, count: Int): List<Float> {
+        val chunkPeaks = IntArray(channels)
+        for (i in 0 until count) {
+            val channel = i % channels
+            val value = samples[i].toInt()
+            chunkPeaks[channel] = maxOf(chunkPeaks[channel], abs(value))
+            energy[channel] += value.toDouble() * value
+            if (channel == 1) {
+                val delta = (value - samples[i - 1]).toDouble()
+                difference += delta * delta
+            }
+        }
+        for (channel in 0 until channels) peaks[channel] = maxOf(peaks[channel], chunkPeaks[channel])
+        return micChannels.map { (chunkPeaks[it] / FULL_SCALE).coerceAtMost(1f) }
+    }
 
     companion object {
-        /** Below this (about -50 dBFS) a mic that is picking up a quiet room still reads as silent. */
-        const val SILENCE_PEAK = 0.003f
+        private const val FULL_SCALE = 32768f
+        private const val SAME_MIC_DIFFERENCE = 0.01
+
+        /** Where a loudness belongs on a level bar: -70 dB is empty, -10 dB is full. */
+        fun barPosition(level: Float): Float = ((toDb(level) + 70f) / 60f).coerceIn(0f, 1f)
+
+        fun toDb(level: Float): Float = 20 * log10(level.coerceAtLeast(0.00001f))
     }
 }
 
@@ -52,37 +112,20 @@ object MicTester {
 
     /**
      * Records [DURATION_MS] from [device] (null = whatever the system picks for apps, which is what
-     * matters for everyone else) and reports the loudness 20 times a second through [onLevel].
-     * Needs the RECORD_AUDIO permission.
+     * matters for everyone else) and reports the loudness of each mic 20 times a second through
+     * [onLevels]. Needs the RECORD_AUDIO permission.
      */
-    @SuppressLint("MissingPermission")
-    suspend fun record(device: AudioDeviceInfo?, onLevel: (Float) -> Unit): MicTestResult =
+    suspend fun record(device: AudioDeviceInfo?, onLevels: (List<Float>) -> Unit): MicTestResult =
         withContext(Dispatchers.IO) {
-            val minBuffer = AudioRecord.getMinBufferSize(
-                SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
-            )
-            if (minBuffer <= 0) return@withContext MicTestResult(error = "This device can't record at 16 kHz.")
-
-            val recorder = try {
-                AudioRecord.Builder()
-                    .setAudioSource(MediaRecorder.AudioSource.MIC)
-                    .setAudioFormat(
-                        AudioFormat.Builder()
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(SAMPLE_RATE)
-                            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
-                            .build()
-                    )
-                    .setBufferSizeInBytes(minBuffer * 4)
-                    .build()
-            } catch (e: Exception) {
-                return@withContext MicTestResult(error = "Couldn't open the microphone: ${e.message}")
-            }
+            // Stereo keeps the unit's two mics apart. Inputs that can't do it are recorded in mono.
+            var channels = 2
+            val recorder = open(AudioFormat.CHANNEL_IN_STEREO)
+                ?: open(AudioFormat.CHANNEL_IN_MONO)?.also { channels = 1 }
+                ?: return@withContext MicTestResult(
+                    error = "The microphone couldn't be opened. Is another app using it exclusively?"
+                )
 
             try {
-                if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-                    return@withContext MicTestResult(error = "The microphone couldn't be opened. Is another app using it exclusively?")
-                }
                 if (device != null && !recorder.setPreferredDevice(device)) {
                     return@withContext MicTestResult(error = "The system refused to route to ${device.productName}.")
                 }
@@ -91,12 +134,11 @@ object MicTester {
                     return@withContext MicTestResult(error = "The microphone refused to start.")
                 }
 
-                val total = (SAMPLE_RATE * DURATION_MS / 1000).toInt()
-                val pcm = ShortArray(total)
-                val chunk = ShortArray(SAMPLE_RATE / 20)
+                val total = (SAMPLE_RATE * DURATION_MS / 1000).toInt() * channels
+                val samples = ShortArray(total)
+                val chunk = ShortArray(SAMPLE_RATE / 20 * channels)
+                val meter = MicMeter(channels)
                 var filled = 0
-                var peak = 0
-                var sumSquares = 0.0
                 var silenced = false
                 var routed: AudioDeviceInfo? = null
                 var chunks = 0
@@ -108,16 +150,9 @@ object MicTester {
                         delay(10)
                         continue
                     }
-                    var chunkPeak = 0
-                    for (i in 0 until read) {
-                        val v = abs(chunk[i].toInt())
-                        if (v > chunkPeak) chunkPeak = v
-                        sumSquares += chunk[i].toDouble() * chunk[i]
-                    }
-                    System.arraycopy(chunk, 0, pcm, filled, read)
+                    System.arraycopy(chunk, 0, samples, filled, read)
                     filled += read
-                    if (chunkPeak > peak) peak = chunkPeak
-                    onLevel((chunkPeak / 32768f).coerceIn(0f, 1f))
+                    onLevels(meter.add(chunk, read))
 
                     // The routing settles a moment after the start, so ask a few times.
                     if (Build.VERSION.SDK_INT >= 29 && (chunks++ % 10 == 0 || routed == null)) {
@@ -127,13 +162,16 @@ object MicTester {
                         }
                     }
                 }
-                onLevel(0f)
                 MicTestResult(
-                    peak = peak / 32768f,
-                    rms = (sqrt(sumSquares / filled.coerceAtLeast(1)) / 32768.0).toFloat(),
+                    mics = meter.micChannels.map { channel ->
+                        RecordedMic(
+                            channel = channel,
+                            peak = meter.peak(channel),
+                            pcm = ShortArray(filled / channels) { samples[it * channels + channel] }
+                        )
+                    },
                     wasSilenced = silenced,
-                    routedTo = routed ?: recorder.routedDevice,
-                    pcm = pcm.copyOf(filled)
+                    routedTo = routed ?: recorder.routedDevice
                 )
             } catch (e: Exception) {
                 MicTestResult(error = "Recording failed: ${e.message}")
@@ -145,6 +183,30 @@ object MicTester {
                 recorder.release()
             }
         }
+
+    @SuppressLint("MissingPermission")
+    private fun open(channelMask: Int): AudioRecord? {
+        val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, channelMask, AudioFormat.ENCODING_PCM_16BIT)
+        if (minBuffer <= 0) return null
+        val recorder = try {
+            AudioRecord.Builder()
+                .setAudioSource(MediaRecorder.AudioSource.MIC)
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(SAMPLE_RATE)
+                        .setChannelMask(channelMask)
+                        .build()
+                )
+                .setBufferSizeInBytes(minBuffer * 4)
+                .build()
+        } catch (_: Exception) {
+            return null
+        }
+        if (recorder.state == AudioRecord.STATE_INITIALIZED) return recorder
+        recorder.release()
+        return null
+    }
 
     /** Plays a finished test through the speakers. Returns when it is over or cancelled. */
     suspend fun play(pcm: ShortArray) = withContext(Dispatchers.IO) {

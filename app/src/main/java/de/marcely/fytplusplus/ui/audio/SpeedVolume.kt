@@ -102,7 +102,7 @@ object SpeedVolume {
     }
 
     private val listener = object : SyuSpeedVolumeConnection.Listener {
-        override fun onSpeed(kmh: Int) = synchronized(this@SpeedVolume) {
+        override fun onSpeed(kmh: Int): Unit = synchronized(this@SpeedVolume) {
             if (connection == null) return
             stepper.onSpeed(curve, kmh)
             _state.update { it.copy(speedKmh = kmh) }
@@ -119,11 +119,11 @@ object SpeedVolume {
             AudioDsp.onSpeedVolumeChanged()
         }
 
-        override fun onMute(isMuted: Boolean) = synchronized(this@SpeedVolume) {
+        override fun onMute(isMuted: Boolean): Unit = synchronized(this@SpeedVolume) {
             stepper.isMuted = isMuted
         }
 
-        override fun onStockLevel(level: Int) = synchronized(this@SpeedVolume) {
+        override fun onStockLevel(level: Int): Unit = synchronized(this@SpeedVolume) {
             val link = connection ?: return
             if (level <= 0) return
             preferences?.speedVolumeStockLevel = level

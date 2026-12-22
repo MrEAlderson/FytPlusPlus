@@ -4,8 +4,10 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.marcely.fytplusplus.SystemProperties
+import de.marcely.fytplusplus.mic.MicApp
 import de.marcely.fytplusplus.mic.MicAppResolver
 import de.marcely.fytplusplus.mic.MicInput
+import de.marcely.fytplusplus.mic.MicKind
 import de.marcely.fytplusplus.mic.MicMonitor
 import de.marcely.fytplusplus.mic.MicRecorder
 import de.marcely.fytplusplus.mic.MicTestResult
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 data class MicUiState(
     /** The head unit's mic switch can be reached (the MCU service answered). */
@@ -42,13 +45,15 @@ data class MicUiState(
     /** The input the test uses; null = what the system gives apps by default. */
     val testInputId: Int? = null,
     val isTesting: Boolean = false,
-    val isPlaying: Boolean = false,
-    val level: Float = 0f,
+    /** The recorded mic that is being played back, as an index into the result. */
+    val playingMic: Int? = null,
+    /** How loud each mic is right now, 0..1. Only while testing. */
+    val levels: List<Float> = emptyList(),
     val testResult: MicTestResult? = null,
-    /** Which input the last test went to, as the user chose it (for the result text). */
-    val testedInputName: String? = null
+    /** A test found two different mics in one recording of the built-in input. */
+    val recordsBothMics: Boolean = false
 ) {
-    val isUsbPresent: Boolean get() = inputs.any { it.kind == de.marcely.fytplusplus.mic.MicKind.USB }
+    val isUsbPresent: Boolean get() = inputs.any { it.kind == MicKind.USB }
 }
 
 class MicViewModel(application: Application) : AndroidViewModel(application) {
@@ -62,10 +67,20 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
     private var resolveJob: Job? = null
     private var switchCheckJob: Job? = null
     private var rawRecorders: List<MicRecorder> = emptyList()
-    private val resolvedApps = HashMap<Int, de.marcely.fytplusplus.mic.MicApp>()
+    private val resolvedApps = ConcurrentHashMap<Int, MicApp>()
 
     init {
-        viewModelScope.launch { monitor.inputs.collect { list -> _uiState.update { it.copy(inputs = list) } } }
+        viewModelScope.launch {
+            monitor.inputs.collect { list ->
+                _uiState.update { state ->
+                    // The input chosen for the test may have been unplugged.
+                    state.copy(
+                        inputs = list,
+                        testInputId = state.testInputId?.takeIf { id -> list.any { it.device.id == id } }
+                    )
+                }
+            }
+        }
         viewModelScope.launch {
             monitor.recorders.collect { list ->
                 rawRecorders = list
@@ -203,31 +218,35 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.isTesting) return
         val state = _uiState.value
         val input = state.inputs.firstOrNull { it.device.id == state.testInputId }
-        _uiState.update {
-            it.copy(isTesting = true, testResult = null, level = 0f, testedInputName = input?.name)
-        }
+        _uiState.update { it.copy(isTesting = true, playingMic = null, testResult = null, levels = emptyList()) }
         testJob?.cancel()
         testJob = viewModelScope.launch {
-            val result = MicTester.record(input?.device) { level -> _uiState.update { it.copy(level = level) } }
-            _uiState.update { it.copy(isTesting = false, level = 0f, testResult = result) }
+            val result = MicTester.record(input?.device) { levels -> _uiState.update { it.copy(levels = levels) } }
+            val isBuiltIn = result.routedTo?.let { MicKind.of(it.type) } == MicKind.BUILT_IN
+            _uiState.update {
+                it.copy(
+                    isTesting = false,
+                    levels = emptyList(),
+                    testResult = result,
+                    recordsBothMics = it.recordsBothMics || (isBuiltIn && result.mics.size > 1)
+                )
+            }
         }
     }
 
-    fun togglePlayback() {
+    /** Plays what the mic at [index] of the last test recorded, or stops if it is playing already. */
+    fun togglePlayback(index: Int) {
         val state = _uiState.value
-        if (state.isPlaying) {
-            testJob?.cancel()
-            _uiState.update { it.copy(isPlaying = false) }
-            return
-        }
-        val pcm = state.testResult?.pcm?.takeIf { it.isNotEmpty() } ?: return
-        _uiState.update { it.copy(isPlaying = true) }
+        if (state.isTesting) return
+        testJob?.cancel()
+        _uiState.update { it.copy(playingMic = null) }
+        if (state.playingMic == index) return
+        val pcm = state.testResult?.mics?.getOrNull(index)?.pcm?.takeIf { it.isNotEmpty() } ?: return
+        _uiState.update { it.copy(playingMic = index) }
         testJob = viewModelScope.launch {
-            try {
-                MicTester.play(pcm)
-            } finally {
-                _uiState.update { it.copy(isPlaying = false) }
-            }
+            MicTester.play(pcm)
+            // Not reached when stopped: whoever cancelled this has set the state already.
+            _uiState.update { it.copy(playingMic = null) }
         }
     }
 

@@ -10,7 +10,7 @@ plugins {
 android {
     namespace = "de.marcely.fytplusplus.dudusettings"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
     enableKotlin = false
 

@@ -95,9 +95,15 @@ class FytApplication : Application() {
         // Privacy: the local GPS assistance provider lives in this process, and the firewall
         // redirect and properties are gone after a reboot. Idempotent, so just apply again.
         if (!PrivacySettings(this).isAllStock) {
+            // Announced right away, so the status doesn't report what isn't applied yet as broken.
+            PrivacyController.beginApply()
             AppScope.scope.launch {
-                if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
-                    PrivacyController.apply(this@FytApplication)
+                try {
+                    if (SUExecutor.awaitAccess(KEEP_ALIVE_ACCESS_WAIT_MS)) {
+                        PrivacyController.apply(this@FytApplication)
+                    }
+                } finally {
+                    PrivacyController.endApply()
                 }
             }
         }

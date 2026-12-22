@@ -292,6 +292,7 @@ object TurnViews {
             Maneuver.EXIT_RIGHT -> highway(CanboxFrames.HighwayNext.HIGHWAY_EXIT_CURVED_RIGHT, ArrowAngle.right(1))
             Maneuver.EXIT_LEFT -> highway(CanboxFrames.HighwayNext.HIGHWAY_EXIT_CURVED_LEFT, ArrowAngle.left(1))
             Maneuver.FERRY -> highway(CanboxFrames.HighwayNext.ENTER_FERRY, null)
+            Maneuver.MERGE -> highway(CanboxFrames.HighwayNext.ON_RAMP, null)
             null -> TurnView.Arrow(ArrowAngle.NONE)
             else -> TurnView.Arrow(arrows[maneuver]?.let { ArrowAngle.ofCode(it) } ?: ArrowAngle.NONE)
         }

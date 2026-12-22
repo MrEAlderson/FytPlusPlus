@@ -23,6 +23,8 @@ enum class Maneuver(val title: String) {
     EXIT_LEFT("Exit left"),
     EXIT_RIGHT("Exit right"),
     FERRY("Ferry"),
+    /** An on-ramp or a merge that names no side. */
+    MERGE("On-ramp or merge"),
 }
 
 /** A speed camera or hazard a warner app is warning of right now. */
@@ -87,7 +89,8 @@ fun NavigationState.withIcon(icons: Map<Long, Maneuver>): NavigationState =
 object NavigationParser {
 
     private val DISTANCE = Regex("""(\d+(?:[.,]\d+)*)\s*(km|mi|ft|yd|m)(?![\p{L}])""")
-    private val HOURS = Regex("""(\d+)\s*(?:h|hr|hrs|std\.?|stunden?|heures?|horas?|ore|uur|godz\.?)(?![\p{L}])""", RegexOption.IGNORE_CASE)
+    private val IMPERIAL_UNITS = setOf("mi", "ft", "yd")
+    private val HOURS =Regex("""(\d+)\s*(?:h|hr|hrs|std\.?|stunden?|heures?|horas?|ore|uur|godz\.?)(?![\p{L}])""", RegexOption.IGNORE_CASE)
     private val MINUTES = Regex("""(\d+)\s*(?:min\.?|mins|minuten?|minuti|minutos?|minuut)(?![\p{L}])""", RegexOption.IGNORE_CASE)
     private val ROAD_PRIMARY = Regex(
         """(?:\bonto|\btoward|\btowards|\bauf|\brichtung|\bin die|\bin den|\büber|\bvers|\bsur|\bhacia|\bsu|\bverso|\bnaar|\bw kierunku)\s+(.+)""",
@@ -164,8 +167,9 @@ object NavigationParser {
             "arrive", "your destination", "ziel erreicht", "ihr ziel", "dein ziel", "vous êtes arrivé",
             "destination", "destino", "destinazione", "bestemming", "cel podróży",
         ),
+        Maneuver.MERGE to listOf("merge", "einfädeln"),
         Maneuver.STRAIGHT to listOf(
-            "straight", "continue", "head ", "merge", "geradeaus", "weiter auf", "einfädeln", "tout droit",
+            "straight", "continue", "head ", "geradeaus", "weiter auf", "tout droit",
             "continuer", "recto", "continúa", "dritto", "continua", "rechtdoor", "prosto", "em frente",
         ),
     )
@@ -205,8 +209,10 @@ object NavigationParser {
             val hours = HOURS.find(it)?.groupValues?.get(1)?.toIntOrNull() ?: 0
             hours * 60 + (MINUTES.find(it)?.groupValues?.get(1)?.toIntOrNull() ?: 0)
         }
-        val left = summary?.let { DISTANCE.find(it) }?.let(::meters)
+        val toDestination = summary?.let { DISTANCE.find(it) }
+        val left = toDestination?.let(::meters)
         val metersToTurn = toTurn?.let(::meters)
+        val isImperial = listOfNotNull(toTurn, toDestination).any { it.groupValues[2] in IMPERIAL_UNITS }
         if (metersToTurn == null && left == null && minutes == null && progress == RouteProgress.IDLE) return null
 
         val maneuver = MANEUVERS.firstOrNull { (_, words) -> words.any { it in lower } }?.first
@@ -232,6 +238,7 @@ object NavigationParser {
             minutesLeft = minutes,
             progress = progress,
             roundaboutExitNumber = exitNumber,
+            isImperial = isImperial,
         )
     }
 

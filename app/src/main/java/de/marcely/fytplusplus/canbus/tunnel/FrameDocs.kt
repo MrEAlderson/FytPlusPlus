@@ -58,10 +58,12 @@ object FrameDocs {
         0x100 -> listOf("Unit type (0x70)", "Version major", "Version minor", "Distribute info (4)", "", "", "", "")
         0x115 -> listOf(
             "Display type: 0D arrows ahead, 11/12 crossing right/left, 13/14 same with a 2nd street ahead, 17/18 crossing without continuation, 02 arriving, 03 arrived, 19 street splits, 1F U-turn, 20/21 roundabout anti-/clockwise, 2B-2E two highways, 40.. highway (41.. with the next turn; 60-6B roundabout, C0-CB the same clockwise), 08 compass, 01 preparing, 09 calculating, 0A recalculating, others loading (Maneuver)",
-            "Side street, high (unknown)", "Side street, low (unknown)",
-            "Direction: arrows ahead 00 forward, 03/06/09/0C/0F/12/15 right in 25 deg steps, 2D/2A/27/24/21/1E/1B left, 18 no arrow; roundabouts: exit as share of the way round (0 forward .. 18 entry; left 1B-2D); splits and highways 0C-0E right, 24-26 left; crossings 00-02 forward, 0C-0E right / 24-26 left into it; arrival 02 and compass 08: 16 positions x3 clockwise, 0 ahead, 0C right, 18 behind, 24 left (Maneuver / Heading)",
+            "Side streets, high: bit 8-14 roads on the left (202.5-337.5 deg); only 0D and 20/21 draw them",
+            "Side streets, low: bit 0 road ahead, bits 1-7 roads on the right (22.5 deg each); 0 = bare arrow",
+            "Direction: arrows ahead 00 forward, 03/06/09/0C/0F/12/15 right in 22.5 deg steps, 2D/2A/27/24/21/1E/1B left, 18 no arrow; roundabouts: exit as share of the way round (0 forward .. 18 entry; left 1B-2D); splits and highways 0C-0E right, 24-26 left; crossings 00-02 forward, 0C-0E right / 24-26 left into it; arrival 02 and compass 08: 16 positions x3 clockwise, 0 ahead, 0C right, 18 behind, 24 left (Maneuver / Heading)",
             "Metres to turn, high (Metres to turn)", "Metres to turn, low (Metres to turn)",
-            "High nibble: scale (4 = miles); low: combined side street", "High nibble: bar x10 (Metres to turn); low: times",
+            "High nibble: unit (0 m, 1 km, 2 mi, 3 ft, 4 yd); low: combined side street (road beside an exit: 1 right, 2 left, 3 both)",
+            "High nibble: bar x10 (Metres to turn); low: probably tenths of the distance (15 none)",
         )
         0x122 -> listOf(
             "Source: 11 FM, 14 AM, 08 Bluetooth, 36 DAB, 0A off, 72 call (Source)",

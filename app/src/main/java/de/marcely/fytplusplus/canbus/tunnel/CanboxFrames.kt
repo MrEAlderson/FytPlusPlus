@@ -187,8 +187,8 @@ object CanboxFrames {
         const val EXIT_RIGHT_BEFORE_TUNNEL = 0x54
         const val EXIT_LEFT_BEFORE_TUNNEL = 0x55
 
-        /** Unknown; maybe the highway ends and turns into a regular street. */
-        const val HIGHWAY_END = 0x56
+        /** On-ramp or merge: Hyundai's own Android Auto and CarPlay apps draw it with this code. */
+        const val ON_RAMP = 0x56
 
         /** An exit on that side, but stay on the highway. */
         const val STAY_EXIT_LEFT = 0x57

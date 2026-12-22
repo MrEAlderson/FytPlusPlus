@@ -288,10 +288,10 @@ fun drivebyManeuver(event: Int, side: Int, isLeftHand: Boolean = false): Maneuve
         5 -> sided(Maneuver.SHARP_LEFT, Maneuver.SHARP_RIGHT, null)
         6 -> sided(Maneuver.U_TURN_LEFT, Maneuver.U_TURN_RIGHT, if (isLeftHand) Maneuver.U_TURN_RIGHT else Maneuver.U_TURN_LEFT)
         // Ramps, forks and merges: the side is which way to keep.
-        7 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
+        7 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.MERGE)
         8 -> sided(Maneuver.EXIT_LEFT, Maneuver.EXIT_RIGHT, Maneuver.STRAIGHT)
         9 -> sided(Maneuver.FORK_LEFT, Maneuver.FORK_RIGHT, Maneuver.STRAIGHT)
-        10 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.STRAIGHT)
+        10 -> sided(Maneuver.SLIGHT_LEFT, Maneuver.SLIGHT_RIGHT, Maneuver.MERGE)
         11, 12, 13 -> Maneuver.ROUNDABOUT
         19 -> sided(Maneuver.ARRIVE_LEFT, Maneuver.ARRIVE_RIGHT, Maneuver.ARRIVE)
         else -> null

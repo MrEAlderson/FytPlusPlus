@@ -47,6 +47,7 @@ data class CanboxUiState(
     val seenMedia: Set<String> = emptySet(),
     val pauseOnSleep: Boolean = true,
     val distanceCountdown: Boolean = true,
+    val distanceRounding: Boolean = true,
 )
 
 class CanboxViewModel(application: Application) : AndroidViewModel(application) {
@@ -62,6 +63,7 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
             seenMedia = preferences.canboxSeenMedia,
             pauseOnSleep = preferences.canboxPauseOnSleep,
             distanceCountdown = preferences.canboxDistanceCountdown,
+            distanceRounding = preferences.canboxDistanceRounding,
         )
     )
     val uiState: StateFlow<CanboxUiState> = _uiState.asStateFlow()
@@ -87,6 +89,7 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
                 language = preferences.canboxLanguage,
                 pauseOnSleep = preferences.canboxPauseOnSleep,
                 distanceCountdown = preferences.canboxDistanceCountdown,
+                distanceRounding = preferences.canboxDistanceRounding,
                 hasLocation = LOCATION_PERMISSIONS.all { permission ->
                     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
                 },
@@ -145,6 +148,12 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
     fun setDistanceCountdown(enabled: Boolean) {
         preferences.canboxDistanceCountdown = enabled
         _uiState.update { it.copy(distanceCountdown = enabled) }
+        CanboxEngine.apply(getApplication())
+    }
+
+    fun setDistanceRounding(enabled: Boolean) {
+        preferences.canboxDistanceRounding = enabled
+        _uiState.update { it.copy(distanceRounding = enabled) }
         CanboxEngine.apply(getApplication())
     }
 
@@ -236,6 +245,10 @@ class CanboxViewModel(application: Application) : AndroidViewModel(application) 
         CanboxEngine.simulate(context, extras, values, manual)
 
     fun stopTest(context: Context) = CanboxEngine.stopTest(context)
+
+    fun lab(context: Context, frames: Map<Int, ByteArray>, watch: Set<Int>) = CanboxEngine.lab(context, frames, watch)
+
+    fun clearWatched() = CanboxEngine.clearWatched()
 
     /** The test screen needs what the listener reads, ticked or not. */
     fun allowNotifications() {

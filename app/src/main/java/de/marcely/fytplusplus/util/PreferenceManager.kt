@@ -335,6 +335,16 @@ class PreferenceManager(context: Context?) {
             memoryStore["canbox_distance_countdown"] = value
         }
 
+    /** The distance to the turn goes to the cluster in steps, see roundedTurnDistance. */
+    var canboxDistanceRounding: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("canbox_distance_rounding", true) else memoryStore["canbox_distance_rounding"] as? Boolean) ?: true
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("canbox_distance_rounding", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["canbox_distance_rounding"] = value
+        }
+
     /** The cluster language (ISO code) the user picked; null follows the system language. */
     var canboxLanguage: String?
         get() = if (prefs != null) prefs.getString("canbox_language", null) else memoryStore["canbox_language"] as? String

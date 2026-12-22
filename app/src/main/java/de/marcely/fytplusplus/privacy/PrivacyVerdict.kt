@@ -10,6 +10,16 @@ data class Check(val title: String, val state: State, val detail: String) {
 /** The answer to "does it work?": a headline and the checks behind it. */
 data class Verdict(val headline: String, val level: Level, val checks: List<Check>) {
     enum class Level { WORKING, WAITING, PROBLEM, NEUTRAL }
+
+    /**
+     * While a change is being applied the device's status is still the old one, so what looks
+     * like a problem is only "not done yet".
+     */
+    fun whileApplying(): Verdict = if (level != Level.PROBLEM) this else Verdict(
+        "Applying...",
+        Level.WAITING,
+        checks.map { if (it.state == Check.State.PROBLEM) Check(it.title, Check.State.WAITING, "Checking...") else it }
+    )
 }
 
 /** What FYT++ itself knows about its own provider. */
@@ -140,14 +150,19 @@ object PrivacyVerdict {
         )
 
         val served = own.lastServed
-        val confirmation = served?.let { s -> device.log.lastOrNull { it.isSuccess && it.atMillis >= s.atMillis - 2_000 } }
-        val isConfirmed = confirmation != null && nowMillis - confirmation.atMillis < CONFIRMATION_WINDOW_MS
+        val confirmedAt = served?.let { s ->
+            val earliest = s.atMillis - 2_000
+            device.log.lastOrNull { it.isSuccess && it.atMillis >= earliest }?.atMillis
+                // The log is soon overwritten; the daemon's copy of exactly this reply stays.
+                ?: device.storedReply?.takeIf { it.atMillis >= earliest && it.bytes == s.bytes }?.atMillis
+        }
+        val isConfirmed = confirmedAt != null && nowMillis - confirmedAt < CONFIRMATION_WINDOW_MS
         checks += Check(
-            "Accepted by the GPS module",
+            "Accepted by the GPS service",
             if (isConfirmed) Check.State.OK else Check.State.WAITING,
             when {
-                isConfirmed -> "Confirmed in the system log ${ago(nowMillis - confirmation!!.atMillis)} (${served!!.satellites} satellites)"
-                served != null -> "Data sent ${ago(nowMillis - served.atMillis)}; no confirmation in the log yet"
+                isConfirmed -> "Confirmed ${ago(nowMillis - confirmedAt!!)} (${served!!.satellites} satellites)"
+                served != null -> "Data sent ${ago(nowMillis - served.atMillis)}; no confirmation yet"
                 else -> "Nothing sent yet"
             }
         )
@@ -156,7 +171,7 @@ object PrivacyVerdict {
         return when {
             problem != null -> Verdict("Not working: ${problem.title.lowercase()} - ${problem.detail}", Verdict.Level.PROBLEM, checks)
             isConfirmed -> Verdict("Working: the GPS got ${served!!.satellites} satellites ${ago(nowMillis - served.atMillis)}", Verdict.Level.WORKING, checks)
-            served != null -> Verdict("Data sent ${ago(nowMillis - served.atMillis)}, waiting for the GPS module's confirmation", Verdict.Level.WAITING, checks)
+            served != null -> Verdict("Data sent ${ago(nowMillis - served.atMillis)}, waiting for the GPS service's confirmation", Verdict.Level.WAITING, checks)
             request != null && !hasData -> Verdict("The GPS asked, but there is no satellite data yet", Verdict.Level.WAITING, checks)
             else -> Verdict("Ready: waiting for the GPS to ask", Verdict.Level.WAITING, checks)
         }

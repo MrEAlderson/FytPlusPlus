@@ -1,11 +1,12 @@
 package de.marcely.fytplusplus.ui.features.canbox
 
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -154,6 +155,13 @@ object CanboxFeature : Feature {
                         isChecked = uiState.distanceCountdown,
                         onCheckedChange = viewModel::setDistanceCountdown,
                     )
+                    CheckRow(
+                        title = "Round the distance to the turn",
+                        description = "Changes the number less often: in steps of 100 m above 1 km, 50 m above " +
+                            "300 m, else 10 m. In miles mode the cluster converts these steps.",
+                        isChecked = uiState.distanceRounding,
+                        onCheckedChange = viewModel::setDistanceRounding,
+                    )
                 }
             }
         }
@@ -209,7 +217,7 @@ object CanboxFeature : Feature {
                     singleLine = true,
                     label = { Text("Cluster language") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isOpen) },
-                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
                 )
                 ExposedDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
                     (listOf(null) + CanboxFrames.LANGUAGES).forEach { option ->

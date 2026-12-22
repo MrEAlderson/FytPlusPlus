@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.canbus.tunnel.CallPhase
 import de.marcely.fytplusplus.canbus.tunnel.CanboxDiagnostics
 import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
 import de.marcely.fytplusplus.canbus.tunnel.CanboxExtra
@@ -75,10 +76,29 @@ fun CanboxTestScreen(onBack: () -> Unit) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val diagnostics by viewModel.diagnostics.collectAsStateWithLifecycle()
     var values by remember { mutableStateOf(TestValues()) }
+    // Kept here, so that the switches stay as they were after a visit to the lab.
+    var simOn by remember { mutableStateOf(emptySet<String>()) }
+    var simManual by remember { mutableStateOf(emptyMap<Int, IntArray>()) }
+    var lab by remember { mutableStateOf(LabState()) }
+    var isLabOpen by rememberSaveable { mutableStateOf(false) }
 
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
         onPauseOrDispose { }
+    }
+
+    if (isLabOpen) {
+        TurnLabScreen(
+            state = lab,
+            onState = { lab = it },
+            values = values,
+            onValues = { values = it },
+            status = status,
+            diagnostics = diagnostics,
+            viewModel = viewModel,
+            onBack = { isLabOpen = false },
+        )
+        return
     }
 
     Scaffold(
@@ -105,7 +125,11 @@ fun CanboxTestScreen(onBack: () -> Unit) {
             ConnectionCard(status, diagnostics)
 
             SectionLabel("Simulated head unit")
-            SimulationCard(status, diagnostics, values, onValues = { values = it }, viewModel)
+            SimulationCard(
+                status, diagnostics, values, onValues = { values = it }, viewModel,
+                on = simOn, onOn = { simOn = it }, manual = simManual, onManual = { simManual = it },
+                onOpenLab = { isLabOpen = true },
+            )
 
             SectionLabel("Arrow codes")
             ArrowCodesCard(uiState.arrows, viewModel)
@@ -226,10 +250,13 @@ private fun SimulationCard(
     values: TestValues,
     onValues: (TestValues) -> Unit,
     viewModel: CanboxViewModel,
+    on: Set<String>,
+    onOn: (Set<String>) -> Unit,
+    manual: Map<Int, IntArray>,
+    onManual: (Map<Int, IntArray>) -> Unit,
+    onOpenLab: () -> Unit,
 ) {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(emptySet<String>()) }
-    var manual by remember { mutableStateOf(emptyMap<Int, IntArray>()) }
     val selected = SIM_GROUPS.filter { it.title in on }.flatMap { it.extras }.toSet()
 
     LaunchedEffect(selected, values, manual) {
@@ -255,8 +282,8 @@ private fun SimulationCard(
                     Note(ids.joinToString { id(it) })
                 }
                 Switch(checked = isOn, onCheckedChange = { checked ->
-                    on = if (checked) on + group.title else on - group.title
-                    if (!checked) manual = manual - ids.toSet()
+                    onOn(if (checked) on + group.title else on - group.title)
+                    if (!checked) onManual(manual - ids.toSet())
                 })
             }
             if (isOn && alsoSent.isNotEmpty()) {
@@ -266,8 +293,15 @@ private fun SimulationCard(
             if (isOn) {
                 ids.forEach { canId ->
                     val sent = diagnostics.data[canId] ?: return@forEach
-                    FrameRow(canId, sent, manual[canId]) { edited -> manual = if (edited == null) manual - canId else manual + (canId to edited) }
+                    FrameRow(canId, sent, manual[canId]) { edited -> onManual(if (edited == null) manual - canId else manual + (canId to edited)) }
                 }
+            }
+            if (group.extras.contains(CanboxExtra.TURN_ARROWS)) {
+                Note(
+                    "The lab tries the turn frame's other fields (side streets, units, tenths), frames the bench " +
+                        "recordings never had, the Android Auto, CarPlay and turn-by-turn text channels, and call states."
+                )
+                FilledTonalButton(onClick = onOpenLab) { Text("Open the turn-by-turn lab") }
             }
         }
     }
@@ -296,6 +330,13 @@ private fun GroupOptions(group: SimGroup, values: TestValues, onValues: (TestVal
                 Note("Which one shows follows the source chosen under Audio source.")
             }
             "Phone call" -> {
+                CallPhase.entries.forEach { phase ->
+                    FilterChip(
+                        selected = values.callPhase == phase,
+                        onClick = { onValues(values.copy(callPhase = phase)) },
+                        label = { Text(phase.title) },
+                    )
+                }
                 Field("Caller name", values.callerName) { onValues(values.copy(callerName = it)) }
                 Field("Caller number", values.callerNumber) { onValues(values.copy(callerNumber = it)) }
             }
@@ -400,8 +441,9 @@ private fun FrameRow(canId: Int, sent: ByteArray, manual: IntArray?, onManual: (
             }
             if (canId == 0x115) {
                 Note(
-                    "Display type 0D shows arrows (direction 0 forward, 3-15 right, 1B-2D left in 25 deg steps, 18 none). " +
-                        "Other types: 19 split, 20/21 roundabout, 2B-2E highways, 40+ highway view (see CanboxFrames). Types 11-14, 17 and 18 show a crossing: direction 0-2 forward, 0C-0E right and 24-26 left into it."
+                    "Display type 0D shows arrows (direction 0 forward, 3-15 right, 1B-2D left in 22.5 deg steps, 18 none). " +
+                        "Other types: 19 split, 20/21 roundabout, 2B-2E highways, 40+ highway view (see CanboxFrames). Types 11-14, 17 and 18 show a crossing: direction 0-2 forward, 0C-0E right and 24-26 left into it. " +
+                        "Side streets and the other fields: see the turn-by-turn lab."
                 )
             }
         }
@@ -426,7 +468,7 @@ private fun HexBox(value: Int, onChange: (Int) -> Unit) {
 private fun ArrowCodesCard(arrows: Map<Maneuver, Int>, viewModel: CanboxViewModel) {
     SettingsCard {
         Note(
-            "The direction code each maneuver sends (byte 3 of 0x115, display type 0D). Right turns are 3 per 25 deg " +
+            "The direction code each maneuver sends (byte 3 of 0x115, display type 0D). Right turns are 3 per 22.5 deg " +
                 "(3 to 15), left turns 2D down to 1B, 0 is forward and 18 no arrow; other values are not saved. Roundabouts, forks and arrival pick their own display type."
         )
         // The others pick a view of their own: no 0x0D arrow code to set.

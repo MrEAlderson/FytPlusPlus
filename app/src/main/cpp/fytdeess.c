@@ -12,7 +12,10 @@
 
 /* Must match SystemEffect.kt. */
 static const effect_descriptor_t kDescriptor = {
-        .type = {0x7b1c2a90, 0x5e3d, 0x4c8a, 0x9f21, {0x4d, 0x65, 0xa0, 0xe7, 0xc0, 0x01}},
+        /* Android's "volume" type, not one of our own: as soon as any app uses an effect on its own
+         * sound (the stock music player's visualizer does), Android suspends all effects on the
+         * output mix but a few types. Of those, this is the one that nobody looks up by its type. */
+        .type = {0x09e8ede0, 0xddde, 0x11db, 0xb4f6, {0x00, 0x02, 0xa5, 0xd5, 0xc5, 0x1b}},
         .uuid = {0x7b1c2a90, 0x5e3d, 0x4c8a, 0x9f21, {0x4d, 0x65, 0xa0, 0xe7, 0xc0, 0x02}},
         .apiVersion = EFFECT_CONTROL_API_VERSION,
         /* Before Android's own effects, so that loudness compensation acts on the leveled sound. */

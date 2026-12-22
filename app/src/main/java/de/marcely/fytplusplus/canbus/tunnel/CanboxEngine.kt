@@ -50,7 +50,12 @@ data class CanboxDiagnostics(
     val data: Map<Int, ByteArray> = emptyMap(),
     val car: CarSnapshot = CarSnapshot(),
     val testing: CanboxExtra? = null,
+    /** The last frame seen on the car bus for each ID the lab watches. */
+    val watched: Map<Int, WatchedFrame> = emptyMap(),
 )
+
+/** A frame of the car bus the lab waits for: its data, when it last came (wall clock) and how often. */
+class WatchedFrame(val data: IntArray, val atMillis: Long, val count: Int)
 
 /**
  * Feeds the patched canbox while any [CanboxExtra] is switched on, a test runs or the test screen is
@@ -105,6 +110,7 @@ object CanboxEngine : SyuCarConnection.Listener {
     private var car = CarSnapshot()
     private val countdown = DistanceCountdown()
     private var isCountingDown = true
+    private var isRoundingDistance = true
     /** The last speed of the canbox and of GPS, each with when it came. */
     private var canSpeed: Pair<Float, Long>? = null
     private var gpsSpeed: Pair<Float, Long>? = null
@@ -141,6 +147,11 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** Frames the user typed by hand, by CAN ID; they replace what would be sent. */
     private var manualFrames: Map<Int, ByteArray> = emptyMap()
 
+    /** The test screen's lab: frames of any ID it sends, and the IDs whose answers it waits for. */
+    private var labFrames: Map<Int, ByteArray> = emptyMap()
+    private var labWatch: Set<Int> = emptySet()
+    private val watched = HashMap<Int, WatchedFrame>()
+
     private var commandsSent = 0
     private var commandsAtHello = 0
     /** App and box command counts: at the first answer, and at the latest. */
@@ -165,6 +176,9 @@ object CanboxEngine : SyuCarConnection.Listener {
                 testQueue = emptyList()
                 simulated = emptySet()
                 manualFrames = emptyMap()
+                labFrames = emptyMap()
+                labWatch = emptySet()
+                watched.clear()
             }
             sync(appContext)
         }
@@ -213,6 +227,26 @@ object CanboxEngine : SyuCarConnection.Listener {
         }
     }
 
+    /**
+     * The lab's own frames, kept on the bus until changed or the test screen closes: an ID the box has a
+     * data slot for replaces that slot, any other takes a free custom slot. The sniffer runs while [watch]
+     * has IDs, and their last frame shows in [CanboxDiagnostics.watched].
+     */
+    fun lab(context: Context, frames: Map<Int, ByteArray>, watch: Set<Int>) {
+        val appContext = context.applicationContext
+        handler.post {
+            labFrames = frames
+            labWatch = watch
+            watched.keys.retainAll(watch)
+            sync(appContext)
+        }
+    }
+
+    /** Forgets the answers seen so far, to see whether new ones come. */
+    fun clearWatched() {
+        handler.post { watched.clear() }
+    }
+
     /** The custom frames were edited: the plan picks them up on its next round. */
     fun notifyCustomFramesChanged() {
         handler.post {
@@ -239,9 +273,10 @@ object CanboxEngine : SyuCarConnection.Listener {
         extras = prefs.canboxExtras
         arrows = prefs.canboxArrows
         chosenLanguage = prefs.canboxLanguage
+        isCountingDown = prefs.canboxDistanceCountdown
+        isRoundingDistance = prefs.canboxDistanceRounding
         if (prefs.canboxPauseOnSleep != pauseOnSleep) {
             pauseOnSleep = prefs.canboxPauseOnSleep
-            isCountingDown = prefs.canboxDistanceCountdown
             // Off: what the cluster announced no longer counts; on: it is learned again from the next frame.
             watcher.reset()
             sender.reset()
@@ -251,7 +286,11 @@ object CanboxEngine : SyuCarConnection.Listener {
         seenMedia = prefs.canboxSeenMedia
         // The user's names beat what was learned from the texts.
         icons = prefs.canboxLearnedIcons + prefs.canboxIcons
-        val wantedSniff = if (loggerSniffMode != 0) loggerSniffMode else if (extras.isNotEmpty()) WATCH_SNIFF_MODE else 0
+        val wantedSniff = when {
+            loggerSniffMode != 0 -> loggerSniffMode
+            extras.isNotEmpty() || labWatch.isNotEmpty() -> WATCH_SNIFF_MODE
+            else -> 0
+        }
         if (wantedSniff != sniffMode) {
             sniffMode = wantedSniff
             if (reply?.version == CanboxProtocol.VERSION) enqueue(listOf(CanboxProtocol.sniff(wantedSniff)))
@@ -392,7 +431,23 @@ object CanboxEngine : SyuCarConnection.Listener {
             }
             withManual(CanboxPlan(live.frames + test.frames, live.texts + test.texts, live.events + test.events))
         }
-        return withCustomFrames(base)
+        return withLab(withCustomFrames(base))
+    }
+
+    /** The lab's frames over everything else; IDs without a data slot get the custom slots still free. */
+    private fun withLab(plan: CanboxPlan): CanboxPlan {
+        if (labFrames.isEmpty()) return plan
+        val frames = plan.frames.toMutableMap()
+        val custom = plan.custom.filter { it.canId !in labFrames }.toMutableList()
+        for ((canId, data) in labFrames) {
+            val slot = CanboxProtocol.SLOT_IDS.indexOf(canId)
+            if (slot in 0 until CanboxProtocol.DATA_SLOTS) {
+                frames[slot] = data.copyOf()
+            } else if (custom.size < CanboxProtocol.CUSTOM_SLOTS) {
+                custom += CustomSend(canId, data.copyOf())
+            }
+        }
+        return plan.copy(frames = frames, custom = custom)
     }
 
     /**
@@ -442,6 +497,7 @@ object CanboxEngine : SyuCarConnection.Listener {
             data = lastData,
             car = snapshot,
             testing = testQueue.firstOrNull(),
+            watched = HashMap(watched),
         )
     }
 
@@ -453,7 +509,8 @@ object CanboxEngine : SyuCarConnection.Listener {
         DrivebyNavigation.isLeftHandTraffic = car.isLeftHandTraffic
         val received = NavigationSources.navigation()
         val estimated = if (isCountingDown) countdown.apply(received, metersPerSecond(now), now) else received
-        val navigation = estimated?.copy(metersToTurn = estimated.metersToTurn?.let(::roundedTurnDistance))
+        val navigation = if (!isRoundingDistance) estimated
+            else estimated?.copy(metersToTurn = estimated.metersToTurn?.let(::roundedTurnDistance))
         // What another app sends beats Maps' sign.
         val limit = car.speedLimit?.let { it to car.isSpeedLimitMph } ?: NavigationSources.speedLimit()
         // A switched off source is as good as not there.
@@ -593,6 +650,9 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** A frame of the car's bus, passed on by the box's sniffer. */
     private fun onCarFrame(frame: CanboxProtocol.RawCanFrame) {
         if (frame.isExtended || frame.isRemote) return
+        if (frame.id in labWatch) {
+            watched[frame.id] = WatchedFrame(frame.data, System.currentTimeMillis(), (watched[frame.id]?.count ?: 0) + 1)
+        }
         // With the setting off the watcher never hears of a sleep announcement (the cluster restart hint stays).
         if (!pauseOnSleep && frame.id == CarBusWatcher.ID_NM_CLUSTER) return
         watcher.onFrame(frame.id, frame.data, SystemClock.elapsedRealtime())?.let(::onBusEvent)

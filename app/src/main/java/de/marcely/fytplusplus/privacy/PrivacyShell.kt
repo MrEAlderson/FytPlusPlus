@@ -8,6 +8,9 @@ object PrivacyShell {
     const val SERVICE = "vendor.unicore_service"
     const val PROCESS = "unicore_service"
     const val CHAIN = "fytpp_agnss"
+
+    /** Where the daemon keeps the last reply it took (the body only). */
+    const val DAEMON_DATA_FILE = "/data/vendor/unicore/agnss/unicore_agnss"
     const val PROBE_PROP = "ro.lsec.probe_net"
     const val GOOGLE_PROBE_URL = "https://connectivitycheck.gstatic.com/generate_204"
     const val HUAWEI_PROBE_URL = "http://connectivitycheck.platform.hicloud.com/generate_204"
@@ -72,9 +75,13 @@ object PrivacyShell {
         exit 0
     """.trimIndent()
 
-    fun daemonStart(): String = "[ -n \"\$(getprop init.svc.$SERVICE)\" ] && start $SERVICE; exit 0"
+    fun daemonStart(): String = "[ -n \"\$(getprop init.svc.$SERVICE)\" ] || exit 0\nstart $SERVICE\n${waitForState("running")}\nexit 0"
 
-    fun daemonStop(): String = "[ -n \"\$(getprop init.svc.$SERVICE)\" ] && stop $SERVICE; exit 0"
+    fun daemonStop(): String = "[ -n \"\$(getprop init.svc.$SERVICE)\" ] || exit 0\nstop $SERVICE\n${waitForState("stopped")}\nexit 0"
+
+    /** init starts and stops services in the background: wait (3 s at most) so the status read next is the new one. */
+    private fun waitForState(state: String): String =
+        "i=0; while [ \"\$(getprop init.svc.$SERVICE)\" != $state ] && [ \$i -lt 15 ]; do sleep 0.2; i=\$((i+1)); done"
 
     /** Sets (or with null removes) the connectivity check URL. Exit 7 without resetprop. */
     fun probeSet(url: String?): String {
@@ -96,6 +103,7 @@ object PrivacyShell {
         echo "BOOT=${'$'}([ -f $BOOT_SCRIPT ] && echo 1)"
         echo "BOOTDIR=${'$'}([ -d $BOOT_DIR ] && echo 1)"
         echo "RP=${'$'}(fytpp_rp)"
+        echo "EPH=${'$'}(stat -c '%Y %s' $DAEMON_DATA_FILE 2>/dev/null)"
         logcat -d -v epoch -s $PROCESS 2>/dev/null | grep -E 'decode end|server send|recv data error|get respCode|contentLen|eph file' | tail -n 40 | sed 's/^/LOG=/'
     """.trimIndent()
 
@@ -166,7 +174,9 @@ data class DeviceStatus(
     val canUseBootScripts: Boolean,
     /** How to call resetprop, null if there is none. */
     val resetprop: String?,
-    val log: List<DaemonLogLine>
+    val log: List<DaemonLogLine>,
+    /** The last reply the daemon took and stored, null if there is none. */
+    val storedReply: StoredReply? = null
 ) {
     val isDaemonRunning: Boolean get() = serviceState == "running" || pid != null
     val serviceExists: Boolean get() = serviceState.isNotEmpty() || pid != null
@@ -194,8 +204,21 @@ data class DeviceStatus(
                 isFileServerListening = (values["FSLISTEN"]?.toIntOrNull() ?: 0) > 0,
                 canUseBootScripts = values["BOOTDIR"] == "1",
                 resetprop = values["RP"]?.takeIf { it.isNotEmpty() },
-                log = log
+                log = log,
+                storedReply = values["EPH"]?.let { StoredReply.parse(it) }
             )
+        }
+    }
+}
+
+/** The daemon's data file: outlives the system log, which this firmware overwrites within minutes. */
+data class StoredReply(val atMillis: Long, val bytes: Int) {
+    companion object {
+        /** Parses `stat -c '%Y %s'`. */
+        fun parse(value: String): StoredReply? {
+            val parts = value.trim().split(' ')
+            if (parts.size != 2) return null
+            return StoredReply((parts[0].toLongOrNull() ?: return null) * 1000, parts[1].toIntOrNull() ?: return null)
         }
     }
 }

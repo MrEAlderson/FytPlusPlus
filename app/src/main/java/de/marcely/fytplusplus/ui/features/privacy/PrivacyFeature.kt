@@ -92,11 +92,12 @@ object PrivacyFeature : Feature {
             return FeatureState("Stock")
         }
         if (ui.device == null) return FeatureState("Reading status...")
+        fun Verdict.shown() = if (ui.isApplying) whileApplying() else this
         val own = ui.own ?: return FeatureState("Reading status...")
         val verdicts = listOf(
-            PrivacyVerdict.agnss(ui.agnssMode, ui.device, own, ui.nowMillis),
-            PrivacyVerdict.probe(ui.probeMode, ui.device),
-            PrivacyVerdict.fileServer(ui.fileServerMode, ui.device)
+            PrivacyVerdict.agnss(ui.agnssMode, ui.device, own, ui.nowMillis).shown(),
+            PrivacyVerdict.probe(ui.probeMode, ui.device).shown(),
+            PrivacyVerdict.fileServer(ui.fileServerMode, ui.device).shown()
         )
         // Stock / Partly / Full: how many of the three are changed. Red if one of them isn't working.
         val changed = listOf(
@@ -123,7 +124,12 @@ object PrivacyFeature : Feature {
         }
 
         val own = ui.own
-        val agnssVerdict = own?.let { PrivacyVerdict.agnss(ui.agnssMode, ui.device, it, ui.nowMillis) }
+        fun Verdict.shown() = when {
+            ui.device == null && ui.isAccessActive -> Verdict("Reading status...", Verdict.Level.NEUTRAL, emptyList())
+            ui.isApplying -> whileApplying()
+            else -> this
+        }
+        val agnssVerdict = own?.let { PrivacyVerdict.agnss(ui.agnssMode, ui.device, it, ui.nowMillis).shown() }
 
         SectionLabel("GPS assistance (A-GNSS)")
         SettingsCard {
@@ -176,7 +182,7 @@ object PrivacyFeature : Feature {
 
         SectionLabel("Internet check")
         SettingsCard {
-            StatusBanner(PrivacyVerdict.probe(ui.probeMode, ui.device))
+            StatusBanner(PrivacyVerdict.probe(ui.probeMode, ui.device).shown())
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
                     title = "Stock",
@@ -199,7 +205,7 @@ object PrivacyFeature : Feature {
 
         SectionLabel("File Manager sharing")
         SettingsCard {
-            StatusBanner(PrivacyVerdict.fileServer(ui.fileServerMode, ui.device))
+            StatusBanner(PrivacyVerdict.fileServer(ui.fileServerMode, ui.device).shown())
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
                     title = "Stock",

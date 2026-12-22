@@ -20,7 +20,16 @@ data class TestValues(
     val source: SimSource = SimSource.FM,
     val amFrequency: Int = 531,
     val maneuver: Maneuver = Maneuver.U_TURN_LEFT,
+    val callPhase: CallPhase = CallPhase.TALKING,
 )
+
+/** The state of a simulated call, as com.syu.ms reports it (ENDING: the moments after hanging up). */
+enum class CallPhase(val title: String, val phoneState: Int) {
+    RINGING("Incoming, ringing", CarSnapshot.PHONE_RING),
+    DIALING("Outgoing, dialing", CarSnapshot.PHONE_DIAL),
+    TALKING("Talking", CarSnapshot.PHONE_TALK),
+    ENDING("Just hung up", 0),
+}
 
 /** What the simulated head unit plays. */
 enum class SimSource(val title: String) { FM("FM"), AM("AM"), DAB("DAB"), BLUETOOTH("Bluetooth"), USB("USB"), OFF("Off") }
@@ -85,7 +94,12 @@ object CanboxTest {
             SimSource.OFF -> base
         }
         if (extras.any { it.group == CanboxExtra.Group.PHONE }) {
-            s = s.copy(phoneState = CarSnapshot.PHONE_TALK, phoneName = v.callerName, phoneNumber = v.callerNumber)
+            s = s.copy(
+                phoneState = v.callPhase.phoneState,
+                isCallEnding = v.callPhase == CallPhase.ENDING,
+                phoneName = v.callerName,
+                phoneNumber = v.callerNumber,
+            )
         }
         if (CanboxExtra.TURN_ARROWS in extras || CanboxExtra.TRIP in extras || CanboxExtra.DESTINATION in extras) {
             s = s.copy(

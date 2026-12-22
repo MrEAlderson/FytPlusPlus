@@ -149,6 +149,33 @@ class PrivacyTest {
     }
 
     @Test
+    fun verdict_theStoredReplyConfirmsOnceTheLogIsGone() {
+        val noLog = statusOutput.lines().filterNot { it.contains("LOG=") }.joinToString("\n")
+        fun verdict(eph: String) = PrivacyVerdict.agnss(AgnssMode.OWN, DeviceStatus.parse("$noLog\n$eph"), own(), now)
+        val stored = now / 1000 - 60
+        assertEquals(Verdict.Level.WORKING, verdict("EPH=$stored 7012").level)
+        // Another reply, an older one, or none at all.
+        assertEquals(Verdict.Level.WAITING, verdict("EPH=$stored 4193").level)
+        assertEquals(Verdict.Level.WAITING, verdict("EPH=${stored - 3600} 7012").level)
+        assertEquals(Verdict.Level.WAITING, verdict("EPH=").level)
+    }
+
+    @Test
+    fun verdict_noProblemIsShownWhileApplying() {
+        val before = DeviceStatus.parse("SVC=stopped\nPID=\nRULE=\nHOOK=0\nPROBE=\nRP=resetprop\n")
+        val verdict = PrivacyVerdict.agnss(AgnssMode.OWN, before, own(port = 0), now)
+        assertEquals(Verdict.Level.PROBLEM, verdict.level)
+        val shown = verdict.whileApplying()
+        assertEquals(Verdict.Level.WAITING, shown.level)
+        assertTrue(shown.checks.none { it.state == Check.State.PROBLEM })
+        assertEquals(verdict.checks.size, shown.checks.size)
+        assertEquals(Verdict.Level.WAITING, PrivacyVerdict.probe(ProbeMode.GOOGLE, before).whileApplying().level)
+        // What already works stays as it is.
+        val working = PrivacyVerdict.agnss(AgnssMode.OWN, DeviceStatus.parse(statusOutput), own(), now)
+        assertEquals(working, working.whileApplying())
+    }
+
+    @Test
     fun verdict_anOldConfirmationDoesNotCountForANewerReply() {
         val served = AgnssServer.Served(now - 10_000, 60, 7012) // after the logged success
         val verdict = PrivacyVerdict.agnss(AgnssMode.OWN, DeviceStatus.parse(statusOutput), own(request = served), now)

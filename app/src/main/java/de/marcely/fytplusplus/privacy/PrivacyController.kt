@@ -62,6 +62,19 @@ object PrivacyController {
     private val _revision = MutableStateFlow(0)
     val revision: StateFlow<Int> = _revision.asStateFlow()
 
+    /** How many changes are being applied (or are about to be), and how many are done. */
+    data class ApplyState(val running: Int = 0, val finished: Int = 0)
+
+    private val _applyState = MutableStateFlow(ApplyState())
+
+    /** While something is running, or if this changed during a read, a device status may be outdated. */
+    val applyState: StateFlow<ApplyState> = _applyState.asStateFlow()
+
+    /** Announces a change before it is applied. Each call needs one [endApply]. */
+    fun beginApply() = _applyState.update { it.copy(running = it.running + 1) }
+
+    fun endApply() = _applyState.update { ApplyState(it.running - 1, it.finished + 1) }
+
     private fun init(context: Context): EphemerisStore {
         val app = context.applicationContext
         appContext = app
@@ -95,8 +108,17 @@ object PrivacyController {
      * Applies every choice (blocking; needs root). Returns a problem to show, or null if all
      * went well.
      */
-    @Synchronized
     fun apply(context: Context): String? {
+        beginApply()
+        try {
+            return applyChoices(context)
+        } finally {
+            endApply()
+        }
+    }
+
+    @Synchronized
+    private fun applyChoices(context: Context): String? {
         val settings = PrivacySettings(context)
         init(context)
         val problems = ArrayList<String>()
