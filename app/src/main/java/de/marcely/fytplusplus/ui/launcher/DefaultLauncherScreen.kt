@@ -17,17 +17,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -43,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.NoticeCard
+import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 
 /**
@@ -62,8 +59,8 @@ fun DefaultLauncherContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Note(
-            "A different launcher may affect some original features: with DUDU, for instance, you may not be " +
-                "able to change specific system settings. You can reset to the original default at any time."
+            "With another launcher, some original features may be limited, such as DUDU's system settings. " +
+                "You can always go back."
         )
 
         // Reset Button
@@ -82,17 +79,23 @@ fun DefaultLauncherContent(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Reset Default Launcher")
+                    Text(text = "Reset default launcher")
                 }
             }
         }
 
-        // Shell Action Status Message / Banner
+        // Outcome of the last change
         AnimatedVisibility(visible = uiState.actionMessage != null) {
             uiState.actionMessage?.let { msg ->
-                ActionStatusBanner(
-                    message = msg,
-                    isError = uiState.lastCommandResult?.isSuccess == false,
+                val isError = uiState.lastCommandResult?.isSuccess == false
+                NoticeCard(
+                    title = if (isError) "That didn't work" else "Done",
+                    text = listOfNotNull(msg, uiState.actionWarning).joinToString(" "),
+                    tone = when {
+                        isError -> StatusTone.ERROR
+                        uiState.actionWarning != null -> StatusTone.WARNING
+                        else -> StatusTone.ACTIVE
+                    },
                     onDismiss = onClearActionMessage,
                 )
             }
@@ -104,7 +107,7 @@ fun DefaultLauncherContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Installed Home Apps (${uiState.launchers.size})",
+                text = "Installed home apps (${uiState.launchers.size})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -243,57 +246,6 @@ fun LauncherRowItem(
                 selected = launcher.isDefault,
                 onClick = onClick,
             )
-        }
-    }
-}
-
-@Composable
-fun ActionStatusBanner(
-    message: String,
-    isError: Boolean,
-    onDismiss: () -> Unit,
-) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (isError) {
-                MaterialTheme.colorScheme.errorContainer
-            } else {
-                MaterialTheme.colorScheme.primaryContainer
-            },
-        ),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = if (isError) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
-                contentDescription = null,
-                tint = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier.size(24.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = "Dismiss",
-                    tint = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
         }
     }
 }

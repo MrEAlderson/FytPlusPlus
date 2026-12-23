@@ -75,7 +75,7 @@ fun MainScreen(
         if (isInitialCheckDone && !isAccessActive && selectedTab.requiresAccess) {
             openAccessSettings()
             snackbarHostState.showSnackbar(
-                message = "Access lost. Switched to the access settings.",
+                message = "Access was lost. Set it up again here.",
             )
         }
     }
@@ -88,7 +88,7 @@ fun MainScreen(
                 if (tab.requiresAccess && !isAccessActive) {
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(
-                            message = "Requires active Access mode (Root, Shizuku, or ADB)",
+                            message = "Set up access in Settings first",
                         )
                     }
                 } else {

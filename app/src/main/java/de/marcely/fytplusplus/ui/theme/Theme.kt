@@ -48,7 +48,7 @@ fun FytPlusPlusTheme(
 
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
-    }
+    }.let { if (darkTheme) it.copy(error = ErrorDark, onError = OnErrorDark) else it }
 
     MaterialTheme(
         colorScheme = colorScheme,

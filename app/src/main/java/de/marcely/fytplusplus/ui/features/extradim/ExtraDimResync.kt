@@ -425,6 +425,9 @@ object ExtraDimResync {
         if (!result.isSuccess) Log.w(TAG, "Could not delete $key (${result.exitCode}): ${result.stderr.take(200)}")
     }
 
+    /** Whether the device has Extra Dim, null if that can't be told. Blocking. */
+    internal fun isAvailable(): Boolean? = readServiceState()?.isAvailable
+
     private fun readServiceState(): ServiceState? {
         val result = SUExecutor.execute("dumpsys color_display")
         if (!result.isSuccess) {

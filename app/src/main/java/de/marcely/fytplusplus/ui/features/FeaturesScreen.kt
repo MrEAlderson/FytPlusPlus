@@ -1,36 +1,27 @@
 package de.marcely.fytplusplus.ui.features
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.ui.components.DetailHeader
 import de.marcely.fytplusplus.ui.components.ListDetailLayout
+import de.marcely.fytplusplus.ui.components.NoticeAction
+import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingRow
-import de.marcely.fytplusplus.ui.components.StatusTone
 
 /**
  * The grouped list of features and the details of the selected one.
@@ -62,7 +53,11 @@ fun FeaturesScreen(
         modifier = modifier,
         list = { highlightedId ->
             if (isInitialCheckDone && activeMode == null) {
-                AccessHint("No shell access. Most features need it.", onOpenAccess)
+                NoticeCard(
+                    title = "Access isn't set up",
+                    text = "Most features need it.",
+                    icon = Icons.Rounded.Lock
+                ) { NoticeAction("Set up", onOpenAccess) }
             }
             FeatureCategory.entries.forEach { category ->
                 val inCategory = ordered.filter { it.category == category }
@@ -86,16 +81,14 @@ fun FeaturesScreen(
         DetailHeader(icon = feature.icon, title = feature.title, description = feature.description) {
             toggle?.let { ToggleControl(it) }
         }
-        if (!isUnlocked) {
-            AccessHint("${feature.title}: ${feature.requires.lockedText.lowercase()}.", onOpenAccess)
-        }
-        feature.Details(isUnlocked)
+        if (!isUnlocked) AccessNotice(feature.requires, onOpenAccess)
+        FeatureDetails(feature, isUnlocked)
     }
 }
 
 @Composable
 private fun FeatureRow(feature: Feature, isSelected: Boolean, isUnlocked: Boolean, onClick: () -> Unit) {
-    val state = if (isUnlocked) feature.state() else FeatureState(feature.requires.lockedText, StatusTone.WARNING)
+    val state = feature.rowState(isUnlocked)
     SettingRow(
         icon = feature.icon,
         title = feature.title,
@@ -118,28 +111,6 @@ private fun ToggleControl(toggle: FeatureToggle) {
     if (toggle.isLoading) {
         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
     } else {
-        Switch(checked = toggle.isChecked, onCheckedChange = toggle.onCheckedChange)
-    }
-}
-
-@Composable
-private fun AccessHint(text: String, onOpenAccess: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onOpenAccess) {
-                Text("Set up", color = MaterialTheme.colorScheme.onErrorContainer)
-            }
-        }
+        Switch(checked = toggle.isChecked, onCheckedChange = toggle.onCheckedChange, enabled = toggle.isUsable)
     }
 }

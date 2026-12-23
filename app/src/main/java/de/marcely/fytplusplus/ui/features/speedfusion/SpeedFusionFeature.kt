@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -39,18 +39,25 @@ import de.marcely.fytplusplus.speedfusion.Errors
 import de.marcely.fytplusplus.speedfusion.FusionController
 import de.marcely.fytplusplus.speedfusion.GnssFusion
 import de.marcely.fytplusplus.speedfusion.SpeedFusionStatus
+import de.marcely.fytplusplus.ui.components.HeadUnitNotice
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
+import de.marcely.fytplusplus.ui.components.NoticeAction
+import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
+import de.marcely.fytplusplus.ui.components.StatusCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.components.SwitchRow
 import de.marcely.fytplusplus.ui.components.color
+import de.marcely.fytplusplus.ui.components.vectorSteps
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.FeatureToggle
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.ui.features.rememberHasHeadUnit
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -59,7 +66,7 @@ object SpeedFusionFeature : Feature {
     override val id = "speed_fusion"
     override val title = "Tunnel positioning"
     override val description =
-        "Keeps your position moving when GPS is lost, using the car's speed from the canbox. For every navigation app."
+        "Keeps your position moving in every navigation app when GPS is lost, using the car's speed."
     override val icon: ImageVector = Icons.Rounded.Speed
     override val category = FeatureCategory.SYSTEM
     override val requires = Privilege.NONE
@@ -78,7 +85,7 @@ object SpeedFusionFeature : Feature {
         val viewModel: SpeedFusionViewModel = viewModel()
         val isEnabled by viewModel.isEnabled.collectAsStateWithLifecycle()
         val status by viewModel.status.collectAsStateWithLifecycle()
-        val toggle = FeatureToggle(isEnabled, viewModel::setEnabled)
+        val toggle = FeatureToggle(isEnabled, viewModel::setEnabled, isSupported = rememberHasHeadUnit())
         if (!isEnabled) return FeatureState("Off", toggle = toggle)
         val (text, tone) = summary(status)
         return FeatureState(text, tone, toggle)
@@ -113,27 +120,21 @@ object SpeedFusionFeature : Feature {
             onPauseOrDispose { viewModel.setPageOpen(false) }
         }
 
-        SupportNote(status)
+        SupportCard(status)
         if (status.needsSetup) SetupCard(context, status, viewModel)
 
         ModeCard(status, viewModel)
 
         SettingsCard {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Note(
-                    "Make sure your canbox reports an accurate speed: compare the dial with the GPS mark and the " +
-                        "car's speedometer. A wrong speed can make the position worse, not better."
-                )
-            }
-        }
-
-        SettingsCard {
+            Notice(
+                title = "Check the speed first",
+                text = "Compare the dial with the GPS mark and your speedometer. A wrong speed makes the position worse.",
+                tone = StatusTone.NEUTRAL
+            )
             Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Speedometer(status.canboxKmh, status.gpsKmh)
-                val (text, tone) = accuracy(status.data.calibration)
-                Note(text, tone = tone)
             }
+            Accuracy(status.data.calibration)
         }
 
         SectionLabel("How much it helps")
@@ -155,22 +156,25 @@ object SpeedFusionFeature : Feature {
 
         val handover = seconds(status.handoverMs)
         HelpSection(
-            "Basic mode: while GPS works, nothing is touched. When it goes silent while you drive, FYT++ moves your " +
-                "last position on with the car's speed and hands that to all apps as Android's location.\n\n" +
-                "While it does, FYT++ can't hear the GPS receiver. So it steps aside for $handover, first after " +
-                "15 seconds and then every 20, to see whether GPS is back. The position pauses during these checks.\n\n" +
-                "Advanced mode: FYT++ works inside Android's location service, through a Vector module. GPS keeps " +
-                "running, so a gap ends the moment GPS is back, short gaps under bridges are bridged too, and " +
-                "while GPS works its positions are steadied with the car's speed. Apps see ordinary GPS, no mock " +
-                "location. Should FYT++ stop, GPS goes on unchanged within 3 seconds.\n\n" +
-                "Turns are followed only once the head unit's gyroscope has proven to agree with GPS" +
+            "Basic mode" to
+                "While GPS works, nothing is touched. When it goes silent while you drive, FYT++ moves your last " +
+                "position on with the car's speed and hands that to all apps.\n\n" +
+                "Meanwhile it can't hear the GPS receiver. So it steps aside for $handover, first after 15 seconds " +
+                "and then every 20, to see whether GPS is back. The position pauses during these checks.\n\n" +
+                "Apps may notice that this is a \"mock location\"; a few refuse those.",
+            "Advanced mode" to
+                "FYT++ works inside Android's location service, through a Vector module, and GPS keeps running. A gap " +
+                "ends the moment GPS is back, short gaps under bridges are bridged too, and GPS is steadied with the " +
+                "car's speed.\n\n" +
+                "Apps see ordinary GPS. Should FYT++ stop, GPS goes on unchanged within 3 seconds.",
+            "Turns" to
+                "They are followed only once the head unit's gyroscope has proven to agree with GPS" +
                 (if (status.followsTurns) " (it has)" else " (not yet)") +
-                ". Until then a gap is assumed to go straight on. It stops after 5 minutes.\n\n" +
-                "In basic mode apps may notice that the position is a \"mock location\"; a few refuse those. " +
-                "Navigation apps with " +
-                "their own tunnel estimate may gain little.\n\n" +
-                "\"Without\" in the statistics is the last GPS position before the gap, where the map would have " +
-                "stayed. Works with every canbox whose profile on the head unit reports the car's speed; many do."
+                ". Until then a gap is assumed to go straight on. Bridging stops after 5 minutes.",
+            "Good to know" to
+                "• Works with every canbox whose profile reports the car's speed; many do.\n" +
+                "• Navigation apps with their own tunnel estimate may gain little.\n" +
+                "• \"Without\" in the statistics is the last GPS position before the gap, where the map would have stayed."
         )
     }
 
@@ -181,25 +185,29 @@ object SpeedFusionFeature : Feature {
         SettingsCard {
             SwitchRow(
                 title = "Advanced mode",
-                description = "Blends the speed into Android's own GPS instead of replacing it. Needs root with " +
-                    "the Vector module.",
+                description = "Blends the speed into Android's own GPS. Needs root and the Vector module.",
                 isChecked = advanced,
                 onCheckedChange = viewModel::setAdvanced,
             )
             if (advanced) {
-                val (text, tone) = when {
-                    !status.moduleActive ->
-                        "The Vector module isn't active. In Vector, enable FYT++ and restart the head unit. " +
-                            "Until then the basic mode stands in." to StatusTone.WARNING
-                    status.moduleMode == GnssFusion.Mode.ESTIMATE ->
-                        "Active: bridging a GPS gap." to StatusTone.ACTIVE
-                    status.moduleMode == GnssFusion.Mode.BLEND ->
-                        "Active: steadying GPS with the car's speed." to StatusTone.ACTIVE
-                    else ->
-                        "Active. GPS passes unchanged until you drive, and until the gyroscope agrees with GPS." to
-                            StatusTone.ACTIVE
+                if (status.moduleActive) {
+                    Notice(
+                        title = "Active",
+                        text = when (status.moduleMode) {
+                            GnssFusion.Mode.ESTIMATE -> "Bridging a GPS gap."
+                            GnssFusion.Mode.BLEND -> "Steadying GPS with the car's speed."
+                            else -> "GPS passes unchanged until you drive and the gyroscope agrees with it."
+                        },
+                        tone = StatusTone.ACTIVE
+                    )
+                } else {
+                    Notice(
+                        title = "Not active yet",
+                        text = "Until then the basic mode is used.",
+                        icon = Icons.Rounded.Extension,
+                        steps = vectorSteps()
+                    )
                 }
-                Note(text, tone = tone)
             } else {
                 Text("Time to find GPS again: ${seconds(handoverMs.toLong())}", style = MaterialTheme.typography.bodyMedium)
                 Slider(
@@ -210,9 +218,8 @@ object SpeedFusionFeature : Feature {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Note(
-                    "While bridging a gap, FYT++ listens for GPS at each check: the first after 15 seconds, then " +
-                        "every 20. This is how long it listens. Raise it if your position lags after leaving a " +
-                        "tunnel; lower it if the position pauses too long inside."
+                    "Raise it if your position lags after leaving a tunnel. Lower it if the position pauses too " +
+                        "long inside."
                 )
             }
         }
@@ -221,20 +228,23 @@ object SpeedFusionFeature : Feature {
     private fun seconds(ms: Long) =
         if (ms % 1000 == 0L) "${ms / 1000} seconds" else String.format(Locale.US, "%.1f seconds", ms / 1000.0)
 
-    private fun accuracy(calibration: Calibration): Pair<String, StatusTone> {
+    @Composable
+    private fun Accuracy(calibration: Calibration) {
         val off = String.format(Locale.US, "%.1f", calibration.error)
         val percent = ((calibration.factor - 1) * 100).roundToInt()
         val scale = when {
             percent == 0 -> "no correction needed"
             else -> "corrected by ${if (percent > 0) "+" else "−"}${abs(percent)} %"
         }
-        return when (calibration.quality) {
-            Calibration.Quality.LEARNING ->
-                "Still comparing with GPS. Drive faster than 30 km/h for a minute." to StatusTone.NEUTRAL
-            Calibration.Quality.GOOD -> "Accurate: within $off km/h of GPS, $scale." to StatusTone.ACTIVE
+        when (calibration.quality) {
+            Calibration.Quality.LEARNING -> Notice(
+                "Still comparing with GPS", "Drive faster than 30 km/h for a minute.",
+                tone = StatusTone.NEUTRAL, icon = Icons.Rounded.HourglassEmpty
+            )
+            Calibration.Quality.GOOD ->
+                Notice("Accurate", "Within $off km/h of GPS, $scale.", tone = StatusTone.ACTIVE)
             Calibration.Quality.POOR ->
-                "Inaccurate: $off km/h off GPS even after correction. It is not used until this improves." to
-                    StatusTone.WARNING
+                Notice("Too inaccurate", "$off km/h off GPS even after correction. It isn't used until this improves.")
         }
     }
 
@@ -266,23 +276,37 @@ object SpeedFusionFeature : Feature {
     private fun meters(value: Double) =
         if (value >= 1000) String.format(Locale.US, "%.1f km", value / 1000) else "${value.roundToInt()} m"
 
+    /** Whether the canbox delivers what all of this needs. */
     @Composable
-    private fun SupportNote(status: SpeedFusionStatus) {
+    private fun SupportCard(status: SpeedFusionStatus) {
         val profile = status.canbusId?.let { " (ID $it)" }.orEmpty()
-        val (text, tone) = when {
-            !status.headUnitReachable ->
-                "The head unit's service (com.syu.ms) could not be reached." to StatusTone.WARNING
-            status.support == CanSpeed.Support.UNKNOWN ->
-                "Waiting for the head unit to report its canbox profile..." to StatusTone.NEUTRAL
-            status.support == CanSpeed.Support.UNSUPPORTED ->
-                "Your canbox profile$profile doesn't seem to report the car's speed: GPS saw you driving, but " +
-                    "the canbox sent none. This feature stays inactive." to StatusTone.WARNING
-            status.support == CanSpeed.Support.WAITING ->
-                "No speed from your canbox$profile yet. Drive off: once it reports one, this becomes active. " +
-                    "If it doesn't, your canbox profile has no speed." to StatusTone.NEUTRAL
-            else -> "Your canbox$profile reports the car's speed." to StatusTone.ACTIVE
+        when {
+            !status.headUnitReachable -> HeadUnitNotice()
+            status.support == CanSpeed.Support.UNKNOWN -> StatusCard(
+                title = "Waiting for the head unit",
+                text = "It hasn't reported its canbox profile yet.",
+                tone = StatusTone.NEUTRAL,
+                icon = Icons.Rounded.HourglassEmpty,
+                isBusy = true
+            )
+            status.support == CanSpeed.Support.UNSUPPORTED -> StatusCard(
+                title = "No speed from your canbox",
+                text = "GPS saw you driving, but the canbox sent no speed. This feature stays inactive.",
+                tone = StatusTone.WARNING,
+                icon = Icons.Rounded.Block
+            ) { if (profile.isNotEmpty()) Note("Canbox profile$profile") }
+            status.support == CanSpeed.Support.WAITING -> StatusCard(
+                title = "Drive off to check",
+                text = "This becomes active once your canbox$profile reports a speed. Some never do.",
+                tone = StatusTone.NEUTRAL,
+                icon = Icons.Rounded.Speed
+            )
+            else -> StatusCard(
+                title = "Your canbox reports the speed",
+                text = "Tunnel positioning can use it$profile.",
+                tone = StatusTone.ACTIVE
+            )
         }
-        Note(text, tone = tone)
     }
 
     @Composable
@@ -292,21 +316,20 @@ object SpeedFusionFeature : Feature {
         }
         val hasShell by SUExecutor.isAccessActive.collectAsStateWithLifecycle()
 
-        SettingsCard {
-            Text("Set up", style = MaterialTheme.typography.titleSmall)
-            if (hasShell) {
-                Note("FYT++ can allow everything it needs itself.")
-                FilledTonalButton(onClick = viewModel::setUp) { Text("Set up for me") }
-                return@SettingsCard
+        if (hasShell) {
+            NoticeCard("Setup needed", "FYT++ can allow everything it needs itself.") {
+                NoticeAction("Set up for me", viewModel::setUp)
             }
+            return
+        }
+        SettingsCard {
             if (!status.hasLocationAccess) {
-                Note("1. Allow location, and set it to \"Allow all the time\".", tone = StatusTone.WARNING)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = {
+                Notice("Allow location", "Choose \"Allow all the time\".") {
+                    NoticeAction("Allow location") {
                         launcher.launch(
                             arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
                         )
-                    }) { Text("Allow location") }
+                    }
                     TextButton(onClick = {
                         context.open(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
@@ -315,12 +338,10 @@ object SpeedFusionFeature : Feature {
                 }
             }
             if (!status.canReplaceLocation) {
-                Note(
-                    "2. In Developer options, pick FYT++ as the \"mock location app\".",
-                    tone = StatusTone.WARNING,
-                )
-                TextButton(onClick = { context.open(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }) {
-                    Text("Developer options")
+                Notice("Choose the mock location app", "Pick FYT++ for it in the Developer options.") {
+                    NoticeAction("Developer options") {
+                        context.open(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+                    }
                 }
             }
         }

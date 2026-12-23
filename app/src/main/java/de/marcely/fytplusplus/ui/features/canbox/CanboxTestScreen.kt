@@ -75,6 +75,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import de.marcely.fytplusplus.canbus.tunnel.NavigationSource
 import de.marcely.fytplusplus.canbus.tunnel.SourceStatus
+import de.marcely.fytplusplus.ui.components.Notice
+import de.marcely.fytplusplus.ui.components.NoticeAction
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,7 +129,7 @@ fun CanboxTestScreen(onBack: () -> Unit) {
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionLabel("Connection")
             ConnectionCard(status, diagnostics)
@@ -164,7 +166,7 @@ private fun Check(label: String, value: String, isGood: Boolean?) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Note(value, tone = when (isGood) {
             true -> StatusTone.ACTIVE
-            false -> StatusTone.WARNING
+            false -> StatusTone.ERROR
             null -> StatusTone.NEUTRAL
         })
     }
@@ -276,7 +278,7 @@ private fun SimulationCard(
             "Each switch keeps the frames of its group on the car's bus like the real head unit does, and follows " +
                 "the options below it. Test with the car parked."
         )
-        if (status != CanboxStatus.RUNNING) Note("Needs steps 1 to 4 above to be green.", tone = StatusTone.WARNING)
+        if (status != CanboxStatus.RUNNING) Notice("Not ready", "Steps 1 to 4 above have to work first.")
     }
 
     SIM_GROUPS.forEach { group ->
@@ -502,8 +504,9 @@ private fun InputsCard(diagnostics: CanboxDiagnostics, hasNotificationAccess: Bo
     SettingsCard {
         Note("Play something, tune the radio or make a call, and check that it shows up here.")
         if (!hasNotificationAccess) {
-            Note("No notification access: media titles and navigation can't be read.", tone = StatusTone.WARNING)
-            TextButton(onClick = onAllow) { Text("Allow") }
+            Notice("Allow notification access", "Media titles and navigation can't be read without it.") {
+                NoticeAction("Allow", onAllow)
+            }
         }
         Check("Active app (FYT id)", car.appId.toString(), null)
         Check("Radio", "${car.frequency ?: "-"} ${car.stationName}", null)

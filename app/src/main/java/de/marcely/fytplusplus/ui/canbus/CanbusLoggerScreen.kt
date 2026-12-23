@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ListAlt
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -73,6 +74,11 @@ import de.marcely.fytplusplus.canbus.raise.CommandInfo
 import de.marcely.fytplusplus.canbus.raise.OutgoingCommands
 import de.marcely.fytplusplus.canbus.raise.Profile
 import de.marcely.fytplusplus.canbus.raise.hex
+import de.marcely.fytplusplus.ui.components.HeadUnitNotice
+import de.marcely.fytplusplus.ui.components.NoticeAction
+import de.marcely.fytplusplus.ui.components.NoticeCard
+import de.marcely.fytplusplus.ui.components.StatusCard
+import de.marcely.fytplusplus.ui.components.StatusTone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -260,17 +266,28 @@ fun CanbusLoggerScreen(
 
             if (entries.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = when (connectionState) {
-                            SyuCanbusConnection.State.CONNECTED ->
-                                "Waiting for frames from the canbox. Switch the ignition on, press a steering wheel " +
-                                    "key or open a door."
-                            SyuCanbusConnection.State.NOT_AVAILABLE ->
-                                "com.syu.ms was not found. This only works on FYT head units."
-                            else -> "Connecting to com.syu.ms…"
-                        },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    when (connectionState) {
+                        SyuCanbusConnection.State.CONNECTED -> StatusCard(
+                            title = "Waiting for the canbox",
+                            text = "Switch the ignition on, press a steering wheel key or open a door.",
+                            tone = StatusTone.NEUTRAL,
+                            icon = Icons.Rounded.HourglassEmpty,
+                        )
+                        SyuCanbusConnection.State.NOT_AVAILABLE -> HeadUnitNotice()
+                        SyuCanbusConnection.State.FAILED -> NoticeCard(
+                            title = "Couldn't connect",
+                            text = "The head unit's service didn't accept the connection.",
+                            tone = StatusTone.ERROR,
+                            detail = connectionError,
+                        ) { NoticeAction("Retry", viewModel::reconnect) }
+                        else -> StatusCard(
+                            title = "Connecting",
+                            text = "One moment.",
+                            tone = StatusTone.NEUTRAL,
+                            icon = Icons.Rounded.HourglassEmpty,
+                            isBusy = true,
+                        )
+                    }
                 }
             } else {
                 LogList(entries = entries, showRaw = showRaw, follow = !paused)
@@ -291,10 +308,10 @@ private fun snifferText(reply: CanboxProtocol.Reply?): String = when {
 
 private fun statusText(state: SyuCanbusConnection.State, error: String?, count: Int, canbusId: Int?): String {
     val status = when (state) {
-        SyuCanbusConnection.State.CONNECTED -> "Connected to com.syu.ms"
+        SyuCanbusConnection.State.CONNECTED -> "Connected"
         SyuCanbusConnection.State.CONNECTING -> "Connecting…"
         SyuCanbusConnection.State.DISCONNECTED -> "Disconnected"
-        SyuCanbusConnection.State.NOT_AVAILABLE -> "com.syu.ms not available"
+        SyuCanbusConnection.State.NOT_AVAILABLE -> "Head unit not reachable"
         SyuCanbusConnection.State.FAILED -> "Failed: ${error ?: "unknown error"}"
     }
     val id = canbusId?.let { " · canbus ID $it (protocol ${it and 0xFFFF})" } ?: ""

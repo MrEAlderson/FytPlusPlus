@@ -28,11 +28,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -47,22 +51,28 @@ import de.marcely.fytplusplus.canbus.tunnel.NavigationSource
 import de.marcely.fytplusplus.canbus.tunnel.SourceState
 import de.marcely.fytplusplus.canbus.tunnel.SourceStatus
 import de.marcely.fytplusplus.ui.components.CheckRow
+import de.marcely.fytplusplus.ui.components.HeadUnitNotice
 import de.marcely.fytplusplus.ui.components.HelpSection
+import de.marcely.fytplusplus.ui.components.LocalSettingsUsable
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.NoticeAction
+import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
+import de.marcely.fytplusplus.ui.components.StatusCard
 import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.ui.components.Tag
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.ui.features.rememberHasHeadUnit
 
 object CanboxFeature : Feature {
     override val id = "canbox_extras"
     override val title = "Canbox extras (Raise, Hyundai i30 PD)"
     override val description =
-        "Only for a Raise canbox in a Hyundai i30 PD: it was written for that car alone. Sends the car what " +
-            "your OEM head unit sent and the canbox leaves out. Needs the patched canbox firmware."
+        "Sends the car what your original head unit sent and the canbox leaves out. Needs the patched canbox firmware."
     override val icon: ImageVector = Icons.Rounded.DirectionsCar
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
@@ -83,6 +93,7 @@ object CanboxFeature : Feature {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val status by viewModel.status.collectAsStateWithLifecycle()
         val count = uiState.extras.size
+        if (!rememberHasHeadUnit()) return FeatureState("Not supported", StatusTone.UNSUPPORTED, isSupported = false)
         if (count == 0) return FeatureState("Off")
         return when (status) {
             CanboxStatus.RUNNING -> FeatureState("$count of ${CanboxExtra.entries.size} on", StatusTone.ACTIVE)
@@ -102,27 +113,23 @@ object CanboxFeature : Feature {
         val status by viewModel.status.collectAsStateWithLifecycle()
         val context = LocalContext.current
 
-        Note(
-            "Any other canbox or car: leave everything here off. The frames are meant for that one car and may " +
-                "do nothing or confuse the cluster.",
-            tone = StatusTone.WARNING,
+        NoticeCard(
+            title = "Only for a Raise canbox in a Hyundai i30 PD",
+            text = "With any other car or canbox, leave everything here off. It may do nothing or confuse the cluster."
         )
-        if (uiState.extras.isNotEmpty()) StatusNote(status)
+        val hasHeadUnit = rememberHasHeadUnit()
+        if (!hasHeadUnit) HeadUnitNotice() else if (uiState.extras.isNotEmpty()) ConnectionStatus(status)
 
         FilledTonalButton(onClick = { context.open(Intent(context, CanboxTestActivity::class.java)) }) {
             Text("Connection check and tests")
         }
 
         if (uiState.extras.any { it.needsNotifications } && !uiState.hasNotificationAccess) {
-            SettingsCard {
-                Note(
-                    "Titles need the notification access, and so does navigation from the notification. Only " +
-                        "media and navigation apps are read.",
-                    tone = StatusTone.WARNING,
-                )
-                TextButton(onClick = { context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) {
-                    Text("Allow notification access")
-                }
+            NoticeCard(
+                title = "Allow notification access",
+                text = "Titles and navigation need it. Only media and navigation apps are read."
+            ) {
+                NoticeAction("Allow") { context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             }
         }
         if (CanboxExtra.HEADING in uiState.extras && !uiState.hasLocation) {
@@ -135,33 +142,39 @@ object CanboxFeature : Feature {
             if (group == CanboxExtra.Group.AUDIO) {
                 MediaSourcesCard(uiState.seenMedia, uiState.disabledMedia, viewModel::setMediaEnabled)
             }
-            SettingsCard {
-                CanboxExtra.entries.filter { it.group == group }.forEach { extra ->
-                    CheckRow(
-                        title = extra.title,
-                        description = "${extra.description} (${extra.ids.summary()})",
-                        isChecked = extra in uiState.extras,
-                        onCheckedChange = { viewModel.setEnabled(extra, it) },
-                    )
-                    if (extra == CanboxExtra.LANGUAGE_VOLUME && extra in uiState.extras) {
-                        LanguageChoice(uiState.language, viewModel::setLanguage)
+            // What is ticked can always be unticked.
+            val hasTicked = uiState.extras.any { it.group == group }
+            CompositionLocalProvider(LocalSettingsUsable provides (hasHeadUnit || hasTicked)) {
+                SettingsCard {
+                    CanboxExtra.entries.filter { it.group == group }.forEach { extra ->
+                        CheckRow(
+                            title = extra.title,
+                            description = "${extra.description} (${extra.ids.summary()})",
+                            isChecked = extra in uiState.extras,
+                            isEnabled = hasHeadUnit || extra in uiState.extras,
+                            onCheckedChange = { viewModel.setEnabled(extra, it) },
+                        )
+                        if (extra == CanboxExtra.LANGUAGE_VOLUME && extra in uiState.extras) {
+                            LanguageChoice(uiState.language, viewModel::setLanguage)
+                        }
                     }
-                }
-                if (group == CanboxExtra.Group.NAVIGATION) {
-                    CheckRow(
-                        title = "Count the distance down when an update is late",
-                        description = "When the navigation app's next distance to the turn takes longer than 1.5 " +
-                            "seconds, FYT++ counts it down with the car's speed, until 3 seconds after the last one.",
-                        isChecked = uiState.distanceCountdown,
-                        onCheckedChange = viewModel::setDistanceCountdown,
-                    )
-                    CheckRow(
-                        title = "Round the distance to the turn",
-                        description = "Changes the number less often: in steps of 100 m above 1 km, 50 m above " +
-                            "300 m, else 10 m. In miles mode the cluster converts these steps.",
-                        isChecked = uiState.distanceRounding,
-                        onCheckedChange = viewModel::setDistanceRounding,
-                    )
+                    if (group == CanboxExtra.Group.NAVIGATION) {
+                        CheckRow(
+                            title = "Count the distance down when an update is late",
+                            description = "Uses the car's speed when the navigation app takes longer than 1.5 seconds, for up " +
+                                "to 3 seconds.",
+                            isChecked = uiState.distanceCountdown,
+                            isEnabled = hasHeadUnit,
+                            onCheckedChange = viewModel::setDistanceCountdown,
+                        )
+                        CheckRow(
+                            title = "Round the distance to the turn",
+                            description = "Steps of 100 m above 1 km, 50 m above 300 m, else 10 m.",
+                            isChecked = uiState.distanceRounding,
+                            isEnabled = hasHeadUnit,
+                            onCheckedChange = viewModel::setDistanceRounding,
+                        )
+                    }
                 }
             }
         }
@@ -170,30 +183,29 @@ object CanboxFeature : Feature {
         SettingsCard {
             CheckRow(
                 title = "Pause when the car goes to sleep",
-                description = "The cluster announces a few seconds before the bus falls silent. FYT++ then stops " +
-                    "sending, so the canbox does not keep the bus awake, and sends everything again after waking. " +
-                    "Untick it if you see no benefit or something misbehaves.",
+                description = "Stops sending, so the canbox doesn't keep the car awake. Untick it if something misbehaves.",
                 isChecked = uiState.pauseOnSleep,
                 onCheckedChange = viewModel::setPauseOnSleep,
             )
         }
 
         HelpSection(
-            "Built for one setup: a Raise canbox in a Hyundai i30 PD. Nothing here has been checked on any other " +
-                "car or canbox brand.\n\n" +
-                "Each box sends one thing your OEM head unit put on the car's bus. While it is ticked, the canbox stops " +
-                "sending its own version of that frame; unticked, or a few seconds after FYT++ stops, the canbox " +
-                "behaves as before.\n\n" +
-                "This needs the patched canbox firmware and a Raise Hyundai/Kia profile of protocol 362, such as " +
-                "Sorento 2018. It has been tested only in an emulator: try one box at a time, with the car parked.\n\n" +
-                "Titles come from Android's media sessions (music, radio and video apps) and, for a phone's music over " +
-                "Bluetooth, from the head unit. Navigation comes from the sources listed under Navigation: Driveby " +
-                "Auto while Maps runs on its car screen, otherwise Google Maps' own screen and the navigation " +
-                "notification (Google Maps, patched builds too, OsmAnd; Waze shows too little to rely on). Speed " +
-                "cameras come from Blitzer.de PRO running on the head unit; through Android Auto its warnings are " +
-                "only a picture.\n\n" +
-                "Other apps can send a speed limit (broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh or " +
-                "mph) and a destination (de.marcely.fytplusplus.CANBOX_DESTINATION, extra text)."
+            "How to start" to
+                "This has been tested only in an emulator, and only for a Raise canbox in a Hyundai i30 PD. Try one box " +
+                "at a time, with the car parked.\n\n" +
+                "It needs the patched canbox firmware and a Raise Hyundai/Kia profile of protocol 362, such as " +
+                "Sorento 2018.",
+            "What a box does" to
+                "Each one sends one thing your original head unit put on the car's bus, in place of the canbox's own " +
+                "version. Unticked, or a few seconds after FYT++ stops, the canbox behaves as before.",
+            "Where the data comes from" to
+                "• Titles: music, radio and video apps, and the head unit for music over Bluetooth.\n" +
+                "• Navigation: Driveby Auto while Maps runs on its car screen, otherwise Google Maps' own screen and " +
+                "the notification of Google Maps or OsmAnd. Waze shows too little to rely on.\n" +
+                "• Speed cameras: Blitzer.de PRO on the head unit. Through Android Auto its warnings are only a picture.",
+            "For other apps" to
+                "• Speed limit: broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh or mph.\n" +
+                "• Destination: broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text."
         )
     }
 
@@ -248,7 +260,8 @@ object CanboxFeature : Feature {
     internal fun SourceRow(source: NavigationSource, status: SourceStatus) {
         val tone = when (status.state) {
             SourceState.WORKING -> StatusTone.ACTIVE
-            SourceState.FAILED, SourceState.NEEDS_ACCESS -> StatusTone.WARNING
+            SourceState.FAILED -> StatusTone.ERROR
+            SourceState.NEEDS_ACCESS -> StatusTone.WARNING
             SourceState.READY, SourceState.UNAVAILABLE -> StatusTone.NEUTRAL
         }
         val state = when (status.state) {
@@ -258,31 +271,43 @@ object CanboxFeature : Feature {
             SourceState.WORKING -> "Working"
             SourceState.FAILED -> "Not working"
         }
-        Text(source.title, style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
-        Note("$state: ${status.detail}", tone = tone)
-        Text(source.provides, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(source.title, style = MaterialTheme.typography.titleSmall)
+                Tag(state, tone)
+            }
+            Note(status.detail)
+            Note(source.provides)
+        }
     }
 
     private fun List<Int>.summary() =
         if (size > 3) "$size IDs" else joinToString { "0x%03X".format(it) }
 
+    /** The connection to the canbox, while something is ticked. */
     @Composable
-    private fun StatusNote(status: CanboxStatus) {
-        val (text, tone) = when (status) {
-            CanboxStatus.RUNNING -> "Connected to the canbox." to StatusTone.ACTIVE
-            CanboxStatus.BUS_ASLEEP -> "Connected. The car's bus takes no frames right now, or the car just announced that it goes to sleep." to StatusTone.NEUTRAL
-            CanboxStatus.OFF, CanboxStatus.CONNECTING -> "Connecting to the head unit..." to StatusTone.NEUTRAL
-            CanboxStatus.NO_HEAD_UNIT -> "The head unit's service (com.syu.ms) could not be reached." to StatusTone.WARNING
-            CanboxStatus.WRONG_PROFILE ->
-                "The head unit's car profile doesn't work with this. Pick a Raise Hyundai/Kia profile of protocol 362, " +
-                    "such as Sorento 2018." to StatusTone.WARNING
-            CanboxStatus.OLD_FIRMWARE ->
-                "The canbox runs another version of the patched firmware. Flash the current file." to StatusTone.WARNING
-            CanboxStatus.NO_ANSWER ->
-                "The canbox doesn't answer. It needs the patched firmware; nothing else is sent until it does." to
-                    StatusTone.WARNING
-        }
-        Note(text, tone = tone)
+    private fun ConnectionStatus(status: CanboxStatus) = when (status) {
+        CanboxStatus.RUNNING -> StatusCard("Connected", "The canbox answers.", StatusTone.ACTIVE)
+        CanboxStatus.BUS_ASLEEP -> StatusCard(
+            "Waiting for the car", "The canbox is connected, but the car is asleep or about to be.",
+            StatusTone.NEUTRAL, icon = Icons.Rounded.Pause
+        )
+        CanboxStatus.OFF, CanboxStatus.CONNECTING -> StatusCard(
+            "Connecting", "One moment.", StatusTone.NEUTRAL, icon = Icons.Rounded.HourglassEmpty, isBusy = true
+        )
+        CanboxStatus.NO_HEAD_UNIT -> HeadUnitNotice()
+        CanboxStatus.WRONG_PROFILE -> StatusCard(
+            "Wrong car profile",
+            "Pick a Raise Hyundai/Kia profile of protocol 362 in the head unit's settings, such as Sorento 2018.",
+            StatusTone.WARNING
+        )
+        CanboxStatus.OLD_FIRMWARE -> StatusCard(
+            "Canbox firmware outdated", "Flash the current file of the patched firmware.", StatusTone.WARNING
+        )
+        CanboxStatus.NO_ANSWER -> StatusCard(
+            "The canbox doesn't answer", "It needs the patched firmware. Nothing else is sent until it answers.",
+            StatusTone.WARNING
+        )
     }
 
     /** Where navigation comes from: each source, what it tells and whether it works. */
@@ -293,7 +318,7 @@ object CanboxFeature : Feature {
             viewModel.onPermissionsChanged()
         }
         SettingsCard {
-            Note("Navigation and speed cameras come from these, the first that guides first. Each works on its own.")
+            Note("Navigation and speed cameras come from these. The first one that guides is used.")
             sources.forEach { (source, status) ->
                 SourceRow(source, status)
                 if (status.state == SourceState.NEEDS_ACCESS) {
@@ -321,8 +346,7 @@ object CanboxFeature : Feature {
         }
         SettingsCard {
             Note(
-                "Which sources the audio view may show. A source that is off is treated as not playing. Apps " +
-                    "appear here once they have played with this page or the canbox running.",
+                "Which sources the audio view may show. Apps appear here once they have played something.",
             )
             CheckRow(
                 title = "Radio",
@@ -352,23 +376,17 @@ object CanboxFeature : Feature {
     @Composable
     private fun LocationCard(context: Context, onChanged: () -> Unit) {
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { onChanged() }
-        SettingsCard {
-            Note(
-                "The heading needs the location permission, set to \"Allow all the time\".",
-                tone = StatusTone.WARNING,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { launcher.launch(
-                        arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
-                    ) }) {
-                    Text("Allow location")
-                }
-                TextButton(onClick = {
-                    context.open(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                    )
-                }) { Text("App settings") }
+        NoticeCard("Allow location for the heading", "Choose \"Allow all the time\".") {
+            NoticeAction("Allow location") {
+                launcher.launch(
+                    arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+                )
             }
+            TextButton(onClick = {
+                context.open(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                )
+            }) { Text("App settings") }
         }
     }
 

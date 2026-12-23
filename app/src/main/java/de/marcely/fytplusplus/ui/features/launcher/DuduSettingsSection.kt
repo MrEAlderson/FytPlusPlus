@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import de.marcely.fytplusplus.ui.components.ActionButton
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 
@@ -20,7 +21,7 @@ internal fun DuduSettingsCard(
 ) {
     SettingsCard {
         Text(text = "DUDU settings app", style = MaterialTheme.typography.titleSmall)
-        Note("An app of its own that opens DUDU's settings, for when another launcher is used.")
+        Note("Opens DUDU's settings from any launcher.")
         if (uiState.isInstalled) {
             ActionButton(text = "Open", onClick = onOpen, isRunning = false)
             if (uiState.isOutdated) {
@@ -45,7 +46,7 @@ internal fun DuduSettingsCard(
                 isEnabled = isUnlocked
             )
         }
-        uiState.message?.let { Note(it, tone = StatusTone.WARNING) }
+        uiState.message?.let { Notice("That didn't work", it, tone = StatusTone.ERROR) }
     }
 }
 

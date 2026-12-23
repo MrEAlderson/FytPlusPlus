@@ -7,8 +7,13 @@ data class Check(val title: String, val state: State, val detail: String) {
     enum class State { OK, PROBLEM, WAITING }
 }
 
-/** The answer to "does it work?": a headline and the checks behind it. */
-data class Verdict(val headline: String, val level: Level, val checks: List<Check>) {
+/** The answer to "does it work?": a few words, a sentence more if needed, and the checks behind it. */
+data class Verdict(
+    val headline: String,
+    val level: Level,
+    val checks: List<Check> = emptyList(),
+    val detail: String? = null
+) {
     enum class Level { WORKING, WAITING, PROBLEM, NEUTRAL }
 
     /**
@@ -45,12 +50,12 @@ object PrivacyVerdict {
     private const val CONFIRMATION_WINDOW_MS = 6 * 3_600_000L
 
     fun agnss(mode: AgnssMode, device: DeviceStatus?, own: OwnProviderInfo, nowMillis: Long): Verdict {
-        if (device == null) return Verdict("Status unknown: needs root access", Verdict.Level.NEUTRAL, emptyList())
+        if (device == null) return Verdict("Status unknown", Verdict.Level.NEUTRAL, detail = "Needs root access.")
         if (!device.serviceExists) {
             return Verdict(
-                "This unit has no GNSS assistance service (unicore_service): nothing to change",
+                "Nothing to change",
                 Verdict.Level.NEUTRAL,
-                emptyList()
+                detail = "This unit has no GPS assistance service (unicore_service)."
             )
         }
         return when (mode) {
@@ -69,7 +74,7 @@ object PrivacyVerdict {
             else -> "No recent attempts in the log."
         }
         return Verdict(
-            "Stock: Rx Networks (China)",
+            "Uses Rx Networks (China)",
             Verdict.Level.NEUTRAL,
             listOf(
                 Check("Assistance service", if (device.isDaemonRunning) Check.State.OK else Check.State.WAITING,
@@ -82,7 +87,7 @@ object PrivacyVerdict {
     private fun off(device: DeviceStatus): Verdict {
         val stopped = !device.isDaemonRunning
         return Verdict(
-            if (stopped) "Off: no assistance downloads" else "Not off yet: the service is still running",
+            if (stopped) "Off" else "Not off yet",
             if (stopped) Verdict.Level.WORKING else Verdict.Level.PROBLEM,
             listOf(
                 Check(
@@ -90,7 +95,8 @@ object PrivacyVerdict {
                     if (stopped) Check.State.OK else Check.State.PROBLEM,
                     if (stopped) "Stopped. GPS works on its own; the first fix after a long stop can take longer." else "Still running"
                 )
-            )
+            ),
+            detail = if (stopped) "Nothing is downloaded." else "The service is still running."
         )
     }
 
@@ -169,44 +175,50 @@ object PrivacyVerdict {
 
         val problem = checks.firstOrNull { it.state == Check.State.PROBLEM }
         return when {
-            problem != null -> Verdict("Not working: ${problem.title.lowercase()} - ${problem.detail}", Verdict.Level.PROBLEM, checks)
-            isConfirmed -> Verdict("Working: the GPS got ${served!!.satellites} satellites ${ago(nowMillis - served.atMillis)}", Verdict.Level.WORKING, checks)
-            served != null -> Verdict("Data sent ${ago(nowMillis - served.atMillis)}, waiting for the GPS service's confirmation", Verdict.Level.WAITING, checks)
-            request != null && !hasData -> Verdict("The GPS asked, but there is no satellite data yet", Verdict.Level.WAITING, checks)
-            else -> Verdict("Ready: waiting for the GPS to ask", Verdict.Level.WAITING, checks)
+            problem != null -> Verdict("Not working", Verdict.Level.PROBLEM, checks, "${problem.title}: ${problem.detail}")
+            isConfirmed -> Verdict(
+                "Working", Verdict.Level.WORKING, checks,
+                "The GPS got ${served!!.satellites} satellites ${ago(nowMillis - served.atMillis)}."
+            )
+            served != null -> Verdict(
+                "Waiting for confirmation", Verdict.Level.WAITING, checks,
+                "The data was sent to the GPS ${ago(nowMillis - served.atMillis)}."
+            )
+            request != null && !hasData -> Verdict("Waiting for satellite data", Verdict.Level.WAITING, checks, "The GPS has already asked for it.")
+            else -> Verdict("Ready", Verdict.Level.WAITING, checks, "Waiting for the GPS to ask.")
         }
     }
 
     fun probe(mode: ProbeMode, device: DeviceStatus?): Verdict {
-        if (device == null) return Verdict("Status unknown: needs root access", Verdict.Level.NEUTRAL, emptyList())
+        if (device == null) return Verdict("Status unknown", Verdict.Level.NEUTRAL, detail = "Needs root access.")
         val current = if (device.isGoogleProbe) "Google only" else if (device.probeUrl.isEmpty()) "Huawei + Google" else device.probeUrl
         return when (mode) {
-            ProbeMode.STOCK -> Verdict("Asks: $current", Verdict.Level.NEUTRAL, emptyList())
+            ProbeMode.STOCK -> Verdict("Asks $current", Verdict.Level.NEUTRAL)
             ProbeMode.GOOGLE -> when {
-                device.isGoogleProbe -> Verdict("Working: only Google is asked", Verdict.Level.WORKING, emptyList())
+                device.isGoogleProbe -> Verdict("Working", Verdict.Level.WORKING, detail = "Only Google is asked.")
                 device.resetprop == null -> Verdict(
-                    "Not working: needs Magisk, KernelSU or APatch (resetprop)",
+                    "Not working",
                     Verdict.Level.PROBLEM,
-                    emptyList()
+                    detail = "Needs Magisk, KernelSU or APatch (resetprop)."
                 )
-                else -> Verdict("Not applied yet (asks: $current)", Verdict.Level.PROBLEM, emptyList())
+                else -> Verdict("Not applied yet", Verdict.Level.PROBLEM, detail = "Still asks $current.")
             }
         }
     }
 
     fun fileServer(mode: FileServerMode, device: DeviceStatus?): Verdict {
-        if (device == null) return Verdict("Status unknown: needs root access", Verdict.Level.NEUTRAL, emptyList())
+        if (device == null) return Verdict("Status unknown", Verdict.Level.NEUTRAL, detail = "Needs root access.")
         val running = if (device.isFileServerListening) "running" else "not running"
         return when (mode) {
             FileServerMode.STOCK -> Verdict(
-                if (device.isFileServerListening) "Open to the network right now" else "Open when started (now $running)",
+                if (device.isFileServerListening) "Open to the network" else "Open when started",
                 Verdict.Level.NEUTRAL,
-                emptyList()
+                detail = "The server is $running right now."
             )
             FileServerMode.BLOCK -> if (device.isFileServerBlocked) {
-                Verdict("Working: blocked from the network (server $running)", Verdict.Level.WORKING, emptyList())
+                Verdict("Working", Verdict.Level.WORKING, detail = "Blocked from the network. The server is $running.")
             } else {
-                Verdict("Not working: the block rule is missing", Verdict.Level.PROBLEM, emptyList())
+                Verdict("Not working", Verdict.Level.PROBLEM, detail = "The block rule is missing.")
             }
         }
     }

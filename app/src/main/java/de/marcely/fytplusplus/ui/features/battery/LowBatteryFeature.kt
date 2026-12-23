@@ -1,21 +1,16 @@
 package de.marcely.fytplusplus.ui.features.battery
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.BatteryUnknown
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -28,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -40,16 +34,22 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.battery.BatteryState
 import de.marcely.fytplusplus.battery.CarBattery
 import de.marcely.fytplusplus.ui.common.openOverlaySettings
+import de.marcely.fytplusplus.ui.components.HeadUnitNotice
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.NoticeAction
+import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
+import de.marcely.fytplusplus.ui.components.StatusBadge
+import de.marcely.fytplusplus.ui.components.StatusCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.components.SwitchRow
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.FeatureToggle
+import de.marcely.fytplusplus.ui.features.rememberHasHeadUnit
 import kotlin.math.roundToInt
 
 object LowBatteryFeature : Feature {
@@ -64,12 +64,12 @@ object LowBatteryFeature : Feature {
         val viewModel: LowBatteryViewModel = viewModel()
         val ui by viewModel.uiState.collectAsStateWithLifecycle()
         val battery by viewModel.battery.collectAsStateWithLifecycle()
-        val toggle = FeatureToggle(ui.isEnabled, viewModel::setEnabled)
+        val toggle = FeatureToggle(ui.isEnabled, viewModel::setEnabled, isSupported = rememberHasHeadUnit())
         if (!ui.isEnabled) return FeatureState("Off", toggle = toggle)
         val tenths = battery.tenths
         return when {
             tenths != null && tenths < ui.limit ->
-                FeatureState("${CarBattery.format(tenths)}, low", StatusTone.WARNING, toggle)
+                FeatureState("${CarBattery.format(tenths)}, low", StatusTone.ERROR, toggle)
             tenths != null -> FeatureState(CarBattery.format(tenths), StatusTone.ACTIVE, toggle)
             battery.isMissing -> FeatureState("Voltage not available", StatusTone.WARNING, toggle)
             else -> FeatureState("Reading the voltage...", toggle = toggle)
@@ -86,7 +86,19 @@ object LowBatteryFeature : Feature {
             onPauseOrDispose { viewModel.setPageOpen(false) }
         }
 
-        SettingsCard { CurrentVoltage(battery, ui.limit) }
+        if (!rememberHasHeadUnit()) {
+            HeadUnitNotice()
+        } else if (battery.tenths == null && battery.isMissing) {
+            StatusCard(
+                title = "Voltage not available",
+                text = "This head unit doesn't report it, so there can't be a warning.",
+                tone = StatusTone.WARNING,
+                icon = Icons.Rounded.BatteryUnknown
+            )
+        } else {
+            val isLow = battery.tenths?.let { it < ui.limit } == true
+            SettingsCard(tone = if (isLow) StatusTone.ERROR else StatusTone.NEUTRAL) { CurrentVoltage(battery, ui.limit) }
+        }
         if (ui.isEnabled && !ui.isOverlayAllowed) OverlayHint(viewModel)
         SettingsCard { LimitControl(ui.limit, viewModel::setLimit, viewModel::showTest) }
         SettingsCard {
@@ -118,21 +130,21 @@ object LowBatteryFeature : Feature {
         }
 
         HelpSection(
-            "The head unit measures the voltage it is supplied with. If it stays below your limit for half a minute, a " +
-                "warning is shown above whatever is on the screen. That happens a minute after the start at the " +
-                "earliest, and once per drive. Short dips, like those from the starter, don't count.\n\n" +
-                "Swipe the warning away or tap OK, which is on the driver's side. That side comes from the head unit's " +
-                "own settings.\n\n" +
-                "With \"Only when car is running\", you aren't warned when the battery gets low with the engine off, e.g. " +
-                "while you listen to music. If your canbox doesn't report the engine speed, the car only counts as " +
-                "running while it drives.\n\n" +
-                "A 12 V battery that isn't in use has about 12.7 V when full and 11.8 V when almost empty. While the " +
-                "engine runs it is charged, usually with 13.5 to 14.5 V. If that stays low during a drive, the " +
-                "alternator may be the problem.\n\n" +
-                "The head unit often shows 0.1 to 0.3 V less than there is at the battery itself. If yours is further " +
-                "off, choose a limit that fits what is shown here.\n\n" +
-                "This doesn't use the battery itself: while the car is off, nothing is measured and nothing wakes " +
-                "the head unit up."
+            "When it warns" to
+                "If the voltage stays below your limit for half a minute, a warning is shown above whatever is on the " +
+                "screen: a minute after the start at the earliest, and once per drive. Short dips, like those from " +
+                "the starter, don't count.\n\n" +
+                "Swipe the warning away or tap OK, which is on the driver's side.",
+            "What is normal" to
+                "• Engine off: about 12.7 V when full, 11.8 V when almost empty.\n" +
+                "• Engine on: usually 13.5 to 14.5 V. If it stays low during a drive, the alternator may be the problem.\n" +
+                "• The head unit often shows 0.1 to 0.3 V less than there is at the battery. If yours is further off, " +
+                "choose a limit that fits what is shown here.",
+            "Only when car is running" to
+                "You aren't warned with the engine off, e.g. while you listen to music. If your canbox doesn't report " +
+                "the engine speed, the car only counts as running while it drives.",
+            "Does it use the battery?" to
+                "No. While the car is off, nothing is measured and nothing wakes the head unit up."
         )
     }
 
@@ -142,22 +154,19 @@ object LowBatteryFeature : Feature {
         val tenths = battery.tenths
         val isLow = tenths != null && tenths < limit
         val (symbol, text) = when {
-            tenths == null && battery.isMissing ->
-                Icons.Rounded.BatteryUnknown to "This head unit doesn't tell the voltage, so there can't be a warning."
+
             tenths == null -> Icons.Rounded.BatteryUnknown to "Reading the voltage..."
             isLow -> Icons.Rounded.BatteryAlert to "Below your limit of ${CarBattery.format(limit)}."
             tenths >= CarBattery.CHARGING -> Icons.Rounded.BatteryChargingFull to "The battery is being charged."
             else -> Icons.Rounded.BatteryFull to "Above your limit of ${CarBattery.format(limit)}."
         }
-        val (badge, tint) = when {
-            isLow -> scheme.errorContainer to scheme.onErrorContainer
-            tenths != null -> scheme.primaryContainer to scheme.onPrimaryContainer
-            else -> scheme.surfaceContainerHighest to scheme.onSurfaceVariant
+        val tone = when {
+            isLow -> StatusTone.ERROR
+            tenths != null -> StatusTone.ACTIVE
+            else -> StatusTone.NEUTRAL
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.size(56.dp).clip(CircleShape).background(badge), contentAlignment = Alignment.Center) {
-                Icon(symbol, contentDescription = null, tint = tint, modifier = Modifier.size(30.dp))
-            }
+            StatusBadge(symbol, tone, isLarge = true)
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -172,23 +181,17 @@ object LowBatteryFeature : Feature {
     @Composable
     private fun OverlayHint(viewModel: LowBatteryViewModel) {
         val context = LocalContext.current
-        var problem by remember { mutableStateOf<String?>(null) }
-        SettingsCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Note(
-                    problem ?: "FYT++ may not display over other apps yet. Until then the warning is only a short message.",
-                    modifier = Modifier.weight(1f), tone = StatusTone.WARNING
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                OutlinedButton(
-                    onClick = {
-                        viewModel.allowOverlay(onRefused = {
-                            problem = if (openOverlaySettings(context)) null else {
-                                "This firmware has no setting for it. With access set up in Settings, FYT++ can do it itself."
-                            }
-                        })
-                    }
-                ) { Text("Allow") }
+        var hasNoSetting by remember { mutableStateOf(false) }
+        NoticeCard(
+            title = "Allow display over other apps",
+            text = if (hasNoSetting) {
+                "This firmware has no setting for it. Set up access in Settings, then FYT++ can allow it itself."
+            } else {
+                "Until then the warning is only a short message."
+            }
+        ) {
+            NoticeAction("Allow") {
+                viewModel.allowOverlay(onRefused = { hasNoSetting = !openOverlaySettings(context) })
             }
         }
     }

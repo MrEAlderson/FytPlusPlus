@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,13 +29,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.marcely.fytplusplus.assistant.AssistantApp
 import de.marcely.fytplusplus.assistant.ButtonRoute
 import de.marcely.fytplusplus.ui.common.rememberAppIconBitmap
+import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
+import de.marcely.fytplusplus.ui.components.NoticeAction
 import de.marcely.fytplusplus.ui.components.SettingsCard
+import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.components.SwitchRow
 
 /** The options of the assistant button fix, shown while it is on. */
@@ -58,9 +59,7 @@ internal fun AssistantDetails(
                 }
                 Text(
                     text = uiState.selected?.label ?: "No assistant chosen",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedButton(onClick = { isPickerShown = true }) {
@@ -69,51 +68,44 @@ internal fun AssistantDetails(
             }
 
             val selected = uiState.selected ?: return@SettingsCard
-            Spacer(modifier = Modifier.height(8.dp))
 
             if (!selected.hasOverlay) {
-                Hint("${selected.label} has no assistant overlay, so it opens full screen.")
+                Note("${selected.label} has no overlay, so it opens full screen.")
             } else if (uiState.needsSystemAssistant) {
-                Hint(
-                    "${selected.label} only shows its overlay as Android's digital assistant. " +
-                        "FYT++ sets that with Root, Shizuku or ADB; otherwise choose it yourself.",
-                    isWarning = true
-                )
-                TextButton(onClick = { context.tryStart(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }) {
-                    Text("Open assistant settings")
+                Notice(
+                    title = "Overlay not ready yet",
+                    text = "Make ${selected.label} Android's digital assistant. With access set up, FYT++ does it for you."
+                ) {
+                    NoticeAction("Open assistant settings") {
+                        context.tryStart(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
+                    }
                 }
             }
 
             if (selected.hasOverlay) {
                 SwitchRow(
                     title = "Hide screen flash",
-                    description = "No flash around the screen edges, because the assistant no longer gets to read the screen: " +
-                        "it can't answer questions about what's on it, however it is opened. Needs Root, Shizuku or ADB.",
+                    description = "No flash around the edges. In return, the assistant can't answer questions about what's " +
+                        "on the screen. Needs access.",
                     isChecked = uiState.isScreenFlashHidden,
                     onCheckedChange = onScreenFlashHiddenChanged
                 )
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
             when (uiState.route) {
-                ButtonRoute.FYT -> Hint("The assistant button is set up.")
-                ButtonRoute.SELECTOR -> Hint(
-                    "One step left: tap \"Test\", choose \"FYT++ Assistant Button\" and then \"Always\". " +
-                        "With Root, Shizuku or ADB (Settings > Access) FYT++ does this for you.",
-                    isWarning = true
+                ButtonRoute.FYT -> Notice("The assistant button is set up", null, tone = StatusTone.ACTIVE)
+                ButtonRoute.SELECTOR -> Notice(
+                    title = "One step left",
+                    text = "With access set up, FYT++ does this for you.",
+                    steps = listOf("Tap \"Test\" below.", "Choose \"FYT++ Assistant Button\", then \"Always\".")
                 )
-                ButtonRoute.OTHER_APP -> {
-                    Hint(
-                        "Another app is set to always handle the button. Clear its defaults (\"Open by default\" in its app info), then tap \"Test\".",
-                        isWarning = true
-                    )
-                    TextButton(onClick = { context.openCurrentHandlerSettings() }) {
-                        Text("Open that app's info")
-                    }
-                }
+                ButtonRoute.OTHER_APP -> Notice(
+                    title = "Another app has the button",
+                    text = null,
+                    steps = listOf("Open that app's info and clear its defaults under \"Open by default\".", "Come back and tap \"Test\".")
+                ) { NoticeAction("Open app info") { context.openCurrentHandlerSettings() } }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
             // The same intent the button sends.
             OutlinedButton(onClick = { context.tryStart(Intent(Intent.ACTION_VOICE_COMMAND)) }) {
                 Text("Test")
@@ -162,8 +154,8 @@ private fun AssistantPickerDialog(
                             AssistantIcon(app.packageName)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(text = app.label, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                Hint(if (app.hasOverlay) "Overlay" else "Full screen")
+                                Text(text = app.label, style = MaterialTheme.typography.titleSmall)
+                                Note(if (app.hasOverlay) "Overlay" else "Full screen")
                             }
                         }
                     }
@@ -179,15 +171,6 @@ private fun AssistantIcon(packageName: String) {
     val icon by rememberAppIconBitmap(packageName, 96)
     val modifier = Modifier.size(32.dp)
     icon?.let { Image(bitmap = it, contentDescription = null, modifier = modifier) } ?: Spacer(modifier)
-}
-
-@Composable
-private fun Hint(text: String, isWarning: Boolean = false) {
-    Text(
-        text = text,
-        fontSize = 12.sp,
-        color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 private fun Context.tryStart(intent: Intent) {

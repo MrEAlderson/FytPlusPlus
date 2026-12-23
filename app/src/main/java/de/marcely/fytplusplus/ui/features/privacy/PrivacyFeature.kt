@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Shield
@@ -36,10 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,6 +65,9 @@ import kotlinx.coroutines.delay
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import de.marcely.fytplusplus.ui.components.Notice
+import de.marcely.fytplusplus.ui.components.NoticeCard
+import de.marcely.fytplusplus.ui.components.icon
 
 object PrivacyFeature : Feature {
     override val id = "privacy"
@@ -108,7 +109,7 @@ object PrivacyFeature : Feature {
             ui.probeMode != ProbeMode.STOCK,
             ui.fileServerMode != FileServerMode.STOCK
         ).count { it }
-        val tone = if (verdicts.any { it.level == Verdict.Level.PROBLEM }) StatusTone.WARNING else StatusTone.ACTIVE
+        val tone = if (verdicts.any { it.level == Verdict.Level.PROBLEM }) StatusTone.ERROR else StatusTone.ACTIVE
         return FeatureState(if (changed == 3) "Full" else "Partly", tone)
     }
 
@@ -132,19 +133,22 @@ object PrivacyFeature : Feature {
 
         val own = ui.own
         fun Verdict.shown() = when {
-            ui.device == null && ui.isAccessActive -> Verdict("Reading status...", Verdict.Level.NEUTRAL, emptyList())
+            ui.device == null && ui.isAccessActive -> Verdict("Reading status...", Verdict.Level.WAITING)
             ui.isApplying -> whileApplying()
             else -> this
         }
         val agnssVerdict = own?.let { PrivacyVerdict.agnss(ui.agnssMode, ui.device, it, ui.nowMillis).shown() }
 
+        // Back to stock is always possible.
+        val hasAgnss = ui.device?.serviceExists != false
+
         SectionLabel("GPS assistance (A-GNSS)")
         SettingsCard {
-            agnssVerdict?.let { StatusBanner(it) }
+            agnssVerdict?.let { VerdictNotice(it) }
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
                     title = "Stock",
-                    description = "Pings China. Broken in other countries (frequent errors)",
+                    description = "Asks a server in China. Often fails in other countries",
                     isSelected = ui.agnssMode == AgnssMode.STOCK,
                     isEnabled = isUnlocked && !ui.isApplying,
                     onClick = { viewModel.setAgnssMode(AgnssMode.STOCK) }
@@ -153,7 +157,7 @@ object PrivacyFeature : Feature {
                     title = "Off",
                     description = "GPS may be slow on start",
                     isSelected = ui.agnssMode == AgnssMode.OFF,
-                    isEnabled = isUnlocked && !ui.isApplying,
+                    isEnabled = isUnlocked && !ui.isApplying && hasAgnss,
                     onClick = { viewModel.setAgnssMode(AgnssMode.OFF) }
                 )
                 OptionRow(
@@ -161,7 +165,7 @@ object PrivacyFeature : Feature {
                     tag = "Recommended",
                     description = "Public station near you",
                     isSelected = ui.agnssMode == AgnssMode.OWN,
-                    isEnabled = isUnlocked && !ui.isApplying,
+                    isEnabled = isUnlocked && !ui.isApplying && hasAgnss,
                     onClick = { viewModel.setAgnssMode(AgnssMode.OWN) }
                 )
             }
@@ -189,7 +193,7 @@ object PrivacyFeature : Feature {
 
         SectionLabel("Internet check")
         SettingsCard {
-            StatusBanner(PrivacyVerdict.probe(ui.probeMode, ui.device).shown())
+            VerdictNotice(PrivacyVerdict.probe(ui.probeMode, ui.device).shown())
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
                     title = "Stock",
@@ -212,7 +216,7 @@ object PrivacyFeature : Feature {
 
         SectionLabel("File Manager sharing")
         SettingsCard {
-            StatusBanner(PrivacyVerdict.fileServer(ui.fileServerMode, ui.device).shown())
+            VerdictNotice(PrivacyVerdict.fileServer(ui.fileServerMode, ui.device).shown())
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
                     title = "Stock",
@@ -232,7 +236,7 @@ object PrivacyFeature : Feature {
             }
         }
 
-        ui.applyProblem?.let { Note(it, tone = StatusTone.WARNING) }
+        ui.applyProblem?.let { NoticeCard("Couldn't apply everything", it, tone = StatusTone.ERROR) }
         ui.device?.let { device ->
             if (ui.agnssMode != AgnssMode.STOCK || ui.probeMode != ProbeMode.STOCK || ui.fileServerMode != FileServerMode.STOCK) {
                 Note(
@@ -246,20 +250,25 @@ object PrivacyFeature : Feature {
         }
 
         HelpSection(
-            "GPS assistance: the GPS chip needs each satellite's orbit (ephemeris) to compute a position. It can read " +
-                "it from the satellites, which takes 30 s or more per satellite, or get it in advance from a server. The firmware " +
-                "asks Rx Networks in China, but waits only 0.1 s for the answer, which takes about 0.3 s, so it never gets " +
-                "it and asks again every second.\n\n" +
-                "Own provider: a firewall rule sends these requests to FYT++ on the unit instead. FYT++ answers at once with " +
-                "orbits that real-time stations of the IGS and EUREF networks received in the last hour, published openly by " +
-                "BKG (Germany's federal agency for cartography and geodesy). The station's location doesn't need to match " +
-                "yours exactly; nearby stations see the same satellites. Nothing about the unit or its position is sent.\n\n" +
-                "If FYT++ isn't running, the requests stay on the unit and GPS works without assistance. Stock undoes every change.\n\n" +
-                "Internet check: Android asks a server whether a network really has internet. This firmware adds a Huawei " +
-                "server to Google's. Google only removes the Huawei one.\n\n" +
-                "File Manager sharing: the DUDU File Manager can share the unit's files over Wi-Fi (port 4571). Anyone on the " +
-                "same network can then list, download, upload and delete files, without a password. Block refuses every " +
-                "connection that doesn't come from the unit itself."
+            "GPS assistance" to
+                "To find its position, the GPS chip needs the orbit of each satellite. Reading it from the satellites " +
+                "takes 30 seconds or more each, so units get it from a server.\n\n" +
+                "The firmware asks Rx Networks in China, but waits only 0.1 s for an answer that takes about 0.3 s. So " +
+                "it never gets it and asks again every second.",
+            "Own provider" to
+                "A firewall rule sends these requests to FYT++ on the unit instead. It answers at once with orbits " +
+                "that public stations received in the last hour. They are published by BKG, Germany's federal agency " +
+                "for cartography and geodesy.\n\n" +
+                "The station doesn't have to be close: stations in your region see the same satellites. Nothing about " +
+                "the unit or its position is sent. If FYT++ isn't running, GPS works without assistance.",
+            "Internet check" to
+                "Android asks a server whether a network really has internet. This firmware adds a Huawei server to " +
+                "Google's. \"Google only\" removes it.",
+            "File Manager sharing" to
+                "The DUDU File Manager can share the unit's files over Wi-Fi (port 4571). Anyone on the same network " +
+                "can then download, upload and delete files, without a password. \"Block\" refuses every connection " +
+                "from outside the unit.",
+            "Going back" to "Stock undoes every change."
         )
 
         if (isPickingCountry) {
@@ -283,28 +292,25 @@ object PrivacyFeature : Feature {
 }
 
 @Composable
-private fun StatusBanner(verdict: Verdict) {
-    val (icon, color) = verdict.level.look()
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(28.dp))
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(verdict.headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = color)
+private fun VerdictNotice(verdict: Verdict) {
+    val tone = when (verdict.level) {
+        Verdict.Level.WORKING -> StatusTone.ACTIVE
+        Verdict.Level.PROBLEM -> StatusTone.ERROR
+        Verdict.Level.WAITING, Verdict.Level.NEUTRAL -> StatusTone.NEUTRAL
     }
-}
-
-@Composable
-private fun Verdict.Level.look(): Pair<ImageVector, Color> = when (this) {
-    Verdict.Level.WORKING -> Icons.Rounded.CheckCircle to StatusTone.ACTIVE.color()
-    Verdict.Level.PROBLEM -> Icons.Rounded.ErrorOutline to StatusTone.WARNING.color()
-    Verdict.Level.WAITING -> Icons.Rounded.Schedule to StatusTone.NEUTRAL.color()
-    Verdict.Level.NEUTRAL -> Icons.Rounded.Info to StatusTone.NEUTRAL.color()
+    Notice(
+        title = verdict.headline,
+        text = verdict.detail,
+        tone = tone,
+        icon = if (verdict.level == Verdict.Level.WAITING) Icons.Rounded.Schedule else tone.icon
+    )
 }
 
 @Composable
 private fun CheckRow(check: Check) {
     val (icon, color) = when (check.state) {
         Check.State.OK -> Icons.Rounded.CheckCircle to StatusTone.ACTIVE.color()
-        Check.State.PROBLEM -> Icons.Rounded.ErrorOutline to StatusTone.WARNING.color()
+        Check.State.PROBLEM -> Icons.Rounded.ErrorOutline to StatusTone.ERROR.color()
         Check.State.WAITING -> Icons.Rounded.Schedule to StatusTone.NEUTRAL.color()
     }
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
@@ -324,6 +330,7 @@ private fun CountryRow(label: String, isEnabled: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = isEnabled, onClick = onClick)
+            .alpha(if (isEnabled) 1f else 0.38f)
             .heightIn(min = 56.dp)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically

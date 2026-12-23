@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import de.marcely.fytplusplus.ui.audio.EngineState
 import de.marcely.fytplusplus.ui.audio.EngineWork
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.StatusTone
 import kotlin.math.roundToInt
 
@@ -32,11 +33,11 @@ fun SystemEffectDialog(name: String, onConfirm: () -> Unit, onCancel: () -> Unit
         title = { Text("Use $name?") },
         text = {
             Text(
-                "This uses an effect of FYT++'s own inside the head unit's audio system, loaded with root.\n\n" +
+                "FYT++ loads its own effect into the head unit's audio system.\n\n" +
                     "• Sound cuts out for a few seconds while it loads.\n" +
-                    "• A fault in it can stop all sound, and in the worst case restart the head unit.\n\n" +
-                    "A reboot always takes it out again. Don't switch it on while you rely on the audio, " +
-                    "such as during navigation or a call."
+                    "• A fault in it can stop all sound or, at worst, restart the head unit.\n" +
+                    "• A reboot always takes it out again.\n\n" +
+                    "Don't switch it on during navigation or a call."
             )
         },
         confirmButton = { TextButton(onClick = onConfirm) { Text("Use it") } },
@@ -45,7 +46,7 @@ fun SystemEffectDialog(name: String, onConfirm: () -> Unit, onCancel: () -> Unit
 }
 
 /**
- * The line under a feature's method choice.
+ * How the chosen method is doing, under the choice.
  *
  * @param isConcerned the failure in [engine] is one this feature ran into
  * @param isUsed this feature's method runs in the system effect
@@ -62,13 +63,18 @@ fun SystemEffectStatus(
 ) {
     when {
         engine is EngineState.Failed && isConcerned ->
-            Note("${engine.reason} Using Simple.", tone = StatusTone.WARNING)
+            Notice(title = "Using Simple for now", text = engine.reason, tone = StatusTone.ERROR)
         engine == EngineState.Loading && isUsed && isEnabled -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(modifier = Modifier.width(8.dp))
             Note("Loading, audio restarts for a few seconds…")
         }
-        message != null -> Note("Couldn't attach to the audio output: $message", tone = StatusTone.WARNING)
+        message != null -> Notice(
+            title = "Couldn't change the sound",
+            text = "This firmware may not allow it.",
+            tone = StatusTone.ERROR,
+            detail = message
+        )
         !isEnabled -> Note(offHint)
         engine == EngineState.Running && isUsed -> Note("Running.", tone = StatusTone.ACTIVE)
     }

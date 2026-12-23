@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,10 +33,11 @@ import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.ui.components.DetailHeader
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingRow
-import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.ui.features.AccessNotice
 import de.marcely.fytplusplus.ui.features.DEVELOPER_FEATURES
 import de.marcely.fytplusplus.ui.features.Feature
-import de.marcely.fytplusplus.ui.features.FeatureState
+import de.marcely.fytplusplus.ui.features.FeatureDetails
+import de.marcely.fytplusplus.ui.features.rowState
 
 /**
  * The [DEVELOPER_FEATURES] on the Developer page: one block per tool. Most are closed until
@@ -68,18 +68,8 @@ fun DeveloperToolPage(feature: Feature, activeMode: AccessMode?, onBack: () -> U
         Text("Developer")
     }
     DetailHeader(icon = feature.icon, title = feature.title, description = feature.description)
-    if (!isUnlocked) {
-        Row {
-            Text(
-                text = "${feature.title}: ${feature.requires.lockedText.lowercase()}.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = onOpenAccess) { Text("Set up") }
-        }
-    }
-    feature.Details(isUnlocked)
+    if (!isUnlocked) AccessNotice(feature.requires, onOpenAccess)
+    FeatureDetails(feature, isUnlocked)
 }
 
 @Composable
@@ -90,7 +80,7 @@ private fun DeveloperTool(
     onOpenPage: (Feature) -> Unit
 ) {
     var isExpanded by rememberSaveable(feature.id) { mutableStateOf(false) }
-    val state = if (isUnlocked) feature.state() else FeatureState(feature.requires.lockedText, StatusTone.WARNING)
+    val state = feature.rowState(isUnlocked)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -123,18 +113,8 @@ private fun DeveloperTool(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (!isUnlocked) {
-                        Row {
-                            Text(
-                                text = "${feature.title}: ${feature.requires.lockedText.lowercase()}.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TextButton(onClick = onOpenAccess) { Text("Set up") }
-                        }
-                    }
-                    feature.Details(isUnlocked)
+                    if (!isUnlocked) AccessNotice(feature.requires, onOpenAccess)
+                    FeatureDetails(feature, isUnlocked)
                 }
             }
         }

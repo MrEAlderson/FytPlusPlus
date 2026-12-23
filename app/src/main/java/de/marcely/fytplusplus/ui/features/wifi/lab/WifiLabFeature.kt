@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.components.ExpandableSection
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.OptionRow
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
@@ -67,15 +68,15 @@ object WifiLabFeature : Feature {
         val canStart = isUnlocked && !ui.isRunning
 
         SettingsCard {
-            Note(
-                "Safe by design: nothing is saved to the system, no setting or property is changed and nothing " +
-                    "reboots. Steps 1 and 2 only read and ask for scans. Step 3 switches Wi-Fi off and on and is " +
-                    "asked for first. Wi-Fi is always put back on.",
+            Notice(
+                title = "Nothing here is permanent",
+                text = "Steps 1 and 2 only read and scan. Step 3 switches Wi-Fi off and on, asks first and always puts " +
+                    "it back on.",
                 tone = StatusTone.ACTIVE
             )
             SectionLabel("Hotspot")
             if (ui.hotspots.isEmpty()) {
-                Note("Add a hotspot under Features > Wi-Fi with Bluetooth first.", tone = StatusTone.WARNING)
+                Notice("No hotspot yet", "Add one under Features > Wi-Fi with Bluetooth first.")
             } else {
                 androidx.compose.foundation.layout.Column(modifier = Modifier.selectableGroup()) {
                     ui.hotspots.forEach { ssid ->
@@ -83,7 +84,7 @@ object WifiLabFeature : Feature {
                             title = ssid,
                             isSelected = ui.selectedSsid == ssid,
                             onClick = { viewModel.selectSsid(ssid) },
-                            isEnabled = !ui.isRunning
+                            isEnabled = canStart
                         )
                     }
                 }
@@ -105,7 +106,7 @@ object WifiLabFeature : Feature {
                     FilterChip(
                         selected = ui.scanRuns == n,
                         onClick = { viewModel.setScanRuns(n) },
-                        enabled = !ui.isRunning,
+                        enabled = canStart,
                         label = { Text("$n") }
                     )
                 }
@@ -115,7 +116,7 @@ object WifiLabFeature : Feature {
                 description = "Experimental. Only if the checks found iw. May just answer with an error.",
                 isSelected = ui.tryIw,
                 onClick = { viewModel.setTryIw(!ui.tryIw) },
-                isEnabled = !ui.isRunning
+                isEnabled = canStart
             )
             Button(onClick = viewModel::runScans, enabled = canStart) { Text("Measure scans") }
         }
@@ -131,18 +132,16 @@ object WifiLabFeature : Feature {
                     FilterChip(
                         selected = ui.connectRuns == n,
                         onClick = { viewModel.setConnectRuns(n) },
-                        enabled = !ui.isRunning,
+                        enabled = canStart,
                         label = { Text("$n") }
                     )
                 }
             }
             if (ui.isConfirmingConnect) {
-                Note(
-                    "Wi-Fi goes off and on ${ui.connectRuns * 2} times, about ${ui.connectRuns * 2} minutes in all. " +
-                        "A connection that runs over the hotspot drops each time. Continue?",
-                    tone = StatusTone.WARNING
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Notice(
+                    title = "Switch Wi-Fi off and on ${ui.connectRuns * 2} times?",
+                    text = "This takes about ${ui.connectRuns * 2} minutes. Your hotspot connection drops each time."
+                ) {
                     Button(onClick = viewModel::runConnect, enabled = canStart) { Text("Yes, run it") }
                     OutlinedButton(onClick = viewModel::dismissConnect) { Text("No") }
                 }
@@ -176,8 +175,8 @@ object WifiLabFeature : Feature {
                 Button(onClick = viewModel::export, enabled = !ui.data.isEmpty && !ui.isRunning) { Text("Save to Downloads") }
                 OutlinedButton(onClick = viewModel::clear, enabled = !ui.data.isEmpty && !ui.isRunning) { Text("Clear") }
             }
-            ui.exportedPath?.let { Note("Saved: $it", tone = StatusTone.ACTIVE) }
-            ui.exportError?.let { Note(it, tone = StatusTone.WARNING) }
+            ui.exportedPath?.let { Notice("Saved to Downloads", null, tone = StatusTone.ACTIVE, detail = it) }
+            ui.exportError?.let { Notice("Couldn't save it", it, tone = StatusTone.ERROR) }
             if (!ui.data.isEmpty) {
                 ExpandableSection(title = "Preview") {
                     Text(

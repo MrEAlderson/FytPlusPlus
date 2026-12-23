@@ -1,8 +1,10 @@
 package de.marcely.fytplusplus.ui.features
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.vector.ImageVector
 import de.marcely.fytplusplus.shell.AccessMode
+import de.marcely.fytplusplus.ui.components.LocalSettingsUsable
 import de.marcely.fytplusplus.ui.components.StatusTone
 
 /** The least access a feature needs to be of any use. */
@@ -34,16 +36,41 @@ data class FeatureToggle(
     val isChecked: Boolean,
     val onCheckedChange: (Boolean) -> Unit,
     /** The change is being applied: a spinner takes the switch's place. */
-    val isLoading: Boolean = false
-)
+    val isLoading: Boolean = false,
+    /** False only if this unit certainly can't do it, not while that is unknown or could change. */
+    val isSupported: Boolean = true
+) {
+    /** What is on can always be switched off. */
+    val isUsable: Boolean get() = isSupported || isChecked
+}
 
 /** What a feature's list row shows right now. */
 data class FeatureState(
     val status: String,
     val tone: StatusTone = StatusTone.NEUTRAL,
     /** Null for features that aren't simply on or off. */
-    val toggle: FeatureToggle? = null
+    val toggle: FeatureToggle? = null,
+    /** See [FeatureToggle.isSupported]; only needs to be given without a [toggle]. */
+    val isSupported: Boolean = toggle?.isSupported ?: true
 )
+
+/** What the feature's row in a list shows. */
+@Composable
+fun Feature.rowState(isUnlocked: Boolean): FeatureState {
+    // Not a warning: without access most rows would be one.
+    if (!isUnlocked) return FeatureState(requires.lockedText, StatusTone.UNSUPPORTED)
+    val state = state()
+    // The same whether it is on or off. The page says why.
+    return if (state.isSupported) state else state.copy(status = "Not supported", tone = StatusTone.UNSUPPORTED)
+}
+
+/** [Feature.Details], with the settings greyed out if the unit can't use them. */
+@Composable
+fun FeatureDetails(feature: Feature, isUnlocked: Boolean) {
+    // Without access the features know best which of their settings work anyway.
+    val isSupported = !isUnlocked || feature.state().isSupported
+    CompositionLocalProvider(LocalSettingsUsable provides isSupported) { feature.Details(isUnlocked) }
+}
 
 /**
  * One entry of the Features screen. To add a feature, implement this and add it to [FEATURES];

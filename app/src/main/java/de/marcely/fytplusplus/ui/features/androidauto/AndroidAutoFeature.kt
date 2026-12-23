@@ -10,7 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.LogSection
-import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.components.SwitchRow
@@ -44,7 +44,7 @@ object AndroidAutoFeature : Feature {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val toggle = FeatureToggle(uiState.isActive, viewModel::setEnabled, uiState.isLoading)
         return when {
-            uiState.message != null -> FeatureState("Failed, see details", StatusTone.WARNING, toggle)
+            uiState.message != null -> FeatureState("Problem, see details", StatusTone.ERROR, toggle)
             !uiState.isActive -> FeatureState("Off", toggle = toggle)
             uiState.isCaptureMode -> FeatureState("On, capture only", StatusTone.ACTIVE, toggle)
             else -> FeatureState("On", StatusTone.ACTIVE, toggle)
@@ -56,12 +56,12 @@ object AndroidAutoFeature : Feature {
         val viewModel: AndroidAutoViewModel = viewModel()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-        uiState.message?.let { Note(it, tone = StatusTone.WARNING) }
+        uiState.message?.let { NoticeCard("That didn't work", it, tone = StatusTone.ERROR) }
         if (isUnlocked) {
             SettingsCard {
                 SwitchRow(
                     title = "Capture only (don't respond)",
-                    description = "Diagnostic: only logs the phone's handshake, without sending the \"no\".",
+                    description = "For diagnosis: only logs what the phone sends.",
                     isChecked = uiState.isCaptureMode,
                     onCheckedChange = viewModel::setCaptureMode,
                     isEnabled = !uiState.isLoading
@@ -76,13 +76,11 @@ object AndroidAutoFeature : Feature {
         )
         HelpSection(
             title = "Limitations",
-            text = "• Requires Root (it opens a Bluetooth device and freezes CarLink).\n" +
-                "• While on, CarLink is frozen so only this can answer the module: it is force-stopped, " +
-                "disabled and suspended (a plain disable auto-re-enables on this firmware), and re-frozen " +
-                "if the firmware starts it again. That also disables wired/USB Android Auto. Turning this " +
-                "off fully restores CarLink.\n" +
-                "• The phone may retry briefly. Nothing is written to firmware, so it is always reversible.\n" +
-                "• Survives sleep and reboot (re-armed when the app starts)."
+            text = "• CarLink is frozen while this is on, so wired Android Auto doesn't work either. Turning it off " +
+                "fully restores CarLink.\n" +
+                "• The phone may still retry briefly.\n" +
+                "• Needs root, to open a Bluetooth device and freeze CarLink.\n" +
+                "• Survives sleep and reboot. Nothing is written to the firmware."
         )
         if (isUnlocked) {
             LogSection(

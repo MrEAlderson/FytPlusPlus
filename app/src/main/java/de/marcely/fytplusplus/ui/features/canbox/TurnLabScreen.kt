@@ -49,6 +49,7 @@ import de.marcely.fytplusplus.canbus.tunnel.FrameLab
 import de.marcely.fytplusplus.canbus.tunnel.FrameLab.TurnFrame
 import de.marcely.fytplusplus.canbus.tunnel.TestValues
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
@@ -168,7 +169,7 @@ fun TurnLabScreen(
                         "open. Test with the car parked and write down what the cluster shows."
                 )
                 if (status != CanboxStatus.RUNNING) {
-                    Note("The canbox isn't running: see the connection check on the previous page.", tone = StatusTone.WARNING)
+                    Notice("The canbox isn't connected", "See the connection check on the previous page.")
                 }
             }
 
@@ -303,7 +304,7 @@ private fun ReferenceFramesCards(state: LabState, onState: (LabState) -> Unit, d
                 "together with the custom frames and the text channels."
         )
         if (customCount > CanboxProtocol.CUSTOM_SLOTS) {
-            Note("$customCount frames need a custom slot: only ${CanboxProtocol.CUSTOM_SLOTS} are sent.", tone = StatusTone.WARNING)
+            Notice("Too many frames", "$customCount need a custom slot, but only ${CanboxProtocol.CUSTOM_SLOTS} are sent.")
         }
     }
     FrameLab.REFERENCE_FRAMES.forEach { frame ->

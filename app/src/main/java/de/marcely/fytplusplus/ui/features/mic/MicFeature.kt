@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +23,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -35,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -63,23 +63,26 @@ import de.marcely.fytplusplus.mic.RecordedMic
 import de.marcely.fytplusplus.ui.common.rememberAppIconBitmap
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
+import de.marcely.fytplusplus.ui.components.StatusCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.components.SwitchRow
+import de.marcely.fytplusplus.ui.components.Tag
 import de.marcely.fytplusplus.ui.components.color
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.ui.features.RootNotice
 import kotlin.math.roundToInt
 
 object MicFeature : Feature {
     override val id = "microphone"
     override val title = "Microphone"
     override val description =
-        "See who is using the microphone and test which of the unit's mics picks you up. Switch between the internal " +
-            "and external mic and turn on USB mics."
+        "See which app uses the microphone, test which one picks you up, and turn on USB mics."
     override val icon: ImageVector = Icons.Rounded.Mic
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
@@ -108,7 +111,8 @@ object MicFeature : Feature {
         val viewModel: MicViewModel = viewModel()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-        StatusHero(MicSummary.of(uiState))
+        val summary = MicSummary.of(uiState)
+        StatusCard(summary.title, summary.detail, summary.tone, icon = summary.icon)
 
         // ---- internal / external
         SectionLabel("Which mic")
@@ -132,25 +136,18 @@ object MicFeature : Feature {
                 )
             }
             when {
-                !uiState.isSwitchReachable -> Note(
-                    "The head unit's service can't be reached, so the mic can't be switched here.",
-                    tone = StatusTone.WARNING
+                !uiState.isSwitchReachable -> Notice(
+                    "Head unit not reachable", "The mic can't be switched here.", icon = Icons.Rounded.LinkOff
                 )
-                uiState.isBackMic == null -> Note(
-                    "The head unit hasn't said which mic is on. If switching does nothing, this model has no switchable mic.",
-                    tone = StatusTone.WARNING
+                uiState.isBackMic == null -> Notice(
+                    "Current mic unknown", "If switching does nothing, this model has no switchable mic."
                 )
-                uiState.recordsBothMics -> Note(
-                    "The test below recorded two mics at once, so this unit doesn't pick one of them for apps. " +
-                        "The switch may change nothing. Test in both positions to compare.",
-                    tone = StatusTone.WARNING
+                uiState.recordsBothMics -> Notice(
+                    "This unit records both mics", "The switch may change nothing. Test in both positions to compare."
                 )
-                else -> Note(
-                    "This is the same switch as \"Back MIC switch\" in the stock settings. Not every unit reacts to it: " +
-                        "test below in both positions to compare."
-                )
+                else -> Note("Not every unit reacts to this switch. Test below in both positions to compare.")
             }
-            uiState.switchNote?.let { Note(it, tone = StatusTone.WARNING) }
+            uiState.switchNote?.let { Notice("That didn't work", it, tone = StatusTone.ERROR) }
         }
 
         // ---- USB
@@ -164,10 +161,7 @@ object MicFeature : Feature {
                 isEnabled = uiState.hasRoot && !uiState.isUsbBusy && uiState.usbEnabled != null
             )
             when {
-                !uiState.hasRoot -> Note(
-                    "Needs root. Grant it in Settings > Access.",
-                    tone = StatusTone.WARNING
-                )
+                !uiState.hasRoot -> RootNotice()
                 uiState.usbEnabled == null -> Note("Reading the current setting...")
             }
             uiState.usbMessage?.let { Note(it) }
@@ -191,14 +185,15 @@ object MicFeature : Feature {
         if (uiState.recorders.isNotEmpty()) RecordersCard(uiState.recorders, uiState.canNameApps)
 
         HelpSection(
-            "The head unit has an internal mic and an input for an external one on the back. The switch above " +
-                "(the stock \"Back MIC switch\") is meant to choose between them. Some units confirm the change but " +
-                "always record both, each on its own channel. The test shows every mic it finds separately.\n\n" +
-                "To find out which bar belongs to which mic, record and tap one of the mics with a finger. Its bar jumps.\n\n" +
-                "Android lets only one app really record at a time. The others keep \"recording\" but get " +
-                "silence. The \"Recording now\" list shows who is recording and who is being silenced. Voice assistants " +
-                "that listen all the time are the usual reason another app hears nothing.\n\n" +
-                "Naming the apps needs shell access (Settings > Access). Without it you still see that the mic is busy."
+            "Internal and external" to
+                "The head unit has an internal mic and an input for an external one on the back. The switch is the " +
+                "same as \"Back MIC switch\" in the stock settings. Some units confirm the change but always record both.",
+            "Which bar is which mic" to
+                "Record and tap one of the mics with a finger. Its bar jumps.",
+            "Why an app hears nothing" to
+                "Android lets only one app really record at a time; the others get silence. Voice assistants that " +
+                "listen all the time are the usual reason. \"Recording now\" shows who has the mic.\n\n" +
+                "Naming the apps needs access (Settings > Access)."
         )
     }
 }
@@ -268,39 +263,6 @@ data class MicSummary(
     }
 }
 
-@Composable
-private fun StatusHero(summary: MicSummary) {
-    val accent = when (summary.tone) {
-        StatusTone.WARNING -> MaterialTheme.colorScheme.error
-        StatusTone.ACTIVE -> MaterialTheme.colorScheme.primary
-        StatusTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = accent.copy(alpha = 0.12f),
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
-    ) {
-        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(summary.icon, contentDescription = null, tint = accent, modifier = Modifier.size(30.dp))
-            }
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(summary.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = accent)
-                Text(summary.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-            }
-        }
-    }
-}
-
 // ---------------------------------------------------------------------- recorders
 
 @Composable
@@ -339,7 +301,7 @@ private fun RecorderRow(recorder: MicRecorder) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        StatusPill(
+        Tag(
             text = if (recorder.isSilenced) "Silenced" else "Has the mic",
             tone = if (recorder.isSilenced) StatusTone.WARNING else StatusTone.ACTIVE
         )
@@ -347,20 +309,6 @@ private fun RecorderRow(recorder: MicRecorder) {
 }
 
 private fun Modifier.heightMin(): Modifier = this.then(Modifier.height(48.dp))
-
-@Composable
-private fun StatusPill(text: String, tone: StatusTone) {
-    val color = tone.color()
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = color,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(color.copy(alpha = 0.14f))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-    )
-}
 
 // ---------------------------------------------------------------------- internal / external tile
 
@@ -377,6 +325,7 @@ private fun MicChoiceTile(
     val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
+            .alpha(if (isEnabled) 1f else 0.38f)
             .clip(shape)
             .background(if (isSelected) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(if (isSelected) 2.dp else 1.dp, if (isSelected) accent else MaterialTheme.colorScheme.outlineVariant, shape)
@@ -444,8 +393,8 @@ private fun TestCard(viewModel: MicViewModel, state: MicUiState) {
                 }
             }
         }
-        if (wasDenied) Note("Allow microphone access for FYT++ to run the test.", tone = StatusTone.WARNING)
-        if (state.hasPlaybackFailed) Note("Couldn't play it back. Try again in a moment.", tone = StatusTone.WARNING)
+        if (wasDenied) Notice("Microphone not allowed", "Allow it for FYT++ to run the test.")
+        if (state.hasPlaybackFailed) Notice("Couldn't play it back", "Try again in a moment.", tone = StatusTone.ERROR)
         state.testResult?.let { TestResultNote(it, state) }
     }
 }
@@ -508,14 +457,13 @@ private fun InputChip(label: String, isSelected: Boolean, isEnabled: Boolean, on
 @Composable
 private fun TestResultNote(result: MicTestResult, state: MicUiState) {
     when {
-        result.error != null -> Note(result.error, tone = StatusTone.WARNING)
+        result.error != null -> Notice("The test failed", result.error, tone = StatusTone.ERROR)
         result.wasSilenced -> {
             val holders = state.recorders.filter { !it.isSilenced && it.app?.isSelf != true }
             val who = holders.mapNotNull { it.app?.label }.distinct().joinToString(" and ")
-            Note(
-                "Blocked: Android gave this test silence because " +
-                    (if (who.isNotEmpty()) who else "another app") + " has the mic.",
-                tone = StatusTone.WARNING
+            Notice(
+                "Blocked", (if (who.isNotEmpty()) who else "Another app") + " has the mic, so the test only got silence.",
+                icon = Icons.Rounded.MicOff
             )
         }
     }

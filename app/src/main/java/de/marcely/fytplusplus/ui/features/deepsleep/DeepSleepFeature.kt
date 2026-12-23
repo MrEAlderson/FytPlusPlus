@@ -1,7 +1,5 @@
 package de.marcely.fytplusplus.ui.features.deepsleep
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.Bedtime
@@ -28,9 +25,6 @@ import androidx.compose.material.icons.rounded.QuestionMark
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -59,10 +53,13 @@ import de.marcely.fytplusplus.deepsleep.SleepStore
 import de.marcely.fytplusplus.deepsleep.SleepVerdict
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
+import de.marcely.fytplusplus.ui.components.StatusCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.components.SwitchRow
+import de.marcely.fytplusplus.ui.components.vectorSteps
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
@@ -105,18 +102,22 @@ object DeepSleepFeature : Feature {
         }
 
         val facts = ui.facts
-        StatusCard(facts?.let { look(SleepVerdict.of(it), it) })
+        if (facts == null) {
+            StatusCard("Checking this unit", "One moment.", StatusTone.NEUTRAL, icon = Icons.Rounded.HourglassEmpty, isBusy = true)
+        } else {
+            val look = look(SleepVerdict.of(facts), facts)
+            StatusCard(look.title, look.text, look.tone, icon = look.icon, steps = look.steps)
+        }
 
         SettingsCard {
             SwitchRow(
                 title = "Let the unit really sleep",
-                description = "One minute after the unit goes to sleep, the lock that keeps its processor awake is released. " +
-                    "It is taken back when the display turns on.",
+                description = "Starts one minute after the unit goes to sleep and ends when the display turns on.",
                 isChecked = facts?.isOn == true,
                 isEnabled = isUnlocked && facts != null && !ui.isBusy,
                 onCheckedChange = { if (it) isAsking = true else viewModel.setOn(false) }
             )
-            ui.error?.let { Note(it, tone = StatusTone.WARNING) }
+            ui.error?.let { Notice("That didn't work", it, tone = StatusTone.ERROR) }
         }
 
         SectionLabel("Asleep while parked")
@@ -138,16 +139,18 @@ object DeepSleepFeature : Feature {
         }
 
         HelpSection(
-            "When you switch the car off, the firmware turns off the display, Wi-Fi, Bluetooth and GPS. But its main " +
-                "service (com.syu.ms) keeps a wake lock from start to finish, so the processor runs on until the unit's " +
-                "power controller cuts the power after about 3 days.\n\n" +
-                "Real sleep releases exactly that lock while the unit is parked. Nothing is changed permanently: " +
-                "switched off, the firmware behaves as before. It needs FYT++ active in the Vector (LSPosed) module " +
-                "manager for com.syu.ms.\n\n" +
-                "The percentages are measured, by comparing a clock that stops during sleep with one that doesn't. " +
-                "They show how long the processor slept, not how much current the unit draws.\n\n" +
-                "If the unit has to start anew within a day of being parked, it may not have woken up properly. Real " +
-                "sleep then switches itself off. A full start after about 3 days is normal and can't be avoided this way."
+            "Why units stay awake" to
+                "When you switch the car off, the display, Wi-Fi, Bluetooth and GPS go off. But the firmware's main " +
+                "service (com.syu.ms) keeps the processor awake until the power is cut after about 3 days.",
+            "What this does" to
+                "It releases exactly that lock while the unit is parked. Nothing is changed permanently: switched " +
+                "off, the firmware behaves as before. It needs FYT++ active in the Vector (LSPosed) manager for " +
+                "com.syu.ms.",
+            "The percentages" to
+                "They are measured and show how long the processor slept, not how much current the unit draws.",
+            "If it doesn't wake up" to
+                "If the unit has to start anew within a day of being parked, real sleep switches itself off. A full " +
+                "start after about 3 days is normal and can't be avoided this way."
         )
 
         if (isAsking) {
@@ -189,15 +192,15 @@ object DeepSleepFeature : Feature {
         return when (verdict) {
             SleepVerdict.PROBLEM_LIKELY -> Look(
                 Icons.Rounded.BatteryAlert, "this unit has the problem", "This unit has the problem",
-                "The firmware holds a lock that keeps the processor awake, also while parked.$held", StatusTone.WARNING
+                "The firmware keeps the processor awake, also while parked.$held", StatusTone.WARNING
             )
             SleepVerdict.PROBLEM_CONFIRMED -> Look(
                 Icons.Rounded.BatteryAlert, "stays awake while parked", "It stays awake while parked",
-                "${alone?.let(::summary)}, because the firmware holds a lock.$held", StatusTone.WARNING
+                "${alone?.let(::summary)}, because the firmware keeps it awake.$held", StatusTone.WARNING
             )
             SleepVerdict.OTHER_CAUSE -> Look(
                 Icons.Rounded.QuestionMark, "something else keeps it awake", "Something else keeps it awake",
-                "${alone?.let(::summary)}, but not because of the firmware's lock. Real sleep won't help here." +
+                "${alone?.let(::summary)}. The firmware's lock isn't the reason, so real sleep won't help." +
                     blockers(alone), StatusTone.WARNING
             )
             SleepVerdict.NO_PROBLEM -> Look(
@@ -212,20 +215,18 @@ object DeepSleepFeature : Feature {
             )
             SleepVerdict.TRIPPED -> Look(
                 Icons.Rounded.Shield, "switched off for safety", "Switched off for safety",
-                "The unit had to start anew instead of waking up normally. That can have other reasons, so you can " +
-                    "try again. If it happens again, please leave this off.", StatusTone.WARNING
+                "The unit started anew instead of waking up. You can try again, but if it happens twice, please " +
+                    "leave this off.", StatusTone.WARNING
             )
             SleepVerdict.MODULE_INACTIVE -> Look(
                 Icons.Rounded.Extension, "not active yet", "Not active yet",
-                "The part of FYT++ that runs inside the firmware has to be set up once:", StatusTone.WARNING,
-                listOf(
-                    "Open the Vector (LSPosed) manager and enable FYT++ for com.syu.ms.",
-                    "Restart the head unit. This is also needed after an update of FYT++."
-                )
+                "Part of FYT++ runs inside the firmware and has to be set up once:", StatusTone.WARNING,
+                vectorSteps("com.syu.ms")
             )
             SleepVerdict.UNSUPPORTED -> Look(
-                Icons.Rounded.Block, "not supported", "Not supported by this firmware",
-                "The lock wasn't found, so there is nothing to release. You can switch this off again.", StatusTone.WARNING
+                Icons.Rounded.Block, "not supported", "Not supported",
+                "This firmware works differently, so there is nothing to do here. You can switch this off again.",
+                StatusTone.UNSUPPORTED
             )
             SleepVerdict.WAITING -> Look(
                 Icons.Rounded.LocalParking, "park once to see the result", "Ready: park it once",
@@ -242,13 +243,12 @@ object DeepSleepFeature : Feature {
             )
             SleepVerdict.NOT_HELPING -> Look(
                 Icons.Rounded.BatteryAlert, "doesn't help yet", "It doesn't help yet",
-                "The firmware's lock was released, but something else kept the processor awake. ${latest?.let(::summary)}." +
+                "Something else kept the processor awake. ${latest?.let(::summary)}." +
                     blockers(latest), StatusTone.WARNING
             )
             SleepVerdict.NOT_RELEASED -> Look(
                 Icons.Rounded.QuestionMark, "had no effect last time", "No effect last time",
-                "The lock wasn't released the last time the unit was parked. If the display was only switched off " +
-                    "with the car still on, that is normal.", StatusTone.WARNING
+                "That is normal if only the display was off while the car was still on.", StatusTone.WARNING
             )
         }
     }
@@ -261,61 +261,6 @@ object DeepSleepFeature : Feature {
         record?.blockers?.takeIf { it.isNotEmpty() }?.let { " Also held: ${it.joinToString()}." }.orEmpty()
 
     private fun percent(record: SleepRecord) = "${(record.share * 100).roundToInt()}%"
-
-    /** @param look null while it is being checked */
-    @Composable
-    private fun StatusCard(look: Look?) {
-        val scheme = MaterialTheme.colorScheme
-        val (badge, symbol) = when (look?.tone) {
-            StatusTone.ACTIVE -> scheme.primaryContainer to scheme.onPrimaryContainer
-            StatusTone.WARNING -> scheme.errorContainer to scheme.onErrorContainer
-            else -> scheme.surfaceContainerHighest to scheme.onSurfaceVariant
-        }
-        val badgeColor by animateColorAsState(badge, label = "badge")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp).animateContentSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
-                        Box(
-                            modifier = Modifier.size(56.dp).clip(CircleShape).background(badgeColor),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                look?.icon ?: Icons.Rounded.HourglassEmpty, contentDescription = null,
-                                tint = symbol, modifier = Modifier.size(30.dp)
-                            )
-                        }
-                        if (look == null) CircularProgressIndicator(modifier = Modifier.size(64.dp), strokeWidth = 3.dp)
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            look?.title ?: "Checking this unit",
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            look?.text ?: "One moment.",
-                            style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant
-                        )
-                    }
-                }
-                look?.steps?.forEachIndexed { index, step ->
-                    Row(modifier = Modifier.padding(start = 20.dp)) {
-                        Text("${index + 1}.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(step, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
-    }
 
     /** The latest measurement as a bar. */
     @Composable

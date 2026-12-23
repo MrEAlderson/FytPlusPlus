@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.components.ActionButton
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.features.Feature
@@ -82,9 +83,9 @@ object WifiBluetoothFeature : Feature {
                     onRemove = viewModel::removeSsid
                 )
                 if (!uiState.isAccessActive) {
-                    Note(
-                        "Without access (Settings > Access) FYT++ can't switch Wi-Fi on or scan unthrottled.",
-                        tone = StatusTone.WARNING
+                    Notice(
+                        "Works better with access",
+                        "Without it, FYT++ can't switch Wi-Fi on and finds your hotspot later. Set it up in Settings > Access."
                     )
                 }
                 ActionButton(
@@ -98,9 +99,9 @@ object WifiBluetoothFeature : Feature {
         }
         HelpSection(
             "Switches Wi-Fi on and connects to one of your hotspots. Also speeds up the reconnect after ACC ON.\n\n" +
-                "Each hotspot must be saved in Android's Wi-Fi settings: connect to it once by hand. " +
-                "FYT++ then scans with shell rights, which Android does not throttle, so it doesn't wait for Android's 20-160 s scan cycle. " +
-                "If Android keeps ignoring the visible hotspot (a temporary block after failed attempts), FYT++ resets Wi-Fi once."
+                "Connect to each hotspot once by hand, so that it is saved in Android's Wi-Fi settings.\n\n" +
+                "Android alone looks for networks only every 20 to 160 seconds. With access, FYT++ doesn't have to wait " +
+                "for that. If Android keeps ignoring a visible hotspot after failed attempts, FYT++ resets Wi-Fi once."
         )
     }
 }
@@ -169,6 +170,6 @@ private fun WifiSsidList(
     }
 
     if (isNameUnreadable) {
-        Note("Wi-Fi is connected, but its name can't be read. That needs access (Settings > Access).")
+        Note("Wi-Fi is connected. Reading its name needs access (Settings > Access).")
     }
 }

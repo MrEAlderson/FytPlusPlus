@@ -10,7 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.components.ActionButton
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.LogSection
-import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.features.Feature
@@ -36,7 +36,7 @@ object DiagnosticsFeature : Feature {
         return when {
             uiState.isRunning -> FeatureState("Collecting…", StatusTone.NEUTRAL)
             result?.success == true -> FeatureState("Saved to Downloads", StatusTone.ACTIVE)
-            result != null -> FeatureState("Export failed", StatusTone.WARNING)
+            result != null -> FeatureState("Export failed", StatusTone.ERROR)
             else -> FeatureState("Save audio & system info")
         }
     }
@@ -59,9 +59,9 @@ object DiagnosticsFeature : Feature {
             if (result != null && !uiState.isRunning) {
                 if (result.success) {
                     val sizeText = result.sizeBytes?.let { " · ${(it + 1023) / 1024} KB" } ?: ""
-                    Note("Saved: ${result.filePath}$sizeText", tone = StatusTone.ACTIVE)
+                    Notice("Saved to Downloads", null, tone = StatusTone.ACTIVE, detail = "${result.filePath}$sizeText")
                 } else {
-                    Note(result.error ?: "Export failed.", tone = StatusTone.WARNING)
+                    Notice("Export failed", result.error, tone = StatusTone.ERROR)
                 }
             }
         }

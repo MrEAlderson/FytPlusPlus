@@ -56,7 +56,9 @@ class UpdateReceiver : BroadcastReceiver() {
         val prefs = PreferenceManager.getInstance(context)
         val requestedAt = prefs.updateRelaunchRequestedAt
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        EventLog.add(EventCategory.SYSTEM, EventLevel.SUCCESS, "Updated to version $version")
+        if (noteVersion(prefs, version)) {
+            EventLog.add(EventCategory.SYSTEM, EventLevel.SUCCESS, "Updated to version $version")
+        }
         // Not for updates installed some other way (Android Studio, a file manager).
         val relaunch = System.currentTimeMillis() - requestedAt in 0..RELAUNCH_WINDOW_MS
 
@@ -94,6 +96,13 @@ class UpdateReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_INSTALL_STATUS = "de.marcely.fytplusplus.INSTALL_STATUS"
+
+        /** Remembers [version]. False if it was only installed again, as while developing. */
+        internal fun noteVersion(prefs: PreferenceManager, version: String?): Boolean {
+            if (version == prefs.lastInstalledVersion) return false
+            prefs.lastInstalledVersion = version
+            return true
+        }
         private const val RELAUNCH_WINDOW_MS = 10 * 60_000L
         private const val RELAUNCH_TIMEOUT_MS = 8_000L
         private const val RECEIVER_WAIT_MS = 8_000L

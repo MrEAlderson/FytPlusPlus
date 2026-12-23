@@ -40,6 +40,7 @@ import de.marcely.fytplusplus.ui.audio.SpectrumSnapshot
 import de.marcely.fytplusplus.ui.audio.outputSpectrum
 import de.marcely.fytplusplus.ui.common.openOverlaySettings
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.StatusTone
 
 /**
@@ -76,15 +77,12 @@ fun SibilanceSpectrum(range: ClosedFloatingPointRange<Float>) {
     if (!isShown) {
         if (!isAllowed()) {
             Note(
-                "See where the \"s\" sounds of your music are. Android asks for the microphone permission " +
-                    "for this, but only what the head unit plays is read, and nothing is recorded."
+                "See where the \"s\" sounds of your music are. Android asks for the microphone, but only what the " +
+                    "head unit plays is read. Nothing is recorded."
             )
         }
         if (wasDenied) {
-            Note(
-                "Permission denied. Allow the microphone for FYT++ in Android's app settings.",
-                tone = StatusTone.WARNING
-            )
+            Notice("Microphone not allowed", "Allow it for FYT++ in Android's app settings.")
         }
         OutlinedButton(
             onClick = { if (isAllowed()) isShown = true else request.launch(Manifest.permission.RECORD_AUDIO) }
@@ -118,7 +116,7 @@ fun SibilanceSpectrum(range: ClosedFloatingPointRange<Float>) {
             Text("Show as overlay")
         }
     }
-    overlayProblem?.let { Note(it, tone = StatusTone.WARNING) }
+    overlayProblem?.let { Notice("Overlay not shown", it) }
 }
 
 /** The frequency readout and the bars, read from the output for as long as they are on screen. */
@@ -127,7 +125,7 @@ internal fun LiveSpectrum(range: ClosedFloatingPointRange<Float>, graphHeight: D
     val spectrum = remember { outputSpectrum() }
     val snapshot by spectrum.collectAsStateWithLifecycle(SpectrumSnapshot())
     if (snapshot.failed) {
-        Note("Couldn't read the audio output on this firmware.", tone = StatusTone.WARNING)
+        Notice("Can't show the spectrum", "This firmware doesn't let apps read the audio output.", tone = StatusTone.ERROR)
         return
     }
 

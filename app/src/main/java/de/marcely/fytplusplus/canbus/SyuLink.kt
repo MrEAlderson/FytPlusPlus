@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.os.Binder
 import android.os.Handler
 import android.os.HandlerThread
@@ -258,6 +259,16 @@ class SyuLink(
 
     companion object {
         const val MS_PACKAGE = "com.syu.ms"
+
+        /** False only if the firmware's service certainly isn't there: then nothing of [SyuLink] can ever work. */
+        fun isInstalled(context: Context): Boolean = try {
+            context.packageManager.getPackageInfo(MS_PACKAGE, 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        } catch (_: Exception) {
+            true
+        }
         private const val ACTION_TOOLKIT = "com.syu.ms.toolkit"
         private const val TOOLKIT_DESCRIPTOR = "com.syu.ipc.IRemoteToolkit"
         private const val MODULE_DESCRIPTOR = "com.syu.ipc.IRemoteModule"

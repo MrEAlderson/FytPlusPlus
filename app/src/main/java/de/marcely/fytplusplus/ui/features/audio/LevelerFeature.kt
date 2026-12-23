@@ -38,7 +38,7 @@ object LevelerFeature : Feature {
     override val id = "audio_leveler"
     override val title = "Adaptive leveler"
     override val description =
-        "Evens out loud and quiet passages for the noisy cabin — quiet detail comes up, sudden peaks are held back."
+        "Evens out loud and quiet passages, so you hear both in a noisy cabin."
     override val icon: ImageVector = Icons.Rounded.Compress
     override val category = FeatureCategory.SOUND
 
@@ -63,7 +63,7 @@ object LevelerFeature : Feature {
             (uiState.method == LevelerMethod.SIMPLE && uiState.message != null)
         return when {
             !uiState.isEnabled -> FeatureState("Off", toggle = toggle)
-            problem -> FeatureState("Problem, see details", StatusTone.WARNING, toggle)
+            problem -> FeatureState("Problem, see details", StatusTone.ERROR, toggle)
             else -> FeatureState("On · ${uiState.method.title}", StatusTone.ACTIVE, toggle)
         }
     }
@@ -86,7 +86,7 @@ object LevelerFeature : Feature {
                         isSelected = uiState.method == method,
                         isEnabled = isAvailable && uiState.work == null,
                         tag = if (method.needsRoot) "System effect" else null,
-                        warning = if (isAvailable) null else "Requires root",
+                        warning = if (isAvailable) null else "Needs root",
                         onClick = {
                             if (method.needsRoot && !uiState.method.needsRoot) asked = method
                             else viewModel.setMethod(method)

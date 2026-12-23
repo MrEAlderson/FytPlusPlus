@@ -40,7 +40,6 @@ import androidx.compose.material.icons.rounded.MiscellaneousServices
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Window
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -320,7 +319,7 @@ fun AutoStartContent(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Forcefully kills all apps configured in auto-start (apps, activities, or services). Useful to test auto-start functionality.",
+                                    text = "Stops everything in the auto-start list, to test whether it starts again.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -380,18 +379,18 @@ fun AutoStartContent(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Warning,
+                                imageVector = Icons.Rounded.Apps,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = MaterialTheme.colorScheme.outline
                             )
                             Text(
-                                text = "No Auto-Start Items Configured",
+                                text = "Nothing starts automatically yet",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Tap the '+' button below to add apps, activities, or services that should run automatically.",
+                                text = "Tap + to add an app, activity or service.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -1120,18 +1119,18 @@ fun ForceKillResultDialog(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Warning,
+                                imageVector = Icons.Rounded.Apps,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.outline,
                                 modifier = Modifier.size(36.dp)
                             )
                             Text(
-                                text = "No Auto-Start Items",
+                                text = "Nothing to stop",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "There are no apps, activities, or services configured in auto-start to kill.",
+                                text = "No auto-start items are set up.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -1144,8 +1143,8 @@ fun ForceKillResultDialog(
 
                     val failedCount = killed.count { !it.wasKilled }
                     Text(
-                        text = "Successfully killed ${killed.size - failedCount} app(s). ${alreadyKilled.size} app(s) were already not running." +
-                            if (failedCount > 0) " $failedCount app(s) could not be stopped." else "",
+                        text = "Stopped: ${killed.size - failedCount}. Already not running: ${alreadyKilled.size}." +
+                            if (failedCount > 0) " Couldn't be stopped: $failedCount." else "",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

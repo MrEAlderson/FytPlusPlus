@@ -24,10 +24,12 @@ import de.marcely.fytplusplus.ui.components.ActionButton
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.ExpandableSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.OptionRow
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.ui.components.Steps
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
@@ -57,7 +59,7 @@ object CallDiagnosticsFeature : Feature {
             )
             uiState.isFinishing -> FeatureState("Finishing the report…")
             result?.success == true -> FeatureState("Saved to Downloads", StatusTone.ACTIVE)
-            result != null -> FeatureState("Recording failed", StatusTone.WARNING)
+            result != null -> FeatureState("Recording failed", StatusTone.ERROR)
             else -> FeatureState("Record during a call")
         }
     }
@@ -70,8 +72,13 @@ object CallDiagnosticsFeature : Feature {
         val isBusy = uiState.isRecording || uiState.isFinishing
 
         SettingsCard {
-            Note("1. Start a call. 2. Press Record. 3. Talk until the other side gets loud or laughs, and press " +
-                "Mark the moment it sounds wrong.")
+            Steps(
+                listOf(
+                    "Start a call.",
+                    "Press Record.",
+                    "Talk until the other side gets loud or laughs. Press Mark the moment it sounds wrong."
+                )
+            )
             SectionLabel("Length")
             Column(modifier = Modifier.selectableGroup()) {
                 DURATIONS.forEach { seconds ->
@@ -104,9 +111,9 @@ object CallDiagnosticsFeature : Feature {
             if (result != null && !isBusy) {
                 if (result.success) {
                     val sizeText = result.sizeBytes?.let { " · ${(it + 1023) / 1024} KB" } ?: ""
-                    Note("Saved: ${result.filePath}$sizeText", tone = StatusTone.ACTIVE)
+                    Notice("Saved to Downloads", null, tone = StatusTone.ACTIVE, detail = "${result.filePath}$sizeText")
                 } else {
-                    Note(result.error ?: "Recording failed.", tone = StatusTone.WARNING)
+                    Notice("Recording failed", result.error, tone = StatusTone.ERROR)
                 }
             }
         }

@@ -23,6 +23,8 @@ data class LauncherUiState(
     val isLoading: Boolean = false,
     val isAccessActive: Boolean = false,
     val actionMessage: String? = null,
+    /** The action worked, but not fully: what to expect. */
+    val actionWarning: String? = null,
     val lastCommandResult: CommandResult? = null,
     val isSettingDefault: Boolean = false,
     val isDefaultLauncherPropSet: Boolean = false
@@ -94,21 +96,19 @@ class LauncherViewModel(
             }
 
             val isSuccess = result.isSuccess
-            val baseMessage = if (isSuccess) {
-                "Successfully set default launcher to ${launcher.label}."
+            val message = if (isSuccess) {
+                "${launcher.label} is now the default launcher."
             } else {
-                "Command finished with exit code ${result.exitCode}."
+                "The command failed (exit code ${result.exitCode})."
             }
-            val message = if (propResult.isSuccess) {
-                baseMessage
-            } else {
-                "$baseMessage FYT launcher property could not be set (needs root), so the choice may not survive sleep/reboot."
-            }
+            val warning = if (propResult.isSuccess) null
+            else "It may not survive sleep or a restart, because that part needs root."
 
             _uiState.update {
                 it.copy(
                     isSettingDefault = false,
                     actionMessage = message,
+                    actionWarning = warning,
                     lastCommandResult = result
                 )
             }
@@ -134,6 +134,7 @@ class LauncherViewModel(
                 it.copy(
                     isSettingDefault = false,
                     actionMessage = "Reset default launcher configuration.",
+                    actionWarning = null,
                     lastCommandResult = CommandResult(0, "")
                 )
             }
@@ -143,7 +144,7 @@ class LauncherViewModel(
     }
 
     fun clearActionMessage() {
-        _uiState.update { it.copy(actionMessage = null) }
+        _uiState.update { it.copy(actionMessage = null, actionWarning = null) }
     }
 
     companion object {

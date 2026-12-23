@@ -29,7 +29,7 @@ import de.marcely.fytplusplus.canbus.SyuSoundConnection
 import de.marcely.fytplusplus.ui.audio.DeEsserMethod
 import de.marcely.fytplusplus.ui.audio.EngineState
 import de.marcely.fytplusplus.ui.components.HelpSection
-import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.OptionRow
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
@@ -69,7 +69,7 @@ object DeEsserFeature : Feature {
             (uiState.method == DeEsserMethod.SIMPLE && uiState.message != null)
         return when {
             !uiState.isEnabled -> FeatureState("Off", toggle = toggle)
-            problem -> FeatureState("Problem, see details", StatusTone.WARNING, toggle)
+            problem -> FeatureState("Problem, see details", StatusTone.ERROR, toggle)
             else -> FeatureState("On · ${uiState.method.title}", StatusTone.ACTIVE, toggle)
         }
     }
@@ -85,10 +85,10 @@ object DeEsserFeature : Feature {
         }
 
         if (uiState.opticalMode == SyuSoundConnection.MODE_FULL_BYPASS) {
-            Note(
-                "The optical output is in full bypass, so the de-esser does not reach it. For it to, set " +
-                    "DUDU's \"SPDIF Pass-through\" to the mode through the DSP with sound effects off.",
-                tone = StatusTone.WARNING
+            NoticeCard(
+                title = "Doesn't reach the optical output",
+                text = "It is in full bypass. To change that, set DUDU's \"SPDIF Pass-through\" to the mode through " +
+                    "the DSP with sound effects off."
             )
         }
 
@@ -105,7 +105,7 @@ object DeEsserFeature : Feature {
                         isSelected = uiState.method == method,
                         isEnabled = isAvailable && uiState.work == null,
                         tag = if (method.needsRoot) "System effect" else null,
-                        warning = if (isAvailable) null else "Requires root",
+                        warning = if (isAvailable) null else "Needs root",
                         onClick = {
                             // Between the two system effects nothing new happens to the system.
                             if (method.needsRoot && !uiState.method.needsRoot) asked = method
@@ -139,8 +139,7 @@ object DeEsserFeature : Feature {
             SettingsCard {
                 SwitchRow(
                     title = "Hear only what's removed",
-                    description = "For testing: you hear what gets cut out instead of the music. Switches " +
-                        "off when you leave this screen.",
+                    description = "For testing. Switches off when you leave this screen.",
                     isChecked = uiState.onlyRemoved,
                     onCheckedChange = viewModel::setOnlyRemoved,
                     isEnabled = uiState.isEnabled && uiState.engine == EngineState.Running && uiState.work == null

@@ -37,11 +37,16 @@ data class ExtraDimUiState(
     val isAccessActive: Boolean = false,
     /** Progress or outcome of the latest re-apply ("14:02 · Extra Dim re-applied ..."). */
     val resyncStatus: String? = null,
-    val isResyncRunning: Boolean = false
+    val isResyncRunning: Boolean = false,
+    /** False only if the device certainly has no Extra Dim. */
+    val isSupported: Boolean = true
 )
 
 class ExtraDimViewModel(application: Application) : AndroidViewModel(application) {
     private val preferenceManager = PreferenceManager.getInstance(application)
+
+    @Volatile
+    private var isAvailable: Boolean? = null
 
     private val _uiState = MutableStateFlow(
         ExtraDimUiState(
@@ -79,7 +84,11 @@ class ExtraDimViewModel(application: Application) : AndroidViewModel(application
     fun refresh() {
         viewModelScope.launch(Dispatchers.IO) {
             val mode = readMode()
-            _uiState.update { if (it.isLoading) it else it.copy(mode = mode) }
+            // Doesn't change, so it is asked until there is an answer.
+            if (isAvailable == null && SUExecutor.isAccessActive.value) isAvailable = ExtraDimResync.isAvailable()
+            _uiState.update {
+                (if (it.isLoading) it else it.copy(mode = mode)).copy(isSupported = isAvailable != false)
+            }
         }
     }
 

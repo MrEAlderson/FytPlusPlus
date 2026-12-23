@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.features.Feature
@@ -24,7 +25,7 @@ object LoudnessFeature : Feature {
     override val id = "audio_loudness"
     override val title = "Loudness compensation"
     override val description =
-        "Keeps bass and treble full at low volume and fades to flat as you turn up — your ears lose both when it's quiet."
+        "Keeps bass and treble full at low volume, where your ears lose them."
     override val icon: ImageVector = Icons.Rounded.Hearing
     override val category = FeatureCategory.SOUND
     override val requires = Privilege.NONE
@@ -45,7 +46,7 @@ object LoudnessFeature : Feature {
         val toggle = FeatureToggle(uiState.isEnabled, viewModel::setEnabled)
         return when {
             uiState.isEnabled && uiState.message != null ->
-                FeatureState("Couldn't attach, see details", StatusTone.WARNING, toggle)
+                FeatureState("Problem, see details", StatusTone.ERROR, toggle)
             !uiState.isEnabled -> FeatureState("Off", toggle = toggle)
             else -> FeatureState("On · ${uiState.strength}%", StatusTone.ACTIVE, toggle)
         }
@@ -57,10 +58,11 @@ object LoudnessFeature : Feature {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
         uiState.message?.let {
-            Note(
-                "Couldn't attach the effect to the audio output: $it\n" +
-                    "This build may not be allowed to add a global output effect on this firmware.",
-                tone = StatusTone.WARNING
+            NoticeCard(
+                title = "Couldn't change the sound",
+                text = "This firmware may not allow it.",
+                tone = StatusTone.ERROR,
+                detail = it
             )
         }
 
@@ -73,8 +75,7 @@ object LoudnessFeature : Feature {
         SettingsCard {
             TuningSlider(
                 "Normal volume", uiState.normalVolume, 10, 100, "%",
-                "Below it bass and treble are lifted, from there on nothing is changed. Set it here, or turn " +
-                    "the volume to where music sounds full to you and press the button." +
+                "Bass and treble are lifted below it. Turn the volume to where music sounds full and press the button." +
                     (uiState.volume?.let { "\nVolume now: $it%" } ?: ""),
                 viewModel::setNormalVolume
             )

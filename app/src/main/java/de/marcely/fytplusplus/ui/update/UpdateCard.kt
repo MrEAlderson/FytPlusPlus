@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.marcely.fytplusplus.ui.components.Notice
+import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import de.marcely.fytplusplus.update.UpdatePhase
 import de.marcely.fytplusplus.update.UpdateUiState
@@ -115,13 +117,14 @@ fun UpdateCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("You're up to date", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                     }
-                    UpdatePhase.CHECK_FAILED -> Text(
-                        text = "Couldn't check. Are you online?",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.error
-                    )
                     else -> Unit
                 }
+            }
+            if (uiState.phase == UpdatePhase.CHECK_FAILED) {
+                Notice(
+                    "Couldn't check for updates", "Are you online?",
+                    modifier = Modifier.padding(top = 12.dp), tone = StatusTone.ERROR
+                )
             }
         }
     }

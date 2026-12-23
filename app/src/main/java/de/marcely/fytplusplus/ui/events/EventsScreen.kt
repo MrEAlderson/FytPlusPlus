@@ -57,7 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -72,6 +71,9 @@ import de.marcely.fytplusplus.events.EventFilter
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.ui.common.rememberAppIconBitmap
+import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.ui.components.badgeColors
+import de.marcely.fytplusplus.ui.components.color
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import java.text.DateFormat
 import java.util.Calendar
@@ -298,20 +300,18 @@ private fun DayHeader(day: String, count: Int) {
     }
 }
 
-/** Container and content color of the event's icon. */
-@Composable
-private fun levelColors(level: EventLevel): Pair<Color, Color> = with(MaterialTheme.colorScheme) {
-    when (level) {
-        EventLevel.INFO -> secondaryContainer to onSecondaryContainer
-        EventLevel.SUCCESS -> primaryContainer to onPrimaryContainer
-        EventLevel.WARNING -> tertiaryContainer to onTertiaryContainer
-        EventLevel.ERROR -> errorContainer to onErrorContainer
+/** The same colors as everywhere else in the app. */
+internal val EventLevel.tone: StatusTone
+    get() = when (this) {
+        EventLevel.INFO -> StatusTone.NEUTRAL
+        EventLevel.SUCCESS -> StatusTone.ACTIVE
+        EventLevel.WARNING -> StatusTone.WARNING
+        EventLevel.ERROR -> StatusTone.ERROR
     }
-}
 
 @Composable
 private fun EventCard(event: AppEvent, modifier: Modifier = Modifier) {
-    val (container, content) = levelColors(event.level)
+    val (container, content) = event.level.tone.badgeColors()
     Card(
         modifier = modifier.fillMaxWidth().animateContentSize(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -339,8 +339,7 @@ private fun EventCard(event: AppEvent, modifier: Modifier = Modifier) {
                         Icon(
                             Icons.Rounded.WarningAmber,
                             contentDescription = "Problem",
-                            tint = if (event.level == EventLevel.ERROR) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.tertiary,
+                            tint = event.level.tone.color(),
                             modifier = Modifier.padding(start = 6.dp).size(16.dp)
                         )
                     }

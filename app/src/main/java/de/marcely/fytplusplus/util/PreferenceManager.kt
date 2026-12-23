@@ -758,6 +758,14 @@ class PreferenceManager(context: Context?) {
             memoryStore["update_check_on_open_enabled"] = value
         }
 
+    /** The version that was last noted as installed, null before the first update. */
+    var lastInstalledVersion: String?
+        get() = if (prefs != null) prefs.getString("last_installed_version", null) else memoryStore["last_installed_version"] as? String
+        set(value) {
+            prefs?.edit()?.putString("last_installed_version", value)?.apply()
+            memoryStore["last_installed_version"] = value
+        }
+
     /** Wall-clock time (ms) an update was installed from the open app, which then reopens; 0 = none. */
     var updateRelaunchRequestedAt: Long
         get() = (if (prefs != null) prefs.getLong("update_relaunch_requested_at", 0L) else memoryStore["update_relaunch_requested_at"] as? Long) ?: 0L

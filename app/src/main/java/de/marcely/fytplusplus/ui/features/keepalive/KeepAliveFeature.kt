@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.OptionRow
 import de.marcely.fytplusplus.ui.components.SettingsCard
 import de.marcely.fytplusplus.ui.components.StatusTone
@@ -76,16 +77,13 @@ object KeepAliveFeature : Feature {
                 }
             }
             if (uiState.protection == SleepProtection.LISTENER && uiState.activeProtection == SleepProtection.KEYBOARD) {
-                Note("The notification access is still missing. Until then, the keyboard service protects FYT++.")
+                Notice("Notification access is missing", "The keyboard service protects FYT++ until then.")
             }
         }
         SettingsCard {
             Note(statusText(uiState))
             if (uiState.status?.isExempt == false && uiState.status?.isAvailable != false) {
-                Note(
-                    "The entry is currently missing. FYT++ adds it on its own while Root access is active.",
-                    tone = StatusTone.WARNING
-                )
+                Notice("Entry is missing", "FYT++ adds it by itself while root access is active.")
             }
         }
         HelpSection(
@@ -115,6 +113,6 @@ object KeepAliveFeature : Feature {
             null -> "unknown"
         }
         val exempt = if (status.isExempt) "yes" else "no"
-        return "Firmware sleep cleanup: $cleanup | FYT++ exempt: $exempt"
+        return "Firmware sleep cleanup: $cleanup\nFYT++ exempt: $exempt"
     }
 }

@@ -138,7 +138,7 @@ class PrivacyTest {
         val verdict = PrivacyVerdict.agnss(AgnssMode.OWN, DeviceStatus.parse(statusOutput), own(), now)
         assertEquals(Verdict.Level.WORKING, verdict.level)
         assertTrue(verdict.checks.all { it.state == Check.State.OK })
-        assertTrue(verdict.headline, verdict.headline.contains("60 satellites"))
+        assertTrue("${verdict.detail}", verdict.detail.orEmpty().contains("60 satellites"))
     }
 
     @Test
@@ -186,7 +186,7 @@ class PrivacyTest {
     fun verdict_problemWhenTheRedirectPointsElsewhere() {
         val verdict = PrivacyVerdict.agnss(AgnssMode.OWN, DeviceStatus.parse(statusOutput), own(port = 38212), now)
         assertEquals(Verdict.Level.PROBLEM, verdict.level)
-        assertTrue(verdict.headline, verdict.headline.contains("redirect"))
+        assertTrue("${verdict.detail}", verdict.detail.orEmpty().contains("Redirect"))
     }
 
     @Test
@@ -195,7 +195,7 @@ class PrivacyTest {
             AgnssMode.OWN, DeviceStatus.parse(statusOutput), own(satellites = 0, request = null, problem = "No connection to BKG"), now
         )
         assertEquals(Verdict.Level.PROBLEM, verdict.level)
-        assertTrue(verdict.headline.contains("No connection"))
+        assertTrue("${verdict.detail}", verdict.detail.orEmpty().contains("No connection"))
     }
 
     @Test
@@ -207,7 +207,7 @@ class PrivacyTest {
         val huawei = DeviceStatus.parse(statusOutput.replace(Regex("PROBE=.*"), "PROBE=").replace("RP=resetprop", "RP="))
         val notApplied = PrivacyVerdict.probe(ProbeMode.GOOGLE, huawei)
         assertEquals(Verdict.Level.PROBLEM, notApplied.level)
-        assertTrue(notApplied.headline.contains("Magisk"))
+        assertTrue("${notApplied.detail}", notApplied.detail.orEmpty().contains("Magisk"))
     }
 
     @Test
