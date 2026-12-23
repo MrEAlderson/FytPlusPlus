@@ -32,6 +32,12 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- Between FYT++ and its own part inside com.syu.ms (see SmoothVolumeHook). -->
+    <permission
+        android:name="de.marcely.fytplusplus.permission.SMOOTH_VOLUME"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="de.marcely.fytplusplus.permission.SMOOTH_VOLUME" />
+
     <!-- Driveby Auto's route guidance, for the canbox's navigation. -->
     <uses-permission android:name="de.marcely.testauto.permission.NAVIGATION" />
 

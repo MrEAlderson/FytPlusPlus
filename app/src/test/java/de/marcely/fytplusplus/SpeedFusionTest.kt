@@ -9,6 +9,7 @@ import de.marcely.fytplusplus.speedfusion.FusionController
 import de.marcely.fytplusplus.speedfusion.FusionData
 import de.marcely.fytplusplus.speedfusion.Geo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -61,11 +62,17 @@ class SpeedFusionTest {
     }
 
     @Test
-    fun onlyKnownProfilesWithSpeedAreSupported() {
-        assertEquals(CanSpeed.Support.SUPPORTED, CanSpeed.support(2031978, speedSeen = true))
-        assertEquals(CanSpeed.Support.WAITING, CanSpeed.support(2031978, speedSeen = false))
-        assertEquals(CanSpeed.Support.UNSUPPORTED, CanSpeed.support(1442147, speedSeen = true))
-        assertEquals(CanSpeed.Support.UNKNOWN, CanSpeed.support(null, speedSeen = true))
+    fun supportIsWhatTheCanboxShows() {
+        assertEquals(CanSpeed.Support.SUPPORTED, CanSpeed.support(1442147, speedSeen = true, noSpeedWhileDriving = false))
+        assertEquals(CanSpeed.Support.WAITING, CanSpeed.support(1442147, speedSeen = false, noSpeedWhileDriving = false))
+        assertEquals(CanSpeed.Support.UNSUPPORTED, CanSpeed.support(1442147, speedSeen = false, noSpeedWhileDriving = true))
+        assertEquals(CanSpeed.Support.UNKNOWN, CanSpeed.support(null, speedSeen = true, noSpeedWhileDriving = false))
+        // Raise Hyundai/Kia (Sorento 2018) keeps its own, finer frame; everything else takes 1031.
+        assertTrue(CanSpeed.hasPreciseFrame(2031978))
+        assertFalse(CanSpeed.hasPreciseFrame(1442147))
+        assertEquals(88f, CanSpeed.shared(88)!!, 0f)
+        assertNull(CanSpeed.shared(255))
+        assertNull(CanSpeed.shared(-1))
     }
 
     @Test

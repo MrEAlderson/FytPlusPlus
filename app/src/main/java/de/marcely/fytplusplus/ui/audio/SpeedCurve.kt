@@ -86,6 +86,12 @@ class SpeedVolumeStepper(applied: Int = 0) {
         wanted = next
     }
 
+    /** Something else does the rising: takes the steps back out and adds none, until the next [onSpeed]. */
+    fun release() {
+        wanted = 0
+        rise = 0
+    }
+
     fun onVolume(value: Int) {
         val expected = requested
         requested = null

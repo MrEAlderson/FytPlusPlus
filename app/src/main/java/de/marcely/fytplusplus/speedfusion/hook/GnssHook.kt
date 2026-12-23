@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.util.Log
 import de.marcely.fytplusplus.canboxupdate.CanboxUpdateRetryHook
 import de.marcely.fytplusplus.deepsleep.DeepSleepHook
+import de.marcely.fytplusplus.smoothvolume.SmoothVolumeHook
 import de.marcely.fytplusplus.speedfusion.Fix
 import de.marcely.fytplusplus.speedfusion.FusionLink
 import de.marcely.fytplusplus.speedfusion.GnssFusion
@@ -45,6 +46,7 @@ class GnssHook : XposedModule() {
     override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
         CanboxUpdateRetryHook.onModuleLoaded(this, param.processName)
         DeepSleepHook.onModuleLoaded(this, param.processName)
+        SmoothVolumeHook.onModuleLoaded(this, param.processName)
     }
 
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {

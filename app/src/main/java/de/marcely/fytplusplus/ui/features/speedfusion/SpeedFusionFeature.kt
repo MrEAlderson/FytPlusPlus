@@ -116,6 +116,8 @@ object SpeedFusionFeature : Feature {
         SupportNote(status)
         if (status.needsSetup) SetupCard(context, status, viewModel)
 
+        ModeCard(status, viewModel)
+
         SettingsCard {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -133,8 +135,6 @@ object SpeedFusionFeature : Feature {
                 Note(text, tone = tone)
             }
         }
-
-        ModeCard(status, viewModel)
 
         SectionLabel("How much it helps")
         SettingsCard {
@@ -170,7 +170,7 @@ object SpeedFusionFeature : Feature {
                 "Navigation apps with " +
                 "their own tunnel estimate may gain little.\n\n" +
                 "\"Without\" in the statistics is the last GPS position before the gap, where the map would have " +
-                "stayed. Works with Raise Hyundai/Kia canboxes (protocols 362 and 447) that send the speed."
+                "stayed. Works with every canbox whose profile on the head unit reports the car's speed; many do."
         )
     }
 
@@ -275,11 +275,11 @@ object SpeedFusionFeature : Feature {
             status.support == CanSpeed.Support.UNKNOWN ->
                 "Waiting for the head unit to report its canbox profile..." to StatusTone.NEUTRAL
             status.support == CanSpeed.Support.UNSUPPORTED ->
-                "Your canbox profile$profile doesn't report the car's speed. This feature stays inactive. " +
-                    "Raise Hyundai/Kia profiles such as Sorento 2018 do." to StatusTone.WARNING
+                "Your canbox profile$profile doesn't seem to report the car's speed: GPS saw you driving, but " +
+                    "the canbox sent none. This feature stays inactive." to StatusTone.WARNING
             status.support == CanSpeed.Support.WAITING ->
-                "Your canbox profile$profile can report speed, but none has arrived. It stays inactive until it " +
-                    "does; turn the ignition on." to StatusTone.WARNING
+                "No speed from your canbox$profile yet. Drive off: once it reports one, this becomes active. " +
+                    "If it doesn't, your canbox profile has no speed." to StatusTone.NEUTRAL
             else -> "Your canbox$profile reports the car's speed." to StatusTone.ACTIVE
         }
         Note(text, tone = tone)

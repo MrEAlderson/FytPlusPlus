@@ -41,6 +41,8 @@ Best known by DUDOS / DUDUAUTO.
 
 ### Sound
 * Speed-adaptive volume: gets louder as you drive faster. You drag the curve into shape
+  * Takes the speed from the car if your canbox reports it, otherwise from GPS. You can also choose one of them
+  * Enhanced smoothness glides instead of changing in whole volume steps. Needs Vector (LSPosed) and a unit with the AK7739 sound chip
 * Adaptive leveler: raises quiet songs and holds back sudden peaks
 * Loudness compensation: keeps bass and treble at low volume
 * De-esser: softens harsh "s" sounds
@@ -55,7 +57,7 @@ The leveler and de-esser have a simple mode that works without root. Their advan
   * Measures nothing while the car is off
 * Tunnel positioning: when GPS is lost, your position moves on with the car's speed from the canbox
   * Works for every navigation app
-  * Needs a Raise Hyundai/Kia canbox that reports speed
+  * Needs a canbox that reports the car's speed to the head unit; many profiles do
   * The advanced mode needs root with the Vector module. It puts the speed into Android's own GPS, which keeps running. Positions are then also steadied while GPS works, and apps see no mock location
 * Real sleep (experimental, in Settings > Developer): the firmware keeps the processor awake while the car is parked, which drains the battery. This lets it really sleep and measures whether that helped. Needs root and Vector (LSPosed)
 

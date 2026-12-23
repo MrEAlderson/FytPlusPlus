@@ -75,6 +75,8 @@ object SpeedFusionEngine {
     private const val TICK_MS = 1000L
     private const val IDLE_TICK_MS = 5000L
     private const val MOTION_MS = 500L
+    private const val DRIVING_KMH = 20f
+    private const val NO_SPEED_PROOF_MS = 30_000L
     /** The framework's "fused" provider, a name since Android 12. */
     private const val FUSED = "fused"
     private val ALL_REPLACED = listOf(LocationManager.GPS_PROVIDER, FUSED)
@@ -94,6 +96,13 @@ object SpeedFusionEngine {
     private var canbus: SyuCanbusConnection? = null
     private val assembler = FrameAssembler()
     private var speedSeenFor: Int? = null
+    /** The canbus ID for which GPS showed driving while the canbox reported no speed. */
+    private var noSpeedFor: Int? = null
+    private var drivingWithoutSpeedSince = 0L
+    /** Last value of update code 1031; null when it can't be a speed. */
+    private var sharedKmh: Float? = null
+    /** When the canbox last sent anything: 1031 only arrives on a change, so this says it is still there. */
+    private var canboxAliveAt = 0L
     private var speedKmh = 0f
     private var speedAt = 0L
     private var gpsKmh = 0f
@@ -160,7 +169,11 @@ object SpeedFusionEngine {
         val preferences = PreferenceManager.getInstance(context)
         controller = FusionController(Output(), FusionData.parse(preferences.speedFusionData))
         assembler.reset()
-        canbus = SyuCanbusConnection(context) { frame -> handler.post { onFrame(frame) } }.also { it.connect() }
+        canbus = SyuCanbusConnection(
+            context,
+            onFrame = { frame -> handler.post { onFrame(frame) } },
+            onSpeed = { value -> handler.post { onSharedSpeed(value) } },
+        ).also { it.connect() }
         ContextCompat.registerReceiver(
             context,
             screenReceiver,
@@ -184,6 +197,10 @@ object SpeedFusionEngine {
         canbus = null
         controller = null
         speedSeenFor = null
+        noSpeedFor = null
+        drivingWithoutSpeedSince = 0L
+        sharedKmh = null
+        canboxAliveAt = 0L
         speedAt = 0L
     }
 
@@ -220,6 +237,9 @@ object SpeedFusionEngine {
                 current.allowed = preferences.isSpeedFusionEnabled && support() == CanSpeed.Support.SUPPORTED &&
                     canReplace && !moduleActive
                 if (awake) {
+                    // At a steady speed 1031 stays quiet; the controller still needs it every tick.
+                    feedSharedSpeed()
+                    watchForMissingSpeed(SystemClock.elapsedRealtime())
                     current.onTurn(turns.take())
                     current.tick(SystemClock.elapsedRealtime())
                 }
@@ -285,14 +305,55 @@ object SpeedFusionEngine {
 
     private fun onFrame(chunk: IntArray) {
         if (!running) return
-        guarded { readSpeed(chunk) }
+        canboxAliveAt = SystemClock.elapsedRealtime()
+        guarded {
+            readSpeed(chunk)
+            feedSharedSpeed()
+        }
+    }
+
+    /** Profiles without a frame of their own get the speed com.syu.ms decodes. */
+    private fun usesSharedSpeed(): Boolean = canbus?.canbusId?.value?.let { !CanSpeed.hasPreciseFrame(it) } == true
+
+    private fun onSharedSpeed(value: Int) {
+        if (!running) return
+        sharedKmh = CanSpeed.shared(value)
+        val id = canbus?.canbusId?.value
+        // 0 is also what a canbox without speed reports; only a moving car shows support.
+        if (id != null && usesSharedSpeed() && (sharedKmh ?: 0f) > 0f) speedSeenFor = id
+        guarded { feedSharedSpeed() }
+    }
+
+    /** The last 1031 value stays true until it changes, as long as the canbox still talks. */
+    private fun feedSharedSpeed() {
+        val kmh = sharedKmh ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (!usesSharedSpeed() || now - canboxAliveAt > FusionController.SPEED_TIMEOUT_MS) return
+        speedKmh = kmh
+        speedAt = now
+        turns.standing = kmh == 0f
+        controller?.onSpeed(kmh, now)
+    }
+
+    /** A canbox whose speed never shows while GPS sees the car drive doesn't report it. */
+    private fun watchForMissingSpeed(now: Long) {
+        val id = canbus?.canbusId?.value
+        val driving = gpsAt > 0 && now - gpsAt <= FusionController.GPS_TIMEOUT_MS && gpsKmh >= DRIVING_KMH
+        val canboxThere = now - canboxAliveAt <= FusionController.SPEED_TIMEOUT_MS
+        if (id == null || speedSeenFor == id || !driving || !canboxThere) {
+            drivingWithoutSpeedSince = 0L
+            if (id != null && speedSeenFor == id) noSpeedFor = null
+            return
+        }
+        if (drivingWithoutSpeedSince == 0L) drivingWithoutSpeedSince = now
+        if (now - drivingWithoutSpeedSince >= NO_SPEED_PROOF_MS) noSpeedFor = id
     }
 
     private fun readSpeed(chunk: IntArray) {
         for (frame in assembler.add(chunk)) {
             val kmh = CanSpeed.parse(frame) ?: continue
             val id = canbus?.canbusId?.value ?: continue
-            if (!CanSpeed.isProfileSupported(id)) continue
+            if (!CanSpeed.hasPreciseFrame(id)) continue
             speedSeenFor = id
             speedKmh = kmh
             speedAt = SystemClock.elapsedRealtime()
@@ -305,7 +366,9 @@ object SpeedFusionEngine {
 
     private fun support(): CanSpeed.Support {
         val id = canbus?.canbusId?.value
-        return CanSpeed.support(id, speedSeen = id != null && speedSeenFor == id)
+        return CanSpeed.support(
+            id, speedSeen = id != null && speedSeenFor == id, noSpeedWhileDriving = id != null && noSpeedFor == id
+        )
     }
 
     private fun publishStatus() {

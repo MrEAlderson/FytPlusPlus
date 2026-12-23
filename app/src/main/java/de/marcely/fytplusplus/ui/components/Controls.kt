@@ -3,6 +3,7 @@ package de.marcely.fytplusplus.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -155,6 +157,41 @@ fun OptionRow(
             Spacer(modifier = Modifier.width(12.dp))
         }
         TitleAndDescription(title, description, Modifier.weight(1f), tag, warning)
+    }
+}
+
+/** Exclusive choices with short names, side by side behind [title]. Below it if there is too little room. */
+@Composable
+fun <T> InlineOptions(
+    title: String,
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    name: (T) -> String,
+    modifier: Modifier = Modifier
+) {
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = title, style = MaterialTheme.typography.titleSmall)
+        Row(modifier = Modifier.selectableGroup()) {
+            options.forEach { option ->
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .selectable(selected = option == selected, role = Role.RadioButton, onClick = { onSelect(option) })
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(selected = option == selected, onClick = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = name(option), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
     }
 }
 

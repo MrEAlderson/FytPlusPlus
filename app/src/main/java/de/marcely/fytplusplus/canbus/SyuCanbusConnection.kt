@@ -16,12 +16,16 @@ import kotlinx.coroutines.flow.asStateFlow
  *   callback as ints `[len, cmd, data...]`. ms never turns that forwarding off again until it restarts.
  * - Registering for [UPDATE_CANBUS_ID] (1000) answers right away with the canbus ID set in the head unit
  *   (car << 16 | protocol), and again whenever it changes.
+ * - [UPDATE_CUR_SPEED] (1031, `U_CUR_SPEED`) is the car's speed in km/h as the profile's own reader in
+ *   ms decodes it; also answered right away, then sent only when it changes.
  *
  * Only the canbox → head unit direction is visible. What the head unit sends to the canbox is not echoed.
  */
 class SyuCanbusConnection(
     context: Context,
     private val onFrame: (IntArray) -> Unit,
+    /** If set, the car's speed ([UPDATE_CUR_SPEED]) is asked for too. */
+    private val onSpeed: ((Int) -> Unit)? = null,
 ) {
     enum class State { DISCONNECTED, CONNECTING, CONNECTED, NOT_AVAILABLE, FAILED }
 
@@ -36,7 +40,8 @@ class SyuCanbusConnection(
     val error: StateFlow<String?> = _error.asStateFlow()
 
     private val link = SyuLink(
-        context, "SyuCanbus", mapOf(MODULE_CANBUS to listOf(UPDATE_CANBUS_ID, UPDATE_RAW_FRAME)),
+        context, "SyuCanbus",
+        mapOf(MODULE_CANBUS to listOfNotNull(UPDATE_CANBUS_ID, UPDATE_RAW_FRAME, UPDATE_CUR_SPEED.takeIf { onSpeed != null })),
         onStatus = { status, error ->
             if (status != SyuLink.Status.CONNECTING) _error.value = error
             _state.value = when (status) {
@@ -54,6 +59,7 @@ class SyuCanbusConnection(
         if (ints != null && ints.isNotEmpty()) when (code) {
             UPDATE_RAW_FRAME -> onFrame(IntArray(ints.size) { ints[it] and 0xFF })
             UPDATE_CANBUS_ID -> _canbusId.value = ints[0]
+            UPDATE_CUR_SPEED -> onSpeed?.invoke(ints[0])
         }
     }
 
@@ -68,5 +74,6 @@ class SyuCanbusConnection(
         private const val MODULE_CANBUS = 7
         const val UPDATE_RAW_FRAME = 1019
         const val UPDATE_CANBUS_ID = 1000
+        const val UPDATE_CUR_SPEED = 1031
     }
 }

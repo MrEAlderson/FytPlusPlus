@@ -11,6 +11,7 @@ import de.marcely.fytplusplus.ui.audio.AudioDefaults
 import de.marcely.fytplusplus.ui.audio.DeEsserMethod
 import de.marcely.fytplusplus.ui.audio.LevelerMethod
 import de.marcely.fytplusplus.ui.audio.SpeedCurve
+import de.marcely.fytplusplus.ui.audio.SpeedMode
 import kotlin.math.roundToInt
 import android.content.Context
 import android.content.SharedPreferences
@@ -226,6 +227,29 @@ class PreferenceManager(context: Context?) {
                 prefs?.edit()?.putBoolean("speed_volume_enabled", value)?.apply()
             } catch (_: Exception) {}
             memoryStore["speed_volume_enabled"] = value
+        }
+
+    /** Where the speed for the volume comes from. */
+    var speedVolumeMode: SpeedMode
+        get() {
+            val name = (if (prefs != null) prefs.getString("speed_volume_mode", null) else memoryStore["speed_volume_mode"] as? String)
+            return SpeedMode.entries.firstOrNull { it.name == name } ?: SpeedMode.AUTO
+        }
+        set(value) {
+            try {
+                prefs?.edit()?.putString("speed_volume_mode", value.name)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_volume_mode"] = value.name
+        }
+
+    /** Whether the speed changes the volume gradually, inside the firmware's sound driver. */
+    var isSpeedVolumeSmooth: Boolean
+        get() = (if (prefs != null) prefs.getBoolean("speed_volume_smooth", false) else memoryStore["speed_volume_smooth"] as? Boolean) ?: false
+        set(value) {
+            try {
+                prefs?.edit()?.putBoolean("speed_volume_smooth", value)?.apply()
+            } catch (_: Exception) {}
+            memoryStore["speed_volume_smooth"] = value
         }
 
     /** Whether the canbox speed bridges gaps in GPS. */

@@ -4,7 +4,7 @@ import android.content.Context
 
 /**
  * What speed dependent volume needs from FYT's `com.syu.ms`:
- * - module 0 (main), update 101: the speed in km/h, from GPS or from the car, as ms itself uses it;
+ * - module 0 (main), update 101: the speed in km/h from GPS, as ms itself uses it (see [CarSpeedConnection] for the car's);
  * - module 4 (sound), updates 2 (volume), 3 (mute) and 57 (the level of the firmware's own speed
  *   compensation, 0 = off), and the commands 0 (set the volume) and 57 (set that level).
  *
