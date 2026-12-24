@@ -1,6 +1,8 @@
 package de.marcely.fytplusplus.diagnostics
 
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -65,7 +67,7 @@ object DiagnosticsDumper {
         val out = result.stdout
         val filePath = Regex("(?m)^FILE:(.*)$").find(out)?.groupValues?.get(1)?.trim()
         if (filePath.isNullOrBlank()) {
-            val reason = result.stderr.ifBlank { "No output — is a shell/root access mode granted?" }
+            val reason = result.stderr.ifBlank { str(R.string.diagnostics_dumper_no_output_shell_root_access) }
             return@withContext DiagnosticsResult(success = false, error = reason)
         }
         val size = Regex("(?m)^SIZE:(.*)$").find(out)?.groupValues?.get(1)?.trim()?.toLongOrNull()

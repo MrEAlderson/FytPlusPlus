@@ -3,6 +3,7 @@ package de.marcely.fytplusplus.ui.features.mic
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.SystemProperties
 import de.marcely.fytplusplus.mic.MicApp
 import de.marcely.fytplusplus.mic.MicAppResolver
@@ -15,6 +16,7 @@ import de.marcely.fytplusplus.mic.MicTester
 import de.marcely.fytplusplus.mic.SyuMicConnection
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -129,7 +131,7 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.isBackMic == back) return
         _uiState.update { it.copy(switchNote = null) }
         if (!micSwitch.setBackMic(back)) {
-            _uiState.update { it.copy(switchNote = "The head unit can't be reached.") }
+            _uiState.update { it.copy(switchNote = str(R.string.mic_head_unit_cant_be_reached)) }
             return
         }
         // ms answers with the new state; if it never does, tell the user the unit ignored it.
@@ -138,7 +140,7 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
             delay(2000)
             if (_uiState.value.isBackMic != back) {
                 _uiState.update {
-                    it.copy(switchNote = "The head unit didn't confirm the change. This model may not have a switchable mic.")
+                    it.copy(switchNote = str(R.string.mic_head_unit_didnt_confirm_change))
                 }
             }
         }
@@ -175,10 +177,10 @@ class MicViewModel(application: Application) : AndroidViewModel(application) {
                     isUsbBusy = false,
                     usbEnabled = readBack ?: it.usbEnabled,
                     usbMessage = when {
-                        !write.isSuccess -> "Couldn't change it: ${write.stderr.ifBlank { "exit code ${write.exitCode}" }}"
-                        readBack != enabled -> "The unit didn't keep the change."
-                        enabled -> "On. Unplug and replug the USB mic. If it still doesn't show up, restart the head unit."
-                        else -> "Off. USB mics are ignored again after the next replug or restart."
+                        !write.isSuccess -> str(R.string.common_couldnt_change, write.stderr.ifBlank { str(R.string.common_exit_code, write.exitCode) })
+                        readBack != enabled -> str(R.string.common_unit_didnt_keep_change)
+                        enabled -> str(R.string.mic_unplug_replug_usb_mic_if)
+                        else -> str(R.string.mic_off_usb_mics_are_ignored)
                     }
                 )
             }

@@ -2,10 +2,12 @@ package de.marcely.fytplusplus.ui.access
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.shell.AccessStatus
 import de.marcely.fytplusplus.shell.CommandResult
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,7 +90,7 @@ class AccessViewModel : ViewModel() {
         val host = _uiState.value.adbHost.trim().ifEmpty { "127.0.0.1" }
         val port = _uiState.value.adbPort.toIntOrNull() ?: 5555
 
-        _uiState.update { it.copy(isConnectingAdb = true, adbConnectionStatusMessage = "Connecting...") }
+        _uiState.update { it.copy(isConnectingAdb = true, adbConnectionStatusMessage = str(R.string.common_connecting)) }
 
         viewModelScope.launch(Dispatchers.IO) {
             SUExecutor.saveAdbEndpoint(host, port)
@@ -99,9 +101,9 @@ class AccessViewModel : ViewModel() {
                 it.copy(
                     isConnectingAdb = false,
                     adbConnectionStatusMessage = if (isSuccess) {
-                        "Connected to ADB at $host:$port"
+                        str(R.string.access_connected_adb_at, host, port)
                     } else {
-                        SUExecutor.adbImpl.getLastConnectionError() ?: "Failed to connect to ADB at $host:$port"
+                        SUExecutor.adbImpl.getLastConnectionError() ?: str(R.string.access_failed_connect_adb_at, host, port)
                     }
                 )
             }

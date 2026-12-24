@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.marcely.fytplusplus.ui.autostart.AddDialogSelection
 import de.marcely.fytplusplus.ui.autostart.AutoStartType
 import de.marcely.fytplusplus.ui.autostart.addDialogBackStep
@@ -11,7 +12,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
+@RunWith(AndroidJUnit4::class) // For the texts.
 class AppNavigationTest {
 
     @Test

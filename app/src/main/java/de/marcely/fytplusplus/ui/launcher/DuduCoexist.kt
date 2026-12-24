@@ -5,6 +5,7 @@ import android.util.Log
 import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import java.io.File
 
 /**
@@ -81,10 +82,10 @@ object DuduCoexist {
     fun apply(context: Context, enabled: Boolean): Result {
         if (!enabled) return stop(context)
         if (!SUExecutor.isAccessActive.value) {
-            return Result.Failure("Needs Root (Settings > Access) to keep DUDU as HOME and overlay your launcher.")
+            return Result.Failure(str(R.string.dudu_coexist_needs_root_settings_access_keep))
         }
         val target = overlayTarget(context)
-            ?: return Result.Failure("Pick the launcher to use first.")
+            ?: return Result.Failure(str(R.string.common_pick_launcher_use_first))
         return start(context, target)
     }
 
@@ -107,7 +108,7 @@ object DuduCoexist {
             writeScript(context)
         } catch (e: Exception) {
             Log.e(TAG, "Could not write the coexistence script", e)
-            return Result.Failure("Could not write the coexistence script: ${e.message ?: e.javaClass.simpleName}")
+            return Result.Failure(str(R.string.dudu_coexist_could_not_write_coexistence_script, e.message ?: e.javaClass.simpleName))
         }
 
         val dir = context.filesDir.absolutePath
@@ -120,7 +121,7 @@ object DuduCoexist {
         val launch = "setsid sh '$script' '$dir' '$target' start </dev/null >/dev/null 2>&1 &"
         val result = SUExecutor.execute(launch, asRootUser = true)
         if (!result.isSuccess) {
-            return Result.Failure("Could not start coexistence (exit ${result.exitCode}).")
+            return Result.Failure(str(R.string.dudu_coexist_could_not_start_coexistence_exit, result.exitCode))
         }
 
         repeat(10) {
@@ -145,7 +146,7 @@ object DuduCoexist {
         }
         val result = SUExecutor.execute(cmd, asRootUser = true)
         if (!result.isSuccess && isActive(context)) {
-            return Result.Failure("Could not stop coexistence (exit ${result.exitCode}).")
+            return Result.Failure(str(R.string.dudu_coexist_could_not_stop_coexistence_exit, result.exitCode))
         }
         return Result.Ok(false)
     }

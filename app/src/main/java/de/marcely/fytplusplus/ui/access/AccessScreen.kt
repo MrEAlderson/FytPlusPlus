@@ -49,12 +49,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.shell.AccessStatus
 import de.marcely.fytplusplus.ui.components.Notice
@@ -87,7 +89,7 @@ fun AccessContent(
         )
 
         Text(
-            text = "Choose one",
+            text = stringResource(R.string.access_choose_one),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 8.dp)
@@ -97,7 +99,7 @@ fun AccessContent(
         AccessMethodCard(
             mode = AccessMode.ROOT,
             title = "Root",
-            description = "Unlocks every feature. Works with Magisk, KernelSU or SuperSU.",
+            description = stringResource(R.string.access_unlocks_every_feature_works_magisk),
             icon = Icons.Rounded.Security,
             status = uiState.modeStatuses[AccessMode.ROOT] ?: AccessStatus.NOT_CONFIGURED,
             isSelected = uiState.activeMode == AccessMode.ROOT,
@@ -118,7 +120,7 @@ fun AccessContent(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Test root access")
+                    Text(text = stringResource(R.string.access_test_root_access))
                 }
             }
         }
@@ -127,7 +129,7 @@ fun AccessContent(
         AccessMethodCard(
             mode = AccessMode.SHIZUKU,
             title = "Shizuku",
-            description = "For units without root. Needs the Shizuku app.",
+            description = stringResource(R.string.access_units_without_root_needs_shizuku),
             icon = Icons.Rounded.Extension,
             status = uiState.modeStatuses[AccessMode.SHIZUKU] ?: AccessStatus.NOT_CONFIGURED,
             isSelected = uiState.activeMode == AccessMode.SHIZUKU,
@@ -147,7 +149,7 @@ fun AccessContent(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Allow in Shizuku")
+                    Text(text = stringResource(R.string.access_allow_shizuku))
                 }
             }
         }
@@ -155,8 +157,8 @@ fun AccessContent(
         // ADB Access Card
         AccessMethodCard(
             mode = AccessMode.ADB,
-            title = "Local ADB",
-            description = "For units without root. Uses Android's wireless debugging.",
+            title = stringResource(R.string.access_local_adb),
+            description = stringResource(R.string.access_units_without_root_uses_androids),
             icon = Icons.Rounded.Adb,
             status = uiState.modeStatuses[AccessMode.ADB] ?: AccessStatus.NOT_CONFIGURED,
             isSelected = uiState.activeMode == AccessMode.ADB,
@@ -173,7 +175,7 @@ fun AccessContent(
                     OutlinedTextField(
                         value = uiState.adbHost,
                         onValueChange = onUpdateAdbHost,
-                        label = { Text("IP address") },
+                        label = { Text(stringResource(R.string.access_ip_address)) },
                         placeholder = { Text("127.0.0.1") },
                         singleLine = true,
                         modifier = Modifier.weight(2f)
@@ -181,7 +183,7 @@ fun AccessContent(
                     OutlinedTextField(
                         value = uiState.adbPort,
                         onValueChange = onUpdateAdbPort,
-                        label = { Text("Port") },
+                        label = { Text(stringResource(R.string.access_port)) },
                         placeholder = { Text("5555") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -192,9 +194,9 @@ fun AccessContent(
                 // While connecting, the button says so.
                 uiState.adbConnectionStatusMessage?.takeIf { !uiState.isConnectingAdb }?.let { message ->
                     if (uiState.modeStatuses[AccessMode.ADB] == AccessStatus.GRANTED) {
-                        Notice("Connected", message, tone = StatusTone.ACTIVE)
+                        Notice(stringResource(R.string.common_connected), message, tone = StatusTone.ACTIVE)
                     } else {
-                        Notice("Couldn't connect", message, tone = StatusTone.ERROR)
+                        Notice(stringResource(R.string.common_couldnt_connect), message, tone = StatusTone.ERROR)
                     }
                 }
 
@@ -214,7 +216,7 @@ fun AccessContent(
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Connecting...")
+                            Text(stringResource(R.string.common_connecting))
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.ElectricalServices,
@@ -222,7 +224,7 @@ fun AccessContent(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Connect ADB")
+                            Text(stringResource(R.string.access_connect_adb))
                         }
                     }
                 }
@@ -237,9 +239,9 @@ fun AccessStatusCard(
     activeMode: AccessMode?
 ) {
     if (isAccessActive) {
-        StatusCard("Access is set up", "FYT++ uses ${activeMode?.title ?: "it"}.", StatusTone.ACTIVE)
+        StatusCard(stringResource(R.string.access_access_set_up), stringResource(R.string.access_fyt_plus_plus_uses, activeMode?.title ?: "it"), StatusTone.ACTIVE)
     } else {
-        StatusCard("Access isn't set up", "Most features need it. Choose one of these below.", StatusTone.WARNING, icon = Icons.Rounded.Lock)
+        StatusCard(stringResource(R.string.common_access_isnt_set_up), stringResource(R.string.access_most_features_need_choose_one), StatusTone.WARNING, icon = Icons.Rounded.Lock)
     }
 }
 
@@ -362,7 +364,7 @@ private fun RecommendedTag(modifier: Modifier = Modifier) {
         modifier = modifier
     ) {
         Text(
-            text = "Recommended",
+            text = stringResource(R.string.common_recommended),
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
@@ -372,12 +374,12 @@ private fun RecommendedTag(modifier: Modifier = Modifier) {
 @Composable
 fun StatusChip(status: AccessStatus, onClick: () -> Unit = {}) {
     val (label, containerColor, labelColor) = when (status) {
-        AccessStatus.GRANTED -> Triple("Granted", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-        AccessStatus.DENIED -> StatusTone.ERROR.badgeColors().let { (container, content) -> Triple("Denied", container, content) }
-        AccessStatus.DISCONNECTED -> Triple("Not connected", MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
-        AccessStatus.NOT_CONFIGURED -> Triple("Not set up", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
-        AccessStatus.NOT_AVAILABLE -> Triple("Not available", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
-        AccessStatus.CHECKING -> Triple("Checking...", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+        AccessStatus.GRANTED -> Triple(stringResource(R.string.access_granted), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+        AccessStatus.DENIED -> StatusTone.ERROR.badgeColors().let { (container, content) -> Triple(stringResource(R.string.access_denied), container, content) }
+        AccessStatus.DISCONNECTED -> Triple(stringResource(R.string.common_not_connected), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
+        AccessStatus.NOT_CONFIGURED -> Triple(stringResource(R.string.common_not_set_up), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
+        AccessStatus.NOT_AVAILABLE -> Triple(stringResource(R.string.common_not_available), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
+        AccessStatus.CHECKING -> Triple(stringResource(R.string.common_checking), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
     }
 
     SuggestionChip(
@@ -424,7 +426,7 @@ fun CommandVerificationCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Command Execution Test",
+                    text = stringResource(R.string.access_command_execution_test),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -433,8 +435,8 @@ fun CommandVerificationCard(
             OutlinedTextField(
                 value = uiState.testCommandInput,
                 onValueChange = onUpdateTestCommand,
-                label = { Text("Shell Command") },
-                placeholder = { Text("e.g. getprop ro.fyt.platform") },
+                label = { Text(stringResource(R.string.access_shell_command)) },
+                placeholder = { Text(stringResource(R.string.access_e_g_getprop_ro_fyt)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -454,7 +456,7 @@ fun CommandVerificationCard(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Running...")
+                        Text(stringResource(R.string.access_running))
                     } else {
                         Icon(
                             imageVector = Icons.Rounded.PlayArrow,
@@ -462,7 +464,7 @@ fun CommandVerificationCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Run Command")
+                        Text(stringResource(R.string.access_run_command))
                     }
                 }
             }
@@ -478,7 +480,7 @@ fun CommandVerificationCard(
                 ) {
                     Column {
                         Text(
-                            text = "Exit Code: ${result.exitCode}",
+                            text = stringResource(R.string.access_exit_code, result.exitCode),
                             color = if (result.isSuccess) Color.Green else Color.Red,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,

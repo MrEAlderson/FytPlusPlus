@@ -101,7 +101,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "de")
+        localeFilters += listOf("en", "de", "es", "fr", "it", "ko", "pl", "ru", "tr", "uk", "vi")
     }
 
     ndkVersion = "27.0.12077973"

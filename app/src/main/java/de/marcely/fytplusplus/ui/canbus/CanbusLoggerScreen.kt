@@ -1,5 +1,7 @@
 package de.marcely.fytplusplus.ui.canbus
 
+import androidx.compose.ui.res.stringResource
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
 import android.content.ActivityNotFoundException
 import androidx.compose.material3.FilterChip
@@ -79,6 +81,7 @@ import de.marcely.fytplusplus.ui.components.NoticeAction
 import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.StatusCard
 import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.util.str
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,7 +124,7 @@ fun CanbusLoggerScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Canbox logger")
+                        Text(stringResource(R.string.common_canbox_logger))
                         Text(
                             text = statusText(connectionState, connectionError, entries.size, canbusId),
                             fontSize = 12.sp,
@@ -131,20 +134,20 @@ fun CanbusLoggerScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     if (connectionState == SyuCanbusConnection.State.FAILED ||
                         connectionState == SyuCanbusConnection.State.NOT_AVAILABLE
                     ) {
-                        TextButton(onClick = viewModel::reconnect) { Text("Retry") }
+                        TextButton(onClick = viewModel::reconnect) { Text(stringResource(R.string.canbus_logger_retry)) }
                     }
                     IconButton(onClick = { showCommands = true }) {
-                        Icon(Icons.AutoMirrored.Rounded.ListAlt, contentDescription = "Known commands")
+                        Icon(Icons.AutoMirrored.Rounded.ListAlt, contentDescription = stringResource(R.string.canbus_logger_known_commands))
                     }
                     IconButton(onClick = { showInfo = true }) {
-                        Icon(Icons.Rounded.Info, contentDescription = "Info")
+                        Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.canbus_logger_info))
                     }
                 },
             )
@@ -166,7 +169,7 @@ fun CanbusLoggerScreen(
                 Button(onClick = viewModel::togglePaused) {
                     Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(if (paused) "Continue" else "Pause")
+                    Text(if (paused) stringResource(R.string.canbus_logger_continue) else stringResource(R.string.canbus_logger_pause))
                 }
                 FilledTonalButton(
                     onClick = {
@@ -182,12 +185,12 @@ fun CanbusLoggerScreen(
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Save")
+                    Text(stringResource(R.string.canbus_logger_save))
                 }
                 FilledTonalButton(onClick = viewModel::clear, enabled = entries.isNotEmpty()) {
                     Icon(Icons.Rounded.DeleteSweep, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Clear")
+                    Text(stringResource(R.string.common_clear))
                 }
                 Spacer(Modifier.weight(1f))
                 SingleChoiceSegmentedButtonRow {
@@ -195,12 +198,12 @@ fun CanbusLoggerScreen(
                         selected = !showRaw,
                         onClick = { viewModel.setShowRaw(false) },
                         shape = SegmentedButtonDefaults.itemShape(0, 2),
-                    ) { Text("Readable") }
+                    ) { Text(stringResource(R.string.canbus_logger_readable)) }
                     SegmentedButton(
                         selected = showRaw,
                         onClick = { viewModel.setShowRaw(true) },
                         shape = SegmentedButtonDefaults.itemShape(1, 2),
-                    ) { Text("Raw") }
+                    ) { Text(stringResource(R.string.canbus_logger_raw)) }
                 }
             }
 
@@ -214,17 +217,17 @@ fun CanbusLoggerScreen(
                 FilterChip(
                     selected = isSnifferOn,
                     onClick = { viewModel.setSnifferOn(!isSnifferOn) },
-                    label = { Text("Raw sniffer") },
+                    label = { Text(stringResource(R.string.canbus_logger_raw_sniffer)) },
                 )
                 FilterChip(
                     selected = isChangesOnly,
                     onClick = { viewModel.setChangesOnly(!isChangesOnly) },
-                    label = { Text("Only changes") },
+                    label = { Text(stringResource(R.string.canbus_logger_only_changes)) },
                 )
                 FilterChip(
                     selected = isInBackground,
                     onClick = { viewModel.setInBackground(!isInBackground) },
-                    label = { Text("Keep logging in background") },
+                    label = { Text(stringResource(R.string.canbus_logger_keep_logging_background)) },
                 )
             }
 
@@ -238,7 +241,7 @@ fun CanbusLoggerScreen(
             }
 
             Text(
-                text = "Decoder: " + profile.description,
+                text = stringResource(R.string.canbus_logger_decoder, profile.description),
                 fontSize = 12.sp,
                 color = if (profile.verified) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -246,7 +249,7 @@ fun CanbusLoggerScreen(
 
             logFile?.let {
                 Text(
-                    text = "Written to $it (newest ${CanbusLogFile.DEFAULT_KEEP} files)",
+                    text = stringResource(R.string.canbus_logger_written_newest_files, it, CanbusLogFile.DEFAULT_KEEP),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -255,7 +258,7 @@ fun CanbusLoggerScreen(
 
             if (paused) {
                 Text(
-                    text = "Paused: new frames are not recorded" + if (skipped > 0) " ($skipped skipped)" else "",
+                    text = stringResource(R.string.canbus_logger_paused_new_frames_are_not) + if (skipped > 0) stringResource(R.string.canbus_logger_skipped, skipped) else "",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -268,21 +271,21 @@ fun CanbusLoggerScreen(
                 Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                     when (connectionState) {
                         SyuCanbusConnection.State.CONNECTED -> StatusCard(
-                            title = "Waiting for the canbox",
-                            text = "Switch the ignition on, press a steering wheel key or open a door.",
+                            title = stringResource(R.string.canbus_logger_waiting_canbox),
+                            text = stringResource(R.string.canbus_logger_switch_ignition_press_steering_wheel),
                             tone = StatusTone.NEUTRAL,
                             icon = Icons.Rounded.HourglassEmpty,
                         )
                         SyuCanbusConnection.State.NOT_AVAILABLE -> HeadUnitNotice()
                         SyuCanbusConnection.State.FAILED -> NoticeCard(
-                            title = "Couldn't connect",
-                            text = "The head unit's service didn't accept the connection.",
+                            title = stringResource(R.string.common_couldnt_connect),
+                            text = stringResource(R.string.canbus_logger_head_units_service_didnt_accept),
                             tone = StatusTone.ERROR,
                             detail = connectionError,
-                        ) { NoticeAction("Retry", viewModel::reconnect) }
+                        ) { NoticeAction(stringResource(R.string.canbus_logger_retry), viewModel::reconnect) }
                         else -> StatusCard(
-                            title = "Connecting",
-                            text = "One moment.",
+                            title = stringResource(R.string.common_connecting_2),
+                            text = stringResource(R.string.common_one_moment),
                             tone = StatusTone.NEUTRAL,
                             icon = Icons.Rounded.HourglassEmpty,
                             isBusy = true,
@@ -300,22 +303,22 @@ fun CanbusLoggerScreen(
 }
 
 private fun snifferText(reply: CanboxProtocol.Reply?): String = when {
-    reply == null -> "Sniffer: no answer from a patched canbox (needs the tunnel firmware and canbus protocol 362)"
-    reply.version < CanboxProtocol.VERSION -> "Sniffer: the canbox firmware is too old (version ${reply.version}), flash the current file"
-    reply.sniffMode == 0 -> "Sniffer: switching on…"
-    else -> "Sniffer on: ${reply.framesSniffed} car frames passed on, ${reply.framesNotSniffed} left out (link busy)"
+    reply == null -> str(R.string.canbus_logger_sniffer_no_answer_from_patched)
+    reply.version < CanboxProtocol.VERSION -> str(R.string.canbus_logger_sniffer_canbox_firmware_too_old, reply.version)
+    reply.sniffMode == 0 -> str(R.string.canbus_logger_sniffer_switching)
+    else -> str(R.string.canbus_logger_sniffer_car_frames_passed_left, reply.framesSniffed, reply.framesNotSniffed)
 }
 
 private fun statusText(state: SyuCanbusConnection.State, error: String?, count: Int, canbusId: Int?): String {
     val status = when (state) {
-        SyuCanbusConnection.State.CONNECTED -> "Connected"
-        SyuCanbusConnection.State.CONNECTING -> "Connecting…"
-        SyuCanbusConnection.State.DISCONNECTED -> "Disconnected"
-        SyuCanbusConnection.State.NOT_AVAILABLE -> "Head unit not reachable"
-        SyuCanbusConnection.State.FAILED -> "Failed: ${error ?: "unknown error"}"
+        SyuCanbusConnection.State.CONNECTED -> str(R.string.common_connected)
+        SyuCanbusConnection.State.CONNECTING -> str(R.string.canbus_logger_connecting)
+        SyuCanbusConnection.State.DISCONNECTED -> str(R.string.canbus_logger_disconnected)
+        SyuCanbusConnection.State.NOT_AVAILABLE -> str(R.string.common_head_unit_not_reachable)
+        SyuCanbusConnection.State.FAILED -> str(R.string.common_failed, error ?: str(R.string.common_unknown_error))
     }
-    val id = canbusId?.let { " · canbus ID $it (protocol ${it and 0xFFFF})" } ?: ""
-    return "$status$id · $count frames"
+    val id = canbusId?.let { str(R.string.canbus_logger_canbus_id_protocol, it, it and 0xFFFF) } ?: ""
+    return str(R.string.canbus_logger_frames, status, id, count)
 }
 
 @Composable
@@ -416,58 +419,35 @@ private fun ReadableRow(entry: CanbusLogEntry) {
 private fun InfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("About the canbox logger") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
+        title = { Text(stringResource(R.string.canbus_logger_about_canbox_logger)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Shows what the canbox sends to the head unit. Capturing works with any canbox that is " +
-                        "connected through the MCU, which includes every Raise Hyundai/Kia canbus ID. " +
-                        "These are not raw CAN frames: the canbox translates the car's CAN bus into its own " +
-                        "serial protocol and only reports what its firmware knows about, unless the raw sniffer is on.",
+                    stringResource(R.string.canbus_logger_shows_what_canbox_sends_head),
                 )
                 Text(
-                    "Raw sniffer: a canbox with FYT++'s tunnel firmware (canbus protocol 362) also passes on the " +
-                        "CAN frames it receives from the car, shown as \"Car bus 0x…\". It sends at most 200 a " +
-                        "second, and only while the link to the head unit has room, so on a busy bus some are left " +
-                        "out; the count is shown. \"Only changes\" leaves out frames whose data is the same as the " +
-                        "last one with that ID or command, but repeats one every ${CanbusLogger.REPEAT_MS / 1000} s, so that " +
-                        "you can see what the bus keeps sending (the box then passes on every frame and this app filters). " +
-                        "Frames of known IDs are explained, e.g. speed, outside temperature and the engine.",
+                    stringResource(R.string.canbus_logger_raw_sniffer_canbox_fyts_tunnel, CanbusLogger.REPEAT_MS / 1000),
                 )
                 Text(
-                    "The logger records while this screen is open. \"Keep logging in background\" lets it go on " +
-                        "after you close it, with a notification to stop it. The screen keeps the last " +
-                        "${CanbusLoggerViewModel.MAX_ENTRIES} entries (Save writes them), but everything is also written to " +
-                        "a file as it happens: ${CanbusLogFile.DEFAULT_KEEP} files of up to " +
-                        "${CanbusLogFile.DEFAULT_MAX_BYTES / (1024 * 1024)} MB are kept, the oldest is deleted. " +
-                        "Entries called \"Sent by FYT++\" are what the app gave the canbox.",
+                    stringResource(R.string.canbus_logger_logger_records_while_this_screen, CanbusLoggerViewModel.MAX_ENTRIES, CanbusLogFile.DEFAULT_KEEP, CanbusLogFile.DEFAULT_MAX_BYTES / (1024 * 1024)),
                 )
                 Text(
-                    "Path: car CAN → canbox → MCU → com.syu.ms. FYT++ registers with com.syu.ms (service " +
-                        "com.syu.ms.toolkit, canbus module 7, update 1019), which then forwards every frame. " +
-                        "No root is needed. After the first registration, com.syu.ms keeps forwarding until it restarts.",
+                    stringResource(R.string.canbus_logger_path_car_can_canbox_mcu),
                 )
                 Text(
-                    "Decoding depends on the canbus ID selected in the head unit (the low 16 bits are the protocol). " +
-                        "Protocol 447 (Sonata 9 E and others) and 362 (Tucson, Sportage, Sorento and others) have " +
-                        "their own rules. Other protocols are decoded with the 447 rules and every field is marked " +
-                        "as unverified, because the canbox firmware for them may use the same command numbers differently.",
+                    stringResource(R.string.canbus_logger_decoding_depends_canbus_id_selected),
                 )
                 Text(
-                    "Raw bytes are [len, cmd, data…]. len is the frame length on the wire (data + 4); header and " +
-                        "checksum were already removed by the MCU. In the readable view, d0, d1, … are the data bytes.",
+                    stringResource(R.string.canbus_logger_raw_bytes_are_len_cmd),
                 )
                 Text(
-                    "Only frames from the canbox are visible. What the head unit sends to the canbox (clock, " +
-                        "settings, audio source, …) is not shown; see Known commands for that direction.",
+                    stringResource(R.string.canbus_logger_only_frames_from_canbox_are),
                 )
                 Text(
-                    "Readable view: red cards are commands the stock firmware doesn't handle. Lines marked with " +
-                        "? are guessed or unknown (no label in the stock UI), and any data byte the decoder didn't use " +
-                        "is listed as unknown. Meanings come from the decompiled com.syu.ms and com.syu.canbus.",
+                    stringResource(R.string.canbus_logger_readable_view_red_cards_are),
                 )
-                Text("Save writes the entries on the screen as text, raw and decoded, with a count of every frame the logger received.")
+                Text(stringResource(R.string.canbus_logger_save_writes_entries_screen_as))
             }
         },
     )
@@ -478,14 +458,14 @@ private fun KnownCommandsDialog(profile: Profile, onDismiss: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("Known commands" + (profile.protocol?.let { " (protocol $it)" } ?: "")) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
+        title = { Text(stringResource(R.string.canbus_logger_known_commands) + (profile.protocol?.let { stringResource(R.string.canbus_logger_protocol, it) } ?: "")) },
         text = {
             Column {
                 PrimaryTabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Canbox → HU") })
-                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("HU → canbox") })
-                    Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Settings") })
+                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.canbus_logger_canbox_hu)) })
+                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.canbus_logger_hu_canbox)) })
+                    Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.common_settings)) })
                 }
                 LazyColumn(
                     modifier = Modifier
@@ -499,7 +479,7 @@ private fun KnownCommandsDialog(profile: Profile, onDismiss: () -> Unit) {
                             if (!profile.verified) {
                                 item {
                                     Text(
-                                        "No own list for this protocol; showing the protocol 447 list.",
+                                        stringResource(R.string.canbus_logger_no_own_list_this_protocol),
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.tertiary,
                                     )
@@ -510,7 +490,7 @@ private fun KnownCommandsDialog(profile: Profile, onDismiss: () -> Unit) {
                         1 -> {
                             item {
                                 Text(
-                                    "Sent by com.syu.ms for protocol 447 (362 is nearly the same); not visible in the log.",
+                                    stringResource(R.string.canbus_logger_sent_by_com_syu_ms),
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -520,8 +500,7 @@ private fun KnownCommandsDialog(profile: Profile, onDismiss: () -> Unit) {
                         else -> {
                             item {
                                 Text(
-                                    "Reported with 0x52 [id, value], written with 0x83 [id, value]. " +
-                                        "Entries marked with ? have no label in the stock UI.",
+                                    stringResource(R.string.canbus_logger_reported_0x52_id_value_written),
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

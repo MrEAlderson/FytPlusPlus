@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.marcely.fytplusplus.mic.MicApp
 import de.marcely.fytplusplus.mic.MicAppResolver
 import de.marcely.fytplusplus.mic.MicMeter
@@ -8,12 +9,14 @@ import de.marcely.fytplusplus.mic.RecordedMic
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.features.mic.MicSummary
 import de.marcely.fytplusplus.ui.features.mic.MicUiState
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.sin
+import org.junit.runner.RunWith
 
+@RunWith(AndroidJUnit4::class) // For the texts.
 class MicTest {
     // Captured from an Android 13 emulator while an app was recording.
     private val audioDump = """

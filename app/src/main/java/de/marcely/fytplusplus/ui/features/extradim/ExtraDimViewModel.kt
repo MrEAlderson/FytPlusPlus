@@ -1,12 +1,15 @@
 package de.marcely.fytplusplus.ui.features.extradim
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.features.formatTimedStatus
 import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,10 +18,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The Extra Dim fix; exactly one is active. */
-enum class ExtraDimMode(val title: String) {
-    OFF("Off"),
-    BASIC("Basic"),
-    ADVANCED("Advanced");
+enum class ExtraDimMode(@param:StringRes private val titleRes: Int) {
+    OFF(R.string.common_off),
+    BASIC(R.string.common_basic),
+    ADVANCED(R.string.common_advanced);
+
+    val title: String get() = str(titleRes)
 
     companion object {
         /** @param persistSetting output of `settings get secure reduce_bright_colors_persist_across_reboots` */
@@ -101,7 +106,7 @@ class ExtraDimViewModel(application: Application) : AndroidViewModel(application
         if (_uiState.value.isLoading || _uiState.value.mode == mode) return
         if (!_uiState.value.isAccessActive) {
             _uiState.update {
-                it.copy(message = "Active shell access (Root, Shizuku, or ADB) is required to change this.")
+                it.copy(message = str(R.string.extra_dim_active_shell_access_root_shizuku))
             }
             return
         }
@@ -127,7 +132,7 @@ class ExtraDimViewModel(application: Application) : AndroidViewModel(application
                     mode = modeNow,
                     isLoading = false,
                     message = if (isWritten) null
-                    else "Could not change the Extra Dim setting (exit code ${write.exitCode})."
+                    else str(R.string.extra_dim_could_not_change_extra_dim, write.exitCode)
                 )
             }
         }

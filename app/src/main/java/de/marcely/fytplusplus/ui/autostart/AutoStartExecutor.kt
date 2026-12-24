@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Display
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.events.EventApp
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
@@ -20,6 +21,8 @@ import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.plural
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -104,8 +107,8 @@ object AutoStartExecutor {
                         EventLog.add(
                             EventCategory.AUTO_START,
                             EventLevel.WARNING,
-                            "Waiting for Wi-Fi: ${countLabel(wifiRequiredToStart.size)} not started",
-                            "No Wi-Fi with internet within ${waitForWifiMs / 1000} s after ${source.label}",
+                            plural(R.plurals.auto_start_waiting_wi_fi_items_not, wifiRequiredToStart.size, wifiRequiredToStart.size),
+                            str(R.string.auto_start_no_wi_fi_internet_within, waitForWifiMs / 1000, source.label),
                             wifiRequiredToStart.map { it.item.toEventApp(null) }
                         )
                     }
@@ -684,8 +687,6 @@ object AutoStartExecutor {
 
     private fun AutoStartItem.toEventApp(note: String?) = EventApp(packageName, appName, note)
 
-    private fun countLabel(count: Int) = if (count == 1) "1 item" else "$count items"
-
     private fun recordEvents(started: List<PlannedLaunch>, failed: List<PlannedLaunch>, source: AutoStartSource) {
         // The periodic check restarts activities and services every time: not worth an entry each.
         fun relevant(list: List<PlannedLaunch>) =
@@ -694,16 +695,16 @@ object AutoStartExecutor {
         fun add(list: List<PlannedLaunch>, level: EventLevel, title: String) {
             if (list.isEmpty()) return
             EventLog.add(
-                EventCategory.AUTO_START, level, title, "Trigger: ${source.label}",
+                EventCategory.AUTO_START, level, title, str(R.string.auto_start_trigger, source.label),
                 list.map { it.item.toEventApp(it.reason.note) }
             )
         }
 
         val (killed, normal) = relevant(started).partition { it.reason.wasKilled }
-        add(normal, EventLevel.SUCCESS, "Started ${countLabel(normal.size)}")
-        add(killed, EventLevel.WARNING, if (killed.size == 1) "Restarted a killed app" else "Restarted ${killed.size} killed apps")
+        add(normal, EventLevel.SUCCESS, plural(R.plurals.auto_start_started_items, normal.size, normal.size))
+        add(killed, EventLevel.WARNING, if (killed.size == 1) str(R.string.auto_start_restarted_killed_app) else plural(R.plurals.auto_start_restarted_killed_apps, killed.size, killed.size))
         val relevantFailed = relevant(failed)
-        add(relevantFailed, EventLevel.ERROR, "Could not start ${countLabel(relevantFailed.size)}")
+        add(relevantFailed, EventLevel.ERROR, plural(R.plurals.auto_start_could_not_start_items, relevantFailed.size, relevantFailed.size))
     }
 
     /** @param opensScreen it brought up an activity, so focus has to be restored afterwards. */
@@ -819,9 +820,9 @@ object AutoStartExecutor {
             EventLog.add(
                 EventCategory.AUTO_START,
                 if (killed.all { it.wasKilled }) EventLevel.INFO else EventLevel.WARNING,
-                "Force-killed configured apps",
-                "Started by hand in the Auto start tab",
-                killed.map { EventApp(it.packageName, it.appName, if (it.wasKilled) null else "could not be stopped") }
+                str(R.string.auto_start_force_killed_configured_apps),
+                str(R.string.auto_start_started_by_hand_auto_start),
+                killed.map { EventApp(it.packageName, it.appName, if (it.wasKilled) null else str(R.string.auto_start_could_not_be_stopped)) }
             )
         }
         return ForceKillExecutionResult(killed, alreadyKilled)

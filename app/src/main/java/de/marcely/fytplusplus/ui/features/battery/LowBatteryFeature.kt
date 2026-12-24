@@ -26,11 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.battery.BatteryState
 import de.marcely.fytplusplus.battery.CarBattery
 import de.marcely.fytplusplus.ui.common.openOverlaySettings
@@ -50,12 +52,13 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.FeatureToggle
 import de.marcely.fytplusplus.ui.features.rememberHasHeadUnit
+import de.marcely.fytplusplus.util.str
 import kotlin.math.roundToInt
 
 object LowBatteryFeature : Feature {
     override val id = "low_battery"
-    override val title = "Low battery warning"
-    override val description = "Warns you when the car battery is getting empty, before the engine won't start anymore."
+    override val title: String get() = str(R.string.low_battery_low_battery_warning)
+    override val description: String get() = str(R.string.low_battery_warns_you_when_car_battery)
     override val icon: ImageVector = Icons.Rounded.BatteryAlert
     override val category = FeatureCategory.SYSTEM
 
@@ -65,14 +68,14 @@ object LowBatteryFeature : Feature {
         val ui by viewModel.uiState.collectAsStateWithLifecycle()
         val battery by viewModel.battery.collectAsStateWithLifecycle()
         val toggle = FeatureToggle(ui.isEnabled, viewModel::setEnabled, isSupported = rememberHasHeadUnit())
-        if (!ui.isEnabled) return FeatureState("Off", toggle = toggle)
+        if (!ui.isEnabled) return FeatureState(stringResource(R.string.common_off), toggle = toggle)
         val tenths = battery.tenths
         return when {
             tenths != null && tenths < ui.limit ->
-                FeatureState("${CarBattery.format(tenths)}, low", StatusTone.ERROR, toggle)
+                FeatureState(stringResource(R.string.low_battery_low, CarBattery.format(tenths)), StatusTone.ERROR, toggle)
             tenths != null -> FeatureState(CarBattery.format(tenths), StatusTone.ACTIVE, toggle)
-            battery.isMissing -> FeatureState("Voltage not available", StatusTone.WARNING, toggle)
-            else -> FeatureState("Reading the voltage...", toggle = toggle)
+            battery.isMissing -> FeatureState(stringResource(R.string.low_battery_voltage_not_available), StatusTone.WARNING, toggle)
+            else -> FeatureState(stringResource(R.string.low_battery_reading_voltage), toggle = toggle)
         }
     }
 
@@ -90,8 +93,8 @@ object LowBatteryFeature : Feature {
             HeadUnitNotice()
         } else if (battery.tenths == null && battery.isMissing) {
             StatusCard(
-                title = "Voltage not available",
-                text = "This head unit doesn't report it, so there can't be a warning.",
+                title = stringResource(R.string.low_battery_voltage_not_available),
+                text = stringResource(R.string.low_battery_this_head_unit_doesnt_report),
                 tone = StatusTone.WARNING,
                 icon = Icons.Rounded.BatteryUnknown
             )
@@ -103,21 +106,21 @@ object LowBatteryFeature : Feature {
         SettingsCard { LimitControl(ui.limit, viewModel::setLimit, viewModel::showTest) }
         SettingsCard {
             SwitchRow(
-                title = "Only when car is running",
-                description = "No warning while the engine is off.",
+                title = stringResource(R.string.low_battery_only_when_car_running),
+                description = stringResource(R.string.low_battery_no_warning_while_engine_off),
                 isChecked = ui.isOnlyWhenRunning,
                 onCheckedChange = viewModel::setOnlyWhenRunning
             )
         }
 
-        SectionLabel("Last 7 days")
+        SectionLabel(stringResource(R.string.low_battery_last_7_days))
         SettingsCard {
             SwitchRow(
-                title = "Keep a history",
+                title = stringResource(R.string.low_battery_keep_history),
                 description = if (ui.isEnabled) {
-                    "Notes the voltage every 5 minutes while the car is on."
+                    stringResource(R.string.low_battery_notes_voltage_every_5_minutes)
                 } else {
-                    "Only while the low battery warning is on."
+                    stringResource(R.string.low_battery_only_while_low_battery_warning)
                 },
                 isChecked = ui.isHistoryEnabled,
                 isEnabled = ui.isEnabled,
@@ -125,26 +128,19 @@ object LowBatteryFeature : Feature {
             )
             when {
                 ui.week.any { it.records.isNotEmpty() } -> BatteryHistoryCharts(ui.week, ui.limit)
-                ui.isEnabled && ui.isHistoryEnabled -> Note("Nothing noted yet. The first entry comes about a minute after the start.")
+                ui.isEnabled && ui.isHistoryEnabled -> Note(stringResource(R.string.low_battery_nothing_noted_yet_first_entry))
             }
         }
 
         HelpSection(
-            "When it warns" to
-                "If the voltage stays below your limit for half a minute, a warning is shown above whatever is on the " +
-                "screen: a minute after the start at the earliest, and once per drive. Short dips, like those from " +
-                "the starter, don't count.\n\n" +
-                "Swipe the warning away or tap OK, which is on the driver's side.",
-            "What is normal" to
-                "• Engine off: about 12.7 V when full, 11.8 V when almost empty.\n" +
-                "• Engine on: usually 13.5 to 14.5 V. If it stays low during a drive, the alternator may be the problem.\n" +
-                "• The head unit often shows 0.1 to 0.3 V less than there is at the battery. If yours is further off, " +
-                "choose a limit that fits what is shown here.",
-            "Only when car is running" to
-                "You aren't warned with the engine off, e.g. while you listen to music. If your canbox doesn't report " +
-                "the engine speed, the car only counts as running while it drives.",
-            "Does it use the battery?" to
-                "No. While the car is off, nothing is measured and nothing wakes the head unit up."
+            stringResource(R.string.low_battery_when_warns) to
+                stringResource(R.string.low_battery_if_voltage_stays_below_your),
+            stringResource(R.string.low_battery_what_normal) to
+                stringResource(R.string.low_battery_engine_off_about_12_7),
+            stringResource(R.string.low_battery_only_when_car_running) to
+                stringResource(R.string.low_battery_you_arent_warned_engine_off),
+            stringResource(R.string.low_battery_does_use_battery) to
+                stringResource(R.string.low_battery_no_while_car_off_nothing)
         )
     }
 
@@ -155,10 +151,10 @@ object LowBatteryFeature : Feature {
         val isLow = tenths != null && tenths < limit
         val (symbol, text) = when {
 
-            tenths == null -> Icons.Rounded.BatteryUnknown to "Reading the voltage..."
-            isLow -> Icons.Rounded.BatteryAlert to "Below your limit of ${CarBattery.format(limit)}."
-            tenths >= CarBattery.CHARGING -> Icons.Rounded.BatteryChargingFull to "The battery is being charged."
-            else -> Icons.Rounded.BatteryFull to "Above your limit of ${CarBattery.format(limit)}."
+            tenths == null -> Icons.Rounded.BatteryUnknown to stringResource(R.string.low_battery_reading_voltage)
+            isLow -> Icons.Rounded.BatteryAlert to stringResource(R.string.low_battery_below_your_limit, CarBattery.format(limit))
+            tenths >= CarBattery.CHARGING -> Icons.Rounded.BatteryChargingFull to stringResource(R.string.low_battery_battery_being_charged)
+            else -> Icons.Rounded.BatteryFull to stringResource(R.string.low_battery_above_your_limit, CarBattery.format(limit))
         }
         val tone = when {
             isLow -> StatusTone.ERROR
@@ -183,14 +179,14 @@ object LowBatteryFeature : Feature {
         val context = LocalContext.current
         var hasNoSetting by remember { mutableStateOf(false) }
         NoticeCard(
-            title = "Allow display over other apps",
+            title = stringResource(R.string.low_battery_allow_display_over_other_apps),
             text = if (hasNoSetting) {
-                "This firmware has no setting for it. Set up access in Settings, then FYT++ can allow it itself."
+                stringResource(R.string.low_battery_this_firmware_has_no_setting)
             } else {
-                "Until then the warning is only a short message."
+                stringResource(R.string.low_battery_until_then_warning_only_short)
             }
         ) {
-            NoticeAction("Allow") {
+            NoticeAction(stringResource(R.string.common_allow)) {
                 viewModel.allowOverlay(onRefused = { hasNoSetting = !openOverlaySettings(context) })
             }
         }
@@ -202,7 +198,7 @@ object LowBatteryFeature : Feature {
         var dragged by remember { mutableStateOf<Int?>(null) }
         val shown = dragged ?: limit
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Warn below", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.low_battery_warn_below), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text(CarBattery.format(shown), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
         Slider(
@@ -217,12 +213,12 @@ object LowBatteryFeature : Feature {
             modifier = Modifier.fillMaxWidth().testTag("battery_limit")
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = onTest) { Text("Show a test warning") }
+            OutlinedButton(onClick = onTest) { Text(stringResource(R.string.low_battery_show_test_warning)) }
             Spacer(modifier = Modifier.weight(1f))
             TextButton(
                 onClick = { onChange(CarBattery.DEFAULT_LIMIT) },
                 enabled = limit != CarBattery.DEFAULT_LIMIT
-            ) { Text("Reset to ${CarBattery.format(CarBattery.DEFAULT_LIMIT)}") }
+            ) { Text(stringResource(R.string.low_battery_reset, CarBattery.format(CarBattery.DEFAULT_LIMIT))) }
         }
     }
 }

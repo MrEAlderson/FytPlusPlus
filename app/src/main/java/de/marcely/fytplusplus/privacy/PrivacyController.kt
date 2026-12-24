@@ -3,6 +3,7 @@ package de.marcely.fytplusplus.privacy
 import android.content.Context
 import android.telephony.TelephonyManager
 import android.util.Log
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.privacy.gnss.AssistanceBuilder
 import de.marcely.fytplusplus.privacy.gnss.AssistanceData
 import de.marcely.fytplusplus.privacy.gnss.AgnssServer
@@ -10,6 +11,7 @@ import de.marcely.fytplusplus.privacy.gnss.EphemerisStore
 import de.marcely.fytplusplus.privacy.gnss.StationCatalog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AppScope
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -139,12 +141,12 @@ object PrivacyController {
             AgnssMode.OWN -> {
                 val port = server.start(listOf(settings.lastPort).filter { it in PORTS } + PORTS)
                 if (port == 0) {
-                    problems += "No free local port for the provider"
+                    problems += str(R.string.privacy_no_free_local_port_provider)
                 } else {
                     settings.lastPort = port
                     val result = root(PrivacyShell.redirectAdd(port))
                     if (!result.isSuccess) {
-                        problems += "The redirect could not be set up (${result.stderr.trim().ifEmpty { "exit ${result.exitCode}" }})"
+                        problems += str(R.string.privacy_redirect_could_not_be_set, result.stderr.trim().ifEmpty { str(R.string.privacy_exit, result.exitCode) })
                     }
                     root(PrivacyShell.daemonStart())
                     refreshAsync(force = false)
@@ -158,7 +160,7 @@ object PrivacyController {
                 if (settings.probeOriginal == null) settings.probeOriginal = current.probeUrl
                 val result = root(PrivacyShell.probeSet(PrivacyShell.GOOGLE_PROBE_URL))
                 if (!result.isSuccess) {
-                    problems += if (result.exitCode == 7) "Changing the connectivity check needs Magisk, KernelSU or APatch" else "The connectivity check could not be changed"
+                    problems += if (result.exitCode == 7) str(R.string.privacy_changing_connectivity_check_needs_magisk) else str(R.string.privacy_connectivity_check_could_not_be)
                 }
             }
             ProbeMode.STOCK -> if (current.isGoogleProbe && settings.probeOriginal != null) {
@@ -173,7 +175,7 @@ object PrivacyController {
             FileServerMode.BLOCK -> {
                 val result = root(PrivacyShell.fileServerBlock())
                 if (!result.isSuccess) {
-                    problems += "The File Manager's server could not be blocked (${result.stderr.trim().ifEmpty { "exit ${result.exitCode}" }})"
+                    problems += str(R.string.privacy_file_managers_server_could_not, result.stderr.trim().ifEmpty { str(R.string.privacy_exit, result.exitCode) })
                 }
             }
         }

@@ -1,16 +1,21 @@
 package de.marcely.fytplusplus.ui.autostart
 
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 import org.json.JSONObject
 
 /** Why an auto-start item is launched. [note] is shown in the event history. */
-enum class LaunchReason(val note: String?, val wasKilled: Boolean) {
+enum class LaunchReason(@param:StringRes private val noteRes: Int?, val wasKilled: Boolean) {
     /** Activities and services: always (re)started, there is nothing to check. */
     CONFIGURED(null, false),
     NOT_RUNNING(null, false),
-    KILLED("had been closed", true),
-    RESTARTED("had been killed; only its process was brought back", true),
-    IDLE("only a background process was running", false),
-    WORK_STOPPED("its background service or overlay had stopped", true)
+    KILLED(R.string.app_health_had_been_closed, true),
+    RESTARTED(R.string.app_health_had_been_killed_only_process, true),
+    IDLE(R.string.app_health_only_background_process_was_running, false),
+    WORK_STOPPED(R.string.app_health_background_service_or_overlay_had, true);
+
+    val note: String? get() = noteRes?.let { str(it) }
 }
 
 /**
@@ -142,7 +147,7 @@ internal object AppHealth {
         root.keys().asSequence().associateWith { pkg ->
             val o = root.getJSONObject(pkg)
             Record(
-                boot = o.getInt("boot"),
+                boot = o.getInt(str(R.string.common_boot)),
                 token = o.getString("token"),
                 hadBackgroundWork = o.optBoolean("work"),
                 lostChecks = o.optInt("lost"),

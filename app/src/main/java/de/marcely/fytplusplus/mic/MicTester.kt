@@ -10,6 +10,8 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -126,16 +128,16 @@ object MicTester {
             val recorder = open(AudioFormat.CHANNEL_IN_STEREO)
                 ?: open(AudioFormat.CHANNEL_IN_MONO)?.also { channels = 1 }
                 ?: return@withContext MicTestResult(
-                    error = "The microphone couldn't be opened. Is another app using it exclusively?"
+                    error = str(R.string.mic_tester_microphone_couldnt_be_opened_another)
                 )
 
             try {
                 if (device != null && !recorder.setPreferredDevice(device)) {
-                    return@withContext MicTestResult(error = "The system refused to route to ${device.productName}.")
+                    return@withContext MicTestResult(error = str(R.string.mic_tester_system_refused_route, device.productName))
                 }
                 recorder.startRecording()
                 if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                    return@withContext MicTestResult(error = "The microphone refused to start.")
+                    return@withContext MicTestResult(error = str(R.string.mic_tester_microphone_refused_start))
                 }
 
                 val total = (SAMPLE_RATE * DURATION_MS / 1000).toInt() * channels
@@ -149,7 +151,7 @@ object MicTester {
 
                 while (filled < total && currentCoroutineContext().isActive) {
                     val read = recorder.read(chunk, 0, minOf(chunk.size, total - filled))
-                    if (read < 0) return@withContext MicTestResult(error = "Reading from the microphone failed ($read).")
+                    if (read < 0) return@withContext MicTestResult(error = str(R.string.mic_tester_reading_from_microphone_failed, read))
                     if (read == 0) {
                         delay(10)
                         continue
@@ -178,7 +180,7 @@ object MicTester {
                     routedTo = routed ?: recorder.routedDevice
                 )
             } catch (e: Exception) {
-                MicTestResult(error = "Recording failed: ${e.message}")
+                MicTestResult(error = str(R.string.mic_tester_recording_failed, e.message))
             } finally {
                 try {
                     recorder.stop()

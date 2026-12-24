@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus.ui.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -20,8 +21,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.access.AccessContent
 import de.marcely.fytplusplus.ui.access.AccessViewModel
 import de.marcely.fytplusplus.ui.access.CommandVerificationCard
@@ -36,13 +39,17 @@ import de.marcely.fytplusplus.ui.features.DEVELOPER_FEATURES
 import de.marcely.fytplusplus.ui.theme.AppThemeMode
 import de.marcely.fytplusplus.ui.update.UpdateCard
 import de.marcely.fytplusplus.update.UpdateViewModel
+import de.marcely.fytplusplus.util.str
 
 /** The pages of the Settings screen, in display order. */
-enum class SettingsSection(val title: String, val description: String, val icon: ImageVector) {
-    ACCESS("Access", "How FYT++ runs shell commands on the head unit.", Icons.Rounded.Security),
-    APPEARANCE("Appearance", "The look of this app.", Icons.Rounded.Palette),
-    UPDATES("Updates", "Newer versions of FYT++.", Icons.Rounded.SystemUpdate),
-    DEVELOPER("Developer", "Tools for finding out what the unit does.", Icons.Rounded.Code)
+enum class SettingsSection(@param:StringRes private val titleRes: Int, @param:StringRes private val descriptionRes: Int, val icon: ImageVector) {
+    ACCESS(R.string.settings_access, R.string.settings_how_fyt_plus_plus_runs, Icons.Rounded.Security),
+    APPEARANCE(R.string.settings_appearance, R.string.settings_look_this_app, Icons.Rounded.Palette),
+    UPDATES(R.string.settings_updates, R.string.settings_newer_versions_fyt, Icons.Rounded.SystemUpdate),
+    DEVELOPER(R.string.common_developer, R.string.settings_tools_finding_out_what_unit, Icons.Rounded.Code);
+
+    val title: String get() = str(titleRes)
+    val description: String get() = str(descriptionRes)
 }
 
 /**
@@ -65,7 +72,7 @@ fun SettingsScreen(
     val updateState by updateViewModel.uiState.collectAsStateWithLifecycle()
 
     ListDetailLayout(
-        title = "Settings",
+        title = stringResource(R.string.common_settings),
         items = SettingsSection.entries,
         idOf = SettingsSection::name,
         selectedId = selectedId,
@@ -75,11 +82,11 @@ fun SettingsScreen(
             SettingsSection.entries.forEach { section ->
                 val status = when (section) {
                     SettingsSection.ACCESS ->
-                        accessState.activeMode?.takeIf { accessState.isAccessActive }?.name ?: "Not set up"
+                        accessState.activeMode?.takeIf { accessState.isAccessActive }?.name ?: stringResource(R.string.common_not_set_up)
                     SettingsSection.APPEARANCE -> themeMode.displayName
-                    SettingsSection.UPDATES -> updateState.release?.let { "Version ${it.version} available" }
-                        ?: "Installed version: ${updateState.currentVersion}"
-                    SettingsSection.DEVELOPER -> "Command test, logger, diagnostics, canbox extras"
+                    SettingsSection.UPDATES -> updateState.release?.let { stringResource(R.string.settings_version_available, it.version) }
+                        ?: stringResource(R.string.common_installed_version, updateState.currentVersion)
+                    SettingsSection.DEVELOPER -> stringResource(R.string.settings_command_test_logger_diagnostics_canbox)
                 }
                 val tone = when {
                     section == SettingsSection.ACCESS && !accessState.isAccessActive -> StatusTone.WARNING

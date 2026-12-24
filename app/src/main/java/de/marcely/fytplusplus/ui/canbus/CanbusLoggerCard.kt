@@ -20,9 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.marcely.fytplusplus.R
 
 /** Settings tab entry that opens [CanbusLoggerActivity]. */
 @Composable
@@ -47,21 +49,20 @@ fun CanbusLoggerCard(modifier: Modifier = Modifier) {
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Canbox logger",
+                    text = stringResource(R.string.common_canbox_logger),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Shows the data the canbox sends to the head unit, raw or decoded " +
-                        "(Raise Hyundai/Kia protocol). Read only; no root needed.",
+                    text = stringResource(R.string.canbus_logger_card_shows_data_canbox_sends_head),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(8.dp))
             FilledTonalButton(onClick = { context.startActivity(Intent(context, CanbusLoggerActivity::class.java)) }) {
-                Text("Open")
+                Text(stringResource(R.string.common_open))
             }
         }
     }

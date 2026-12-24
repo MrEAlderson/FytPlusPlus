@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.SystemProperties
 import de.marcely.fytplusplus.canboxupdate.CanboxUpdateRetryHook
 import de.marcely.fytplusplus.shell.AccessMode
@@ -27,6 +29,7 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
 import de.marcely.fytplusplus.ui.features.rememberHasHeadUnit
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,9 +40,9 @@ import kotlinx.coroutines.withContext
  */
 object CanboxUpdateFeature : Feature {
     override val id = "canbox_update_retry"
-    override val title = "Canbox update retry (experimental)"
-    override val description =
-        "For when a canbox update keeps failing. Needs the Vector module active for com.syu.ms."
+    override val title: String get() = str(R.string.canbox_update_canbox_update_retry_experimental)
+    override val description: String get() =
+        str(R.string.canbox_update_when_canbox_update_keeps_failing)
     override val icon: ImageVector = Icons.Rounded.SystemUpdate
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.ROOT
@@ -51,8 +54,8 @@ object CanboxUpdateFeature : Feature {
         var isOn by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { isOn = withContext(Dispatchers.IO) { read() } }
         val hasHeadUnit = rememberHasHeadUnit()
-        return if (isOn) FeatureState("On", StatusTone.ACTIVE, isSupported = hasHeadUnit)
-        else FeatureState("Off", isSupported = hasHeadUnit)
+        return if (isOn) FeatureState(stringResource(R.string.common_on), StatusTone.ACTIVE, isSupported = hasHeadUnit)
+        else FeatureState(stringResource(R.string.common_off), isSupported = hasHeadUnit)
     }
 
     @Composable
@@ -69,8 +72,8 @@ object CanboxUpdateFeature : Feature {
         CompositionLocalProvider(LocalSettingsUsable provides (hasHeadUnit || isOn)) {
             SettingsCard {
                 SwitchRow(
-                    title = "Keep asking the canbox",
-                    description = "No repeated resets during a canbox update, and no automatic restart after a failure.",
+                    title = stringResource(R.string.canbox_update_keep_asking_canbox),
+                    description = stringResource(R.string.canbox_update_no_repeated_resets_during_canbox),
                     isChecked = isOn,
                     isEnabled = isUnlocked && !isBusy,
                     onCheckedChange = { wanted ->
@@ -86,24 +89,19 @@ object CanboxUpdateFeature : Feature {
                             }
                             isOn = result.second
                             message = when {
-                                !result.first.isSuccess -> "Couldn't change it: ${result.first.stderr.ifBlank { "exit code ${result.first.exitCode}" }}"
-                                result.second != wanted -> "The unit didn't keep the change."
+                                !result.first.isSuccess -> str(R.string.common_couldnt_change, result.first.stderr.ifBlank { str(R.string.common_exit_code, result.first.exitCode) })
+                                result.second != wanted -> str(R.string.common_unit_didnt_keep_change)
                                 else -> null
                             }
                             isBusy = false
                         }
                     }
                 )
-                message?.let { Notice("That didn't work", it, tone = StatusTone.ERROR) }
+                message?.let { Notice(stringResource(R.string.common_didnt_work), it, tone = StatusTone.ERROR) }
             }
         }
         HelpSection(
-            "The firmware's \"CANBUS UPDATE\" screen resets the canbox every few seconds. With this on, it keeps " +
-                "asking the canbox to enter its upgrade mode instead.\n\n" +
-                "• Leave it off unless an update keeps failing.\n" +
-                "• A change applies to the next update attempt.\n" +
-                "• Restart the head unit after updating FYT++.\n" +
-                "• Only tested with firmware 26.1113D. On other versions it stays inactive."
+            stringResource(R.string.canbox_update_firmwares_canbus_update_screen_resets)
         )
     }
 }

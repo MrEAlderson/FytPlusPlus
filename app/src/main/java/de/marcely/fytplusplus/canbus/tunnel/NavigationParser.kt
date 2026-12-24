@@ -1,41 +1,48 @@
 package de.marcely.fytplusplus.canbus.tunnel
 
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 import java.util.Locale
 
-enum class Maneuver(val title: String) {
-    U_TURN_LEFT("U-turn left"),
-    U_TURN_RIGHT("U-turn right"),
-    SHARP_LEFT("Sharp left"),
-    SHARP_RIGHT("Sharp right"),
-    SLIGHT_LEFT("Slight left"),
-    SLIGHT_RIGHT("Slight right"),
-    ROUNDABOUT("Roundabout"),
-    LEFT("Left"),
-    RIGHT("Right"),
-    STRAIGHT("Straight"),
-    ARRIVE("Arrival"),
-    ARRIVE_LEFT("Arrival, left of the road"),
-    ARRIVE_RIGHT("Arrival, right of the road"),
+enum class Maneuver(@param:StringRes private val titleRes: Int) {
+    U_TURN_LEFT(R.string.navigation_parser_u_turn_left),
+    U_TURN_RIGHT(R.string.navigation_parser_u_turn_right),
+    SHARP_LEFT(R.string.navigation_parser_sharp_left),
+    SHARP_RIGHT(R.string.navigation_parser_sharp_right),
+    SLIGHT_LEFT(R.string.navigation_parser_slight_left),
+    SLIGHT_RIGHT(R.string.navigation_parser_slight_right),
+    ROUNDABOUT(R.string.navigation_parser_roundabout),
+    LEFT(R.string.navigation_parser_left),
+    RIGHT(R.string.navigation_parser_right),
+    STRAIGHT(R.string.navigation_parser_straight),
+    ARRIVE(R.string.navigation_parser_arrival),
+    ARRIVE_LEFT(R.string.navigation_parser_arrival_left_road),
+    ARRIVE_RIGHT(R.string.navigation_parser_arrival_right_road),
     /** The road splits and the route keeps left/right (fork). */
-    FORK_LEFT("Fork, keep left"),
-    FORK_RIGHT("Fork, keep right"),
+    FORK_LEFT(R.string.navigation_parser_fork_keep_left),
+    FORK_RIGHT(R.string.navigation_parser_fork_keep_right),
     /** Leave a highway (Android Auto's off-ramp). */
-    EXIT_LEFT("Exit left"),
-    EXIT_RIGHT("Exit right"),
-    FERRY("Ferry"),
+    EXIT_LEFT(R.string.navigation_parser_exit_left),
+    EXIT_RIGHT(R.string.navigation_parser_exit_right),
+    FERRY(R.string.navigation_parser_ferry),
     /** An on-ramp or a merge that names no side. */
-    MERGE("On-ramp or merge"),
+    MERGE(R.string.navigation_parser_ramp_or_merge);
+
+    val title: String get() = str(titleRes)
 }
 
 /** A speed camera or hazard a warner app is warning of right now. */
 data class SpeedCamera(val kind: Kind, val limitKmh: Int? = null, val metersAway: Int? = null) {
-    enum class Kind(val title: String) {
-        FIXED("Fixed camera"),
-        MOBILE("Mobile camera"),
-        RED_LIGHT("Red light camera"),
-        SECTION("Section control"),
+    enum class Kind(@param:StringRes private val titleRes: Int) {
+        FIXED(R.string.navigation_parser_fixed_camera),
+        MOBILE(R.string.navigation_parser_mobile_camera),
+        RED_LIGHT(R.string.navigation_parser_red_light_camera),
+        SECTION(R.string.navigation_parser_section_control),
         /** A hazard or check without a speed: danger zone, traffic jam, accident... */
-        OTHER("Other warning"),
+        OTHER(R.string.navigation_parser_other_warning);
+
+        val title: String get() = str(titleRes)
     }
 }
 

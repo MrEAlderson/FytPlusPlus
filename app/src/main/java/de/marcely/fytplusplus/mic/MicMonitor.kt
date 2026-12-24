@@ -9,6 +9,9 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,12 +25,14 @@ data class MicInput(
 )
 
 /** Where a microphone sits, as far as Android can tell. */
-enum class MicKind(val label: String) {
-    BUILT_IN("Built-in mic"),
-    WIRED("Wired headset mic"),
-    USB("USB mic"),
-    BLUETOOTH("Bluetooth mic"),
-    OTHER("Other input");
+enum class MicKind(@param:StringRes private val labelRes: Int) {
+    BUILT_IN(R.string.mic_monitor_built_mic),
+    WIRED(R.string.mic_monitor_wired_headset_mic),
+    USB(R.string.common_usb_mic),
+    BLUETOOTH(R.string.mic_monitor_bluetooth_mic),
+    OTHER(R.string.mic_monitor_other_input);
+
+    val label: String get() = str(labelRes)
 
     companion object {
         fun of(type: Int): MicKind = when (type) {
@@ -56,13 +61,13 @@ data class MicRecorder(
 
     val sourceName: String
         get() = when (source) {
-            MediaRecorder.AudioSource.MIC -> "microphone"
-            MediaRecorder.AudioSource.CAMCORDER -> "camcorder"
-            MediaRecorder.AudioSource.VOICE_RECOGNITION -> "voice recognition"
-            MediaRecorder.AudioSource.VOICE_COMMUNICATION -> "call / voice chat"
-            MediaRecorder.AudioSource.UNPROCESSED -> "raw microphone"
-            MediaRecorder.AudioSource.VOICE_PERFORMANCE -> "performance"
-            else -> "audio"
+            MediaRecorder.AudioSource.MIC -> str(R.string.mic_monitor_microphone)
+            MediaRecorder.AudioSource.CAMCORDER -> str(R.string.mic_monitor_camcorder)
+            MediaRecorder.AudioSource.VOICE_RECOGNITION -> str(R.string.mic_monitor_voice_recognition)
+            MediaRecorder.AudioSource.VOICE_COMMUNICATION -> str(R.string.mic_monitor_call_voice_chat)
+            MediaRecorder.AudioSource.UNPROCESSED -> str(R.string.mic_monitor_raw_microphone)
+            MediaRecorder.AudioSource.VOICE_PERFORMANCE -> str(R.string.mic_monitor_performance)
+            else -> str(R.string.mic_monitor_audio)
         }
 }
 

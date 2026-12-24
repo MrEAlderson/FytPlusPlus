@@ -1,6 +1,7 @@
 package de.marcely.fytplusplus.ui.theme
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -9,11 +10,15 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 
-enum class AppThemeMode(val displayName: String) {
-    SYSTEM("System default"),
-    LIGHT("Light"),
-    DARK("Dark")
+enum class AppThemeMode(@param:StringRes private val displayNameRes: Int) {
+    SYSTEM(R.string.theme_system_default),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark);
+
+    val displayName: String get() = str(displayNameRes)
 }
 
 private val DarkColorScheme = darkColorScheme(

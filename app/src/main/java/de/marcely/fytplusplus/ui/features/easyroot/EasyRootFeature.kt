@@ -23,12 +23,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.ExpandableSection
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
@@ -43,6 +45,7 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
 import de.marcely.fytplusplus.ui.features.easyroot.EasyRoot.RootState
+import de.marcely.fytplusplus.util.str
 
 /**
  * One-button Magisk root for FYT units, on the unit itself. The heavy lifting and all the safety are in
@@ -52,9 +55,8 @@ import de.marcely.fytplusplus.ui.features.easyroot.EasyRoot.RootState
 object EasyRootFeature : Feature {
     override val id = "easy_root"
     override val title = "Easy Root"
-    override val description =
-        "Roots this FYT head unit with Magisk, with no PC. It patches the unit's own boot image, backs the " +
-            "stock one up first, and never touches a unit it isn't sure about."
+    override val description: String get() =
+        str(R.string.easy_root_roots_this_fyt_head_unit)
     override val icon: ImageVector = Icons.Rounded.Security
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
@@ -65,9 +67,9 @@ object EasyRootFeature : Feature {
         val vm: EasyRootViewModel = viewModel()
         val ui by vm.uiState.collectAsStateWithLifecycle()
         return when (ui.status) {
-            RootState.ROOTED -> FeatureState("Rooted", StatusTone.ACTIVE)
-            RootState.NOT_ROOTED -> FeatureState("Not rooted")
-            RootState.UNKNOWN -> FeatureState("Open to check")
+            RootState.ROOTED -> FeatureState(stringResource(R.string.easy_root_rooted), StatusTone.ACTIVE)
+            RootState.NOT_ROOTED -> FeatureState(stringResource(R.string.easy_root_not_rooted))
+            RootState.UNKNOWN -> FeatureState(stringResource(R.string.easy_root_open_check))
         }
     }
 
@@ -80,6 +82,7 @@ object EasyRootFeature : Feature {
             onStopOrDispose { }
         }
 
+        BootloopProtectionTop(ui, vm)
         StatusTop(ui)
         if (ui.status != RootState.ROOTED) {
             CheckCard(ui, vm)
@@ -87,20 +90,61 @@ object EasyRootFeature : Feature {
         }
         if (ui.backupPath != null) RestoreCard(ui, vm)
         HelpSection(
-            "How it works: Easy Root downloads the official Magisk app (so it's always the current version, never a " +
-                "stale bundled one), checks it is really signed by Magisk, then reads the boot image already on your " +
-                "unit, has Magisk patch that exact image, and writes it back to the same slot. Because the patch is " +
-                "built from your own firmware, it can't be the \"wrong version\" that causes a root bootloop. The unit " +
-                "needs internet the first time; the verified download is kept for later.\n\n" +
-                "What it protects: before writing anything it saves your stock boot image to the unit and to internal " +
-                "storage (/sdcard/FytPlusPlus), and it refuses to flash if that backup didn't work. The patched image " +
-                "is checked to be a real boot image first. Only the active slot is changed; the other slot keeps its " +
-                "stock boot.\n\n" +
-                "If a boot ever hangs: hold \"volume down\" on the steering wheel right as the DUDU logo appears to get " +
-                "into Magisk's safe mode, or come back here and use \"Restore stock boot\".\n\n" +
-                "After rooting: install updates from a USB stick, not the in-app updater — the updater can bootloop a " +
-                "rooted unit. You will need to root again after every firmware update.",
-            title = "What it does, and the safety net"
+            stringResource(R.string.easy_root_how_works_easy_root_downloads),
+            title = stringResource(R.string.easy_root_what_does_safety_net)
+        )
+        HelpSection(
+            stringResource(R.string.easy_root_recovery_help),
+            title = stringResource(R.string.easy_root_if_wont_boot)
+        )
+    }
+}
+
+/**
+ * Bootloop protection, shown at the very top. It only matters once the unit is rooted, so before that it's a
+ * small neutral line; once rooted it's a full card — error-styled when protection is off, success-styled when
+ * it's on — so a rooted user can tell at a glance whether the in-app updater is safe to touch.
+ */
+@Composable
+private fun BootloopProtectionTop(ui: EasyRootUiState, vm: EasyRootViewModel) {
+    when (ui.bootloopProtection) {
+        EasyRoot.BootloopProtection.ACTIVE -> StatusCard(
+            title = stringResource(R.string.easy_root_bootloop_on_title),
+            text = stringResource(R.string.easy_root_bootloop_on_text),
+            tone = StatusTone.ACTIVE
+        ) {
+            when {
+                ui.step != null -> Note("${ui.step}…", tone = StatusTone.ACTIVE)
+                ui.protectionNeedsReboot -> {
+                    ui.protectionMessage?.let { Note(it) }
+                    Button(onClick = vm::reboot) {
+                        Text(stringResource(R.string.easy_root_reboot_now))
+                    }
+                }
+                else -> OutlinedButton(onClick = vm::disableBootloopProtection, enabled = !ui.isBusy) {
+                    Text(stringResource(R.string.easy_root_bootloop_turn_off))
+                }
+            }
+        }
+        EasyRoot.BootloopProtection.INACTIVE -> StatusCard(
+            title = stringResource(R.string.easy_root_bootloop_off_title),
+            text = stringResource(R.string.easy_root_bootloop_off_text),
+            tone = StatusTone.ERROR
+        ) {
+            if (ui.step != null) {
+                Note("${ui.step}…", tone = StatusTone.ACTIVE)
+            } else {
+                Button(onClick = vm::enableBootloopProtection, enabled = !ui.isBusy) {
+                    Text(stringResource(R.string.easy_root_bootloop_turn_on))
+                }
+            }
+            ui.protectionMessage?.let { Note(it) }
+        }
+        EasyRoot.BootloopProtection.NOT_ROOTED,
+        EasyRoot.BootloopProtection.UNKNOWN -> Notice(
+            title = stringResource(R.string.easy_root_bootloop_protection),
+            text = stringResource(R.string.easy_root_bootloop_needs_root),
+            tone = StatusTone.NEUTRAL
         )
     }
 }
@@ -109,18 +153,18 @@ object EasyRootFeature : Feature {
 private fun StatusTop(ui: EasyRootUiState) {
     when (ui.status) {
         RootState.ROOTED -> StatusCard(
-            title = "This head unit is rooted",
-            text = "Magisk" + (ui.magiskVersion?.let { " $it" } ?: "") + " is installed. There's nothing to do here.",
+            title = stringResource(R.string.easy_root_this_head_unit_rooted),
+            text = "${listOfNotNull("Magisk", ui.magiskVersion).joinToString(" ")} is installed. There's nothing to do here.",
             tone = StatusTone.ACTIVE
         )
         RootState.NOT_ROOTED -> StatusCard(
-            title = "Not rooted yet",
-            text = "Run the safety check, then install Magisk. A backup is made before anything is written.",
+            title = stringResource(R.string.common_not_rooted_yet),
+            text = stringResource(R.string.easy_root_run_safety_check_then_install),
             tone = StatusTone.NEUTRAL
         )
         RootState.UNKNOWN -> StatusCard(
-            title = if (ui.isLoadingStatus) "Checking…" else "Root status unknown",
-            text = if (ui.isLoadingStatus) "Reading the unit." else "Couldn't reach the unit's adb yet. Run the check below.",
+            title = if (ui.isLoadingStatus) stringResource(R.string.easy_root_checking) else stringResource(R.string.easy_root_root_status_unknown),
+            text = if (ui.isLoadingStatus) stringResource(R.string.easy_root_reading_unit) else stringResource(R.string.easy_root_couldnt_reach_units_adb_yet),
             tone = StatusTone.NEUTRAL,
             isBusy = ui.isLoadingStatus
         )
@@ -130,19 +174,19 @@ private fun StatusTop(ui: EasyRootUiState) {
 @Composable
 private fun CheckCard(ui: EasyRootUiState, vm: EasyRootViewModel) {
     SettingsCard {
-        SectionLabel("1. Can this unit be rooted?")
-        Note("A safety check. It only reads the unit and changes nothing.")
+        SectionLabel(stringResource(R.string.easy_root_1_can_this_unit_be))
+        Note(stringResource(R.string.easy_root_safety_check_only_reads_unit))
         Button(onClick = vm::checkRootability, enabled = !ui.isBusy) {
-            Text(if (ui.rootability == null) "Run check" else "Check again")
+            Text(if (ui.rootability == null) stringResource(R.string.easy_root_run_check) else stringResource(R.string.easy_root_check_again))
         }
         ui.rootability?.let { r ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 r.checks.forEach { CheckLine(it) }
             }
             if (r.canRoot) {
-                Notice("Ready to root", "Every check passed.", tone = StatusTone.ACTIVE)
+                Notice(stringResource(R.string.easy_root_ready_root), stringResource(R.string.easy_root_every_check_passed), tone = StatusTone.ACTIVE)
             } else {
-                Notice("Not ready", r.blocker, tone = StatusTone.WARNING)
+                Notice(stringResource(R.string.common_not_ready), r.blocker, tone = StatusTone.WARNING)
             }
         }
     }
@@ -171,13 +215,13 @@ private fun CheckLine(check: EasyRoot.RootCheck) {
 @Composable
 private fun InstallCard(ui: EasyRootUiState, vm: EasyRootViewModel) {
     SettingsCard {
-        SectionLabel("2. Install Magisk")
+        SectionLabel(stringResource(R.string.easy_root_2_install_magisk))
         when {
             ui.needsReboot -> Notice(
-                title = "Almost done — reboot to finish",
+                title = stringResource(R.string.easy_root_almost_done_reboot_finish),
                 text = ui.successMessage,
                 tone = StatusTone.ACTIVE
-            ) { Button(onClick = vm::reboot, enabled = ui.step == null) { Text("Reboot now") } }
+            ) { Button(onClick = vm::reboot, enabled = ui.step == null) { Text(stringResource(R.string.easy_root_reboot_now)) } }
 
             ui.step != null -> {
                 Note("${ui.step}…", tone = StatusTone.ACTIVE)
@@ -185,47 +229,46 @@ private fun InstallCard(ui: EasyRootUiState, vm: EasyRootViewModel) {
             }
 
             ui.isConfirming -> Notice(
-                title = "Root this head unit now?",
-                text = "This takes a minute or two, and needs the unit online to fetch Magisk. Don't switch the " +
-                    "car off while it runs.",
+                title = stringResource(R.string.easy_root_root_this_head_unit_now),
+                text = stringResource(R.string.easy_root_this_takes_minute_or_two),
                 steps = listOf(
-                    "Download and verify the official Magisk app.",
-                    "Back up your current (stock) boot image to the unit.",
-                    "Patch that image with Magisk and write it back.",
-                    "Install the Magisk app, then you reboot."
+                    stringResource(R.string.easy_root_download_verify_official_magisk_app),
+                    stringResource(R.string.easy_root_back_up_your_current_stock),
+                    stringResource(R.string.easy_root_patch_image_magisk_write_back),
+                    stringResource(R.string.easy_root_install_magisk_app_then_you)
                 )
             ) {
-                Button(onClick = vm::install) { Text("Yes, root it") }
-                OutlinedButton(onClick = vm::dismissInstall) { Text("Cancel") }
+                Button(onClick = vm::install) { Text(stringResource(R.string.easy_root_yes_root)) }
+                OutlinedButton(onClick = vm::dismissInstall) { Text(stringResource(R.string.common_cancel)) }
             }
 
-            ui.rootability == null -> Note("Run the check above first.")
-            !ui.rootability.canRoot -> Note("Clear the check above before you can root.")
-            else -> Button(onClick = vm::askInstall, enabled = !ui.isBusy) { Text("Root device") }
+            ui.rootability == null -> Note(stringResource(R.string.easy_root_run_check_above_first))
+            !ui.rootability.canRoot -> Note(stringResource(R.string.easy_root_clear_check_above_before_you))
+            else -> Button(onClick = vm::askInstall, enabled = !ui.isBusy) { Text(stringResource(R.string.easy_root_root_device)) }
         }
-        ui.errorMessage?.let { Notice("It didn't work", it, tone = StatusTone.ERROR) }
+        ui.errorMessage?.let { Notice(stringResource(R.string.easy_root_didnt_work), it, tone = StatusTone.ERROR) }
     }
 }
 
 @Composable
 private fun RestoreCard(ui: EasyRootUiState, vm: EasyRootViewModel) {
     SettingsCard {
-        SectionLabel("Undo")
-        Note("A stock boot backup is saved on the unit, so you can put things back if a boot ever fails.")
+        SectionLabel(stringResource(R.string.easy_root_undo))
+        Note(stringResource(R.string.easy_root_stock_boot_backup_saved_unit))
         ui.backupPath?.let { Note(it) }
         if (ui.isConfirmingRestore) {
             Notice(
-                title = "Restore the stock boot image?",
-                text = "This writes your backed-up stock boot back and removes Magisk after a reboot."
+                title = stringResource(R.string.easy_root_restore_stock_boot_image),
+                text = stringResource(R.string.easy_root_this_writes_your_backed_up)
             ) {
-                Button(onClick = vm::restore) { Text("Yes, restore") }
-                OutlinedButton(onClick = vm::dismissRestore) { Text("Cancel") }
+                Button(onClick = vm::restore) { Text(stringResource(R.string.easy_root_yes_restore)) }
+                OutlinedButton(onClick = vm::dismissRestore) { Text(stringResource(R.string.common_cancel)) }
             }
         } else {
             OutlinedButton(onClick = vm::askRestore, enabled = !ui.isBusy) {
                 Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Restore stock boot")
+                Text(stringResource(R.string.easy_root_restore_stock_boot))
             }
         }
         ui.restoreMessage?.let { Note(it) }
@@ -234,7 +277,7 @@ private fun RestoreCard(ui: EasyRootUiState, vm: EasyRootViewModel) {
 
 @Composable
 private fun InstallLog(log: List<String>) {
-    ExpandableSection(title = "Details") {
+    ExpandableSection(title = stringResource(R.string.easy_root_details)) {
         Text(
             text = log.joinToString("\n"),
             fontSize = 11.sp,

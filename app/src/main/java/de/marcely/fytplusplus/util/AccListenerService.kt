@@ -179,8 +179,8 @@ class AccListenerService : Service() {
                 } catch (e: Exception) {
                     Log.w(TAG, "Foreground service start failed", e)
                     EventLog.add(
-                        EventCategory.SYSTEM, EventLevel.WARNING, "Could not stay running in the background",
-                        "ACC ON may be missed until FYT++ is opened."
+                        EventCategory.SYSTEM, EventLevel.WARNING, str(R.string.acc_listener_service_could_not_stay_running_background),
+                        str(R.string.acc_listener_service_acc_may_be_missed_until)
                     )
                 }
             }

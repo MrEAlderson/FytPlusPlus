@@ -3,9 +3,11 @@ package de.marcely.fytplusplus.ui.features.launcher
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.launcher.DuduCoexist
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,11 +66,11 @@ class DuduCoexistViewModel(application: Application) : AndroidViewModel(applicat
     fun setEnabled(enabled: Boolean) {
         if (_uiState.value.isLoading) return
         if (enabled && !_uiState.value.isAccessActive) {
-            _uiState.update { it.copy(message = "Active Root access is required for DUDU coexistence.") }
+            _uiState.update { it.copy(message = str(R.string.dudu_coexist_active_root_access_required_dudu)) }
             return
         }
         if (enabled && DuduCoexist.overlayTarget(getApplication()) == null) {
-            _uiState.update { it.copy(message = "Pick the launcher to use first.") }
+            _uiState.update { it.copy(message = str(R.string.common_pick_launcher_use_first)) }
             return
         }
         _uiState.update { it.copy(isLoading = true, message = null) }

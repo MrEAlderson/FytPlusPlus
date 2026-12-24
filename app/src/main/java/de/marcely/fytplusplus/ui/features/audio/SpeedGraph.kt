@@ -23,12 +23,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.audio.SpeedCurve
 import kotlin.math.roundToInt
 
@@ -93,6 +95,7 @@ fun SpeedGraph(
     val colors = MaterialTheme.colorScheme
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
+    val unit = stringResource(R.string.common_unit_km_h)
 
     Canvas(
         modifier = modifier
@@ -142,7 +145,7 @@ fun SpeedGraph(
         for (kmh in 0..SpeedCurve.MAX_KMH step 50) {
             val x = plot.x(kmh.toFloat())
             drawLine(grid, Offset(x, plot.top), Offset(x, plot.bottom), 1.dp.toPx())
-            val text = if (kmh == SpeedCurve.MAX_KMH) "km/h" else "$kmh"
+            val text = if (kmh == SpeedCurve.MAX_KMH) unit else "$kmh"
             label(text, Offset(x, plot.bottom + 6.dp.toPx()), labelStyle)
         }
 

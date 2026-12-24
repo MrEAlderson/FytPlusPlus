@@ -1,0 +1,1819 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acc_listener_channel">Фонова служба</string>
+    <string name="acc_listener_title">Працює у фоні</string>
+    <string name="assistant_button_label">Кнопка асистента FYT++</string>
+    <string name="maps_screen_service_label">FYT++ canbox: Google Maps</string>
+    <string name="maps_screen_service_description">Читає екран Google Maps для панелі приладів автомобіля: наступний поворот, ціль і знак обмеження швидкості. Інші застосунки не переглядаються, нічого не зберігається.</string>
+    <string name="canbox_notification_listener_label">Дані canbox</string>
+
+    <!-- Used in several places -->
+    <string name="common_needs_notification_access">Потрібен доступ до сповіщень</string>
+    <string name="common_km_h">, %1$s км/год</string>
+    <string name="common_m">, через %1$s м</string>
+    <string name="common_caller_number">Номер абонента</string>
+    <string name="common_caller_name">Ім\'я абонента</string>
+    <string name="common_speed_limit">Обмеження швидкості</string>
+    <string name="common_language_volume">Мова та гучність</string>
+    <string name="common_unused_oem_frames">Невикористані штатні кадри</string>
+    <string name="common_navigation">Навігація</string>
+    <string name="common_off">Вимк.</string>
+    <string name="common_not_connected">Не підключено</string>
+    <string name="common_navigation_notification">Сповіщення навігатора</string>
+    <string name="common_exit_code">код виходу %1$s</string>
+    <string name="common_couldnt_change">Не вдалося змінити: %1$s</string>
+    <string name="common_unit_didnt_keep_change">Магнітола не зберегла зміну.</string>
+    <string name="common_usb_mic">USB-мікрофон</string>
+    <string name="common_stock">Як у прошивці</string>
+    <string name="common_own_provider">Власний постачальник</string>
+    <string name="common_google_only">Лише Google</string>
+    <string name="common_block">Блокувати</string>
+    <string name="common_applying">Застосування...</string>
+    <string name="common_checking">Перевірка...</string>
+    <string name="common_unknown">невідомо</string>
+    <string name="common_active">Активно</string>
+    <string name="common_not_working">Не працює</string>
+    <string name="common_working">Працює</string>
+    <string name="common_ready">Готово</string>
+    <string name="common_just_now">щойно</string>
+    <string name="common_connected">Підключено</string>
+    <string name="common_couldnt_connect">Не вдалося підключитися</string>
+    <string name="common_connecting">Підключення...</string>
+    <string name="common_access_isnt_set_up">Доступ не налаштовано</string>
+    <string name="common_recommended">Рекомендовано</string>
+    <string name="common_not_set_up">Не налаштовано</string>
+    <string name="common_not_available">Недоступно</string>
+    <string name="common_simple">Простий</string>
+    <string name="common_automatic">Автоматично</string>
+    <string name="common_boot">завантаження системи</string>
+    <string name="common_delete">Видалити</string>
+    <string name="common_cancel">Скасувати</string>
+    <string name="common_canbox_logger">Логер canbox</string>
+    <string name="common_open">Відкрити</string>
+    <string name="common_back">Назад</string>
+    <string name="common_clear">Очистити</string>
+    <string name="common_connecting_2">Підключення</string>
+    <string name="common_one_moment">Одну мить.</string>
+    <string name="common_head_unit_not_reachable">Магнітола недоступна</string>
+    <string name="common_unknown_error">невідома помилка</string>
+    <string name="common_failed">Помилка: %1$s</string>
+    <string name="common_close">Закрити</string>
+    <string name="common_settings">Налаштування</string>
+    <string name="common_stop">Стоп</string>
+    <string name="common_collapse">Згорнути</string>
+    <string name="common_expand">Розгорнути</string>
+    <string name="common_auto_start">Автозапуск</string>
+    <string name="common_sound">Звук</string>
+    <string name="common_system">Система</string>
+    <string name="common_events">Події</string>
+    <string name="common_reset">Скинути</string>
+    <string name="common_today">Сьогодні</string>
+    <string name="common_needs_root_access">Потрібен root-доступ</string>
+    <string name="common_needs_access">Потрібен доступ</string>
+    <string name="common_set_up">Налаштувати</string>
+    <string name="common_problem_see_details">Проблема, див. подробиці</string>
+    <string name="common_on">Увімк.</string>
+    <string name="common_didnt_work">Не вийшло</string>
+    <string name="common_on_2">Увімк. · %1$s</string>
+    <string name="common_method">Спосіб</string>
+    <string name="common_system_effect">Системний ефект</string>
+    <string name="common_needs_root">Потрібен root</string>
+    <string name="common_fine_tuning">Точне налаштування</string>
+    <string name="common_strength">Сила</string>
+    <string name="common_couldnt_change_sound">Не вдалося змінити звук</string>
+    <string name="common_this_firmware_may_not_allow">Можливо, ця прошивка не дозволяє.</string>
+    <string name="common_microphone_not_allowed">Мікрофон не дозволено</string>
+    <string name="common_what_does">Що це робить</string>
+    <string name="common_not_active_yet">Ще не активно</string>
+    <string name="common_not_supported">Не підтримується</string>
+    <string name="common_allow">Дозволити</string>
+    <string name="common_waiting_car">Очікування автомобіля</string>
+    <string name="common_allow_notification_access">Дозволити доступ до сповіщень</string>
+    <string name="common_radio">Радіо</string>
+    <string name="common_choose_allow_all_time">Виберіть «Дозволяти завжди».</string>
+    <string name="common_allow_location">Дозволити місцезнаходження</string>
+    <string name="common_app_settings">Налаштування застосунку</string>
+    <string name="common_not_ready">Не готово</string>
+    <string name="common_m_2">%1$s м</string>
+    <string name="common_what_this_does">Що робить ця функція</string>
+    <string name="common_saved_downloads">Збережено в «Завантаження»</string>
+    <string name="common_seconds">%1$s с</string>
+    <string name="common_not_rooted_yet">Root ще не отримано</string>
+    <string name="common_checking_unit">Перевірка магнітоли</string>
+    <string name="common_basic">Базовий</string>
+    <string name="common_advanced">Розширений</string>
+    <string name="common_stopped">Зупинено: %1$s.</string>
+    <string name="common_stopped_2">Зупинено.</string>
+    <string name="common_trigger">%1$s (причина: %2$s)</string>
+    <string name="common_on_3">увімк.</string>
+    <string name="common_off_2">вимк.</string>
+    <string name="common_developer">Для розробників</string>
+    <string name="common_features">Функції</string>
+    <string name="common_pick_launcher_use_first">Спершу виберіть потрібний лаунчер.</string>
+    <string name="common_install">Встановити</string>
+    <string name="common_installed_version">Встановлена версія: %1$s</string>
+    <string name="common_update_failed">Не вдалося оновити</string>
+    <string name="common_update_could_not_be_installed">Не вдалося встановити оновлення.</string>
+
+    <!-- AssistantButtonActivity -->
+    <string name="assistant_button_activity_fyt_plus_plus_could_not">FYT++ не вдалося відкрити вибраного асистента.</string>
+
+    <!-- BatteryMonitor -->
+    <string name="battery_monitor_car_battery_low">Акумулятор розряджений</string>
+    <string name="battery_monitor_your_limit">%1$s, ваш поріг %2$s</string>
+
+    <!-- LowBatteryOverlay -->
+    <string name="low_battery_overlay_car_battery_low">Акумулятор розряджений: %1$s</string>
+
+    <!-- BlitzerDeSource -->
+    <string name="blitzer_de_speed_cameras_hazards_cameras_limit">Камери й небезпеки з обмеженням камери, зі сповіщення застосунку про попередження.</string>
+    <string name="blitzer_de_not_installed_head_unit">Не встановлено на магнітолі</string>
+    <string name="blitzer_de_warning_cant_be_read">Попередження «%1$s» не вдається прочитати</string>
+    <string name="blitzer_de_waiting_warning_blitzer_de_shows">Очікування попередження. Blitzer.de показує їх як сповіщення лише у фоні та лише з увімкненим налаштуванням сповіщень про попередження.</string>
+
+    <!-- CanboxExtra -->
+    <string name="canbox_extra_audio_source_frequency">Джерело звуку та частота</string>
+    <string name="canbox_extra_radio_band_frequency_bluetooth_media">Діапазон і частота радіо, Bluetooth, стан медіа та дзвінка на панелі приладів. Медіазастосунки показуються як Bluetooth-аудіо.</string>
+    <string name="canbox_extra_radio_preset_number">Номер кнопки станції</string>
+    <string name="canbox_extra_station_button_use">Кнопка станції, що використовується.</string>
+    <string name="canbox_extra_fm_station_name">Назва FM-станції</string>
+    <string name="canbox_extra_rds_name_station">Назва станції за RDS.</string>
+    <string name="canbox_extra_dab_station_name">Назва DAB-станції</string>
+    <string name="canbox_extra_what_dab_app_reports_as">Те, що застосунок DAB повідомляє як назву.</string>
+    <string name="canbox_extra_track_title">Назва треку</string>
+    <string name="canbox_extra_title_what_playing">Назва того, що зараз грає.</string>
+    <string name="canbox_extra_usb_media_title">Назва треку з USB</string>
+    <string name="canbox_extra_title_again_id_usb_media">Та сама назва, але на ID для USB-медіа, поки відкрито власний програвач магнітоли.</string>
+    <string name="canbox_extra_phone_call_status">Стан дзвінка</string>
+    <string name="canbox_extra_tells_car_bluetooth_call_running">Повідомляє автомобілю, що триває дзвінок через Bluetooth.</string>
+    <string name="canbox_extra_number_current_call">Номер поточного дзвінка.</string>
+    <string name="canbox_extra_contact_name_current_call">Ім\'я контакту поточного дзвінка.</string>
+    <string name="canbox_extra_turn_by_turn_arrows">Стрілки поворотів</string>
+    <string name="canbox_extra_distance_next_turn_bar_arrows">Відстань до наступного повороту, її шкала та призначені нижче стрілки. З Driveby Auto, інакше зі сповіщення навігатора.</string>
+    <string name="canbox_extra_distance_time_destination">Відстань і час до цілі</string>
+    <string name="canbox_extra_from_driveby_auto_else_navigation">З Driveby Auto, інакше зі сповіщення навігатора.</string>
+    <string name="canbox_extra_destination_name">Назва цілі</string>
+    <string name="canbox_extra_where_route_goes_as_driveby">Куди веде маршрут за даними Driveby Auto; інакше наступна дорога або ціль, яку FYT++ передає інший застосунок.</string>
+    <string name="canbox_extra_limit_maps_sign_from_driveby">Обмеження зі знака в Maps, з Driveby Auto, або передане FYT++ іншим застосунком. На власному екрані Maps показує його, лише якщо там увімкнено обмеження швидкості.</string>
+    <string name="canbox_extra_speed_cameras">Камери</string>
+    <string name="canbox_extra_camera_warner_app_warns_limit">Камера, про яку попереджає застосунок, з її обмеженням (із джерел вище). Не підтверджено: панель приладів може нічого не показати.</string>
+    <string name="canbox_extra_gps_heading">Напрямок за GPS</string>
+    <string name="canbox_extra_driving_direction_clusters_compass_while">Напрямок руху: для компаса панелі приладів, поки маршрут не показано, і для блока телематики. Саме місцезнаходження не передається. Разом із цим надсилається ідентифікатор магнітоли, як того очікує панель приладів.</string>
+    <string name="canbox_extra_cluster_language_systems_or_one">Мова панелі приладів (системна або вибрана вами) і ступінь гучності магнітоли.</string>
+    <string name="canbox_extra_head_unit_identity_boot_message">Ідентифікатор магнітоли та повідомлення під час запуску</string>
+    <string name="canbox_extra_unit_type_as_oem_head">Тип пристрою, як його повідомляє штатна магнітола, і її повідомлення після запуску.</string>
+    <string name="canbox_extra_frames_oem_unit_sends_fixed">Кадри, які штатна магнітола надсилає з незмінним вмістом. Пробуйте, лише якщо автомобілю чогось бракує.</string>
+    <string name="canbox_extra_network_management">Керування мережею</string>
+    <string name="canbox_extra_replays_what_oem_unit_says">Повторює те, що штатна магнітола повідомляє, коли вона сама на шині («limp home»). Це не справжнє керування мережею: у записах з автомобіля панель приладів і шлюз тримають своє кільце без магнітоли. Може не давати блокам заснути: стежте за акумулятором.</string>
+    <string name="canbox_extra_audio">Аудіо</string>
+    <string name="canbox_extra_phone">Телефон</string>
+    <string name="canbox_extra_car_head_unit">Автомобіль і магнітола</string>
+
+    <!-- CanboxTest -->
+    <string name="canbox_test_incoming_ringing">Вхідний, дзвонить</string>
+    <string name="canbox_test_outgoing_dialing">Вихідний, набір</string>
+    <string name="canbox_test_talking">Розмова</string>
+    <string name="canbox_test_just_hung_up">Щойно завершено</string>
+    <string name="canbox_test_audio_view_shows_fm_mhz">Екран аудіо показує FM %1$s МГц.</string>
+    <string name="canbox_test_audio_view_shows_station_button">Екран аудіо показує кнопку станції %1$s.</string>
+    <string name="canbox_test_audio_view_shows">Екран аудіо показує «%1$s».</string>
+    <string name="canbox_test_car_treats_this_as_running">Автомобіль вважає це поточним дзвінком.</string>
+    <string name="canbox_test_phone_view_shows">Екран телефону показує %1$s.</string>
+    <string name="canbox_test_navigation_view_shows_u_turn">Екран навігації показує розворот через %1$s м зі шкалою.</string>
+    <string name="canbox_test_navigation_view_shows_km_min">Екран навігації показує: залишилося %1$s км і %2$s хв.</string>
+    <string name="canbox_test_navigation_view_shows">Екран навігації показує «%1$s».</string>
+    <string name="canbox_test_km_h_sign">Знак %1$s км/год.</string>
+    <string name="canbox_test_fixed_camera_warning_at_km">Попередження про стаціонарну камеру на %1$s км/год (не підтверджено).</string>
+    <string name="canbox_test_compass_points_degrees_90_east">Компас вказує на %1$s градусів (90 — схід).</string>
+    <string name="canbox_test_cluster_shows_system_language_volume">Панель приладів показує мову системи; може з\'явитися індикатор гучності.</string>
+    <string name="canbox_test_no_visible_change_expected">Видимих змін не очікується.</string>
+    <string name="canbox_test_no_visible_change_expected_watch">Видимих змін не очікується. Стежте за попередженнями.</string>
+    <string name="canbox_test_no_visible_change_expected_car">Видимих змін не очікується. Автомобіль може довше не засинати.</string>
+
+    <!-- DrivebyNavigation -->
+    <string name="driveby_navigation_everything_android_auto_gets_kind">Усе, що отримує Android Auto: вид повороту, з\'їзд із кільця, відстані, час, ціль, обмеження швидкості. Поки Maps працює на автомобільному екрані Driveby Auto.</string>
+    <string name="driveby_navigation_data_cant_be_read_update">Дані не читаються: оновити FYT++?</string>
+    <string name="driveby_navigation_not_installed_or_too_old">Не встановлено або застаріла версія</string>
+    <string name="driveby_navigation_needs_route_guidance_permission">Потрібен дозвіл на дані маршруту</string>
+    <string name="driveby_navigation_reading_maps_car_screen">Читає Maps на автомобільному екрані</string>
+    <string name="driveby_navigation_waiting_maps_car_screen">Очікування Maps на автомобільному екрані</string>
+    <string name="driveby_navigation_couldnt_connect">Не вдалося підключитися: %1$s</string>
+
+    <!-- MapsScreenSource -->
+    <string name="maps_screen_google_maps_screen">Екран Google Maps</string>
+    <string name="maps_screen_kind_turn_destination_name_speed">Вид повороту, назва цілі, обмеження швидкості (якщо в Maps увімкнено обмеження швидкості). Поки Maps на екрані.</string>
+    <string name="maps_screen_google_maps_isnt_installed">Google Maps не встановлено</string>
+    <string name="maps_screen_needs_be_allowed_as_accessibility">Потрібно дозволити як службу спеціальних можливостей</string>
+    <string name="maps_screen_reading_maps">Читає Maps</string>
+    <string name="maps_screen_waiting_maps_be_screen">Очікування появи Maps на екрані</string>
+    <string name="maps_screen_reading_maps_failed">Не вдалося прочитати Maps: %1$s</string>
+    <string name="maps_screen_mph">миль/год</string>
+    <string name="maps_screen_this_maps_versions_screen_cant">Екран цієї версії Maps не читається</string>
+
+    <!-- NavigationParser -->
+    <string name="navigation_parser_u_turn_left">Розворот ліворуч</string>
+    <string name="navigation_parser_u_turn_right">Розворот праворуч</string>
+    <string name="navigation_parser_sharp_left">Різко ліворуч</string>
+    <string name="navigation_parser_sharp_right">Різко праворуч</string>
+    <string name="navigation_parser_slight_left">Плавно ліворуч</string>
+    <string name="navigation_parser_slight_right">Плавно праворуч</string>
+    <string name="navigation_parser_roundabout">Кільце</string>
+    <string name="navigation_parser_left">Ліворуч</string>
+    <string name="navigation_parser_right">Праворуч</string>
+    <string name="navigation_parser_straight">Прямо</string>
+    <string name="navigation_parser_arrival">Прибуття</string>
+    <string name="navigation_parser_arrival_left_road">Прибуття, ліворуч від дороги</string>
+    <string name="navigation_parser_arrival_right_road">Прибуття, праворуч від дороги</string>
+    <string name="navigation_parser_fork_keep_left">Розвилка, тримайтеся лівіше</string>
+    <string name="navigation_parser_fork_keep_right">Розвилка, тримайтеся правіше</string>
+    <string name="navigation_parser_exit_left">З\'їзд ліворуч</string>
+    <string name="navigation_parser_exit_right">З\'їзд праворуч</string>
+    <string name="navigation_parser_ferry">Пором</string>
+    <string name="navigation_parser_ramp_or_merge">В\'їзд або злиття</string>
+    <string name="navigation_parser_fixed_camera">Стаціонарна камера</string>
+    <string name="navigation_parser_mobile_camera">Мобільна камера</string>
+    <string name="navigation_parser_red_light_camera">Камера на світлофорі</string>
+    <string name="navigation_parser_section_control">Контроль середньої швидкості</string>
+    <string name="navigation_parser_other_warning">Інше попередження</string>
+
+    <!-- NavigationSource -->
+    <string name="navigation_couldnt_be_checked">Не вдалося перевірити</string>
+    <string name="navigation_distance_turn_road_distance_time">Відстань до повороту, дорога, решта відстані та часу; стрілки вивчаються за картинками. Google Maps, OsmAnd, Waze.</string>
+    <string name="navigation_app">застосунок</string>
+    <string name="navigation_reading">Читає %1$s</string>
+    <string name="navigation_notification_cant_be_read">Сповіщення %1$s не читається</string>
+    <string name="navigation_waiting_navigation_app_guide">Очікування, поки навігатор почне вести</string>
+
+    <!-- SleepMonitor -->
+    <string name="sleep_monitor_unit_was_restarted_right_after">Магнітола перезапустилася одразу після пробудження.</string>
+    <string name="sleep_monitor_unit_started_anew_instead_waking">Після стоянки магнітола запустилася заново, а не прокинулася.</string>
+    <string name="sleep_monitor_real_sleep_switched_itself_off">Справжній сон вимкнувся сам</string>
+
+    <!-- CallDiagnosticsDumper -->
+    <string name="call_diagnostics_dumper_hz">" (%1$s Гц)"</string>
+    <string name="call_diagnostics_dumper_report_could_not_be_finished">Не вдалося завершити звіт.</string>
+
+    <!-- DiagnosticsDumper -->
+    <string name="diagnostics_dumper_no_output_shell_root_access">Немає виводу — чи надано доступ shell або root?</string>
+
+    <!-- FytCompatibility -->
+    <string name="fyt_compatibility_device_not_supported">Пристрій не підтримується</string>
+    <string name="fyt_compatibility_this_application_designed_fyt_based">Цей застосунок створено для Android-магнітол на платформі FYT, він покладається на системні властивості, як-от «ro.fyt.platform» або «syu.fyt.platform».\n\nНа цьому пристрої не знайдено жодної з них, тобто офіційно його не розпізнано як магнітолу FYT. Ви можете продовжити на власний ризик, але деякі функції, пов\'язані з обладнанням, можуть працювати неправильно.</string>
+    <string name="fyt_compatibility_i_understand">Зрозуміло</string>
+
+    <!-- MicMonitor -->
+    <string name="mic_monitor_built_mic">Вбудований мікрофон</string>
+    <string name="mic_monitor_wired_headset_mic">Мікрофон дротової гарнітури</string>
+    <string name="mic_monitor_bluetooth_mic">Bluetooth-мікрофон</string>
+    <string name="mic_monitor_other_input">Інший вхід</string>
+    <string name="mic_monitor_microphone">мікрофон</string>
+    <string name="mic_monitor_camcorder">відеокамера</string>
+    <string name="mic_monitor_voice_recognition">розпізнавання мовлення</string>
+    <string name="mic_monitor_call_voice_chat">дзвінок / голосовий чат</string>
+    <string name="mic_monitor_raw_microphone">мікрофон без обробки</string>
+    <string name="mic_monitor_performance">живий виступ</string>
+    <string name="mic_monitor_audio">аудіо</string>
+
+    <!-- MicTester -->
+    <string name="mic_tester_microphone_couldnt_be_opened_another">Не вдалося відкрити мікрофон. Можливо, його монопольно використовує інший застосунок?</string>
+    <string name="mic_tester_system_refused_route">Система відмовилася перемкнутися на %1$s.</string>
+    <string name="mic_tester_microphone_refused_start">Мікрофон не запустився.</string>
+    <string name="mic_tester_reading_from_microphone_failed">Не вдалося зчитати дані з мікрофона (%1$s).</string>
+    <string name="mic_tester_recording_failed">Не вдалося записати: %1$s</string>
+
+    <!-- EphemerisStore -->
+    <string name="ephemeris_store_no_connection_bkg">Немає з\'єднання з BKG (%1$s)</string>
+    <string name="ephemeris_store_bkg_has_no_data_right">У BKG зараз немає даних</string>
+    <string name="ephemeris_store_bkg_sent_something_unexpected">BKG надіслав щось неочікуване</string>
+    <string name="ephemeris_store_cant_store">Не вдається зберегти %1$s</string>
+    <string name="ephemeris_store_too_large">Завеликий розмір</string>
+
+    <!-- StationCatalog -->
+    <string name="station_catalog_europe">Європа</string>
+    <string name="station_catalog_americas">Америка</string>
+    <string name="station_catalog_africa">Африка</string>
+    <string name="station_catalog_asia">Азія</string>
+    <string name="station_catalog_oceania">Океанія</string>
+
+    <!-- PrivacyController -->
+    <string name="privacy_no_free_local_port_provider">Немає вільного локального порту для постачальника</string>
+    <string name="privacy_exit">код %1$s</string>
+    <string name="privacy_redirect_could_not_be_set">Не вдалося налаштувати переспрямування (%1$s)</string>
+    <string name="privacy_changing_connectivity_check_needs_magisk">Щоб змінити перевірку підключення, потрібен Magisk, KernelSU або APatch</string>
+    <string name="privacy_connectivity_check_could_not_be">Не вдалося змінити перевірку підключення</string>
+    <string name="privacy_file_managers_server_could_not">Не вдалося заблокувати сервер файлового менеджера (%1$s)</string>
+
+    <!-- PrivacySettings -->
+    <string name="privacy_stock_huawei_plus_google">Як у прошивці (Huawei + Google)</string>
+
+    <!-- PrivacyVerdict -->
+    <string name="privacy_status_unknown">Стан невідомий</string>
+    <string name="privacy_needs_root_access">Потрібен root-доступ.</string>
+    <string name="privacy_nothing_change">Нічого змінювати</string>
+    <string name="privacy_this_unit_has_no_gps">На цій магнітолі немає служби допомоги GPS (unicore_service).</string>
+    <string name="privacy_firmwares_provider_answered_recently">Постачальник прошивки нещодавно відповів.</string>
+    <string name="privacy_failed_attempts_recent_log_no">Невдалих спроб у недавньому журналі: %1$s, успішних немає: постачальник у Китаї відповідає надто повільно для цієї магнітоли.</string>
+    <string name="privacy_no_recent_attempts_log">У журналі немає недавніх спроб.</string>
+    <string name="privacy_uses_rx_networks_china">Використовується Rx Networks (Китай)</string>
+    <string name="privacy_assistance_service">Служба допомоги</string>
+    <string name="privacy_running">Працює</string>
+    <string name="privacy_not_running">Не працює</string>
+    <string name="privacy_downloads">Завантаження</string>
+    <string name="privacy_not_off_yet">Ще не вимкнено</string>
+    <string name="privacy_stopped_gps_works_own_first">Зупинена. GPS працює сам; перше визначення після довгої стоянки може тривати довше.</string>
+    <string name="privacy_still_running">Досі працює</string>
+    <string name="privacy_nothing_downloaded">Нічого не завантажується.</string>
+    <string name="privacy_service_still_running">Служба досі працює.</string>
+    <string name="privacy_not_running_2">Не працює (%1$s)</string>
+    <string name="privacy_redirect_fyt">Переспрямування у FYT++</string>
+    <string name="privacy_missing">Відсутнє</string>
+    <string name="privacy_points_at_port_fyt_plus">Вказує на порт %1$s, а FYT++ слухає %2$s</string>
+    <string name="privacy_fyt_plus_plus_provider">Постачальник FYT++</string>
+    <string name="privacy_listening_127_0_0_1">Слухає (127.0.0.1:%1$s)</string>
+    <string name="privacy_satellite_data">Дані супутників</string>
+    <string name="privacy_satellites">Супутників: %1$s (%2$s)</string>
+    <string name="privacy_from">" з %1$s"</string>
+    <string name="privacy_downloaded">, завантажено %1$s</string>
+    <string name="privacy_last_update_failed">. Останнє оновлення не вдалося: %1$s</string>
+    <string name="privacy_downloading">Завантаження...</string>
+    <string name="privacy_downloaded_first_request">Завантажується за першим запитом</string>
+    <string name="privacy_requests_from_gps">Запити від GPS</string>
+    <string name="privacy_last_one">Останній %1$s</string>
+    <string name="privacy_none_yet_gps_asks_when">Поки немає. GPS запитує, коли застосунку потрібне місцезнаходження.</string>
+    <string name="privacy_accepted_by_gps_service">Прийнято службою GPS</string>
+    <string name="privacy_confirmed_satellites">Підтверджено %1$s (супутників: %2$s)</string>
+    <string name="privacy_data_sent_no_confirmation_yet">Дані надіслано %1$s; підтвердження поки немає</string>
+    <string name="privacy_nothing_sent_yet">Поки нічого не надіслано</string>
+    <string name="privacy_gps_got_satellites">GPS отримав супутники: %1$s, %2$s.</string>
+    <string name="privacy_waiting_confirmation">Очікування підтвердження</string>
+    <string name="privacy_data_was_sent_gps">Дані надіслано в GPS %1$s.</string>
+    <string name="privacy_waiting_satellite_data">Очікування даних супутників</string>
+    <string name="privacy_gps_has_already_asked">GPS їх уже запитав.</string>
+    <string name="privacy_waiting_gps_ask">Очікування запиту від GPS.</string>
+    <string name="privacy_asks">Запитує %1$s</string>
+    <string name="privacy_only_google_asked">Запитується лише Google.</string>
+    <string name="privacy_needs_magisk_kernelsu_or_apatch">Потрібен Magisk, KernelSU або APatch (resetprop).</string>
+    <string name="privacy_not_applied_yet">Ще не застосовано</string>
+    <string name="privacy_still_asks">Досі запитує %1$s.</string>
+    <string name="privacy_running_2">працює</string>
+    <string name="privacy_not_running_3">не працює</string>
+    <string name="privacy_open_network">Відкритий для мережі</string>
+    <string name="privacy_open_when_started">Відкритий, якщо запущений</string>
+    <string name="privacy_server_right_now">Сервер зараз %1$s.</string>
+    <string name="privacy_blocked_from_network_server">Заблоковано з мережі. Сервер %1$s.</string>
+    <string name="privacy_block_rule_missing">Правило блокування відсутнє.</string>
+    <string name="privacy_worldwide_file">всесвітнього файлу</string>
+    <string name="privacy_station">станції %1$s</string>
+    <string name="privacy_min_ago">%1$s хв тому</string>
+    <string name="privacy_h_ago">%1$s год тому</string>
+
+    <!-- SUExecutor -->
+    <string name="su_root_command_interrupted">Команду root перервано</string>
+    <string name="su_root_execution_error">Помилка виконання від root</string>
+    <string name="su_root_shell_busy">Оболонка root зайнята</string>
+    <string name="su_root_access_not_available">Root-доступ недоступний</string>
+    <string name="su_root_shell_died">Оболонка root завершилася</string>
+    <string name="su_root_command_timed_out_after">Час команди root вичерпано через %1$s мс</string>
+    <string name="su_shizuku_permission_not_granted">Дозвіл Shizuku не надано</string>
+    <string name="su_shizuku_command_timed_out_after">Час команди Shizuku вичерпано через %1$s мс</string>
+    <string name="su_shizuku_execution_failed">Не вдалося виконати через Shizuku</string>
+    <string name="su_adb_shell_probe_failed">Перевірка оболонки ADB не вдалася</string>
+    <string name="su_adb_authorization_required_ro_adb">Потрібна авторизація ADB (ro.adb.secure=1). Автентифікація за ключем RSA не підтримується.</string>
+    <string name="su_unexpected_adb_handshake_reply_0x">Неочікувана відповідь рукостискання ADB 0x%1$s</string>
+    <string name="su_adb_protocol_error">Помилка протоколу ADB</string>
+    <string name="su_connection_refused">У з\'єднанні відмовлено</string>
+    <string name="su_adb_authorization_required_ro_adb_2">Потрібна авторизація ADB (ro.adb.secure=1).</string>
+    <string name="su_unexpected_adb_handshake_reply">Неочікувана відповідь рукостискання ADB</string>
+    <string name="su_adb_command_timed_out_after">Час команди ADB вичерпано через %1$s мс</string>
+    <string name="su_adb_shell_closed_without_reporting">Оболонка ADB закрилася, не повідомивши код виходу</string>
+    <string name="su_invalid_adb_payload_length">Неприпустима довжина даних ADB %1$s</string>
+    <string name="su_no_active_access_mode_selected">Не вибрано активний спосіб доступу</string>
+
+    <!-- SoundChipMonitor -->
+    <string name="sound_chip_monitor_sound_chip_works_again">Звуковий чип знову працює</string>
+    <string name="sound_chip_monitor_firmware_set_up_itself">Прошивка налаштувала його сама.</string>
+    <string name="sound_chip_monitor_doesnt_answer">Він не відповідає.</string>
+    <string name="sound_chip_monitor_lost_settings">Він втратив налаштування.</string>
+    <string name="sound_chip_monitor_sound_chip_stopped_working">Звуковий чип перестав працювати</string>
+    <string name="sound_chip_monitor_sound_chip_cant_be_repaired">Звуковий чип не вдається відновити</string>
+    <string name="sound_chip_monitor_repairs_didnt_last_next_try">Відновлення (%1$s) не допомогли надовго. Наступна спроба буде після наступного запуску автомобіля.</string>
+    <string name="sound_chip_monitor_sound_chip_repaired">Звуковий чип відновлено</string>
+    <string name="sound_chip_monitor_sound_chip_didnt_come_back">Звуковий чип не повернувся</string>
+    <string name="sound_chip_monitor_firmware_didnt_set_up_within">Прошивка не налаштувала його за %1$s секунд.</string>
+    <string name="sound_chip_monitor_sound_chip_not_repaired">Звуковий чип не відновлено</string>
+    <string name="sound_chip_monitor_firmware_could_not_be_told">Не вдалося дати прошивці команду його налаштувати.</string>
+
+    <!-- SpeedFusionEngine -->
+    <string name="speed_fusion_engine_bridged_gps_gap">Пропуск GPS заповнено</string>
+    <string name="speed_fusion_engine_m_driven_canbox_speed">%1$s м пройдено за швидкістю від canbox.</string>
+
+    <!-- AccessScreen -->
+    <string name="access_choose_one">Виберіть один</string>
+    <string name="access_unlocks_every_feature_works_magisk">Відкриває всі функції. Працює з Magisk, KernelSU або SuperSU.</string>
+    <string name="access_test_root_access">Перевірити root-доступ</string>
+    <string name="access_units_without_root_needs_shizuku">Для магнітол без root. Потрібен застосунок Shizuku.</string>
+    <string name="access_allow_shizuku">Дозволити в Shizuku</string>
+    <string name="access_local_adb">Локальний ADB</string>
+    <string name="access_units_without_root_uses_androids">Для магнітол без root. Використовує бездротове налагодження Android.</string>
+    <string name="access_ip_address">IP-адреса</string>
+    <string name="access_port">Порт</string>
+    <string name="access_connect_adb">Підключити ADB</string>
+    <string name="access_access_set_up">Доступ налаштовано</string>
+    <string name="access_fyt_plus_plus_uses">FYT++ використовує %1$s.</string>
+    <string name="access_most_features_need_choose_one">Він потрібен більшості функцій. Виберіть один зі способів нижче.</string>
+    <string name="access_granted">Надано</string>
+    <string name="access_denied">Відхилено</string>
+    <string name="access_command_execution_test">Перевірка виконання команд</string>
+    <string name="access_shell_command">Команда shell</string>
+    <string name="access_e_g_getprop_ro_fyt">наприклад, getprop ro.fyt.platform</string>
+    <string name="access_running">Виконується...</string>
+    <string name="access_run_command">Виконати команду</string>
+    <string name="access_exit_code">Код виходу: %1$s</string>
+
+    <!-- AccessViewModel -->
+    <string name="access_connected_adb_at">Підключено до ADB за адресою %1$s:%2$s</string>
+    <string name="access_failed_connect_adb_at">Не вдалося підключитися до ADB за адресою %1$s:%2$s</string>
+
+    <!-- AudioDsp -->
+    <string name="audio_dsp_light">Слабко</string>
+    <string name="audio_dsp_takes_edge_off_big_jumps">Згладжує великі стрибки. Зберігає більшу частину динаміки.</string>
+    <string name="audio_dsp_medium">Середньо</string>
+    <string name="audio_dsp_noticeably_steadier_level_driving">Помітно рівніший рівень для поїздок.</string>
+    <string name="audio_dsp_strong">Сильно</string>
+    <string name="audio_dsp_nearly_constant_level_loud_roads">Майже сталий рівень, для шумних доріг і мовлення.</string>
+
+    <!-- DeEsserMethod -->
+    <string name="de_esser_turns_range_down_when_gets">Приглушує діапазон, коли він стає гучним. Працює без root.</string>
+    <string name="de_esser_adaptive">Адаптивний</string>
+    <string name="de_esser_compares_rest_song_so_loud">Порівнює «с» з рештою пісні, тож працює і з гучними треками.</string>
+    <string name="de_esser_airwindows_de_esser_reacts_how">Де-есер від Airwindows. Реагує на різкість звуку, а не на діапазон.</string>
+
+    <!-- LevelerMethod -->
+    <string name="leveler_turns_loud_parts_down_lifts">Приглушує гучні місця й піднімає все на сталу величину. Працює без root.</string>
+    <string name="leveler_look_ahead">З випередженням</string>
+    <string name="leveler_catches_peaks_before_they_play">Ловить піки, перш ніж вони прозвучать, і оцінює гучність, не піддаючись потужному басу.</string>
+
+    <!-- SystemEffect -->
+    <string name="system_effect_could_not_unload_reboot_does">Не вдалося вивантажити. Допоможе перезавантаження.</string>
+    <string name="system_effect_root_access_not_available">Root-доступ недоступний.</string>
+    <string name="system_effect_unit_went_down_while_was">Магнітола вимкнулася під час використання, тому його було вимкнено.</string>
+    <string name="system_effect_audio_service_kept_restarting_so">Служба звуку постійно перезапускалася, тому його було вимкнено.</string>
+    <string name="system_effect_not_this_device">Не для цього пристрою: %1$s.</string>
+    <string name="system_effect_could_not_load">Не вдалося завантажити: %1$s.</string>
+    <string name="system_effect_loading_took_too_long">Завантаження тривало надто довго.</string>
+    <string name="system_effect_root_command_failed">Команду root не виконано: %1$s</string>
+    <string name="system_effect_could_not_attach_effect">Не вдалося підключити ефект.</string>
+    <string name="system_effect_tap_method_again_retry">Натисніть на спосіб ще раз, щоб повторити.</string>
+
+    <!-- AppHealth -->
+    <string name="app_health_had_been_closed">було закрито</string>
+    <string name="app_health_had_been_killed_only_process">було завершено; повернувся лише його процес</string>
+    <string name="app_health_only_background_process_was_running">працював лише фоновий процес</string>
+    <string name="app_health_background_service_or_overlay_had">його фонова служба або оверлей зупинилися</string>
+
+    <!-- AutoStartCoordinator -->
+    <string name="auto_start_coordinator_periodic_check">періодична перевірка</string>
+    <string name="auto_start_coordinator_settings_change">зміна налаштувань</string>
+    <string name="auto_start_coordinator_app_opened">застосунок відкрито</string>
+    <string name="auto_start_coordinator_update">оновлення</string>
+
+    <!-- AutoStartExecutor -->
+    <string name="auto_start_no_wi_fi_internet_within">Немає Wi-Fi з інтернетом протягом %1$s с (причина: %2$s)</string>
+    <string name="auto_start_trigger">Причина: %1$s</string>
+    <string name="auto_start_restarted_killed_app">Перезапущено завершений застосунок</string>
+    <string name="auto_start_force_killed_configured_apps">Налаштовані застосунки примусово зупинено</string>
+    <string name="auto_start_started_by_hand_auto_start">Запущено вручну на вкладці «Автозапуск»</string>
+    <string name="auto_start_could_not_be_stopped">не вдалося зупинити</string>
+
+    <!-- AutoStartReceiver -->
+    <string name="auto_start_car_switched_off">Автомобіль вимкнено</string>
+    <string name="auto_start_acc_off_received">Отримано ACC OFF</string>
+    <string name="auto_start_car_switched">Автомобіль увімкнено</string>
+    <string name="auto_start_display_turned_again_no_acc">Екран знову ввімкнувся (ACC ON поки не отримано)</string>
+    <string name="auto_start_wake_up_detected_by_periodic">Пробудження виявлено періодичною перевіркою (ACC ON не отримано)</string>
+    <string name="auto_start_acc_received">Отримано ACC ON</string>
+    <string name="auto_start_head_unit_booted">Магнітола завантажилася</string>
+
+    <!-- AutoStartScreen -->
+    <string name="auto_start_add_auto_start_item">Додати до автозапуску</string>
+    <string name="auto_start_auto_start_manager">Керування автозапуском</string>
+    <string name="auto_start_configure_apps_activities_services_launch">Виберіть застосунки, активності та служби для запуску у фоні. Підтримується і звичайне, і швидке завантаження</string>
+    <string name="auto_start_advanced_settings">Розширені налаштування</string>
+    <string name="auto_start_hidden_screen_periodic_checks_testing">Прихований екран, періодичні перевірки й тест</string>
+    <string name="auto_start_collapse_advanced">Згорнути розширені</string>
+    <string name="auto_start_expand_advanced">Розгорнути розширені</string>
+    <string name="auto_start_start_apps_hidden_screen_experimental">Запускати застосунки на прихованому екрані (експериментально)</string>
+    <string name="auto_start_apps_activities_are_first_started">Застосунки й активності спершу запускаються на невидимому віртуальному екрані, щоб їхні заставки не закривали те, чим ви користуєтеся. Приблизно через %1$s секунд їх переносять на справжній екран, а попередній застосунок повертається наверх; при цьому можливе коротке мерехтіння. Потрібен root (із Shizuku/ADB може не працювати) і прошивка, що дозволяє застосунки на додаткових екранах. Якщо застосунок не вдається запустити там, він запускається звичайним способом.</string>
+    <string name="auto_start_periodic_auto_start_checks">Періодичні перевірки автозапуску</string>
+    <string name="auto_start_starts_missing_items_again_including">Знову запускає те, чого бракує, зокрема застосунки, які прошивка завершила, а Android повернув лише порожнім процесом</string>
+    <string name="auto_start_periodic_interval">Інтервал перевірки</string>
+    <string name="auto_start_s">с</string>
+    <string name="auto_start_test_auto_start_force_kill">Перевірка автозапуску й зупинки</string>
+    <string name="auto_start_stops_everything_auto_start_list">Зупиняє все зі списку автозапуску, щоб перевірити, чи запуститься воно знову.</string>
+    <string name="auto_start_killing_configured_apps">Зупинка налаштованих застосунків...</string>
+    <string name="auto_start_force_kill_configured_apps">Зупинити налаштовані застосунки</string>
+    <string name="auto_start_nothing_starts_automatically_yet">Поки нічого не запускається автоматично</string>
+    <string name="auto_start_tap_plus_add_app_activity">Натисніть +, щоб додати застосунок, активність або службу.</string>
+    <string name="auto_start_apps">Застосунки</string>
+    <string name="auto_start_activities">Активності</string>
+    <string name="auto_start_services">Служби</string>
+    <string name="auto_start_delete_auto_start_item">Видалити з автозапуску</string>
+    <string name="auto_start_are_you_sure_you_want">Видалити «%1$s» з автозапуску?</string>
+    <string name="auto_start_advanced_item_options">Додаткові параметри</string>
+    <string name="auto_start_delete_item">Видалити елемент</string>
+    <string name="auto_start_wi_fi">З Wi-Fi</string>
+    <string name="auto_start_only_launch_when_wi_fi">Запускати, лише коли підключено Wi-Fi та інтернет</string>
+    <string name="auto_start_add_auto_start_item_2">Додати до автозапуску</string>
+    <string name="auto_start_1_choose_type">1. Виберіть тип</string>
+    <string name="auto_start_system_apps">Системні</string>
+    <string name="auto_start_2_select_application">2. Виберіть застосунок</string>
+    <string name="auto_start_search_apps">Пошук застосунків...</string>
+    <string name="auto_start_3_select_service">3. Виберіть СЛУЖБУ</string>
+    <string name="auto_start_3_select_activity">3. Виберіть АКТИВНІСТЬ</string>
+    <string name="auto_start_change_app">Інший</string>
+    <string name="auto_start_app">Застосунок: %1$s</string>
+    <string name="auto_start_no_services_found_package">У пакеті не знайдено служб.</string>
+    <string name="auto_start_no_activities_found_package">У пакеті не знайдено активностей.</string>
+    <string name="auto_start_summary">Підсумок</string>
+    <string name="auto_start_summary_tap_reconfigure">Підсумок (натисніть, щоб змінити)</string>
+    <string name="auto_start_reconfigure">Змінити</string>
+    <string name="auto_start_type">Тип: %1$s</string>
+    <string name="auto_start_component">Компонент: %1$s</string>
+    <string name="auto_start_selected_app">Вибраний застосунок</string>
+    <string name="auto_start_change">Змінити</string>
+    <string name="auto_start_add">Додати</string>
+    <string name="auto_start_force_kill_results">Результати зупинки</string>
+    <string name="auto_start_auto_start_apps_kill_operation">Підсумок зупинки застосунків автозапуску</string>
+    <string name="auto_start_nothing_stop">Нічого зупиняти</string>
+    <string name="auto_start_no_auto_start_items_are">В автозапуску нічого не налаштовано.</string>
+    <string name="auto_start_stopped_already_not_running">Зупинено: %1$s. Уже не працювало: %2$s.</string>
+    <string name="auto_start_couldnt_be_stopped">" Не вдалося зупинити: %1$s."</string>
+    <string name="auto_start_killed_apps">Зупинені застосунки (%1$s)</string>
+    <string name="auto_start_killed">Зупинено</string>
+    <string name="auto_start_failed">Помилка</string>
+    <string name="auto_start_already_not_running">Уже не працювали (%1$s)</string>
+    <string name="auto_start_not_running">Не працює</string>
+    <string name="auto_start_app_2">ЗАСТОСУНОК</string>
+    <string name="auto_start_activity">АКТИВНІСТЬ</string>
+    <string name="auto_start_service">СЛУЖБА</string>
+
+    <!-- CanbusLoggerCard -->
+    <string name="canbus_logger_card_shows_data_canbox_sends_head">Показує дані, які canbox надсилає магнітолі, у вихідному або розшифрованому вигляді (протокол Raise для Hyundai/Kia). Лише читання; root не потрібен.</string>
+
+    <!-- CanbusLoggerScreen -->
+    <string name="canbus_logger_retry">Повторити</string>
+    <string name="canbus_logger_known_commands">Відомі команди</string>
+    <string name="canbus_logger_info">Інформація</string>
+    <string name="canbus_logger_continue">Продовжити</string>
+    <string name="canbus_logger_pause">Пауза</string>
+    <string name="canbus_logger_save">Зберегти</string>
+    <string name="canbus_logger_readable">Зрозуміло</string>
+    <string name="canbus_logger_raw">Сирі</string>
+    <string name="canbus_logger_raw_sniffer">Сирий сніфер</string>
+    <string name="canbus_logger_only_changes">Лише зміни</string>
+    <string name="canbus_logger_keep_logging_background">Продовжувати запис у фоні</string>
+    <string name="canbus_logger_decoder">Декодер: %1$s</string>
+    <string name="canbus_logger_written_newest_files">Записано в %1$s (останні файли: %2$s)</string>
+    <string name="canbus_logger_paused_new_frames_are_not">Пауза: нові кадри не записуються</string>
+    <string name="canbus_logger_skipped">" (пропущено: %1$s)"</string>
+    <string name="canbus_logger_waiting_canbox">Очікування canbox</string>
+    <string name="canbus_logger_switch_ignition_press_steering_wheel">Увімкніть запалювання, натисніть кнопку на кермі або відчиніть двері.</string>
+    <string name="canbus_logger_head_units_service_didnt_accept">Служба магнітоли не прийняла з\'єднання.</string>
+    <string name="canbus_logger_sniffer_no_answer_from_patched">Сніфер: немає відповіді від пропатченого canbox (потрібна тунельна прошивка та протокол canbus 362)</string>
+    <string name="canbus_logger_sniffer_canbox_firmware_too_old">Сніфер: прошивка canbox застаріла (версія %1$s), прошийте актуальний файл</string>
+    <string name="canbus_logger_sniffer_switching">Сніфер: вмикається…</string>
+    <string name="canbus_logger_sniffer_car_frames_passed_left">Сніфер увімкнено: передано кадрів автомобіля %1$s, пропущено %2$s (канал зайнятий)</string>
+    <string name="canbus_logger_connecting">Підключення…</string>
+    <string name="canbus_logger_disconnected">Відключено</string>
+    <string name="canbus_logger_canbus_id_protocol">" · ID canbus %1$s (протокол %2$s)"</string>
+    <string name="canbus_logger_frames">%1$s%2$s · кадрів: %3$s</string>
+    <string name="canbus_logger_about_canbox_logger">Про логер canbox</string>
+    <string name="canbus_logger_shows_what_canbox_sends_head">Показує, що canbox надсилає магнітолі. Запис працює з будь-яким canbox, підключеним через MCU, тобто з будь-яким ID canbus Raise для Hyundai/Kia. Це не сирі кадри CAN: canbox перекладає шину CAN автомобіля у власний послідовний протокол і повідомляє лише те, що знає його прошивка, якщо не ввімкнено сирий сніфер.</string>
+    <string name="canbus_logger_raw_sniffer_canbox_fyts_tunnel">Сирий сніфер: canbox із тунельною прошивкою FYT++ (протокол canbus 362) передає і кадри CAN, отримані від автомобіля; вони показуються як «Car bus 0x…». Він надсилає не більше 200 за секунду й лише поки в каналі до магнітоли є місце, тож на завантаженій шині частина пропускається; їхню кількість показано. «Лише зміни» пропускає кадри, дані яких збігаються з останнім кадром із тим самим ID або командою, але повторює один раз на %1$s с, щоб було видно, що шина продовжує надсилати (тоді canbox передає кожен кадр, а фільтрує цей застосунок). Кадри з відомими ID пояснюються, наприклад швидкість, зовнішня температура та двигун.</string>
+    <string name="canbus_logger_logger_records_while_this_screen">Логер записує, поки відкрито цей екран. «Продовжувати запис у фоні» дає йому працювати й після закриття, зі сповіщенням для зупинки. На екрані лишаються останні записи (%1$s), «Зберегти» записує їх, але все також одразу пишеться у файл: зберігаються файли (%2$s) розміром до %3$s МБ, найстаріший видаляється. Записи «Sent by FYT++» — це те, що застосунок передав canbox.</string>
+    <string name="canbus_logger_path_car_can_canbox_mcu">Шлях: CAN автомобіля → canbox → MCU → com.syu.ms. FYT++ реєструється в com.syu.ms (служба com.syu.ms.toolkit, модуль canbus 7, оновлення 1019), і той пересилає кожен кадр. Root не потрібен. Після першої реєстрації com.syu.ms пересилає кадри до свого перезапуску.</string>
+    <string name="canbus_logger_decoding_depends_canbus_id_selected">Розшифрування залежить від ID canbus, вибраного в магнітолі (молодші 16 біт — протокол). Протоколи 447 (Sonata 9 E та інші) і 362 (Tucson, Sportage, Sorento та інші) мають власні правила. Решта протоколів розшифровується за правилами 447, і кожне поле позначається як неперевірене, бо прошивка canbox може використовувати ті самі номери команд інакше.</string>
+    <string name="canbus_logger_raw_bytes_are_len_cmd">Сирі байти — це [len, cmd, data…]. len — довжина кадру на лінії (дані + 4); заголовок і контрольну суму вже прибрав MCU. У зрозумілому вигляді d0, d1, … — це байти даних.</string>
+    <string name="canbus_logger_only_frames_from_canbox_are">Видно лише кадри від canbox. Те, що магнітола надсилає в canbox (годинник, налаштування, джерело звуку, …), не показано; цей напрямок дивіться у «Відомих командах».</string>
+    <string name="canbus_logger_readable_view_red_cards_are">Зрозумілий вигляд: червоні картки — команди, які штатна прошивка не обробляє. Рядки з ? — здогади або невідоме (у штатному інтерфейсі немає підпису), а будь-який байт даних, який декодер не використав, вказано як невідомий. Значення взято з декомпільованих com.syu.ms і com.syu.canbus.</string>
+    <string name="canbus_logger_save_writes_entries_screen_as">«Зберегти» записує записи з екрана як текст, сирі та розшифровані, з кількістю всіх кадрів, отриманих логером.</string>
+    <string name="canbus_logger_protocol">" (протокол %1$s)"</string>
+    <string name="canbus_logger_canbox_hu">Canbox → магнітола</string>
+    <string name="canbus_logger_hu_canbox">Магнітола → canbox</string>
+    <string name="canbus_logger_no_own_list_this_protocol">Для цього протоколу немає власного списку; показано список протоколу 447.</string>
+    <string name="canbus_logger_sent_by_com_syu_ms">Надсилає com.syu.ms для протоколу 447 (362 майже такий самий); у журналі не видно.</string>
+    <string name="canbus_logger_reported_0x52_id_value_written">Повідомляється через 0x52 [id, value], записується через 0x83 [id, value]. Записи з ? не мають підпису в штатному інтерфейсі.</string>
+
+    <!-- CanbusLoggerService -->
+    <string name="canbus_logger_service_canbox_logger_recording">Логер canbox записує</string>
+    <string name="canbus_logger_service_open_logger_see_or_save">Відкрийте логер, щоб переглянути або зберегти кадри.</string>
+
+    <!-- CanbusLoggerViewModel -->
+    <string name="canbus_logger_could_not_open_file">Не вдалося відкрити файл</string>
+    <string name="canbus_logger_saved_frames">Збережено кадрів: %1$s</string>
+    <string name="canbus_logger_saved_frames_2">Збережено кадрів: %1$s у %2$s</string>
+    <string name="canbus_logger_saving_failed">Не вдалося зберегти: %1$s</string>
+
+    <!-- Components -->
+    <string name="components_how_works">Як це працює</string>
+    <string name="components_activity_log">Журнал дій</string>
+    <string name="components_refresh_log">Оновити журнал</string>
+
+    <!-- Notices -->
+    <string name="notices_dismiss">Сховати</string>
+    <string name="notices_system_service_doesnt_answer_this">Її системна служба не відповідає. Це працює лише на магнітолах FYT.</string>
+    <string name="notices_open_vector_lsposed_manager_enable">Відкрийте менеджер Vector (LSPosed) і ввімкніть FYT++ для %1$s.</string>
+    <string name="notices_open_vector_lsposed_manager_enable_2">Відкрийте менеджер Vector (LSPosed) і ввімкніть FYT++.</string>
+    <string name="notices_restart_head_unit_this_also">Перезапустіть магнітолу. Це потрібно і після кожного оновлення FYT++.</string>
+
+    <!-- EventsScreen -->
+    <string name="events_car">Автомобіль</string>
+    <string name="events_what_fyt_plus_plus_did">Що зробив FYT++, спершу нові</string>
+    <string name="events_clear_events">Очистити події</string>
+    <string name="events_no_events_yet">Подій поки немає</string>
+    <string name="events_acc_off_started_apps_extra">Тут з\'являться ввімкнення та вимкнення ACC, запущені застосунки, дії Extra Dim і Wi-Fi.</string>
+    <string name="events_no_matching_events">Відповідних подій немає</string>
+    <string name="events_try_another_search_or_fewer">Спробуйте інший запит або менше фільтрів.</string>
+    <string name="events_reset_filters">Скинути фільтри</string>
+    <string name="events_clear_all_events">Очистити всі події?</string>
+    <string name="events_whole_history_deleted_this_cant">Усю історію буде видалено. Це неможливо скасувати.</string>
+    <string name="events_search_events_or_apps">Пошук подій і застосунків</string>
+    <string name="events_clear_search">Очистити пошук</string>
+    <string name="events_problems">Проблеми</string>
+    <string name="events_problem">Проблема</string>
+    <string name="events_since">з %1$s</string>
+    <string name="events_yesterday">Учора</string>
+
+    <!-- AccessNotice -->
+    <string name="access_notice_set_up_root_once_use">Один раз налаштуйте root, щоб користуватися цим.</string>
+    <string name="access_notice_set_up_root_shizuku_or">Один раз налаштуйте Root, Shizuku або ADB, щоб користуватися цим.</string>
+    <string name="access_notice_set_up_settings_access">Налаштуйте його в розділі Налаштування &gt; Доступ.</string>
+
+    <!-- AndroidAutoFeature -->
+    <string name="android_auto_android_auto_popup_fix">Виправлення вікна Android Auto</string>
+    <string name="android_auto_stops_phones_stuck_connecting_android">Прибирає зависле на телефоні сповіщення «Підключення до Android Auto».</string>
+    <string name="android_auto_capture_only">Увімк., лише запис</string>
+    <string name="android_auto_capture_only_dont_respond">Лише запис (не відповідати)</string>
+    <string name="android_auto_diagnosis_only_logs_what_phone">Для діагностики: лише записує, що надсилає телефон.</string>
+    <string name="android_auto_bluetooth_module_advertises_wireless_android">Модуль Bluetooth сам оголошує про бездротовий Android Auto, тому телефон постійно намагається підключитися. Ця функція відповідає на спробу телефону «ні», щоб він припинив, без повторного підключення.\n\nДля режиму «лише запис» один раз підключіть телефон з увімкненою функцією і прочитайте журнал дій: у ньому видно точні повідомлення, за якими можна налаштувати відмову. CarLink при цьому теж заморожено.</string>
+    <string name="android_auto_limitations">Обмеження</string>
+    <string name="android_auto_carlink_frozen_while_this_so">• Поки це ввімкнено, CarLink заморожено, тому дротовий Android Auto теж не працює. Вимкнення повністю повертає CarLink.\n• Телефон може ще трохи повторювати спроби.\n• Потрібен root, щоб відкрити пристрій Bluetooth і заморозити CarLink.\n• Переживає сон і перезавантаження. У прошивку нічого не записується.</string>
+    <string name="android_auto_no_activity_yet_turn_this">Дій поки немає. Увімкніть це з підключеним телефоном; тут з\'явиться, що надсилає модуль і що відповідає FYT++.</string>
+
+    <!-- AndroidAutoReject -->
+    <string name="android_auto_reject_needs_root_settings_access_open">Потрібен Root (Налаштування &gt; Доступ), щоб відкрити %1$s і заморозити CarLink.</string>
+    <string name="android_auto_reject_could_not_write_responder_script">Не вдалося записати скрипт відповідача: %1$s</string>
+    <string name="android_auto_reject_could_not_start_responder_exit">Не вдалося запустити відповідач (код %1$s).</string>
+    <string name="android_auto_reject_could_not_stop_responder_exit">Не вдалося зупинити відповідач (код %1$s).</string>
+
+    <!-- AndroidAutoViewModel -->
+    <string name="android_auto_active_root_access_required_android">Для відповідача Android Auto потрібен активний root-доступ.</string>
+
+    <!-- AssistantDetails -->
+    <string name="assistant_no_assistant_chosen">Асистента не вибрано</string>
+    <string name="assistant_choose_assistant">Вибрати асистента</string>
+    <string name="assistant_has_no_overlay_so_opens">%1$s не має оверлея, тому відкривається на весь екран.</string>
+    <string name="assistant_overlay_not_ready_yet">Оверлей ще не готовий</string>
+    <string name="assistant_make_androids_digital_assistant_access">Зробіть %1$s цифровим помічником Android. Якщо доступ налаштовано, FYT++ зробить це за вас.</string>
+    <string name="assistant_open_assistant_settings">Відкрити налаштування помічника</string>
+    <string name="assistant_hide_screen_flash">Приховати спалах екрана</string>
+    <string name="assistant_no_flash_around_edges_return">Без підсвічування по краях. Натомість асистент не зможе відповідати на запитання про те, що на екрані. Потрібен доступ.</string>
+    <string name="assistant_assistant_button_set_up">Кнопку асистента налаштовано</string>
+    <string name="assistant_one_step_left">Залишився один крок</string>
+    <string name="assistant_access_set_up_fyt_plus">Якщо доступ налаштовано, FYT++ зробить це за вас.</string>
+    <string name="assistant_tap_test_below">Натисніть «Перевірити» нижче.</string>
+    <string name="assistant_choose_fyt_plus_plus_assistant">Виберіть «Кнопка асистента FYT++», потім «Завжди».</string>
+    <string name="assistant_another_app_has_button">Кнопка в іншого застосунку</string>
+    <string name="assistant_open_apps_info_clear_defaults">Відкрийте відомості про цей застосунок і видаліть його стандартні налаштування в розділі «Відкривати за умовчанням».</string>
+    <string name="assistant_come_back_tap_test">Поверніться й натисніть «Перевірити».</string>
+    <string name="assistant_open_app_info">Відкрити відомості про застосунок</string>
+    <string name="assistant_test">Перевірити</string>
+    <string name="assistant_no_assistant_app_installed">Застосунок-асистент не встановлено.</string>
+    <string name="assistant_overlay">Оверлей</string>
+    <string name="assistant_full_screen">На весь екран</string>
+
+    <!-- AssistantFeature -->
+    <string name="assistant_assistant_button_fix">Виправлення кнопки асистента</string>
+    <string name="assistant_when_assistant_button_always_asks">Якщо кнопка асистента щоразу запитує, який застосунок використати, або неправильно відкриває вашого асистента.</string>
+    <string name="assistant_choose_assistant_2">Виберіть асистента</string>
+    <string name="assistant_on">Увімк., %1$s</string>
+    <string name="assistant_setup_not_finished">Налаштування не завершено</string>
+
+    <!-- DeEsserFeature -->
+    <string name="de_esser_de_esser">Де-есер</string>
+    <string name="de_esser_softens_harsh_sounds_your_music">Пом\'якшує різкі звуки «с» у вашій музиці.</string>
+    <string name="de_esser_doesnt_reach_optical_output">Не діє на оптичний вихід</string>
+    <string name="de_esser_full_bypass_change_set_dudus">Він працює в повному обході. Щоб це змінити, переведіть «SPDIF Pass-through» у DUDU в режим через DSP із вимкненими звуковими ефектами.</string>
+    <string name="de_esser_switch_de_esser_hear">Увімкніть де-есер, щоб його почути.</string>
+    <string name="de_esser_hear_only_whats_removed">Чути лише те, що видаляється</string>
+    <string name="de_esser_testing_switches_off_when_you">Для перевірки. Вимкнеться, коли ви залишите цей екран.</string>
+    <string name="de_esser_adaptive_leveler">Адаптивне вирівнювання</string>
+    <string name="de_esser_higher_catches_more">Що вище, то більше захоплює.</string>
+    <string name="de_esser_higher_catches_more_but_also">Що вище, то більше захоплює, але й біт стає глухішим.</string>
+    <string name="de_esser_largest_cut">Найбільше послаблення</string>
+    <string name="de_esser_most_ever_takes_away">Більше за це ніколи не прибирається.</string>
+    <string name="de_esser_intensity">Інтенсивність</string>
+    <string name="de_esser_how_readily_reacts">Наскільки охоче він реагує.</string>
+    <string name="de_esser_sharpness">Різкість</string>
+    <string name="de_esser_how_picky_about_what_counts">Наскільки вибагливо він вирішує, що вважати звуком «с».</string>
+    <string name="de_esser_depth">Глибина</string>
+    <string name="de_esser_lower_cuts_more">Що нижче, то сильніше послаблення.</string>
+    <string name="de_esser_filter">Фільтр</string>
+    <string name="de_esser_lower_cuts_deeper_into_sound">Що нижче, то глибше він втручається у звук. Почніть із цього.</string>
+    <string name="de_esser_no_method_removes_every_without">\n\nЖоден спосіб не прибирає кожен звук «с» безслідно: разом із ним приглушуються хай-хети та інші різкі звуки. Вимикайте й вмикайте де-есер, щоб порівняти.</string>
+    <string name="de_esser_this_method_runs_as_effect">\n\nЦей спосіб працює як власний ефект FYT++ усередині служби звуку магнітоли. Перезавантаження його прибирає, після чого застосунок завантажує його заново. Він також прибирається, якщо видалити застосунок або якщо служба звуку починає падати.</string>
+    <string name="de_esser_androids_own_compressor_working_your">Власний компресор Android, що працює лише у вашому діапазоні. Він спрацьовує вище сталого рівня, тому дуже гучні й дуже тихі пісні обробляються по-різному.</string>
+    <string name="de_esser_cuts_when_your_range_gets">Послаблює, коли ваш діапазон стає значно сильнішим, ніж був в останні секунди. Звук затримується приблизно на 20 мс.</string>
+    <string name="de_esser_debess_by_chris_johnson_airwindows">DeBess від Chris Johnson (Airwindows, ліцензія MIT). Він стежить, наскільки різко змінюється форма хвилі. Він не має затримки й діапазону, а за іншої гучності реагує інакше.</string>
+    <string name="de_esser_where">Де знаходиться «с»</string>
+
+    <!-- LevelerFeature -->
+    <string name="leveler_adaptive_leveler">Адаптивне вирівнювання</string>
+    <string name="leveler_evens_out_loud_quiet_passages">Вирівнює гучні й тихі місця, щоб у шумному салоні було чути і ті, і ті.</string>
+    <string name="leveler_switch_leveler_hear">Увімкніть вирівнювання, щоб його почути.</string>
+    <string name="leveler_evening_out">Зближення</string>
+    <string name="leveler_how_close_loud_quiet_songs">Наскільки зближуються гучні й тихі пісні.</string>
+    <string name="leveler_loudness">Гучність</string>
+    <string name="leveler_how_loud_should_end_up">Наскільки гучно має вийти. Що ближче до нуля, то гучніше.</string>
+    <string name="leveler_largest_boost">Найбільше підсилення</string>
+    <string name="leveler_most_quiet_passage_ever_turned">Більше за це тихе місце ніколи не підсилюється.</string>
+    <string name="leveler_reaction_time">Час реакції</string>
+    <string name="leveler_s">" с"</string>
+    <string name="leveler_longer_keeps_swings_within_song">Що більше, то краще зберігаються перепади всередині пісні.</string>
+    <string name="leveler_shapes_head_units_speakers_optical">\n\nДіє на динаміки магнітоли (і на оптичний вихід, крім режиму повного обходу).</string>
+    <string name="leveler_car_cabin_has_high_changing">У салоні автомобіля високий і мінливий рівень шуму, тому тихі місця зникають, а гучні вирізняються. Ця функція приглушує гучні місця й піднімає все на сталу величину, щоб тихі стало чути. Короткі піки в дуже динамічних записах усе ж можуть спотворюватися.</string>
+    <string name="leveler_follows_loudness_over_last_moments">Воно стежить за гучністю останніх миттєвостей і плавно веде її до вашої цілі, оцінюючи її з приглушеним басом, щоб важкий біт її не розгойдував. Лімітер бачить піки на 5 мс раніше, тому вони не спотворюються. Тиша не підсилюється.\n\nПрацює як власний ефект FYT++ усередині служби звуку магнітоли, спільний із де-есером. Перезавантаження його прибирає, після чого застосунок завантажує його заново.</string>
+
+    <!-- LoudnessFeature -->
+    <string name="loudness_loudness_compensation">Тонкомпенсація</string>
+    <string name="loudness_keeps_bass_treble_full_at">Зберігає повноту басу й високих на малій гучності, де слух їх втрачає.</string>
+    <string name="loudness_on">Увімк. · %1$s%%</string>
+    <string name="loudness_amount">Величина</string>
+    <string name="loudness_normal_volume">Звичайна гучність</string>
+    <string name="loudness_bass_treble_are_lifted_below">Нижче за неї бас і високі піднімаються. Виставте гучність, на якій музика звучить повно, і натисніть кнопку.</string>
+    <string name="loudness_volume_now">\nГучність зараз: %1$s%%</string>
+    <string name="loudness_this_volume_sounds_full">На цій гучності звучить повно</string>
+    <string name="loudness_human_hearing_loses_bass_lesser">Коли стає тихіше, слух втрачає бас і (меншою мірою) високі. Ця функція піднімає і те, і те, тим сильніше, що нижча гучність відносно вашої звичайної. Щоб підйом не вносив спотворень, він досягається приглушенням усього іншого, тому загальний рівень трохи падає, поки функція активна.\n\nВона йде за гучністю, заданою фізичною ручкою і зчитаною з підсилювача магнітоли, або за гучністю медіа Android, якщо та недоступна.</string>
+    <string name="loudness_off_no_compensation">Вимк. — без компенсації.</string>
+    <string name="loudness_light_subtle_lift_at_low">Слабко — легкий підйом на малій гучності.</string>
+    <string name="loudness_medium_noticeably_fuller_when_listening">Середньо — помітно повніше під час тихого прослуховування.</string>
+    <string name="loudness_strong_maximum_low_volume_bass">Сильно — максимальний підйом басу й високих на малій гучності.</string>
+
+    <!-- SibilanceSpectrum -->
+    <string name="sibilance_spectrum_spectrum_open_as_overlay">Спектр відкрито як оверлей.</string>
+    <string name="sibilance_spectrum_close_overlay">Закрити оверлей</string>
+    <string name="sibilance_spectrum_see_where_sounds_your_music">Подивіться, де знаходяться звуки «с» у вашій музиці. Android запитає мікрофон, але читається лише те, що грає магнітола. Нічого не записується.</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_androids">Дозвольте його для FYT++ у налаштуваннях застосунків Android.</string>
+    <string name="sibilance_spectrum_show_live_spectrum">Показати спектр наживо</string>
+    <string name="sibilance_spectrum_hide_spectrum">Приховати спектр</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_display">Дозвольте FYT++ показуватися поверх інших застосунків, поверніться й натисніть ще раз.</string>
+    <string name="sibilance_spectrum_this_firmware_has_no_setting">У цій прошивці немає налаштування показу застосунків поверх інших.</string>
+    <string name="sibilance_spectrum_couldnt_open_overlay">Не вдалося відкрити оверлей.</string>
+    <string name="sibilance_spectrum_show_as_overlay">Показати як оверлей</string>
+    <string name="sibilance_spectrum_overlay_not_shown">Оверлей не показано</string>
+    <string name="sibilance_spectrum_cant_show_spectrum">Не вдається показати спектр</string>
+    <string name="sibilance_spectrum_this_firmware_doesnt_let_apps">Ця прошивка не дає застосункам читати аудіовихід.</string>
+    <string name="sibilance_spectrum_play_some_music">Увімкніть музику</string>
+    <string name="sibilance_spectrum_loudest_treble_below_your_range">найгучніші високі · нижче вашого діапазону</string>
+    <string name="sibilance_spectrum_loudest_treble_above_your_range">найгучніші високі · вище вашого діапазону</string>
+    <string name="sibilance_spectrum_loudest_treble_your_range">найгучніші високі · у вашому діапазоні</string>
+    <string name="sibilance_spectrum_spectrum_treble_playing">Спектр високих частот, що звучать</string>
+
+    <!-- SpectrumOverlay -->
+    <string name="spectrum_overlay_drag_move">Перетягніть, щоб перемістити</string>
+    <string name="spectrum_overlay_close_overlay">Закрити оверлей</string>
+
+    <!-- SpeedVolumeFeature -->
+    <string name="speed_volume_speed_adaptive_volume">Гучність за швидкістю</string>
+    <string name="speed_volume_turns_volume_up_as_you">Додає гучність, коли ви їдете швидше, і зменшує, коли сповільнюєтеся.</string>
+    <string name="speed_volume_up_plus_at_km_h">Увімк. · до +%1$s за %2$s км/год</string>
+    <string name="speed_volume_speed_source">Джерело швидкості</string>
+    <string name="speed_volume_using_gps_instead">Натомість використовується GPS</string>
+    <string name="speed_volume_speed_your_canbox_reports_doesnt">Швидкість від вашого canbox із ним не збігається.</string>
+    <string name="speed_volume_enhanced_smoothness">Підвищена плавність</string>
+    <string name="speed_volume_glides_between_volume_steps_instead">Плавно ковзає між ступенями гучності, а не стрибає.</string>
+    <string name="speed_volume_drag_ends_set_where_starts">Тягніть за кінці, щоб задати, де починається надбавка і скільки додається. Тягніть за середину, щоб змінити форму зростання (зараз: %1$s).</string>
+    <string name="speed_volume_km_h_from_plus_volume">%1$s км/год (джерело: %2$s) · гучність +%3$s</string>
+    <string name="speed_volume_no_speed_from_your_canbox">Швидкості від canbox поки немає. Нічого не додається.</string>
+    <string name="speed_volume_waiting_speed_gps_needs_moment">Очікування швидкості. GPS потрібно трохи часу просто неба.</string>
+    <string name="speed_volume_reset_curve">Скинути криву</string>
+    <string name="speed_volume_head_units_own_speed_compensation">Власна компенсація швидкості магнітоли призупинена, поки це ввімкнено, щоб вони не додавалися.</string>
+    <string name="speed_volume_road_wind_noise_grow_speed">Шум дороги й вітру зростає зі швидкістю, тому функція ступінь за ступенем підвищує справжню гучність магнітоли. Працює з будь-яким джерелом: застосунки, радіо та Bluetooth.\n\nКрутіть ручку, коли захочете. Ваша зміна зберігається, а швидкість лише додає до неї або забирає власні ступені. Коли звук вимкнено, нічого не змінюється.</string>
+    <string name="speed_volume_cars_speed_reacts_faster_than">Швидкість від автомобіля реагує швидше за GPS і працює в тунелях, але її повідомляє не кожен canbox. «Автоматично» використовує її, коли вона є і збігається з GPS.</string>
+    <string name="speed_volume_adds_volume_inside_head_units">Додає гучність усередині звукового драйвера магнітоли кроками, замалими для слуху. При цьому число гучності лишається таким, як ви задали.\n\nПотрібен звуковий чип AK7739 і FYT++, увімкнений у менеджері Vector (LSPosed) для com.syu.ms. Без них гучність змінюється цілими ступенями.</string>
+    <string name="speed_volume_loudness_compensation">Разом із тонкомпенсацією</string>
+    <string name="speed_volume_bass_treble_lift_follows_volume">Підйом басу й високих іде за вибраною вами гучністю, а не за ступенями, доданими через швидкість.</string>
+    <string name="speed_volume_connecting_sound_driver_whole_steps">Підключення до звукового драйвера. До того — цілі ступені.</string>
+    <string name="speed_volume_until_then_volume_changes_whole">До того гучність змінюється цілими ступенями.</string>
+    <string name="speed_volume_this_firmware_or_sound_chip">Ця прошивка або звуковий чип так не вміє. Гучність змінюється цілими ступенями.</string>
+    <string name="speed_volume_ready_starts_next_time_volume">Готово. Почне працювати з наступною зміною гучності.</string>
+    <string name="speed_volume_active">Активно.</string>
+    <string name="speed_volume_car">автомобіль</string>
+    <string name="speed_volume_rises_early">зростає рано</string>
+    <string name="speed_volume_rises_late">зростає пізно</string>
+    <string name="speed_volume_rises_evenly">зростає рівномірно</string>
+
+    <!-- SystemEffectControls -->
+    <string name="system_effect_use">Використати «%1$s»?</string>
+    <string name="system_effect_fyt_plus_plus_loads_own">FYT++ завантажує власний ефект у звукову систему магнітоли.\n\n• Під час завантаження звук зникає на кілька секунд.\n• Помилка в ньому може вимкнути весь звук або, у найгіршому разі, перезапустити магнітолу.\n• Перезавантаження завжди його прибирає.\n\nНе вмикайте його під час навігації або дзвінка.</string>
+    <string name="system_effect_use_2">Використати</string>
+    <string name="system_effect_using_simple_now">Поки використовується «Простий»</string>
+    <string name="system_effect_loading_audio_restarts_few_seconds">Завантаження, звук перезапускається на кілька секунд…</string>
+    <string name="system_effect_running">Працює.</string>
+    <string name="system_effect_unload_system_effect">Вивантажити системний ефект</string>
+    <string name="system_effect_unloading_audio_restarting">Вивантаження, звук перезапускається…</string>
+    <string name="system_effect_restarts_audio_goes_back_simple">Перезапускає звук. «%1$s» теж повернеться до способу «Простий».</string>
+
+    <!-- BatteryHistoryCharts -->
+    <string name="battery_history_charts_lowest_highest_voltage_each_day">Від найнижчої до найвищої напруги за кожен день. Натисніть на день, щоб побачити більше.</string>
+    <string name="battery_history_charts_battery_voltage_by_day">Напруга акумулятора за днями. %1$s</string>
+    <string name="battery_history_charts_at">%1$s о %2$s</string>
+    <string name="battery_history_charts_lowest_at">Мінімум: %1$s о %2$s</string>
+    <string name="battery_history_charts_battery_voltage_over_day">Напруга акумулятора за день, %1$s</string>
+    <string name="battery_history_charts_nothing_noted">немає записів</string>
+    <string name="battery_history_charts_to">від %1$s до %2$s</string>
+
+    <!-- LowBatteryFeature -->
+    <string name="low_battery_low_battery_warning">Попередження про розряд акумулятора</string>
+    <string name="low_battery_warns_you_when_car_battery">Попереджає, що акумулятор розряджається, поки двигун ще заводиться.</string>
+    <string name="low_battery_low">%1$s, мало</string>
+    <string name="low_battery_voltage_not_available">Напруга недоступна</string>
+    <string name="low_battery_reading_voltage">Читання напруги...</string>
+    <string name="low_battery_this_head_unit_doesnt_report">Ця магнітола її не повідомляє, тому попереджень не буде.</string>
+    <string name="low_battery_only_when_car_running">Лише коли авто заведене</string>
+    <string name="low_battery_no_warning_while_engine_off">Без попереджень, коли двигун вимкнено.</string>
+    <string name="low_battery_last_7_days">Останні 7 днів</string>
+    <string name="low_battery_keep_history">Вести історію</string>
+    <string name="low_battery_notes_voltage_every_5_minutes">Записує напругу кожні 5 хвилин, поки автомобіль увімкнено.</string>
+    <string name="low_battery_only_while_low_battery_warning">Лише поки ввімкнено попередження про розряд.</string>
+    <string name="low_battery_nothing_noted_yet_first_entry">Записів поки немає. Перший з\'явиться приблизно через хвилину після запуску.</string>
+    <string name="low_battery_when_warns">Коли попереджає</string>
+    <string name="low_battery_if_voltage_stays_below_your">Якщо напруга пів хвилини тримається нижче вашого порога, попередження з\'являється поверх усього на екрані: не раніше ніж через хвилину після запуску й один раз за поїздку. Короткі провали, як від стартера, не враховуються.\n\nЗмахніть попередження або натисніть OK: кнопка розташована з боку водія.</string>
+    <string name="low_battery_what_normal">Що вважається нормою</string>
+    <string name="low_battery_engine_off_about_12_7">• Двигун вимкнено: близько 12,7 V у повного і 11,8 V у майже порожнього акумулятора.\n• Двигун працює: зазвичай від 13,5 до 14,5 V. Якщо під час поїздки лишається низькою, причиною може бути генератор.\n• Магнітола часто показує на 0,1–0,3 V менше, ніж на акумуляторі. Якщо різниця більша, виберіть поріг, що відповідає показаним тут значенням.</string>
+    <string name="low_battery_you_arent_warned_engine_off">З вимкненим двигуном попереджень немає, наприклад поки ви слухаєте музику. Якщо ваш canbox не повідомляє оберти двигуна, авто вважається заведеним, лише поки їде.</string>
+    <string name="low_battery_does_use_battery">Чи витрачає це акумулятор?</string>
+    <string name="low_battery_no_while_car_off_nothing">Ні. Поки автомобіль вимкнено, нічого не вимірюється і ніщо не будить магнітолу.</string>
+    <string name="low_battery_below_your_limit">Нижче вашого порога %1$s.</string>
+    <string name="low_battery_battery_being_charged">Акумулятор заряджається.</string>
+    <string name="low_battery_above_your_limit">Вище вашого порога %1$s.</string>
+    <string name="low_battery_allow_display_over_other_apps">Дозволити показ поверх інших застосунків</string>
+    <string name="low_battery_this_firmware_has_no_setting">У цій прошивці немає такого налаштування. Налаштуйте доступ у налаштуваннях, і FYT++ зможе дозволити це сам.</string>
+    <string name="low_battery_until_then_warning_only_short">До того попередження — лише коротке повідомлення.</string>
+    <string name="low_battery_warn_below">Попереджати нижче</string>
+    <string name="low_battery_show_test_warning">Показати пробне попередження</string>
+    <string name="low_battery_reset">Скинути на %1$s</string>
+
+    <!-- CanboxFeature -->
+    <string name="canbox_canbox_extras_raise_hyundai_i30">Доповнення canbox (Raise, Hyundai i30 PD)</string>
+    <string name="canbox_sends_car_what_your_original">Надсилає автомобілю те, що надсилала штатна магнітола, а canbox пропускає. Потрібна пропатчена прошивка canbox.</string>
+    <string name="canbox_of_on">Увімкнено %1$s з %2$s</string>
+    <string name="canbox_wrong_car_profile">Неправильний профіль автомобіля</string>
+    <string name="canbox_canbox_doesnt_answer">Canbox не відповідає</string>
+    <string name="canbox_canbox_firmware_outdated">Прошивка canbox застаріла</string>
+    <string name="canbox_only_raise_canbox_hyundai_i30">Лише для canbox Raise у Hyundai i30 PD</string>
+    <string name="canbox_any_other_car_or_canbox">З будь-яким іншим автомобілем або canbox залиште тут усе вимкненим. Це може нічого не дати або збити з пантелику панель приладів.</string>
+    <string name="canbox_connection_check_tests">Перевірка з\'єднання й тести</string>
+    <string name="canbox_titles_navigation_need_only_media">Він потрібен для назв і навігації. Читаються лише медіазастосунки та навігатори.</string>
+    <string name="canbox_count_distance_down_when_update">Відлічувати відстань, якщо оновлення запізнюється</string>
+    <string name="canbox_uses_cars_speed_when_navigation">Використовує швидкість автомобіля, коли навігатор мовчить довше 1,5 секунди, не більше 3 секунд.</string>
+    <string name="canbox_round_distance_turn">Округлювати відстань до повороту</string>
+    <string name="canbox_steps_100_m_above_1">Крок 100 м понад 1 км, 50 м понад 300 м, інакше 10 м.</string>
+    <string name="canbox_car_bus">Шина автомобіля</string>
+    <string name="canbox_pause_when_car_goes_sleep">Пауза, коли автомобіль засинає</string>
+    <string name="canbox_stops_sending_so_canbox_doesnt">Припиняє надсилання, щоб canbox не заважав автомобілю заснути. Зніміть позначку, якщо щось працює не так.</string>
+    <string name="canbox_how_start">З чого почати</string>
+    <string name="canbox_this_has_been_tested_only">Це перевірялося лише в емуляторі й лише для canbox Raise у Hyundai i30 PD. Вмикайте по одному пункту, коли автомобіль стоїть.\n\nПотрібна пропатчена прошивка canbox і профіль Raise для Hyundai/Kia з протоколом 362, наприклад Sorento 2018.</string>
+    <string name="canbox_what_box_does">Що робить пункт</string>
+    <string name="canbox_each_one_sends_one_thing">Кожен надсилає щось одне з того, що штатна магнітола передавала на шину автомобіля, замість власної версії canbox. Без позначки або за кілька секунд після зупинки FYT++ canbox працює як раніше.</string>
+    <string name="canbox_where_data_comes_from">Звідки беруться дані</string>
+    <string name="canbox_titles_music_radio_video_apps">• Назви: застосунки для музики, радіо й відео, а для музики через Bluetooth — магнітола.\n• Навігація: Driveby Auto, поки Maps працює на його автомобільному екрані, інакше власний екран Google Maps і сповіщення Google Maps або OsmAnd. Waze показує замало, щоб на нього покладатися.\n• Камери: Blitzer.de PRO на магнітолі. Через Android Auto його попередження — лише картинка.</string>
+    <string name="canbox_other_apps">Для інших застосунків</string>
+    <string name="canbox_speed_limit_broadcast_de_marcely">• Обмеження швидкості: broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh або mph.\n• Ціль: broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text.</string>
+    <string name="canbox_system_language">Мова системи</string>
+    <string name="canbox_unconfirmed">%1$s (не підтверджено)</string>
+    <string name="canbox_cluster_language">Мова панелі приладів</string>
+    <string name="canbox_languages_cluster_isnt_known_have">Мови, щодо яких невідомо, чи є вони в панелі приладів, надсилаються як англійська.</string>
+    <string name="canbox_unconfirmed_cluster_may_show_another">Не підтверджено: панель приладів може показати іншу мову.</string>
+    <string name="canbox_ids">ID: %1$s</string>
+    <string name="canbox_canbox_answers">Canbox відповідає.</string>
+    <string name="canbox_canbox_connected_but_car_asleep">Canbox підключено, але автомобіль спить або ось-ось засне.</string>
+    <string name="canbox_pick_raise_hyundai_kia_profile">Виберіть у налаштуваннях магнітоли профіль Raise для Hyundai/Kia з протоколом 362, наприклад Sorento 2018.</string>
+    <string name="canbox_flash_current_file_patched_firmware">Прошийте актуальний файл пропатченої прошивки.</string>
+    <string name="canbox_canbox_doesnt_answer_2">Canbox не відповідає</string>
+    <string name="canbox_needs_patched_firmware_nothing_else">Йому потрібна пропатчена прошивка. Поки він не відповість, нічого іншого не надсилається.</string>
+    <string name="canbox_navigation_speed_cameras_come_from">Навігація та камери беруться звідси. Використовується перше джерело, яке веде за маршрутом.</string>
+    <string name="canbox_allow">Дозволити %1$s</string>
+    <string name="canbox_which_sources_audio_view_may">Які джерела може показувати екран аудіо. Застосунки з\'являються тут, щойно щось відтворили.</string>
+    <string name="canbox_head_units_own_fm_am">Власне FM- та AM-радіо магнітоли.</string>
+    <string name="canbox_bluetooth_audio">Bluetooth-аудіо</string>
+    <string name="canbox_music_from_phone_over_bluetooth">Музика з телефону через Bluetooth.</string>
+    <string name="canbox_allow_location_heading">Дозволити місцезнаходження для напрямку</string>
+
+    <!-- CanboxTestScreen -->
+    <string name="canbox_test_canbox_connection_tests">З\'єднання й тести canbox</string>
+    <string name="canbox_test_connection">З\'єднання</string>
+    <string name="canbox_test_simulated_head_unit">Імітація магнітоли</string>
+    <string name="canbox_test_arrow_codes">Коди стрілок</string>
+    <string name="canbox_test_what_head_unit_reports">Що повідомляє магнітола</string>
+    <string name="canbox_test_custom_frames">Власні кадри</string>
+    <string name="canbox_test_frames_given_canbox">Кадри, передані canbox</string>
+    <string name="canbox_test_1_head_unit_service">1. Служба магнітоли</string>
+    <string name="canbox_test_not_reachable">недоступна</string>
+    <string name="canbox_test_connected">підключено</string>
+    <string name="canbox_test_waiting">очікування</string>
+    <string name="canbox_test_2_car_profile_protocol">2. Профіль автомобіля (протокол %1$s)</string>
+    <string name="canbox_test_car_protocol">автомобіль %1$s, протокол %2$s</string>
+    <string name="canbox_test_3_patched_firmware_answers">3. Пропатчена прошивка відповідає</string>
+    <string name="canbox_test_no_answer">немає відповіді</string>
+    <string name="canbox_test_version_flash_current_file">версія %1$s: прошийте актуальний файл</string>
+    <string name="canbox_test_version_ago">версія %1$s, %2$s с тому</string>
+    <string name="canbox_test_4_car_bus">4. Шина автомобіля</string>
+    <string name="canbox_test_ready">готова</string>
+    <string name="canbox_test_asleep">спить</string>
+    <string name="canbox_test_kbit">%1$s кбіт/с, %2$s</string>
+    <string name="canbox_test_5_commands_arriving">5. Команди, що доходять</string>
+    <string name="canbox_test_of">%1$s з %2$s</string>
+    <string name="canbox_test_6_frames_car_bus">6. Кадри на шині автомобіля</string>
+    <string name="canbox_test_sent_failed">надіслано %1$s, з помилкою %2$s</string>
+    <string name="canbox_test_7_frames_box_repeats_now">7. Кадри, які canbox зараз повторює</string>
+    <string name="canbox_test_none">немає</string>
+    <string name="canbox_test_counters_are_boxs_own_since">Лічильники веде сам canbox із моменту подачі живлення. Для цієї перевірки нічого позначати не потрібно.</string>
+    <string name="canbox_test_audio_source">Джерело звуку</string>
+    <string name="canbox_test_audio_titles">Назви аудіо</string>
+    <string name="canbox_test_phone_call">Телефонний дзвінок</string>
+    <string name="canbox_test_turn_arrows">Стрілки поворотів</string>
+    <string name="canbox_test_trip_destination">Поїздка й ціль</string>
+    <string name="canbox_test_speed_limit_cameras">Обмеження швидкості та камери</string>
+    <string name="canbox_test_compass_heading">Напрямок компаса</string>
+    <string name="canbox_test_head_unit_identity">Ідентифікатор магнітоли</string>
+    <string name="canbox_test_network_management_replay">Повтор керування мережею</string>
+    <string name="canbox_test_each_switch_keeps_frames_group">Кожен перемикач тримає кадри своєї групи на шині автомобіля, як справжня магнітола, і враховує параметри під ним. Перевіряйте, коли автомобіль стоїть.</string>
+    <string name="canbox_test_steps_1_4_above_have">Спершу мають працювати кроки з 1 по 4 вище.</string>
+    <string name="canbox_test_also_sends_oem_unit_sends">Також надсилає: %1$s (штатна магнітола надсилає їх разом).</string>
+    <string name="canbox_test_lab_tries_turn_frames_other">Лабораторія перевіряє решту полів кадру повороту (бічні вулиці, одиниці, десяті), кадри, яких не було у стендових записах, текстові канали Android Auto, CarPlay і покрокової навігації, а також стани дзвінка.</string>
+    <string name="canbox_test_open_turn_by_turn_lab">Відкрити лабораторію поворотів</string>
+    <string name="canbox_test_fm_10_khz">FM (10 кГц)</string>
+    <string name="canbox_test_am_khz">AM (кГц)</string>
+    <string name="canbox_test_station_button">Кнопка станції</string>
+    <string name="canbox_test_station_name_fm">Назва станції (FM)</string>
+    <string name="canbox_test_title_dab_bluetooth_usb">Назва (DAB, Bluetooth, USB)</string>
+    <string name="canbox_test_which_one_shows_follows_source">Яка показується, залежить від джерела, вибраного в «Джерело звуку».</string>
+    <string name="canbox_test_metres_turn">Метрів до повороту</string>
+    <string name="canbox_test_road_destination">Дорога (ціль)</string>
+    <string name="canbox_test_metres_left">Залишилося метрів</string>
+    <string name="canbox_test_minutes_left">Залишилося хвилин</string>
+    <string name="canbox_test_heading_deg">Напрямок: %1$s°</string>
+    <string name="canbox_test_volume_35">Гучність: %1$s з 35</string>
+    <string name="canbox_test_by_hand">Вручну</string>
+    <string name="canbox_test_text_utf_16_set_by">Текст, UTF-16 (задається його параметром)</string>
+    <string name="canbox_test_display_type_0d_shows_arrows">Тип відображення 0D показує стрілки (напрямок 0 — прямо, 3-15 — праворуч, 1B-2D — ліворуч із кроком 22,5 градуса, 18 — немає). Інші типи: 19 — розвилка, 20/21 — кільце, 2B-2E — автомагістралі, 40+ — вигляд автомагістралі (див. CanboxFrames). Типи 11-14, 17 і 18 показують перехрестя: напрямок 0-2 — прямо, 0C-0E — праворуч і 24-26 — ліворуч. Бічні вулиці та інші поля: див. лабораторію поворотів.</string>
+    <string name="canbox_test_direction_code_each_maneuver_sends">Код напрямку, який надсилає кожен маневр (байт 3 кадру 0x115, тип відображення 0D). Праворуч — по 3 на 22,5 градуса (від 3 до 15), ліворуч — від 2D вниз до 1B, 0 — прямо, 18 — без стрілки; інші значення не зберігаються. Кільця, розвилки й прибуття самі вибирають тип відображення.</string>
+    <string name="canbox_test_code">Код</string>
+    <string name="canbox_test_play_something_tune_radio_or">Увімкніть щось, налаштуйте радіо або зателефонуйте й перевірте, чи з\'явиться це тут.</string>
+    <string name="canbox_test_media_titles_navigation_cant_be">Без нього не можна прочитати назви та навігацію.</string>
+    <string name="canbox_test_active_app_fyt_id">Активний застосунок (ID FYT)</string>
+    <string name="canbox_test_media_app">Медіазастосунок</string>
+    <string name="canbox_test_nothing_playing">нічого не грає</string>
+    <string name="canbox_test_media_title">Назва медіа</string>
+    <string name="canbox_test_bluetooth_music_title">Назва музики через Bluetooth</string>
+    <string name="canbox_test_phone_state">Стан телефону</string>
+    <string name="canbox_test_caller">Абонент</string>
+    <string name="canbox_test_volume">Гучність</string>
+    <string name="canbox_test_heading">Напрямок</string>
+    <string name="canbox_test_deg">%1$s°</string>
+    <string name="canbox_test_speed_limit_from_another_app">Обмеження швидкості від іншого застосунку</string>
+    <string name="canbox_test_disconnected">відключено</string>
+    <string name="canbox_test_linking">з\'єднання</string>
+    <string name="canbox_test_dialing">набір</string>
+    <string name="canbox_test_ringing">дзвонить</string>
+    <string name="canbox_test_talking_2">розмова</string>
+    <string name="canbox_test_pairing">створення пари</string>
+    <string name="canbox_test_what_car_given_from_all">Що отримує автомобіль з усього цього разом:</string>
+    <string name="canbox_test_turn">Поворот через</string>
+    <string name="canbox_test_maneuver">Маневр</string>
+    <string name="canbox_test_road">Дорога</string>
+    <string name="canbox_test_left">Залишилося</string>
+    <string name="canbox_test_m_min">%1$s м, %2$s хв</string>
+    <string name="canbox_test_destination">Ціль</string>
+    <string name="canbox_test_speed_camera">Камера</string>
+    <string name="canbox_test_no_notification_seen_yet_start">Сповіщень поки не було. Почніть ведення за маршрутом у Google Maps (зокрема пропатчених) або OsmAnd.</string>
+    <string name="canbox_test_app">Застосунок</string>
+    <string name="canbox_test_title">Назва</string>
+    <string name="canbox_test_text">Текст</string>
+    <string name="canbox_test_header">Заголовок</string>
+    <string name="canbox_test_guidance_has_ended_or_no">Ведення закінчилося, або з нього не вдалося прочитати відстань.</string>
+    <string name="canbox_test_read_next_turn">Прочитано: до повороту</string>
+    <string name="canbox_test_read_maneuver">Прочитано: маневр</string>
+    <string name="canbox_test_read_road">Прочитано: дорога</string>
+    <string name="canbox_test_read_left">Прочитано: залишилося</string>
+    <string name="canbox_test_arrow_pictures_are_learned_from">Картинки стрілок вивчаються на кроках, у тексті яких названо маневр. Якщо цієї немає або вона хибна, виберіть, що вона означає.</string>
+    <string name="canbox_test_arrow_picture">Картинка стрілки</string>
+    <string name="canbox_test_nothing_being_sent_nothing_ticked">Нічого не надсилається: нічого не позначено й не перевіряється.</string>
+    <string name="canbox_test_add_your_own_can_frames">Додайте власні кадри CAN із будь-яким ID (від 0x000 до 0x7FF) і 8 байтами. Увімкнені кадри надсилаються кожні 200 мс, поки працюють функції canbox або цей екран. ID, для яких у canbox є місце (див. список кадрів), замінюють те, що воно надсилає; одночасно можна надсилати не більше %1$s інших ID. Потрібна актуальна прошивка canbox.</string>
+    <string name="canbox_test_no_custom_frames_added_yet">Власних кадрів поки немає.</string>
+    <string name="canbox_test_id_above_0x7ff">" (ID більший за 0x7FF)"</string>
+    <string name="canbox_test_more_than_custom_ids_not">" (увімкнено більше %1$s власних ID: не надсилається)"</string>
+    <string name="canbox_test_replaces_boxs_slot">" (замінює місце canbox)"</string>
+    <string name="canbox_test_your_data">ваші дані</string>
+    <string name="canbox_test_add_custom_frame">Додати власний кадр</string>
+
+    <!-- CanboxUpdateFeature -->
+    <string name="canbox_update_canbox_update_retry_experimental">Повтор оновлення canbox (експериментально)</string>
+    <string name="canbox_update_when_canbox_update_keeps_failing">Якщо оновлення canbox постійно не вдається. Модуль Vector має бути активним для com.syu.ms.</string>
+    <string name="canbox_update_keep_asking_canbox">Продовжувати запитувати canbox</string>
+    <string name="canbox_update_no_repeated_resets_during_canbox">Без повторних скидань під час оновлення canbox і без автоматичного перезапуску після збою.</string>
+    <string name="canbox_update_firmwares_canbus_update_screen_resets">Екран прошивки «CANBUS UPDATE» скидає canbox кожні кілька секунд. Із цією функцією він натомість продовжує просити canbox перейти в режим оновлення.\n\n• Залиште вимкненим, якщо оновлення проходить нормально.\n• Зміна діє з наступної спроби оновлення.\n• Після оновлення FYT++ перезапустіть магнітолу.\n• Перевірено лише з прошивкою 26.1113D. На інших версіях лишається неактивним.</string>
+
+    <!-- DeepSleepFeature -->
+    <string name="deep_sleep_real_sleep_experimental">Справжній сон (експериментально)</string>
+    <string name="deep_sleep_saves_car_battery_lets_head">Береже акумулятор: дає магнітолі по-справжньому спати, поки автомобіль на стоянці.</string>
+    <string name="deep_sleep_on">Увімк.: %1$s</string>
+    <string name="deep_sleep_off">Вимк.: %1$s</string>
+    <string name="deep_sleep_checking_this_unit">Перевірка цієї магнітоли</string>
+    <string name="deep_sleep_let_unit_really_sleep">Дати магнітолі по-справжньому спати</string>
+    <string name="deep_sleep_starts_one_minute_after_unit">Починається за хвилину після засинання магнітоли й закінчується, коли вмикається екран.</string>
+    <string name="deep_sleep_asleep_while_parked">Сон на стоянці</string>
+    <string name="deep_sleep_without_real_sleep">Без справжнього сну</string>
+    <string name="deep_sleep_real_sleep">Зі справжнім сном</string>
+    <string name="deep_sleep_since_last_start_ago_processor">З останнього запуску (%1$s тому) процесор спав загалом %2$s.</string>
+    <string name="deep_sleep_recently_parked">Останні стоянки</string>
+    <string name="deep_sleep_nothing_measured_yet_every_time">Вимірювань поки немає. Тут з\'являється кожен раз, коли магнітола була вимкнена 10 хвилин або довше.</string>
+    <string name="deep_sleep_why_units_stay_awake">Чому магнітоли не засинають</string>
+    <string name="deep_sleep_when_you_switch_car_off">Коли ви вимикаєте автомобіль, екран, Wi-Fi, Bluetooth і GPS вимикаються. Але головна служба прошивки (com.syu.ms) не дає процесору заснути, поки приблизно за 3 дні не вимкнеться живлення.</string>
+    <string name="deep_sleep_releases_exactly_lock_while_unit">Вона знімає саме це блокування, поки магнітола на стоянці. Нічого не змінюється назавжди: у вимкненому стані прошивка поводиться як раніше. Потрібен FYT++, увімкнений у менеджері Vector (LSPosed) для com.syu.ms.</string>
+    <string name="deep_sleep_percentages">Відсотки</string>
+    <string name="deep_sleep_they_are_measured_show_how">Їх виміряно, і вони показують, як довго спав процесор, а не який струм споживає магнітола.</string>
+    <string name="deep_sleep_if_doesnt_wake_up">Якщо вона не прокидається</string>
+    <string name="deep_sleep_if_unit_has_start_anew">Якщо магнітолі доводиться запускатися заново протягом доби після зупинки, справжній сон вимикається сам. Повний запуск приблизно за 3 дні — це нормально, так його не уникнути.</string>
+    <string name="deep_sleep_switch_real_sleep">Увімкнути справжній сон?</string>
+    <string name="deep_sleep_this_new_depends_hardware_waking">Це нова функція, і вона залежить від того, чи правильно прокидається обладнання. Спершу спробуйте вдома: вимкніть автомобіль на 15 хвилин, потім увімкніть знову.\n\nЯкщо екран лишається чорним, перезапустіть магнітолу кнопкою скидання. Тоді справжній сон вимкнеться сам.</string>
+    <string name="deep_sleep_switch">Увімкнути</string>
+    <string name="deep_sleep_has_been_held_now">" Воно утримується вже %1$s."</string>
+    <string name="deep_sleep_this_unit_has_problem">ця магнітола має проблему</string>
+    <string name="deep_sleep_this_unit_has_problem_2">Ця магнітола має проблему</string>
+    <string name="deep_sleep_firmware_keeps_processor_awake_also">Прошивка не дає процесору заснути, зокрема на стоянці.%1$s</string>
+    <string name="deep_sleep_stays_awake_while_parked">не спить на стоянці</string>
+    <string name="deep_sleep_stays_awake_while_parked_2">Вона не спить на стоянці</string>
+    <string name="deep_sleep_because_firmware_keeps_awake">%1$s, бо прошивка не дає їй заснути.%2$s</string>
+    <string name="deep_sleep_something_else_keeps_awake">заснути заважає щось інше</string>
+    <string name="deep_sleep_something_else_keeps_awake_2">Заснути заважає щось інше</string>
+    <string name="deep_sleep_firmwares_lock_isnt_reason_so">%1$s. Причина не в блокуванні прошивки, тому справжній сон не допоможе.</string>
+    <string name="deep_sleep_not_needed">не потрібно</string>
+    <string name="deep_sleep_you_dont_need_this">Вам це не потрібно</string>
+    <string name="deep_sleep_this_unit_sleeps_by_itself">Ця магнітола засинає сама. %1$s.</string>
+    <string name="deep_sleep_firmware_doesnt_hold_lock_keeps">Прошивка не утримує блокування, яке заважає заснути іншим магнітолам.</string>
+    <string name="deep_sleep_couldnt_check">не вдалося перевірити</string>
+    <string name="deep_sleep_couldnt_check_this_unit">Не вдалося перевірити цю магнітолу</string>
+    <string name="deep_sleep_fyt_plus_plus_needs_root">FYT++ потрібен root-доступ, щоб побачити, що не дає процесору заснути.</string>
+    <string name="deep_sleep_switched_off_safety">вимкнено для безпеки</string>
+    <string name="deep_sleep_switched_off_safety_2">Вимкнено для безпеки</string>
+    <string name="deep_sleep_unit_started_anew_instead_waking">Магнітола запустилася заново, а не прокинулася. Можна спробувати ще раз, але якщо це станеться двічі, залиште функцію вимкненою.</string>
+    <string name="deep_sleep_not_active_yet">ще не активно</string>
+    <string name="deep_sleep_part_fyt_plus_plus_runs">Частина FYT++ працює всередині прошивки, і її потрібно один раз налаштувати:</string>
+    <string name="deep_sleep_not_supported">не підтримується</string>
+    <string name="deep_sleep_this_firmware_works_differently_so">Ця прошивка працює інакше, тому робити тут нічого. Можна знову вимкнути.</string>
+    <string name="deep_sleep_park_once_see_result">поставте авто на стоянку, щоб побачити результат</string>
+    <string name="deep_sleep_ready_park_once">Готово: поставте авто на стоянку</string>
+    <string name="deep_sleep_switch_car_off_15_minutes">Вимкніть автомобіль на 15 хвилин або довше. Після цього тут з\'явиться результат.</string>
+    <string name="deep_sleep_works">працює</string>
+    <string name="deep_sleep_works_2">Працює</string>
+    <string name="deep_sleep_without_real_sleep_was">" Без справжнього сну було %1$s."</string>
+    <string name="deep_sleep_helps_little">трохи допомагає</string>
+    <string name="deep_sleep_helps_little_2">Трохи допомагає</string>
+    <string name="deep_sleep_something_else_wakes_up_at">%1$s. Часом її будить щось інше.</string>
+    <string name="deep_sleep_doesnt_help_yet">поки не допомагає</string>
+    <string name="deep_sleep_doesnt_help_yet_2">Поки не допомагає</string>
+    <string name="deep_sleep_something_else_kept_processor_awake">Заснути процесору заважало щось інше. %1$s.</string>
+    <string name="deep_sleep_had_no_effect_last_time">минулого разу не подіяло</string>
+    <string name="deep_sleep_no_effect_last_time">Минулого разу не подіяло</string>
+    <string name="deep_sleep_normal_if_only_display_was">Це нормально, якщо було вимкнено лише екран, а автомобіль лишався ввімкненим.</string>
+    <string name="deep_sleep_last_time_was_parked_slept">Остання стоянка тривала %1$s, з них магнітола спала %2$s</string>
+    <string name="deep_sleep_also_held">" Також утримувалися: %1$s."</string>
+    <string name="deep_sleep_not_measured_yet">Ще не виміряно</string>
+    <string name="deep_sleep_asleep_parked">%1$s сну з %2$s на стоянці</string>
+    <string name="deep_sleep_full_start_after">Повний запуск через %1$s</string>
+    <string name="deep_sleep_normal_after_about_3_days">Нормально приблизно за 3 дні</string>
+    <string name="deep_sleep_lost_power_or_didnt_wake">Зникло живлення, або вона не прокинулася</string>
+    <string name="deep_sleep_earlier_than_usual_3_days">Раніше за звичайні 3 дні</string>
+    <string name="deep_sleep_slept">Сон %1$s з %2$s</string>
+    <string name="deep_sleep_d_h">%1$s д %2$s год</string>
+    <string name="deep_sleep_d">%1$s д</string>
+    <string name="deep_sleep_h_min">%1$s год %2$s хв</string>
+    <string name="deep_sleep_h">%1$s год</string>
+    <string name="deep_sleep_min">%1$s хв</string>
+
+    <!-- CallDiagnosticsFeature -->
+    <string name="call_diagnostics_call_diagnostics">Діагностика дзвінків</string>
+    <string name="call_diagnostics_records_what_audio_system_does">Записує, що робить звукова система під час дзвінка, щоб з\'ясувати, чому гучне мовлення або сміх звучать різко. Зберігається в «Завантаження».</string>
+    <string name="call_diagnostics_recording">Запис, %1$s з %2$s с</string>
+    <string name="call_diagnostics_finishing_report">Завершення звіту…</string>
+    <string name="call_diagnostics_recording_failed">Не вдалося записати</string>
+    <string name="call_diagnostics_record_during_call">Записати під час дзвінка</string>
+    <string name="call_diagnostics_start_call">Почніть дзвінок.</string>
+    <string name="call_diagnostics_press_record">Натисніть «Записати».</string>
+    <string name="call_diagnostics_talk_until_other_side_gets">Говоріть, поки співрозмовник не заговорить гучно або не засміється. Натисніть «Позначити» тієї миті, коли звук стане неправильним.</string>
+    <string name="call_diagnostics_length">Тривалість</string>
+    <string name="call_diagnostics_mark_now">Позначити (%1$s)</string>
+    <string name="call_diagnostics_record">Записати</string>
+    <string name="call_diagnostics_collecting_log_masking_numbers">Збирання журналу та приховування номерів…</string>
+    <string name="call_diagnostics_recording_2">Запис: %1$s з %2$s с.</string>
+    <string name="call_diagnostics_samples">Заміри</string>
+    <string name="call_diagnostics_looks_at_audio_state_every">Перевіряє стан звуку кожні 3 секунди та повністю — на початку, за кожної позначки й наприкінці. Щоразу: режим звуку Android (MODE_IN_CALL або MODE_IN_COMMUNICATION означає, що дзвінок веде Android), стан Bluetooth SCO, гучність потоків дзвінка, кожен активний потік ALSA з його частотою дискретизації (8000 Гц — вузькосмуговий CVSD, 16000 Гц — mSBC) і звукові властивості магнітоли (persist.btmic.gain, підсилення dsp, sys.lsec.*). Кожен повний знімок додає потоки, доріжки й ефекти AudioFlinger, аудіополітику, регулятори мікшера та рядки про звук із Bluetooth і Telecom. Наприкінці додається журнал із моменту запуску з власним звуковим модулем магнітоли (запис гучності, підсилення мікрофона й опорного сигналу, налаштування шумозаглушення).\n\nСписок замірів швидко показує дві речі. Якщо під час дзвінка не працює жоден потік ALSA, модуль Bluetooth подає звук просто в DSP і Android ніколи не бачить голосу, тому жоден звуковий ефект Android не може його змінити. Активний потік із 8000 або 16000 Гц означає, що звук веде Android.\n\nТелефонні номери (7 і більше цифр) у розділах Bluetooth, Telecom і журналу, а також усі адреси Bluetooth приховуються, а виводи Bluetooth і Telecom скорочено до рядків про звук, щоб туди не потрапили імена контактів. Усе інше у файлі — стан пристрою та звуку. Потрібен доступ shell або root (налаштовується в розділі «Доступ»); root також читає параметри ALSA, які інакше закриті.</string>
+
+    <!-- CallDiagnosticsViewModel -->
+    <string name="call_diagnostics_nothing_could_be_written_shell">Нічого не вдалося записати. Чи надано доступ shell або root?</string>
+
+    <!-- DiagnosticsFeature -->
+    <string name="diagnostics_generic_diagnostics">Загальна діагностика</string>
+    <string name="diagnostics_one_off_snapshot_audio_pipeline">Одноразовий знімок звукового тракту (AudioFlinger, ALSA, властивості) та відомостей про систему, зберігається в «Завантаження». Для проблем із дзвінками користуйтеся «Діагностикою дзвінків».</string>
+    <string name="diagnostics_collecting">Збирання даних…</string>
+    <string name="diagnostics_export_failed">Не вдалося експортувати</string>
+    <string name="diagnostics_save_audio_system_info">Зберегти відомості про звук і систему</string>
+    <string name="diagnostics_export_downloads">Експортувати в «Завантаження»</string>
+    <string name="diagnostics_running_dumpsys_reading_proc_asound">Виконується dumpsys і читання /proc/asound…</string>
+    <string name="diagnostics_no_sample_rate_lines_found">Рядків із частотою дискретизації не знайдено.</string>
+    <string name="diagnostics_collects_everything_needed_reason_about">Збирає все потрібне, щоб розібратися у звуковому тракті без підключеного ноутбука: `dumpsys media.audio_flinger` (частота дискретизації та формат активного основного потоку мікшера — саме це доводить, чи йде вивід у 96 кГц/32 біт, чи 48 кГц), `dumpsys media.audio_policy`, усі `hw_params` ALSA, `/proc/asound/cards` + `pcm` і звукові `getprop`. Підсумок вище показує рядки про частоту й формат для швидкого погляду; повний звіт — у файлі.\n\nЗаписується в /sdcard/Download/fytplusplus-diag-&lt;timestamp&gt;.txt; файл можна відкрити у файловому менеджері магнітоли або забрати через adb/USB. Потрібен доступ shell або root (налаштовується в розділі «Доступ»), бо dumpsys вимагає дозволу DUMP, якого немає у звичайного застосунку; root також дає читати hw_params, які інакше закриті.</string>
+
+    <!-- EasyRoot -->
+    <string name="easy_root_developer_adb_reachable">adb розробника доступний</string>
+    <string name="easy_root_no_answer_127_0_0">немає відповіді на 127.0.0.1:5555</string>
+    <string name="easy_root_cant_reach_units_adb_open">adb магнітоли недоступний. Відкрийте налаштування розробника Android (PIN 7870), увімкніть перший пункт угорі (про host/налагодження через USB) і запустіть перевірку ще раз.</string>
+    <string name="easy_root_fyt_head_unit">Магнітола FYT</string>
+    <string name="easy_root_secure_boot_relaxed">Secure boot послаблено</string>
+    <string name="easy_root_adb_root_allowed">adb root дозволено</string>
+    <string name="easy_root_unsigned_adb_allowed">Непідписаний adb дозволено</string>
+    <string name="easy_root_boot_partition_found">Завантажувальний розділ знайдено</string>
+    <string name="easy_root_magisk_already_installed">Magisk уже встановлено</string>
+    <string name="easy_root_this_doesnt_look_like_fyt">Не схоже на магнітолу FYT (немає /odm/app/fyt.prop). Easy Root підтримує лише пристрої FYT.</string>
+    <string name="easy_root_secure_boot_ro_secure_boot">Secure boot увімкнено (ro.secure_boot.state=%1$s). Пропатчений завантажувальний образ було б відхилено, тому отримання root на цій магнітолі заблоковано.</string>
+    <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Магнітола не допускає налагодження (ro.debuggable=%1$s), тому adb не може стати root. Отримання root заблоковано.</string>
+    <string name="easy_root_adb_requires_signed_keys_here">Тут adb вимагає підписаних ключів (ro.adb.secure=1), це не підтримується. Отримання root заблоковано.</string>
+    <string name="easy_root_couldnt_find_boot_partition_at">Завантажувальний розділ не знайдено за шляхом %1$s. Отримання root заблоковано для безпеки.</string>
+    <string name="easy_root_this_unit_already_rooted_nothing">На цій магнітолі вже є root — робити нічого не потрібно.</string>
+    <string name="easy_root_this_unit_cant_be_rooted">На цій магнітолі не можна отримати root.</string>
+    <string name="easy_root_no_boot_partition">Немає завантажувального розділу.</string>
+    <string name="easy_root_downloading_magisk">Завантаження Magisk</string>
+    <string name="easy_root_couldnt_get_magisk_connect_unit">Не вдалося отримати Magisk: %1$s. Підключіть магнітолу до інтернету та спробуйте ще раз. Нічого не змінено.</string>
+    <string name="easy_root_switching_adb_root">Перемикання adb на root</string>
+    <string name="easy_root_couldnt_get_root_shell_over">Не вдалося отримати оболонку root через adb. Нічого не змінено.</string>
+    <string name="easy_root_reading_current_boot_image">Читання поточного завантажувального образу</string>
+    <string name="easy_root_couldnt_read_boot_partition_nothing">Не вдалося прочитати завантажувальний розділ. Нічого не змінено.</string>
+    <string name="easy_root_backing_up_stock_boot_image">Резервне копіювання штатного завантажувального образу</string>
+    <string name="easy_root_couldnt_make_backup_stock_boot">Не вдалося зробити резервну копію штатного завантажувального образу. Нічого не змінено.</string>
+    <string name="easy_root_preparing_magisk">Підготовка Magisk</string>
+    <string name="easy_root_couldnt_unpack_magisk_nothing_was">Не вдалося розпакувати Magisk: %1$s. Нічого не прошито.</string>
+    <string name="easy_root_couldnt_stage_magisk_unit_nothing">Не вдалося розмістити Magisk на магнітолі. Нічого не прошито.</string>
+    <string name="easy_root_patching_boot_image">Зміна завантажувального образу</string>
+    <string name="easy_root_patching_failed_so_nothing_was">Змінити образ не вдалося, тому нічого не прошито. Резервна копія ціла.</string>
+    <string name="easy_root_writing_patched_boot_image">Запис зміненого завантажувального образу</string>
+    <string name="easy_root_writing_boot_image_failed_use">Не вдалося записати завантажувальний образ: %1$s. Натисніть «Відновити штатний boot», щоб повернути резервну копію, потім спробуйте знову.</string>
+    <string name="easy_root_installing_magisk_app">Встановлення застосунку Magisk</string>
+    <string name="easy_root_no_stock_boot_backup_was">На магнітолі не знайдено резервної копії штатного boot.</string>
+    <string name="easy_root_backup_doesnt_look_like_boot">Резервна копія не схожа на завантажувальний образ, тому її не записано.</string>
+    <string name="easy_root_restoring_stock_boot_image">Відновлення штатного завантажувального образу</string>
+    <string name="easy_root_restore_failed">Не вдалося відновити: %1$s</string>
+    <string name="easy_root_download_wasnt_signed_by_magisk">завантажений файл не підписано Magisk</string>
+    <string name="easy_root_couldnt_store_download">не вдалося зберегти завантажений файл</string>
+    <string name="easy_root_server_answered">сервер відповів %1$s</string>
+    <string name="easy_root_download_answered">під час завантаження отримано відповідь %1$s</string>
+    <string name="easy_root_download_was_too_small">завантажений файл замалий</string>
+    <string name="easy_root_refusing_non_https_link">посилання без HTTPS відхилено</string>
+    <string name="easy_root_redirect_had_no_target">переспрямування не має цілі</string>
+    <string name="easy_root_too_many_redirects">забагато переспрямувань</string>
+    <string name="easy_root_missing">бракує %1$s</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_roots_this_fyt_head_unit">Отримує root на цій магнітолі FYT через Magisk без ПК. Змінює власний завантажувальний образ магнітоли, спершу зберігає штатний і ніколи не чіпає магнітолу, у якій не впевнений.</string>
+    <string name="easy_root_rooted">Є root</string>
+    <string name="easy_root_not_rooted">Немає root</string>
+    <string name="easy_root_open_check">Відкрийте, щоб перевірити</string>
+    <string name="easy_root_how_works_easy_root_downloads">Як це працює: Easy Root завантажує офіційний застосунок Magisk (тобто завжди актуальну версію, а не застарілу вбудовану), перевіряє, що його справді підписано Magisk, потім читає завантажувальний образ, який уже є на вашій магнітолі, доручає Magisk змінити саме його й записує назад у той самий слот. Оскільки зміна робиться на основі вашої власної прошивки, вона не може виявитися «не тією версією», через яку після отримання root магнітола зациклюється під час завантаження. Першого разу магнітолі потрібен інтернет; перевірений файл зберігається на майбутнє.\n\nЩо він захищає: перш ніж щось записати, він зберігає штатний завантажувальний образ на магнітолу та у внутрішню пам\'ять (/sdcard/FytPlusPlus) і відмовляється прошивати, якщо копія не вдалася. Спершу перевіряється, що змінений образ — справжній завантажувальний образ. Змінюється лише активний слот; інший зберігає штатний boot.\n\nЯкщо завантаження колись зависне: утримуйте на кермі «гучність униз» тієї миті, коли з\'являється логотип DUDU, щоб потрапити в безпечний режим Magisk, або поверніться сюди й натисніть «Відновити штатний boot».\n\nПісля отримання root: встановлюйте оновлення з USB-накопичувача, а не вбудованим оновленням — воно може зациклити завантаження магнітоли з root. Після кожного оновлення прошивки root доведеться отримувати заново.</string>
+    <string name="easy_root_what_does_safety_net">Що він робить і як страхує</string>
+    <string name="easy_root_this_head_unit_rooted">На цій магнітолі є root</string>
+    <string name="easy_root_run_safety_check_then_install">Запустіть перевірку безпеки, потім встановіть Magisk. Перед будь-яким записом робиться резервна копія.</string>
+    <string name="easy_root_checking">Перевірка…</string>
+    <string name="easy_root_root_status_unknown">Стан root невідомий</string>
+    <string name="easy_root_reading_unit">Читання магнітоли.</string>
+    <string name="easy_root_couldnt_reach_units_adb_yet">adb магнітоли поки недоступний. Запустіть перевірку нижче.</string>
+    <string name="easy_root_1_can_this_unit_be">1. Чи можна отримати root на цій магнітолі?</string>
+    <string name="easy_root_safety_check_only_reads_unit">Перевірка безпеки. Вона лише читає й нічого не змінює.</string>
+    <string name="easy_root_run_check">Перевірити</string>
+    <string name="easy_root_check_again">Перевірити ще раз</string>
+    <string name="easy_root_ready_root">Можна отримувати root</string>
+    <string name="easy_root_every_check_passed">Усі перевірки пройдено.</string>
+    <string name="easy_root_2_install_magisk">2. Встановлення Magisk</string>
+    <string name="easy_root_almost_done_reboot_finish">Майже готово — перезавантажте для завершення</string>
+    <string name="easy_root_reboot_now">Перезавантажити</string>
+    <string name="easy_root_root_this_head_unit_now">Отримати root на цій магнітолі зараз?</string>
+    <string name="easy_root_this_takes_minute_or_two">Це триватиме хвилину-дві, і магнітолі потрібен інтернет для завантаження Magisk. Не вимикайте автомобіль, поки триває процес.</string>
+    <string name="easy_root_download_verify_official_magisk_app">Завантажити й перевірити офіційний застосунок Magisk.</string>
+    <string name="easy_root_back_up_your_current_stock">Зберегти поточний (штатний) завантажувальний образ на магнітолу.</string>
+    <string name="easy_root_patch_image_magisk_write_back">Змінити цей образ за допомогою Magisk і записати назад.</string>
+    <string name="easy_root_install_magisk_app_then_you">Встановити застосунок Magisk, потім ви перезавантажите магнітолу.</string>
+    <string name="easy_root_yes_root">Так, отримати root</string>
+    <string name="easy_root_run_check_above_first">Спершу запустіть перевірку вище.</string>
+    <string name="easy_root_clear_check_above_before_you">Перш ніж отримувати root, перевірку вище має бути пройдено.</string>
+    <string name="easy_root_root_device">Отримати root</string>
+    <string name="easy_root_didnt_work">Не вийшло</string>
+    <string name="easy_root_undo">Скасування змін</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">На магнітолі збережено копію штатного boot, щоб можна було все повернути, якщо завантаження колись не вдасться.</string>
+    <string name="easy_root_restore_stock_boot_image">Відновити штатний завантажувальний образ?</string>
+    <string name="easy_root_this_writes_your_backed_up">Записує назад збережений штатний boot і видаляє Magisk після перезавантаження.</string>
+    <string name="easy_root_yes_restore">Так, відновити</string>
+    <string name="easy_root_restore_stock_boot">Відновити штатний boot</string>
+    <string name="easy_root_details">Подробиці</string>
+
+    <!-- EasyRootViewModel -->
+    <string name="easy_root_starting">Запуск</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk прошито. Перезавантажте для завершення.</string>
+    <string name="easy_root_install_magisk_app_by_hand">" Потім встановіть застосунок Magisk вручну."</string>
+    <string name="easy_root_didnt_work_2">Не вийшло.</string>
+    <string name="easy_root_rebooting">Перезавантаження</string>
+    <string name="easy_root_restoring">Відновлення</string>
+    <string name="easy_root_stock_boot_restored_reboot_finish">Штатний boot відновлено. Перезавантажте для завершення.</string>
+    <string name="easy_root_restore_failed_2">Не вдалося відновити.</string>
+
+    <!-- ExtraDimFeature -->
+    <string name="extra_dim_extra_dim_fix">Виправлення Extra Dim</string>
+    <string name="extra_dim_when_extra_dim_says_while">Якщо Extra Dim показує «увімк.», а екран лишається яскравим, або «вимк.», а він лишається темним.</string>
+    <string name="extra_dim_this_unit_doesnt_have_extra">На цій магнітолі немає Extra Dim.</string>
+    <string name="extra_dim_re_apply_now">Застосувати знову</string>
+    <string name="extra_dim_androids_default_extra_dim_kept">Як в Android за умовчанням. Extra Dim зберігається після перезавантаження, нічого не виправляється.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept">Extra Dim більше не лишається ввімкненим після перезавантаження. Змінюється лише одне системне налаштування, у фоні нічого не працює. Не допомагає після сну, коли затемнення втрачає сам екран.</string>
+    <string name="extra_dim_like_basic_fyt_plus_plus">Як «Базовий», але FYT++ ще й надсилає поточний стан на екран за 4 секунди після кожного ACC ON або завантаження. Це виправляє розбіжність після сну й працює із застосунками, що перемикають Extra Dim за часом доби.</string>
+    <string name="extra_dim_androids_default_nothing_corrected">Як в Android за умовчанням, нічого не виправляється.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept_2">Extra Dim більше не лишається ввімкненим після перезавантаження.</string>
+    <string name="extra_dim_basic_re_applied_after_every">«Базовий», плюс повторне застосування після кожного ACC ON або завантаження.</string>
+
+    <!-- ExtraDimResync -->
+    <string name="extra_dim_resync_wake_up">пробудження</string>
+    <string name="extra_dim_resync_manual_re_apply">застосовано вручну</string>
+    <string name="extra_dim_resync_re_applying_extra_dim">Повторне застосування Extra Dim (%1$s)...</string>
+    <string name="extra_dim_resync_extra_dim_re_applied">Extra Dim застосовано знову</string>
+    <string name="extra_dim_resync_extra_dim_left_as">Extra Dim залишено як є</string>
+    <string name="extra_dim_resync_extra_dim_not_re_applied">Extra Dim не застосовано знову</string>
+    <string name="extra_dim_resync_skipped_display_did_not_come">Пропущено: екран не ввімкнувся.</string>
+    <string name="extra_dim_resync_skipped_car_was_switched_off">Пропущено: автомобіль вимкнули.</string>
+    <string name="extra_dim_resync_not_re_applied_fyt_plus">Не застосовано: FYT++ потрібен доступ shell (Root, Shizuku або ADB у розділі Налаштування &gt; Доступ).</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim">Не вдалося прочитати налаштування Extra Dim.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim_2">Не вдалося прочитати інтенсивність Extra Dim.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dims">Не вдалося прочитати стан Extra Dim (dumpsys color_display).</string>
+    <string name="extra_dim_resync_extra_dim_not_available_this">Extra Dim недоступний на цьому пристрої.</string>
+    <string name="extra_dim_resync_extra_dim_off_as_was">Extra Dim вимкнено, як і під час вимкнення автомобіля: застосовувати нічого.</string>
+    <string name="extra_dim_resync_after">" (%1$s с після події: %2$s)"</string>
+    <string name="extra_dim_resync_extra_dim_was_changed_by">Тим часом Extra Dim змінив інший застосунок; FYT++ залишив його значення.</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_but">Extra Dim надіслано повторно, але Android не прийняв його за %1$s с.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_android">Extra Dim застосовано знову (%1$s; Android пропустив останню зміну)</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_intensity">Extra Dim застосовано знову (увімк., інтенсивність %1$s)</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_off">Extra Dim надіслано повторно (вимк.), але Android не прийняв його за %1$s с.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_off">Extra Dim застосовано знову (вимк.)</string>
+
+    <!-- ExtraDimViewModel -->
+    <string name="extra_dim_active_shell_access_root_shizuku">Щоб змінити це, потрібен активний доступ shell (Root, Shizuku або ADB).</string>
+    <string name="extra_dim_could_not_change_extra_dim">Не вдалося змінити налаштування Extra Dim (код виходу %1$s).</string>
+
+    <!-- Feature -->
+    <string name="feature_stability">Стабільність</string>
+
+    <!-- FeaturesScreen -->
+    <string name="features_most_features_need">Він потрібен більшості функцій.</string>
+
+    <!-- KeepAliveFeature -->
+    <string name="keep_alive_keep_alive_during_sleep">Не вивантажувати під час сну</string>
+    <string name="keep_alive_keeps_fyt_plus_plus_working">FYT++ продовжує працювати після вимкнення автомобіля.</string>
+    <string name="keep_alive_reading_firmware_state">Читання стану прошивки...</string>
+    <string name="keep_alive_not_needed_this_firmware">На цій прошивці не потрібно</string>
+    <string name="keep_alive_state_unknown">Стан невідомий</string>
+    <string name="keep_alive_entry_missing">Запис відсутній</string>
+    <string name="keep_alive_default">Стандартно</string>
+    <string name="keep_alive_notification_access_missing">Немає доступу до сповіщень</string>
+    <string name="keep_alive_keyboard_service_protects_fyt_plus">До того FYT++ захищає служба клавіатури.</string>
+    <string name="keep_alive_fyt_plus_plus_adds_by">FYT++ додає його сам, поки активний root-доступ.</string>
+    <string name="keep_alive_when_car_switched_off_firmware">Коли автомобіль вимикають, прошивка примусово зупиняє запущені застосунки; зупинений FYT++ пропускає ACC ON. Вибір вище визначає, як FYT++ це переживає.\n\nFYT++ завжди додає себе до списку винятків прошивки з очищення під час засинання (%1$s), для цього потрібен root. У перевіреній прошивці DUDU7 примусова зупинка цей список не враховує.</string>
+    <string name="keep_alive_this_firmware_has_no_sleep">У цій прошивці немає списку очищення під час засинання, тому виняток не потрібен.</string>
+    <string name="keep_alive_current_state_could_not_be">Не вдалося прочитати поточний стан (неочікуваний формат %1$s).</string>
+    <string name="keep_alive_current_state_unknown_grant_access">Поточний стан невідомий: надайте доступ у розділі Налаштування &gt; Доступ, щоб його прочитати.</string>
+    <string name="keep_alive_yes">так</string>
+    <string name="keep_alive_no">ні</string>
+    <string name="keep_alive_firmware_sleep_cleanup_fyt_plus">Очищення прошивки під час засинання: %1$s\nFYT++ у винятках: %2$s</string>
+
+    <!-- DuduCoexistSection -->
+    <string name="dudu_coexist_keep_dudu_usable_experimental">Зберегти роботу DUDU (експериментально)</string>
+    <string name="dudu_coexist_dudu_stays_system_home_your">DUDU лишається системним головним екраном, а ваш лаунчер показується поверх нього.</string>
+    <string name="dudu_coexist_shown_top">Поверх показується: %1$s</string>
+    <string name="dudu_coexist_choose_launcher_show_above_first">Спершу виберіть лаунчер, який показувати поверх.</string>
+    <string name="dudu_coexist_about_dudu_coexistence">Про спільну роботу з DUDU</string>
+    <string name="dudu_coexist_when_another_launcher_replaces_dudu">Коли DUDU замінює інший лаунчер, налаштування DUDU стають білими, а відомості про систему лишаються порожніми. Ця функція зберігає DUDU системним головним екраном, щоб усе й далі працювало, і показує ваш лаунчер поверх.\n\n• Спершу виберіть свій лаунчер вище.\n• Після натискання HOME на мить може з\'явитися DUDU, перш ніж повернеться ваш лаунчер.\n• Власні налаштування та відомості про систему DUDU лишаються доступними.\n• Потрібен root. Переживає сон і перезавантаження.\n• «Скинути лаунчер за умовчанням» вище скасовує це.</string>
+    <string name="dudu_coexist_no_activity_yet_turn_keep">Дій поки немає. Увімкніть «Зберегти роботу DUDU», щоб залишити DUDU як HOME і показувати свій лаунчер поверх; тут з\'явиться, що робить фоновий процес.</string>
+
+    <!-- DuduCoexistViewModel -->
+    <string name="dudu_coexist_active_root_access_required_dudu">Для спільної роботи з DUDU потрібен активний root-доступ.</string>
+
+    <!-- DuduSettingsSection -->
+    <string name="dudu_settings_dudu_settings_app">Застосунок налаштувань DUDU</string>
+    <string name="dudu_settings_opens_dudus_settings_from_any">Відкриває налаштування DUDU з будь-якого лаунчера.</string>
+    <string name="dudu_settings_update">Оновити</string>
+    <string name="dudu_settings_uninstall">Видалити</string>
+    <string name="dudu_settings_about_dudu_settings_app">Про застосунок налаштувань DUDU</string>
+    <string name="dudu_settings_installs_dudu_settings_which_shows">Встановлює «DUDU Settings»: він з\'явиться серед ваших застосунків, і його можна помістити на головний екран лаунчера. Він одразу відкриває налаштування DUDU (або FYT на магнітолі без DUDU).\n\nЯкщо налаштування DUDU повністю білі або в них немає відомостей про систему, увімкніть вище «Зберегти роботу DUDU».</string>
+
+    <!-- DuduSettingsViewModel -->
+    <string name="dudu_settings_could_not_install">Не вдалося встановити</string>
+    <string name="dudu_settings_could_not_uninstall">Не вдалося видалити</string>
+    <string name="dudu_settings_could_not_open">Не вдалося відкрити: %1$s</string>
+
+    <!-- LauncherFeature -->
+    <string name="launcher_default_launcher">Лаунчер за умовчанням</string>
+    <string name="launcher_choose_which_home_app_head">Виберіть, який головний екран запускає магнітола.</string>
+    <string name="launcher_firmware_default">Як у прошивці</string>
+
+    <!-- MicFeature -->
+    <string name="mic_microphone">Мікрофон</string>
+    <string name="mic_see_which_app_uses_microphone">Дізнайтеся, який застосунок використовує мікрофон, перевірте, який із них вас чує, і ввімкніть USB-мікрофони.</string>
+    <string name="mic_which_mic">Який мікрофон</string>
+    <string name="mic_internal">Внутрішній</string>
+    <string name="mic_mic_built_into_unit">Мікрофон, вбудований у магнітолу</string>
+    <string name="mic_external">Зовнішній</string>
+    <string name="mic_mic_plugged_into_unit">Мікрофон, підключений до магнітоли</string>
+    <string name="mic_mic_cant_be_switched_here">Тут не можна перемкнути мікрофон.</string>
+    <string name="mic_current_mic_unknown">Поточний мікрофон невідомий</string>
+    <string name="mic_if_switching_does_nothing_this">Якщо перемикання нічого не змінює, ця модель не має перемикного мікрофона.</string>
+    <string name="mic_this_unit_records_both_mics">Ця магнітола записує обидва мікрофони</string>
+    <string name="mic_switch_may_change_nothing_test">Перемикач може нічого не змінювати. Перевірте в обох положеннях і порівняйте.</string>
+    <string name="mic_not_every_unit_reacts_this">Не кожна магнітола реагує на цей перемикач. Перевірте нижче в обох положеннях і порівняйте.</string>
+    <string name="mic_support_usb_mics">Підтримка USB-мікрофонів</string>
+    <string name="mic_fyt_firmware_ignores_usb_sound">Прошивка FYT ігнорує USB-аудіопристрої, поки це не ввімкнено.</string>
+    <string name="mic_reading_current_setting">Читання поточного налаштування...</string>
+    <string name="mic_usb_mic_connected_android_prefers">USB-мікрофон підключено. Android віддає йому перевагу перед вбудованим.</string>
+    <string name="mic_no_usb_mic_detected_yet">USB-мікрофон поки не виявлено.</string>
+    <string name="mic_test">Перевірка</string>
+    <string name="mic_internal_external">Внутрішній і зовнішній</string>
+    <string name="mic_head_unit_has_internal_mic">Магнітола має внутрішній мікрофон і ззаду вхід для зовнішнього. Перемикач той самий, що й «Back MIC switch» у штатних налаштуваннях. Деякі магнітоли підтверджують зміну, але завжди записують обидва.</string>
+    <string name="mic_which_bar_which_mic">Яка шкала якому мікрофону відповідає</string>
+    <string name="mic_record_tap_one_mics_finger">Почніть запис і постукайте пальцем по одному з мікрофонів. Його шкала підскочить.</string>
+    <string name="mic_why_app_hears_nothing">Чому застосунок нічого не чує</string>
+    <string name="mic_android_lets_only_one_app">Android дозволяє по-справжньому записувати лише одному застосунку за раз; решта отримує тишу. Зазвичай причина в голосових асистентах, які слухають постійно. «Зараз записують» показує, у кого мікрофон.\n\nЩоб назвати застосунки, потрібен доступ (Налаштування &gt; Доступ).</string>
+    <string name="mic_app">Застосунок</string>
+    <string name="mic_another_app">інший застосунок</string>
+    <string name="mic_blocked">Заблоковано</string>
+    <string name="mic_hears_silence_because_has_mic">Чує тишу: %1$s. Мікрофон зайнятий: %2$s.</string>
+    <string name="mic_app_2">застосунок</string>
+    <string name="mic_use">Використовується: %1$s</string>
+    <string name="mic_recording_from">Запис через %1$s.</string>
+    <string name="mic_free">Вільний</string>
+    <string name="mic_apps_will_record_from">Застосунки записуватимуть через %1$s.</string>
+    <string name="mic_units_two_mics_at_once">обидва мікрофони магнітоли одразу</string>
+    <string name="mic_units_mic_set_external">мікрофон магнітоли (вибрано зовнішній)</string>
+    <string name="mic_units_mic_set_internal">мікрофон магнітоли (вибрано внутрішній)</string>
+    <string name="mic_units_mic">мікрофон магнітоли</string>
+    <string name="mic_wired_headset_mic">мікрофон дротової гарнітури</string>
+    <string name="mic_usb_mic">USB-мікрофон</string>
+    <string name="mic_bluetooth_mic">Bluetooth-мікрофон</string>
+    <string name="mic_other_input">інший вхід</string>
+    <string name="mic_and">" і "</string>
+    <string name="mic_recording_now">Зараз записують</string>
+    <string name="mic_grant_shell_access_settings_access">Надайте доступ shell у розділі Налаштування &gt; Доступ, щоб бачити назви застосунків.</string>
+    <string name="mic_unknown_app">Невідомий застосунок</string>
+    <string name="mic_silenced">Заглушено</string>
+    <string name="mic_has_mic">Використовує мікрофон</string>
+    <string name="mic_listen">Слухати</string>
+    <string name="mic_what_apps_get">Що отримують застосунки</string>
+    <string name="mic_listening">Слухаю...</string>
+    <string name="mic_record_4">Записати 4 с</string>
+    <string name="mic_say_something">Скажіть щось.</string>
+    <string name="mic_records_what_you_say_shows">Записує ваші слова й показує, який мікрофон їх уловлює.</string>
+    <string name="mic_allow_fyt_plus_plus_run">Дозвольте його для FYT++, щоб виконати перевірку.</string>
+    <string name="mic_couldnt_play_back">Не вдалося відтворити</string>
+    <string name="mic_try_again_moment">Спробуйте ще раз за мить.</string>
+    <string name="mic_mic">Мікрофон %1$s</string>
+    <string name="mic_mic_2">Мікрофон</string>
+    <string name="mic_heard_you_loudest_point_db">Вас чути. Найгучніше місце %1$s дБ.</string>
+    <string name="mic_only_very_quiet_sound_db">Лише дуже тихий звук (%1$s дБ). Говоріть гучніше або підійдіть ближче.</string>
+    <string name="mic_heard_nothing_db_not_connected">Нічого не чути (%1$s дБ). Не підключено або не використовується цією магнітолою.</string>
+    <string name="mic_play_back">Прослухати</string>
+    <string name="mic_test_failed">Перевірка не вдалася</string>
+    <string name="mic_another_app_2">Інший застосунок</string>
+    <string name="mic_has_mic_so_test_only">Мікрофон зайнятий (%1$s), тому перевірка отримала лише тишу.</string>
+
+    <!-- MicViewModel -->
+    <string name="mic_head_unit_cant_be_reached">Магнітола недоступна.</string>
+    <string name="mic_head_unit_didnt_confirm_change">Магнітола не підтвердила зміну. Можливо, ця модель не має перемикного мікрофона.</string>
+    <string name="mic_unplug_replug_usb_mic_if">Увімк. Відключіть і знову підключіть USB-мікрофон. Якщо він усе одно не з\'явиться, перезапустіть магнітолу.</string>
+    <string name="mic_off_usb_mics_are_ignored">Вимк. Після наступного підключення або перезапуску USB-мікрофони знову ігноруватимуться.</string>
+
+    <!-- PrivacyFeature -->
+    <string name="privacy_privacy">Приватність</string>
+    <string name="privacy_what_unit_sends_out_opens">Що магнітола сама надсилає й відкриває: допомога GPS, перевірка інтернету та спільний доступ до файлів.</string>
+    <string name="privacy_reading_status">Читання стану...</string>
+    <string name="privacy_full">Повна</string>
+    <string name="privacy_partly">Часткова</string>
+    <string name="privacy_gps_assistance_gnss">Допомога GPS (A-GNSS)</string>
+    <string name="privacy_asks_server_china_often_fails">Запитує сервер у Китаї. В інших країнах часто не працює</string>
+    <string name="privacy_gps_may_be_slow_start">GPS може повільно запускатися</string>
+    <string name="privacy_public_station_near_you">Загальнодоступна станція поруч із вами</string>
+    <string name="privacy_check_update_now">Перевірити й оновити</string>
+    <string name="privacy_check_now">Перевірити зараз</string>
+    <string name="privacy_internet_check">Перевірка інтернету</string>
+    <string name="privacy_huawei_google">Huawei і Google</string>
+    <string name="privacy_like_most_phones">Як на більшості телефонів</string>
+    <string name="privacy_change_applies_from_next_time">Зміна діє з наступного підключення до мережі.</string>
+    <string name="privacy_file_manager_sharing">Спільний доступ файлового менеджера</string>
+    <string name="privacy_anyone_same_wi_fi_no">Будь-хто в тій самій мережі Wi-Fi, без пароля</string>
+    <string name="privacy_only_this_unit">Лише ця магнітола</string>
+    <string name="privacy_couldnt_apply_everything">Не вдалося застосувати все</string>
+    <string name="privacy_applied_at_every_boot_by">Застосовується під час кожного завантаження root-менеджером, ще до запуску FYT++.</string>
+    <string name="privacy_not_yet_saved_next_boot">Ще не збережено для наступного завантаження: натисніть «Перевірити зараз».</string>
+    <string name="privacy_applied_again_whenever_fyt_plus">Застосовується заново під час кожного запуску FYT++ (root-менеджер не має завантажувальних скриптів).</string>
+    <string name="privacy_gps_assistance">Допомога GPS</string>
+    <string name="privacy_find_position_gps_chip_needs">Щоб визначити місцезнаходження, чипу GPS потрібна орбіта кожного супутника. Читання із самих супутників триває 30 секунд і більше на кожен, тому магнітоли отримують їх із сервера.\n\nПрошивка звертається до Rx Networks у Китаї, але чекає лише 0,1 с, а відповідь триває близько 0,3 с. Тому вона ніколи її не отримує й запитує знову щосекунди.</string>
+    <string name="privacy_firewall_rule_sends_these_requests">Правило брандмауера спрямовує ці запити у FYT++ на самій магнітолі. Він одразу відповідає орбітами, які загальнодоступні станції прийняли за останню годину. Їх публікує BKG, федеральне відомство Німеччини з картографії та геодезії.\n\nСтанція не мусить бути поруч: станції вашого регіону бачать ті самі супутники. Про магнітолу та її місцезнаходження нічого не надсилається. Якщо FYT++ не працює, GPS працює без допомоги.</string>
+    <string name="privacy_android_asks_server_whether_network">Android запитує сервер, чи є в мережі справжній інтернет. Ця прошивка додає до сервера Google сервер Huawei. «Лише Google» прибирає його.</string>
+    <string name="privacy_dudu_file_manager_can_share">Файловий менеджер DUDU може відкривати доступ до файлів магнітоли через Wi-Fi (порт 4571). Тоді будь-хто в тій самій мережі може без пароля завантажувати, вивантажувати й видаляти файли. «Блокувати» відхиляє будь-яке з\'єднання ззовні магнітоли.</string>
+    <string name="privacy_going_back">Як повернути</string>
+    <string name="privacy_stock_undoes_every_change">«Як у прошивці» скасовує всі зміни.</string>
+    <string name="privacy_automatic">%1$s %2$s (автоматично)</string>
+    <string name="privacy_worldwide">Увесь світ</string>
+    <string name="privacy_stations">Станції в</string>
+    <string name="privacy_choose">Вибрати</string>
+    <string name="privacy_where_unit">Де знаходиться магнітола: %1$s %2$s</string>
+    <string name="privacy_other">Інше</string>
+    <string name="privacy_all_stations_merged_up_1">Усі станції разом. До 1,5 МБ на годину, тому лише якщо жодна країна не підходить.</string>
+
+    <!-- SoundChipFeature -->
+    <string name="sound_chip_dead_sound_fix">Відновлення зниклого звуку</string>
+    <string name="sound_chip_brings_sound_back_by_itself">Сам повертає звук, якщо він зник, наприклад після запуску двигуна.</string>
+    <string name="sound_chip_sound_chip_works">Звуковий чип працює</string>
+    <string name="sound_chip_sound_chip_stopped">Звуковий чип зупинився</string>
+    <string name="sound_chip_bringing_sound_back">Повертаємо звук...</string>
+    <string name="sound_chip_cant_read_sound_chip">Не вдається прочитати звуковий чип</string>
+    <string name="sound_chip_not_seen_working_yet">Ще не був помічений робочим</string>
+    <string name="sound_chip_answer">Відповідь: %1$s</string>
+    <string name="sound_chip_recent">Недавнє</string>
+    <string name="sound_chip_nothing_happened_so_far">Поки нічого не сталося.</string>
+    <string name="sound_chip_nothing_recorded_while_this_off">Поки це вимкнено, нічого не записується.</string>
+    <string name="sound_chip_why_sound_disappears">Чому зникає звук</string>
+    <string name="sound_chip_everything_you_hear_passes_one">Усе, що ви чуєте, проходить через один чип у магнітолі. За короткого провалу живлення, зазвичай під час запуску двигуна, цей чип може втратити налаштування. Прошивка цього не помічає, тому він мовчить до наступного перезапуску.</string>
+    <string name="sound_chip_fyt_plus_plus_looks_at">FYT++ перевіряє чип кожні 3 секунди, поки автомобіль увімкнено. Якщо налаштувань немає довше 4 секунд, він наказує прошивці налаштувати чип заново. Приблизно за 10 секунд звук повертається з попередньою гучністю та налаштуваннями.</string>
+    <string name="sound_chip_limits">Обмеження</string>
+    <string name="sound_chip_only_units_ak7739_sound_chip">• Лише для магнітол зі звуковим чипом AK7739.\n• Спершу треба один раз побачити чип робочим, і ще раз після оновлення прошивки.\n• Після 3 відновлень за 10 хвилин зупиняється до наступного запуску автомобіля.\n• Не помічає, якщо оптичний сигнал втрачає лише підсилювач.\n• FYT++ лише читає дані чипа й ніколи не змінює його сам.</string>
+    <string name="sound_chip_checking_sound_chip">Перевірка звукового чипа</string>
+    <string name="sound_chip_sound_chip_works_2">Звуковий чип працює</string>
+    <string name="sound_chip_was_repaired_sound_back_few">Його відновлено. Звук повернеться за кілька секунд.</string>
+    <string name="sound_chip_has_all_settings">Він має всі налаштування.</string>
+    <string name="sound_chip_something_off">Щось не так</string>
+    <string name="sound_chip_making_sure_before_doing_anything">Спершу переконуємося, потім діємо.</string>
+    <string name="sound_chip_sound_chip_stopped_2">Звуковий чип зупинився</string>
+    <string name="sound_chip_there_no_sound_now_switch">Зараз звуку немає. Увімкніть це, щоб його повернути.</string>
+    <string name="sound_chip_repairing_didnt_last_restart_head">Відновлення не допомогло надовго. Перезапустіть магнітолу, щоб повернути звук.</string>
+    <string name="sound_chip_repaired_moment">Зараз його буде відновлено.</string>
+    <string name="sound_chip_bringing_sound_back_2">Повертаємо звук</string>
+    <string name="sound_chip_this_takes_about_10_seconds">Це триватиме близько 10 секунд.</string>
+    <string name="sound_chip_waiting">Очікування</string>
+    <string name="sound_chip_chip_only_checked_while_car">Чип перевіряється, лише поки ввімкнено автомобіль і екран.</string>
+    <string name="sound_chip_keeps_trying_check_root_access">Спроби тривають. Перевірте, чи root-доступ досі надано.</string>
+    <string name="sound_chip_if_there_no_sound_restart">Якщо звуку немає, один раз перезапустіть магнітолу. Якщо звук є, ця прошивка використовує інші налаштування, і стежити за нею не можна.</string>
+    <string name="sound_chip_this_unit_doesnt_have_ak7739">На цій магнітолі немає звукового чипа AK7739.</string>
+    <string name="sound_chip_ago">%1$s с тому</string>
+    <string name="sound_chip_optical_output_khz">Оптичний вихід %1$s кГц</string>
+    <string name="sound_chip_checked">перевірено %1$s</string>
+
+    <!-- SpeedFusionFeature -->
+    <string name="speed_fusion_tunnel_positioning">Позиція в тунелі</string>
+    <string name="speed_fusion_keeps_your_position_moving_every">У разі втрати GPS продовжує рухати вашу позицію в усіх навігаторах за швидкістю автомобіля.</string>
+    <string name="speed_fusion_needs_setup">Потрібне налаштування</string>
+    <string name="speed_fusion_canbox_has_no_speed">Canbox не повідомляє швидкість</string>
+    <string name="speed_fusion_waiting_speed">Очікування швидкості</string>
+    <string name="speed_fusion_canbox_speed_inaccurate">Швидкість від canbox неточна</string>
+    <string name="speed_fusion_bridging_gps_gap">Заповнюється пропуск GPS</string>
+    <string name="speed_fusion_blending_into_gps">Змішується з GPS</string>
+    <string name="speed_fusion_basic_mode_vector_module_off">Базовий режим (модуль Vector вимкнено)</string>
+    <string name="speed_fusion_check_speed_first">Спершу перевірте швидкість</string>
+    <string name="speed_fusion_compare_dial_gps_mark_your">Порівняйте показ із позначкою GPS і вашим спідометром. Хибна швидкість погіршує позицію.</string>
+    <string name="speed_fusion_how_much_helps">Наскільки це допомагає</string>
+    <string name="speed_fusion_real_gps_gaps">Реальні пропуски GPS</string>
+    <string name="speed_fusion_none_bridged_yet_switch_this">Поки жодного. Увімкніть функцію та проїдьте через тунель.</string>
+    <string name="speed_fusion_test_runs_30_each_while">Пробні прогони (по 30 с, поки GPS працює)</string>
+    <string name="speed_fusion_keep_this_page_open_while">Тримайте цю сторінку відкритою в дорозі; для інших застосунків нічого не змінюється.</string>
+    <string name="speed_fusion_reset_statistics">Скинути статистику</string>
+    <string name="speed_fusion_basic_mode">Базовий режим</string>
+    <string name="speed_fusion_while_gps_works_nothing_touched">Поки GPS працює, нічого не чіпається. Коли він замовкає під час руху, FYT++ продовжує рухати останню позицію за швидкістю автомобіля й передає її всім застосункам.\n\nПри цьому він не чує приймача GPS. Тому він відступає на %1$s, спершу за 15 секунд, потім кожні 20, щоб дізнатися, чи повернувся GPS. Під час цих перевірок позиція стоїть на місці.\n\nЗастосунки можуть помітити, що це «фіктивне місцезнаходження»; деякі його не приймають.</string>
+    <string name="speed_fusion_advanced_mode">Розширений режим</string>
+    <string name="speed_fusion_fyt_plus_plus_works_inside">FYT++ працює всередині служби геолокації Android через модуль Vector, і GPS не переривається. Пропуск закінчується, щойно GPS повертається, короткі пропуски під мостами теж заповнюються, а GPS стабілізується за швидкістю автомобіля.\n\nЗастосунки бачать звичайний GPS. Якщо FYT++ зупиниться, GPS протягом 3 секунд продовжить працювати без змін.</string>
+    <string name="speed_fusion_turns">Повороти</string>
+    <string name="speed_fusion_has">уже збігається</string>
+    <string name="speed_fusion_not_yet">поки ні</string>
+    <string name="speed_fusion_they_are_followed_only_once">Вони враховуються, лише коли гіроскоп магнітоли довів, що збігається з GPS (%1$s). До того вважається, що в пропуску дорога йде прямо. Заповнення припиняється за 5 хвилин.</string>
+    <string name="speed_fusion_good_know">Корисно знати</string>
+    <string name="speed_fusion_works_every_canbox_whose_profile">• Працює з будь-яким canbox, профіль якого повідомляє швидкість автомобіля; таких багато.\n• Навігатори з власною оцінкою в тунелі можуть виграти небагато.\n• «Без» у статистиці — це остання позиція GPS перед пропуском, де карта залишилася б стояти.</string>
+    <string name="speed_fusion_blends_speed_into_androids_own">Вмішує швидкість у власний GPS Android. Потрібен root і модуль Vector.</string>
+    <string name="speed_fusion_bridging_gps_gap_2">Заповнюється пропуск GPS.</string>
+    <string name="speed_fusion_steadying_gps_cars_speed">GPS стабілізується за швидкістю автомобіля.</string>
+    <string name="speed_fusion_gps_passes_unchanged_until_you">GPS проходить без змін, поки ви не поїдете і гіроскоп із ним не збіжиться.</string>
+    <string name="speed_fusion_until_then_basic_mode_used">До того використовується базовий режим.</string>
+    <string name="speed_fusion_time_find_gps_again">Час на пошук GPS: %1$s</string>
+    <string name="speed_fusion_raise_if_your_position_lags">Збільште, якщо позиція відстає після виїзду з тунелю. Зменште, якщо всередині вона надто довго стоїть.</string>
+    <string name="speed_fusion_1f_seconds">%.1f с</string>
+    <string name="speed_fusion_no_correction_needed">поправка не потрібна</string>
+    <string name="speed_fusion_corrected_by">поправка %1$s%2$s %%</string>
+    <string name="speed_fusion_still_comparing_gps">Ще порівнюється з GPS</string>
+    <string name="speed_fusion_drive_faster_than_30_km">Хвилину рухайтеся швидше за 30 км/год.</string>
+    <string name="speed_fusion_accurate">Точно</string>
+    <string name="speed_fusion_within_km_h_gps">Відмінність від GPS не більша за %1$s км/год, %2$s.</string>
+    <string name="speed_fusion_too_inaccurate">Надто неточно</string>
+    <string name="speed_fusion_km_h_off_gps_even">Відмінність від GPS %1$s км/год навіть після поправки. Не використовується, поки не покращиться.</string>
+    <string name="speed_fusion_average_off_without">%1$s × %2$s у середньому: похибка %3$s, без цього %4$s.</string>
+    <string name="speed_fusion_1f_km">%.1f км</string>
+    <string name="speed_fusion_id">" (ID %1$s)"</string>
+    <string name="speed_fusion_waiting_head_unit">Очікування магнітоли</string>
+    <string name="speed_fusion_hasnt_reported_canbox_profile_yet">Вона ще не повідомила свій профіль canbox.</string>
+    <string name="speed_fusion_no_speed_from_your_canbox">Немає швидкості від вашого canbox</string>
+    <string name="speed_fusion_gps_saw_you_driving_but">За GPS ви їхали, але canbox не передав швидкості. Функція лишається неактивною.</string>
+    <string name="speed_fusion_canbox_profile">Профіль canbox%1$s</string>
+    <string name="speed_fusion_drive_off_check">Проїдьте, щоб перевірити</string>
+    <string name="speed_fusion_this_becomes_active_once_your">Увімкнеться, щойно ваш canbox%1$s повідомить швидкість. Деякі цього не роблять ніколи.</string>
+    <string name="speed_fusion_your_canbox_reports_speed">Ваш canbox повідомляє швидкість</string>
+    <string name="speed_fusion_tunnel_positioning_can_use">Позиція в тунелі може її використовувати%1$s.</string>
+    <string name="speed_fusion_setup_needed">Потрібне налаштування</string>
+    <string name="speed_fusion_fyt_plus_plus_can_allow">FYT++ може сам дозволити все, що йому потрібно.</string>
+    <string name="speed_fusion_set_up_me">Налаштувати за мене</string>
+    <string name="speed_fusion_choose_mock_location_app">Виберіть застосунок для фіктивних місцезнаходжень</string>
+    <string name="speed_fusion_pick_fyt_plus_plus_developer">Вкажіть для цього FYT++ у параметрах розробника.</string>
+    <string name="speed_fusion_developer_options">Параметри розробника</string>
+
+    <!-- Speedometer -->
+    <string name="speedometer_km_h_from_canbox">км/год від canbox</string>
+    <string name="speedometer_gps_km_h">GPS %1$s км/год</string>
+    <string name="speedometer_no_gps">Немає GPS</string>
+
+    <!-- WifiLab -->
+    <string name="wifi_lab_another_measurement_running">Уже триває інше вимірювання.</string>
+    <string name="wifi_lab_fast_connect_searching_right_now">Швидке підключення зараз шукає мережу. Повторіть трохи згодом.</string>
+    <string name="wifi_lab_car_off">Автомобіль вимкнено.</string>
+    <string name="wifi_lab_pick_hotspot_first">Спершу виберіть точку доступу.</string>
+
+    <!-- WifiLabFeature -->
+    <string name="wifi_lab_wi_fi_lab">Лабораторія Wi-Fi</string>
+    <string name="wifi_lab_measures_how_fast_this_unit">Вимірює, як швидко ця магнітола знаходить вашу точку доступу й підключається до неї, і зберігає цифри в «Завантаження». Ніщо з цього не лишається назавжди.</string>
+    <string name="wifi_lab_results_ready">Результати готові</string>
+    <string name="wifi_lab_benchmark_scans_connects">Вимірювання пошуку й підключення</string>
+    <string name="wifi_lab_nothing_here_permanent">Тут немає нічого постійного</string>
+    <string name="wifi_lab_steps_1_2_only_read">Кроки 1 і 2 лише читають і шукають. Крок 3 вимикає та вмикає Wi-Fi, спершу запитує й завжди вмикає його назад.</string>
+    <string name="wifi_lab_hotspot">Точка доступу</string>
+    <string name="wifi_lab_no_hotspot_yet">Точки доступу поки немає</string>
+    <string name="wifi_lab_add_one_under_features_wi">Спершу додайте її в розділі Функції &gt; Wi-Fi разом із Bluetooth.</string>
+    <string name="wifi_lab_turn_hotspot_at_phone_before">Перед кроками 2 і 3 увімкніть точку доступу на телефоні.</string>
+    <string name="wifi_lab_1_what_can_this_unit">1. Що вміє ця магнітола</string>
+    <string name="wifi_lab_looks_tools_iw_wpa_cli">Шукає інструменти (iw, wpa_cli), команди cmd wifi та налаштування Wi-Fi. Лише читає.</string>
+    <string name="wifi_lab_run_checks">Запустити перевірки</string>
+    <string name="wifi_lab_2_scan_speed">2. Швидкість пошуку</string>
+    <string name="wifi_lab_how_long_one_full_scan">Скільки триває один повний пошук і чи є в ньому ваша точка доступу. Прогонів:</string>
+    <string name="wifi_lab_also_try_one_channel_scan">Спробувати також пошук на одному каналі (iw)</string>
+    <string name="wifi_lab_experimental_only_if_checks_found">Експериментально. Лише якщо перевірки знайшли iw. Може просто повернути помилку.</string>
+    <string name="wifi_lab_measure_scans">Виміряти пошук</string>
+    <string name="wifi_lab_3_connect_speed">3. Швидкість підключення</string>
+    <string name="wifi_lab_switches_wi_fi_off_then">Вимикає Wi-Fi, потім вмикає й вимірює час до підключення до точки доступу: один раз лише з власним пошуком Android (STOCK) і один раз із пошуком FYT++ (DRIVEN). Прогонів на режим:</string>
+    <string name="wifi_lab_switch_wi_fi_off_times">Вимкнути й увімкнути Wi-Fi (разів: %1$s)?</string>
+    <string name="wifi_lab_this_takes_about_minutes_your">Це триватиме близько %1$s хв. З\'єднання з точкою доступу щоразу обривається.</string>
+    <string name="wifi_lab_yes_run">Так, запустити</string>
+    <string name="wifi_lab_no">Ні</string>
+    <string name="wifi_lab_measure_connects">Виміряти підключення</string>
+    <string name="wifi_lab_progress">Перебіг</string>
+    <string name="wifi_lab_stop_wi_fi_restored">Стоп (Wi-Fi буде відновлено)</string>
+    <string name="wifi_lab_results">Результати</string>
+    <string name="wifi_lab_save_downloads">Зберегти в «Завантаження»</string>
+    <string name="wifi_lab_couldnt_save">Не вдалося зберегти</string>
+    <string name="wifi_lab_preview">Перегляд</string>
+    <string name="wifi_lab_why_these_numbers_connect_phones">Чому ці цифри: підключення — це ввімкнення точки доступу на телефоні, потім один пошук, який її застає, потім асоціація та DHCP. Крок 2 показує, скільки триває цей пошук (та частина, яку можна скоротити), наскільки сильний сигнал точки доступу та в якому вона діапазоні. Крок 3 порівнює сам лише Android із частим пошуком FYT++ після чистого запуску Wi-Fi — це найкраща перевірка нинішнього способу.\n\nЩо він зачіпає: лише `cmd wifi start-scan` і `cmd wifi set-wifi-enabled`, які швидке підключення й так використовує. Кожна команда має обмеження часу, і все зупиняється саме, якщо автомобіль вимикають. Швидке підключення через Bluetooth на цей час поступається. У звіті лише час і відомості про пристрій; апаратні адреси приховано, а назви чужих мереж не записуються.</string>
+
+    <!-- WifiLabViewModel -->
+    <string name="wifi_lab_measuring_scans">Вимірювання пошуку</string>
+    <string name="wifi_lab_measuring_connects">Вимірювання підключення</string>
+    <string name="wifi_lab_done">%1$s: готово.</string>
+    <string name="wifi_lab_stopped">%1$s: зупинено.</string>
+    <string name="wifi_lab_failed">%1$s: помилка (%2$s)</string>
+    <string name="wifi_lab_nothing_measured_yet">Вимірювань поки немає.</string>
+    <string name="wifi_lab_could_not_save">Не вдалося зберегти.</string>
+    <string name="wifi_lab_copy_failed">не вдалося скопіювати</string>
+
+    <!-- WifiBluetoothFeature -->
+    <string name="wifi_bluetooth_wi_fi_bluetooth">Wi-Fi разом із Bluetooth</string>
+    <string name="wifi_bluetooth_connects_your_hotspot_as_soon">Підключається до вашої точки доступу, щойно телефон підключається через Bluetooth.</string>
+    <string name="wifi_bluetooth_add_hotspot">Додайте точку доступу</string>
+    <string name="wifi_bluetooth_works_better_access">З доступом працює краще</string>
+    <string name="wifi_bluetooth_without_fyt_plus_plus_cant">Без нього FYT++ не може ввімкнути Wi-Fi і знаходить вашу точку доступу пізніше. Налаштуйте його в розділі Налаштування &gt; Доступ.</string>
+    <string name="wifi_bluetooth_connect_now">Підключити зараз</string>
+    <string name="wifi_bluetooth_switches_wi_fi_connects_one">Вмикає Wi-Fi і підключається до однієї з ваших точок доступу. Також пришвидшує повторне підключення після ACC ON.\n\nПідключіться до кожної точки доступу один раз вручну, щоб вона збереглася в налаштуваннях Wi-Fi Android.\n\nСам Android шукає мережі лише раз на 20–160 секунд. З доступом FYT++ не мусить на це чекати. Якщо Android після невдалих спроб і далі ігнорує видиму точку доступу, FYT++ один раз скидає Wi-Fi.</string>
+    <string name="wifi_bluetooth_hotspots">Точки доступу</string>
+    <string name="wifi_bluetooth_no_hotspots_added_yet">Точок доступу поки немає.</string>
+    <string name="wifi_bluetooth_remove">Видалити %1$s</string>
+    <string name="wifi_bluetooth_wi_fi_ssid">SSID Wi-Fi</string>
+    <string name="wifi_bluetooth_e_g_myhotspot">наприклад, MyHotspot</string>
+    <string name="wifi_bluetooth_add_ssid">Додати SSID</string>
+    <string name="wifi_bluetooth_add_current_network">Додати поточну мережу «%1$s»</string>
+    <string name="wifi_bluetooth_wi_fi_connected_reading_name">Wi-Fi підключено. Щоб прочитати його назву, потрібен доступ (Налаштування &gt; Доступ).</string>
+
+    <!-- WifiFastConnect -->
+    <string name="wifi_fast_connect_bluetooth_event">подія Bluetooth</string>
+    <string name="wifi_fast_connect_wake_up_acc_boot">пробудження (ACC ON / завантаження)</string>
+    <string name="wifi_fast_connect_manual_start">запуск вручну</string>
+    <string name="wifi_fast_connect_or">" або "</string>
+    <string name="wifi_fast_connect_looking">Шукаємо %1$s (%2$s)...</string>
+    <string name="wifi_fast_connect_stopped_car_was_switched_off">Зупинено: автомобіль вимкнули.</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_connected">Wi-Fi разом із Bluetooth: підключено</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_not_connected">Wi-Fi разом із Bluetooth: не підключено</string>
+    <string name="wifi_fast_connect_already_connected_wi_fi">Уже підключено до Wi-Fi.</string>
+    <string name="wifi_fast_connect_not_saved_androids_wi_fi">%1$s не збережено в налаштуваннях Wi-Fi Android, тому Android не може підключитися автоматично. Підключіться один раз вручну (з паролем); після цього FYT++ пришвидшуватиме кожне підключення.</string>
+    <string name="wifi_fast_connect_stopped_wi_fi_was_switched">Зупинено: Wi-Fi вимкнули.</string>
+    <string name="wifi_fast_connect_searching_scan">Пошук %1$s (спроба %2$s)...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_come">Wi-Fi не ввімкнувся після скидання.</string>
+    <string name="wifi_fast_connect_even_after_wi_fi_reset">, навіть після скидання Wi-Fi</string>
+    <string name="wifi_fast_connect_wi_fi_reset_skipped_last">" (скидання Wi-Fi пропущено: останнє було менше ніж 10 хвилин тому)"</string>
+    <string name="wifi_fast_connect_was_visible_but_android_did">«%1$s» було видно, але Android не підключився%2$s. Перевірте пароль і чи ввімкнено для цієї мережі автопідключення в налаштуваннях Wi-Fi Android.</string>
+    <string name="wifi_fast_connect_was_not_found_scans_hotspot">%1$s не знайдено (пошуків: %2$s за %3$s с). Чи ввімкнено точку доступу? Магнітоли знаходять точки доступу 2,4 ГГц швидше й надійніше, ніж 5 ГГц.</string>
+    <string name="wifi_fast_connect_waiting_android_join">Чекаємо, поки Android підключиться до %1$s...</string>
+    <string name="wifi_fast_connect_not_connected_yet_without_shell">Поки не підключено. Без доступу shell FYT++ може запитати лише один пошук Android, а Android їх обмежує (цей %1$s). Для швидкого підключення надайте Root, Shizuku або ADB у розділі Налаштування &gt; Доступ.</string>
+    <string name="wifi_fast_connect_wi_fi_off_after_wake">Після пробудження Wi-Fi вимкнено; FYT++ увімкне його, коли телефон підключиться через Bluetooth.</string>
+    <string name="wifi_fast_connect_wi_fi_off_airplane_mode">Wi-Fi вимкнено, а режим польоту ввімкнено (прошивка використовує його під час сну); це не змінюється.</string>
+    <string name="wifi_fast_connect_wi_fi_off_fyt_plus">Wi-Fi вимкнено, а FYT++ не має доступу shell, щоб його ввімкнути. Надайте Root, Shizuku або ADB у розділі Налаштування &gt; Доступ.</string>
+    <string name="wifi_fast_connect_switching_wi_fi">Вмикаємо Wi-Fi...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_switch">Wi-Fi не ввімкнувся за %1$s с.</string>
+    <string name="wifi_fast_connect_visible_but_not_joined_resetting">«%1$s» видно, але не підключено: скидаємо Wi-Fi...</string>
+    <string name="wifi_fast_connect_wi_fi_switched">Wi-Fi увімкнено</string>
+    <string name="wifi_fast_connect_after_wi_fi_reset">після скидання Wi-Fi</string>
+    <string name="wifi_fast_connect_connected_wi_fi_after">Підключено до Wi-Fi за %1$s с після події: %2$s%3$s</string>
+
+    <!-- DefaultLauncherScreen -->
+    <string name="default_launcher_another_launcher_some_original_features">З іншим лаунчером деякі початкові функції можуть бути обмежені, наприклад системні налаштування DUDU. Ви завжди можете повернутися.</string>
+    <string name="default_launcher_reset_default_launcher">Скинути лаунчер за умовчанням</string>
+    <string name="default_launcher_done">Готово</string>
+    <string name="default_launcher_installed_home_apps">Встановлені головні екрани (%1$s)</string>
+    <string name="default_launcher_no_launcher_applications_found">Лаунчерів не знайдено.</string>
+
+    <!-- DuduCoexist -->
+    <string name="dudu_coexist_needs_root_settings_access_keep">Потрібен Root (Налаштування &gt; Доступ), щоб залишити DUDU як HOME і показувати ваш лаунчер поверх.</string>
+    <string name="dudu_coexist_could_not_write_coexistence_script">Не вдалося записати скрипт спільної роботи: %1$s</string>
+    <string name="dudu_coexist_could_not_start_coexistence_exit">Не вдалося запустити спільну роботу (код %1$s).</string>
+    <string name="dudu_coexist_could_not_stop_coexistence_exit">Не вдалося зупинити спільну роботу (код %1$s).</string>
+
+    <!-- LauncherViewModel -->
+    <string name="launcher_now_default_launcher">%1$s тепер лаунчер за умовчанням.</string>
+    <string name="launcher_command_failed_exit_code">Команду не виконано (код виходу %1$s).</string>
+    <string name="launcher_may_not_survive_sleep_or">Може не зберегтися після сну або перезапуску, бо для цього потрібен root.</string>
+    <string name="launcher_reset_default_launcher_configuration">Лаунчер за умовчанням скинуто.</string>
+
+    <!-- AppNavigation -->
+    <string name="app_navigation_access_required">Потрібен доступ</string>
+
+    <!-- MainScreen -->
+    <string name="main_access_was_lost_set_up">Доступ втрачено. Налаштуйте його тут знову.</string>
+    <string name="main_set_up_access_settings_first">Спершу налаштуйте доступ у налаштуваннях</string>
+
+    <!-- DeveloperTools -->
+    <string name="developer_tools_tools">Інструменти</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_access">Доступ</string>
+    <string name="settings_how_fyt_plus_plus_runs">Як FYT++ виконує команди shell на магнітолі.</string>
+    <string name="settings_appearance">Оформлення</string>
+    <string name="settings_look_this_app">Зовнішній вигляд цього застосунку.</string>
+    <string name="settings_updates">Оновлення</string>
+    <string name="settings_newer_versions_fyt">Нові версії FYT++.</string>
+    <string name="settings_tools_finding_out_what_unit">Інструменти, щоб з\'ясувати, що робить магнітола.</string>
+    <string name="settings_version_available">Доступна версія %1$s</string>
+    <string name="settings_command_test_logger_diagnostics_canbox">Перевірка команд, логер, діагностика, доповнення canbox</string>
+
+    <!-- Theme -->
+    <string name="theme_system_default">Як у системі</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+
+    <!-- UpdateCard -->
+    <string name="update_card_check_when_i_open_app">Перевіряти під час відкриття застосунку</string>
+    <string name="update_card_asks_github_newer_release_never">Запитує GitHub про нову версію. Ніколи у фоні.</string>
+    <string name="update_card_update">Оновити до %1$s</string>
+    <string name="update_card_check_updates">Перевірити оновлення</string>
+    <string name="update_card_youre_up_date">У вас остання версія</string>
+    <string name="update_card_couldnt_check_updates">Не вдалося перевірити оновлення</string>
+    <string name="update_card_are_you_online">Чи є підключення до інтернету?</string>
+
+    <!-- UpdateDialog -->
+    <string name="update_dialog_downloading_update">Завантаження оновлення</string>
+    <string name="update_dialog_installing_update">Встановлення оновлення</string>
+    <string name="update_dialog_one_more_step">Ще один крок</string>
+    <string name="update_dialog_update_available">Доступне оновлення</string>
+    <string name="update_dialog_fyt_plus_plus_closes_while">FYT++ закриється на час заміни.</string>
+    <string name="update_dialog_android_needs_your_permission_before">Щоб FYT++ міг встановлювати оновлення, потрібен ваш дозвіл в Android. Дозвольте в налаштуваннях, поверніться й натисніть «Встановити».</string>
+    <string name="update_dialog_version">Версія %1$s → %2$s%3$s</string>
+    <string name="update_dialog_open_settings">Відкрити налаштування</string>
+    <string name="update_dialog_try_again">Повторити</string>
+    <string name="update_dialog_update_now">Оновити зараз</string>
+    <string name="update_dialog_later">Пізніше</string>
+
+    <!-- UpdateInstaller -->
+    <string name="update_installer_downloaded_file_damaged">Завантажений файл пошкоджено</string>
+    <string name="update_installer_installing_update">Встановлення оновлення %1$s</string>
+    <string name="update_installer_installation_took_too_long">Встановлення тривало надто довго</string>
+
+    <!-- UpdateReceiver -->
+    <string name="update_androids_installer_could_not_be">Не вдалося відкрити встановлювач Android.</string>
+    <string name="update_updated_version">Оновлено до версії %1$s</string>
+    <string name="update_update_doesnt_fit_installed_app">Оновлення не підходить до встановленого застосунку (наприклад, збірку підписано інакше).</string>
+    <string name="update_there_not_enough_free_storage">Недостатньо вільного місця.</string>
+    <string name="update_system_blocked_installation">Система заблокувала встановлення.</string>
+
+    <!-- UpdateViewModel -->
+    <string name="update_download_failed_check_your_internet">Не вдалося завантажити. Перевірте підключення до інтернету та спробуйте ще раз.</string>
+
+    <!-- AccListenerService -->
+    <string name="acc_listener_service_could_not_stay_running_background">Не вдалося лишитися працювати у фоні</string>
+    <string name="acc_listener_service_acc_may_be_missed_until">ACC ON може бути пропущено, поки не відкрити FYT++.</string>
+
+    <!-- KeepAliveListener -->
+    <string name="keep_alive_listener_notification_access_granted">Доступ до сповіщень надано</string>
+    <string name="keep_alive_listener_helps_android_keep_fyt_plus">Допомагає Android не завершувати FYT++. Сповіщення не читаються.</string>
+
+    <!-- SleepCleanupExemption -->
+    <string name="sleep_cleanup_exemption_sleep_protection_added">Захист від сну додано</string>
+    <string name="sleep_cleanup_exemption_fyt_plus_plus_was_missing">FYT++ бракувало у винятках прошивки з очищення під час засинання, його додано.</string>
+
+    <!-- SleepProtection -->
+    <string name="sleep_protection_notification_listener">Служба сповіщень</string>
+    <string name="sleep_protection_fyt_plus_plus_stopped_android">FYT++ зупиняється, і Android одразу запускає його знову. Один раз потрібен доступ, щоб надати собі доступ до сповіщень; сповіщення не читаються.</string>
+    <string name="sleep_protection_keyboard_service">Служба клавіатури</string>
+    <string name="sleep_protection_cleanup_spares_apps_look_like">Очищення не чіпає застосунки, схожі на клавіатуру, тому FYT++ ніколи не зупиняється. Нічого не потрібно.</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_bootloop_protection">Захист від зациклення завантаження</string>
+    <string name="easy_root_bootloop_needs_root">Доступний після отримання root на цій магнітолі.</string>
+    <string name="easy_root_bootloop_off_title">Захист від зациклення завантаження вимкнено</string>
+    <string name="easy_root_bootloop_off_text">Вбудоване автооновлення може зациклити завантаження магнітоли з root. Захист ще не активний — оновлюйтеся з USB-накопичувача, а не через оновлення dudu.</string>
+    <string name="easy_root_bootloop_on_title">Захист від зациклення завантаження активний</string>
+    <string name="easy_root_bootloop_on_text">Активний і працює. Якщо вбудоване оновлення колись спричинить зациклення завантаження, з великою ймовірністю його буде помічено й автоматично виправлено.</string>
+    <string name="easy_root_bootloop_turn_on">Увімкнути захист</string>
+    <string name="easy_root_bootloop_turn_off">Вимкнути захист</string>
+    <string name="easy_root_bootloop_enabling">Увімкнення захисту від зациклення завантаження…</string>
+    <string name="easy_root_bootloop_disabling">Вимкнення захисту від зациклення завантаження…</string>
+    <string name="easy_root_bootloop_reboot_to_start">Захист налаштовано. Перезавантажте, щоб він запрацював.</string>
+    <string name="easy_root_bootloop_turned_off">Захист від зациклення завантаження вимкнено.</string>
+    <string name="easy_root_bootloop_no_backup">На магнітолі немає резервної копії штатного boot — спершу отримайте root заново, щоб вона з\'явилася, потім увімкніть це.</string>
+    <string name="easy_root_bootloop_failed">Не вдалося ввімкнути захист: %1$s</string>
+    <string name="easy_root_if_wont_boot">Якщо магнітола не завантажується</string>
+    <string name="easy_root_recovery_help">Ця магнітола має два завантажувальні слоти, тому більшість зациклень завантаження виправляється сама. Пробуйте по черзі:\n\n• Кілька разів вимкніть і ввімкніть живлення (запалювання вимк./увімк. або від\'єднайте живлення на ~30 с). Після кількох невдалих завантажень магнітола сама перемикається на інший слот.\n• Коли з\'явиться логотип DUDU, утримуйте на кермі «гучність униз», щоб запустити Magisk з усіма вимкненими модулями — потім видаліть той, через який це сталося.\n• Якщо adb ще відповідає, натисніть вище «Відновити штатний boot», щоб записати назад резервну копію штатного boot.\n• Найнадійніший спосіб: прошийте офіційну повну прошивку з USB-накопичувача. Повний образ цілком перезаписує boot, тож повертає магнітолу до заводського стану з будь-якого положення.\n\nТримайте в авто USB-накопичувач із прошивкою, а пам\'ятку з відновлення зберігайте не на магнітолі — під час зациклення завантаження застосунок не зможе допомогти. Повна пам\'ятка лежить у папці fytroot (RECOVERY.md).</string>
+    <string name="common_unit_km_h">км/год</string>
+
+    <plurals name="privacy_days_ago">
+        <item quantity="one">%1$s день тому</item>
+        <item quantity="few">%1$s дні тому</item>
+        <item quantity="many">%1$s днів тому</item>
+        <item quantity="other">%1$s дні тому</item>
+    </plurals>
+    <plurals name="auto_start_waiting_wi_fi_items_not">
+        <item quantity="one">Очікування Wi-Fi: %1$s елемент не запущено</item>
+        <item quantity="few">Очікування Wi-Fi: %1$s елементи не запущено</item>
+        <item quantity="many">Очікування Wi-Fi: %1$s елементів не запущено</item>
+        <item quantity="other">Очікування Wi-Fi: %1$s елементи не запущено</item>
+    </plurals>
+    <plurals name="auto_start_started_items">
+        <item quantity="one">Запущено %1$s елемент</item>
+        <item quantity="few">Запущено %1$s елементи</item>
+        <item quantity="many">Запущено %1$s елементів</item>
+        <item quantity="other">Запущено %1$s елементи</item>
+    </plurals>
+    <plurals name="auto_start_restarted_killed_apps">
+        <item quantity="one">Перезапущено %1$s завершений застосунок</item>
+        <item quantity="few">Перезапущено %1$s завершені застосунки</item>
+        <item quantity="many">Перезапущено %1$s завершених застосунків</item>
+        <item quantity="other">Перезапущено %1$s завершені застосунки</item>
+    </plurals>
+    <plurals name="auto_start_could_not_start_items">
+        <item quantity="one">Не вдалося запустити %1$s елемент</item>
+        <item quantity="few">Не вдалося запустити %1$s елементи</item>
+        <item quantity="many">Не вдалося запустити %1$s елементів</item>
+        <item quantity="other">Не вдалося запустити %1$s елементи</item>
+    </plurals>
+    <plurals name="events_events">
+        <item quantity="one">%1$s подія</item>
+        <item quantity="few">%1$s події</item>
+        <item quantity="many">%1$s подій</item>
+        <item quantity="other">%1$s події</item>
+    </plurals>
+    <plurals name="sound_chip_times">
+        <item quantity="one">" (%1$s раз)"</item>
+        <item quantity="few">" (%1$s рази)"</item>
+        <item quantity="many">" (%1$s разів)"</item>
+        <item quantity="other">" (%1$s рази)"</item>
+    </plurals>
+    <plurals name="wifi_bluetooth_hotspots_2">
+        <item quantity="one">Увімк., %1$s точка доступу</item>
+        <item quantity="few">Увімк., %1$s точки доступу</item>
+        <item quantity="many">Увімк., %1$s точок доступу</item>
+        <item quantity="other">Увімк., %1$s точки доступу</item>
+    </plurals>
+    <plurals name="wifi_fast_connect_scans">
+        <item quantity="one">%1$s пошук</item>
+        <item quantity="few">%1$s пошуки</item>
+        <item quantity="many">%1$s пошуків</item>
+        <item quantity="other">%1$s пошуки</item>
+    </plurals>
+</resources>

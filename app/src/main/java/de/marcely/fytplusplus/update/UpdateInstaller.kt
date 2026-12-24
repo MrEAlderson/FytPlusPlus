@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
@@ -13,6 +14,7 @@ import de.marcely.fytplusplus.shell.INSTALL_TIMEOUT_MS
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -79,7 +81,7 @@ open class UpdateInstaller(context: Context) {
         }
         if (!partial.renameTo(target) || !isValid(target, release)) {
             target.delete()
-            throw IOException("The downloaded file is damaged")
+            throw IOException(str(R.string.update_installer_downloaded_file_damaged))
         }
         target
     }
@@ -110,7 +112,7 @@ open class UpdateInstaller(context: Context) {
         val prefs = PreferenceManager.getInstance(context)
         // Only reopen afterwards if the user is looking at the app right now.
         prefs.updateRelaunchRequestedAt = if (isInForeground()) System.currentTimeMillis() else 0L
-        EventLog.add(EventCategory.SYSTEM, EventLevel.INFO, "Installing update $version")
+        EventLog.add(EventCategory.SYSTEM, EventLevel.INFO, str(R.string.update_installer_installing_update, version))
 
         if (SUExecutor.isAccessActive.value) {
             // Piped, because the package manager itself may not open files of an app.
@@ -121,7 +123,7 @@ open class UpdateInstaller(context: Context) {
             // Normally not reached: replacing the app kills this process.
             if (result.isSuccess) return@withContext
             // It may still be at it, and must not be joined by a second install.
-            if (result.isTimedOut) throw IOException("The installation took too long")
+            if (result.isTimedOut) throw IOException(str(R.string.update_installer_installation_took_too_long))
         }
         installWithPackageInstaller(apk)
     }

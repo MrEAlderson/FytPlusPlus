@@ -3,8 +3,10 @@ package de.marcely.fytplusplus.shell
 import android.content.Context
 import android.content.pm.PackageManager
 import com.topjohnwu.superuser.Shell
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.AppScope
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -141,16 +143,16 @@ class RootImpl : SUImplementation {
             if (isolated) executeIsolated(cmd, timeoutMs) else executeShared(cmd, timeoutMs)
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
-            CommandResult(-1, "", "Root command interrupted")
+            CommandResult(-1, "", str(R.string.su_root_command_interrupted))
         } catch (_: Exception) {
-            CommandResult(-1, "", "Root execution error")
+            CommandResult(-1, "", str(R.string.su_root_execution_error))
         }
     }
 
     private fun executeShared(cmd: String, timeoutMs: Long): CommandResult {
         // Longer than the command in front may take, or the first one waiting would give up with it.
         if (!sharedShell.tryLock(COMMAND_TIMEOUT_MS * 2, TimeUnit.MILLISECONDS)) {
-            return CommandResult(-1, "", "Root shell is busy")
+            return CommandResult(-1, "", str(R.string.su_root_shell_busy))
         }
         try {
             // The shell may have died unnoticed since the last command, for example in sleep: then the
@@ -158,10 +160,10 @@ class RootImpl : SUImplementation {
             repeat(2) {
                 dropStaleNonRootShell()
                 val shell = Shell.getShell()
-                if (!shell.isRoot) return CommandResult(-1, "", "Root access not available")
+                if (!shell.isRoot) return CommandResult(-1, "", str(R.string.su_root_access_not_available))
                 run(shell, cmd, timeoutMs)?.let { return it }
             }
-            return CommandResult(-1, "", "Root shell died")
+            return CommandResult(-1, "", str(R.string.su_root_shell_died))
         } finally {
             sharedShell.unlock()
         }
@@ -170,8 +172,8 @@ class RootImpl : SUImplementation {
     private fun executeIsolated(cmd: String, timeoutMs: Long): CommandResult {
         val shell = Shell.Builder.create().setTimeout(ROOT_SHELL_TIMEOUT_SECONDS).build()
         try {
-            if (!shell.isRoot) return CommandResult(-1, "", "Root access not available")
-            return run(shell, cmd, timeoutMs) ?: CommandResult(-1, "", "Root shell died")
+            if (!shell.isRoot) return CommandResult(-1, "", str(R.string.su_root_access_not_available))
+            return run(shell, cmd, timeoutMs) ?: CommandResult(-1, "", str(R.string.su_root_shell_died))
         } finally {
             close(shell)
         }
@@ -198,7 +200,7 @@ class RootImpl : SUImplementation {
                 stderr = result.err.joinToString("\n")
             )
         } catch (_: TimeoutException) {
-            return CommandResult(-1, "", "Root command timed out after ${timeoutMs}ms", isTimedOut = true)
+            return CommandResult(-1, "", str(R.string.su_root_command_timed_out_after, timeoutMs), isTimedOut = true)
         } finally {
             if (!isFinished) close(shell)
         }
@@ -290,7 +292,7 @@ class ShizukuImpl : SUImplementation {
         var process: Process? = null
         return try {
             if (!checkPermission()) {
-                return CommandResult(-1, "", "Shizuku permission not granted")
+                return CommandResult(-1, "", str(R.string.su_shizuku_permission_not_granted))
             }
             val processCmd = if (asRootUser) arrayOf("su", "-c", cmd) else arrayOf("sh", "-c", cmd)
             val newProcessMethod = getNewProcessMethod()
@@ -334,7 +336,7 @@ class ShizukuImpl : SUImplementation {
             stderrThread.start()
 
             if (!process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)) {
-                return CommandResult(-1, "", "Shizuku command timed out after ${timeoutMs}ms", isTimedOut = true)
+                return CommandResult(-1, "", str(R.string.su_shizuku_command_timed_out_after, timeoutMs), isTimedOut = true)
             }
             val exitCode = process.exitValue()
             stdoutThread.join(1000)
@@ -346,7 +348,7 @@ class ShizukuImpl : SUImplementation {
                 stderr = synchronized(stderrBuilder) { stderrBuilder.toString() }
             )
         } catch (e: Exception) {
-            CommandResult(-1, "", e.localizedMessage ?: "Shizuku execution failed")
+            CommandResult(-1, "", e.localizedMessage ?: str(R.string.su_shizuku_execution_failed))
         } finally {
             // Releases the remote process (and its binder) in the Shizuku server; kills it on timeout.
             try { process?.destroy() } catch (_: Throwable) {}
@@ -388,7 +390,7 @@ class AdbImpl(
         if (granted) {
             lastConnectionError = null
         } else if (lastConnectionError == null) {
-            lastConnectionError = result.stderr.ifEmpty { "ADB shell probe failed" }
+            lastConnectionError = result.stderr.ifEmpty { str(R.string.su_adb_shell_probe_failed) }
         }
         return granted
     }
@@ -418,10 +420,10 @@ class AdbImpl(
                 when (reply.command) {
                     A_CNXN -> Unit
                     A_AUTH -> throw AdbProtocolException(
-                        "ADB authorization required (ro.adb.secure=1). RSA key authentication is not supported."
+                        str(R.string.su_adb_authorization_required_ro_adb)
                     )
                     else -> throw AdbProtocolException(
-                        "Unexpected ADB handshake reply 0x${Integer.toHexString(reply.command)}"
+                        str(R.string.su_unexpected_adb_handshake_reply_0x, Integer.toHexString(reply.command))
                     )
                 }
 
@@ -457,9 +459,9 @@ class AdbImpl(
             }
         } catch (e: AdbProtocolException) {
             lastConnectionError = e.message
-            CommandResult(-1, "", e.message ?: "ADB protocol error")
+            CommandResult(-1, "", e.message ?: str(R.string.su_adb_protocol_error))
         } catch (e: Exception) {
-            val message = e.localizedMessage ?: "Connection refused"
+            val message = e.localizedMessage ?: str(R.string.su_connection_refused)
             lastConnectionError = message
             CommandResult(-1, "", message)
         }
@@ -487,8 +489,8 @@ class AdbImpl(
                 val reply = readMessage(input)
                 when (reply.command) {
                     A_CNXN -> Unit
-                    A_AUTH -> return CommandResult(-1, "", "ADB authorization required (ro.adb.secure=1).")
-                    else -> return CommandResult(-1, "", "Unexpected ADB handshake reply")
+                    A_AUTH -> return CommandResult(-1, "", str(R.string.su_adb_authorization_required_ro_adb_2))
+                    else -> return CommandResult(-1, "", str(R.string.su_unexpected_adb_handshake_reply))
                 }
 
                 writeMessage(out, A_OPEN, LOCAL_ID, 0, "root:\u0000".toByteArray(Charsets.UTF_8))
@@ -519,18 +521,18 @@ class AdbImpl(
                 CommandResult(0, output.toString(Charsets.UTF_8.name()).trim(), "")
             }
         } catch (e: Exception) {
-            CommandResult(-1, "", e.localizedMessage ?: "Connection refused")
+            CommandResult(-1, "", e.localizedMessage ?: str(R.string.su_connection_refused))
         }
     }
 
     private fun adbTimeout(output: ByteArrayOutputStream, timeoutMs: Long) = CommandResult(
-        -1, output.toString(Charsets.UTF_8.name()).trimEnd(), "ADB command timed out after ${timeoutMs}ms", isTimedOut = true
+        -1, output.toString(Charsets.UTF_8.name()).trimEnd(), str(R.string.su_adb_command_timed_out_after, timeoutMs), isTimedOut = true
     )
 
     private fun parseExitMarker(text: String): CommandResult {
         val idx = text.lastIndexOf(EXIT_MARKER)
         if (idx < 0) {
-            return CommandResult(-1, text.trimEnd(), "ADB shell closed without reporting an exit status")
+            return CommandResult(-1, text.trimEnd(), str(R.string.su_adb_shell_closed_without_reporting))
         }
         val code = text.substring(idx + EXIT_MARKER.length).trim().toIntOrNull() ?: -1
         return CommandResult(code, text.substring(0, idx).trimEnd(), "")
@@ -558,7 +560,7 @@ class AdbImpl(
         val arg1 = header.getInt(8)
         val length = header.getInt(12)
         if (length < 0 || length > MAX_PAYLOAD) {
-            throw AdbProtocolException("Invalid ADB payload length $length")
+            throw AdbProtocolException(str(R.string.su_invalid_adb_payload_length, length))
         }
         val payload = ByteArray(length)
         if (length > 0) input.readFully(payload)
@@ -833,7 +835,7 @@ object SUExecutor {
         isolated: Boolean = false
     ): CommandResult {
         val impl = getActiveImplementation()
-            ?: return CommandResult(-1, "", "No active access mode selected")
+            ?: return CommandResult(-1, "", str(R.string.su_no_active_access_mode_selected))
         return impl.execute(cmd, asRootUser, timeoutMs, isolated)
     }
 }

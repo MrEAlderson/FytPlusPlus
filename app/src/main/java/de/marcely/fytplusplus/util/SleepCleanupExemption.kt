@@ -2,6 +2,7 @@ package de.marcely.fytplusplus.util
 
 import android.content.Context
 import android.util.Log
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.SystemProperties
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
@@ -173,8 +174,8 @@ object SleepCleanupExemption {
             is ChangeResult.Success -> {
                 Log.i(TAG, "Added sleep cleanup exemption.")
                 EventLog.add(
-                    EventCategory.SYSTEM, EventLevel.INFO, "Sleep protection added",
-                    "FYT++ was missing from the firmware's sleep cleanup exemptions and was added."
+                    EventCategory.SYSTEM, EventLevel.INFO, str(R.string.sleep_cleanup_exemption_sleep_protection_added),
+                    str(R.string.sleep_cleanup_exemption_fyt_plus_plus_was_missing)
                 )
             }
             is ChangeResult.Failure -> Log.w(TAG, "Could not add sleep cleanup exemption: ${result.message}")

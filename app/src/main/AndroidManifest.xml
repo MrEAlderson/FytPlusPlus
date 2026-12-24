@@ -96,13 +96,13 @@
         <activity
             android:name=".ui.canbus.CanbusLoggerActivity"
             android:exported="false"
-            android:label="Canbox logger"
+            android:label="@string/common_canbox_logger"
             android:theme="@style/Theme.FytPlusPlus" />
 
         <activity
             android:name=".ui.features.canbox.CanboxTestActivity"
             android:exported="false"
-            android:label="Canbox tests"
+            android:label="@string/canbox_test_canbox_connection_tests"
             android:theme="@style/Theme.FytPlusPlus" />
 
         <!-- Target of the assistant button; enabled only while that fix is on (see AssistantButton). -->
@@ -161,7 +161,7 @@
         <service
             android:name=".canbus.tunnel.CanboxNotificationListener"
             android:exported="true"
-            android:label="Canbox data"
+            android:label="@string/canbox_notification_listener_label"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

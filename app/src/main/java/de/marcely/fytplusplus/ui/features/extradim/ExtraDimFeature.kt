@@ -10,9 +10,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.ActionButton
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.LocalSettingsUsable
@@ -25,12 +27,13 @@ import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.util.str
 
 object ExtraDimFeature : Feature {
     override val id = "extra_dim"
-    override val title = "Extra Dim fix"
-    override val description =
-        "For when Extra Dim says on while the screen stays bright, or off while it stays dim."
+    override val title: String get() = str(R.string.extra_dim_extra_dim_fix)
+    override val description: String get() =
+        str(R.string.extra_dim_when_extra_dim_says_while)
     override val icon: ImageVector = Icons.Rounded.BrightnessMedium
     override val category = FeatureCategory.STABILITY
     override val requires = Privilege.SHELL
@@ -49,9 +52,9 @@ object ExtraDimFeature : Feature {
         val viewModel: ExtraDimViewModel = viewModel()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         return when {
-            uiState.isLoading -> FeatureState("Applying...")
-            uiState.message != null -> FeatureState("Problem, see details", StatusTone.ERROR)
-            !uiState.isSupported -> FeatureState("Not supported", StatusTone.UNSUPPORTED, isSupported = false)
+            uiState.isLoading -> FeatureState(stringResource(R.string.common_applying))
+            uiState.message != null -> FeatureState(stringResource(R.string.common_problem_see_details), StatusTone.ERROR)
+            !uiState.isSupported -> FeatureState(stringResource(R.string.common_not_supported), StatusTone.UNSUPPORTED, isSupported = false)
             uiState.mode == ExtraDimMode.OFF -> FeatureState(uiState.mode.title)
             else -> FeatureState(uiState.mode.title, StatusTone.ACTIVE)
         }
@@ -63,7 +66,7 @@ object ExtraDimFeature : Feature {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
         if (!uiState.isSupported) {
-            NoticeCard("Not supported", "This unit doesn't have Extra Dim.", icon = Icons.Rounded.Block)
+            NoticeCard(stringResource(R.string.common_not_supported), stringResource(R.string.extra_dim_this_unit_doesnt_have_extra), icon = Icons.Rounded.Block)
         }
         // Its options are greyed out one by one: "Off" has to stay usable.
         CompositionLocalProvider(LocalSettingsUsable provides true) { Options(uiState, viewModel, isUnlocked) }
@@ -84,10 +87,10 @@ object ExtraDimFeature : Feature {
                     )
                 }
             }
-            uiState.message?.let { Notice("That didn't work", it, tone = StatusTone.ERROR) }
+            uiState.message?.let { Notice(stringResource(R.string.common_didnt_work), it, tone = StatusTone.ERROR) }
             if (uiState.mode == ExtraDimMode.ADVANCED && uiState.isSupported) {
                 ActionButton(
-                    text = "Re-apply now",
+                    text = stringResource(R.string.extra_dim_re_apply_now),
                     onClick = viewModel::resyncNow,
                     isRunning = uiState.isResyncRunning,
                     isEnabled = isUnlocked,
@@ -100,19 +103,17 @@ object ExtraDimFeature : Feature {
     @Composable
     private fun Help() {
         HelpSection(
-            "Off" to "Android's default. Extra Dim is kept across reboots and nothing is corrected.",
-            "Basic" to
-                "Extra Dim is no longer kept on after a reboot. This only changes one system setting and runs nothing " +
-                "in the background. It doesn't help after sleep, where the display itself loses the dimming.",
-            "Advanced" to
-                "Like Basic, and FYT++ also sends the current state to the display 4 seconds after every ACC ON or " +
-                "boot. This fixes a mismatch after sleep and works with apps that switch Extra Dim by time of day."
+            stringResource(R.string.common_off) to stringResource(R.string.extra_dim_androids_default_extra_dim_kept),
+            stringResource(R.string.common_basic) to
+                stringResource(R.string.extra_dim_extra_dim_no_longer_kept),
+            stringResource(R.string.common_advanced) to
+                stringResource(R.string.extra_dim_like_basic_fyt_plus_plus)
         )
     }
 
     private fun summary(mode: ExtraDimMode): String = when (mode) {
-        ExtraDimMode.OFF -> "Android's default, nothing is corrected."
-        ExtraDimMode.BASIC -> "Extra Dim is no longer kept on after a reboot."
-        ExtraDimMode.ADVANCED -> "Basic, and re-applied after every ACC ON or boot."
+        ExtraDimMode.OFF -> str(R.string.extra_dim_androids_default_nothing_corrected)
+        ExtraDimMode.BASIC -> str(R.string.extra_dim_extra_dim_no_longer_kept_2)
+        ExtraDimMode.ADVANCED -> str(R.string.extra_dim_basic_re_applied_after_every)
     }
 }

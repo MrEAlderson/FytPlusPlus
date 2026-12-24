@@ -3,10 +3,12 @@ package de.marcely.fytplusplus.ui.audio
 import android.content.Context
 import android.media.audiofx.AudioEffect
 import android.util.Log
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -168,7 +170,7 @@ object SystemEffect {
                     if (result == "REMOVED") {
                         _isLoaded.value = false
                     } else {
-                        _state.value = EngineState.Failed("Could not unload it. A reboot does.", true, true)
+                        _state.value = EngineState.Failed(str(R.string.system_effect_could_not_unload_reboot_does), true, true)
                     }
                     AudioDsp.rebuild(app)
                 } finally {
@@ -200,7 +202,7 @@ object SystemEffect {
         var attempt = 1
         while (!SUExecutor.rootImpl.checkPermission()) {
             if (byUser || attempt++ >= ROOT_ATTEMPTS) {
-                waitForUser(context, prefs, "Root access is not available.")
+                waitForUser(context, prefs, str(R.string.system_effect_root_access_not_available))
                 return
             }
             delay(ROOT_RETRY_MS)
@@ -221,16 +223,16 @@ object SystemEffect {
         if (!isReady) {
             _isLoaded.value = false
             val reason = when {
-                result == "INTERRUPTED" -> "The unit went down while it was in use, so it was switched off."
-                result == "TRIPPED" -> "The audio service kept restarting, so it was switched off."
-                result.startsWith("UNSUPPORTED ") -> "Not for this device: ${result.removePrefix("UNSUPPORTED ")}."
-                result.startsWith("FAILED ") -> "Could not load it: ${result.removePrefix("FAILED ")}."
+                result == "INTERRUPTED" -> str(R.string.system_effect_unit_went_down_while_was)
+                result == "TRIPPED" -> str(R.string.system_effect_audio_service_kept_restarting_so)
+                result.startsWith("UNSUPPORTED ") -> str(R.string.system_effect_not_this_device, result.removePrefix("UNSUPPORTED "))
+                result.startsWith("FAILED ") -> str(R.string.system_effect_could_not_load, result.removePrefix("FAILED "))
                 else -> null
             }
             when {
                 reason != null -> fallBack(context, prefs, reason)
-                result == TIMED_OUT -> waitForUser(context, prefs, "Loading it took too long.")
-                else -> waitForUser(context, prefs, "Root command failed: $result")
+                result == TIMED_OUT -> waitForUser(context, prefs, str(R.string.system_effect_loading_took_too_long))
+                else -> waitForUser(context, prefs, str(R.string.system_effect_root_command_failed, result))
             }
             return
         }
@@ -252,7 +254,7 @@ object SystemEffect {
 
         effect = fx
         if (fx != null) update(context, EngineState.Running)
-        else fallBack(context, prefs, "Could not attach the effect.")
+        else fallBack(context, prefs, str(R.string.system_effect_could_not_attach_effect))
     }
 
     /** Puts the features back on their simple methods and says why. */
@@ -266,7 +268,7 @@ object SystemEffect {
     /** Leaves the methods chosen; until the next attempt the simple ones do the work. */
     private fun waitForUser(context: Context, prefs: PreferenceManager, reason: String) {
         isWaitingForUser = true
-        val hint = "Tap the method again to retry."
+        val hint = str(R.string.system_effect_tap_method_again_retry)
         update(context, EngineState.Failed("$reason $hint", deEsserWanted(prefs), levelerWanted(prefs)))
     }
 

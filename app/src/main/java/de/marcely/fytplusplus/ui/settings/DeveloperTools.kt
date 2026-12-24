@@ -28,7 +28,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.ui.components.DetailHeader
 import de.marcely.fytplusplus.ui.components.SectionLabel
@@ -49,7 +51,7 @@ import de.marcely.fytplusplus.ui.features.rowState
  */
 @Composable
 fun DeveloperTools(activeMode: AccessMode?, onOpenAccess: () -> Unit, onOpenPage: (Feature) -> Unit) {
-    SectionLabel("Tools")
+    SectionLabel(stringResource(R.string.developer_tools_tools))
     DEVELOPER_FEATURES.forEach { feature ->
         key(feature.id) {
             DeveloperTool(feature, feature.requires.isMetBy(activeMode), onOpenAccess, onOpenPage)
@@ -65,7 +67,7 @@ fun DeveloperToolPage(feature: Feature, activeMode: AccessMode?, onBack: () -> U
     TextButton(onClick = onBack) {
         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Developer")
+        Text(stringResource(R.string.common_developer))
     }
     DetailHeader(icon = feature.icon, title = feature.title, description = feature.description)
     if (!isUnlocked) AccessNotice(feature.requires, onOpenAccess)
@@ -99,8 +101,8 @@ private fun DeveloperTool(
                 when {
                     !isUnlocked && !feature.isSubpage -> Icon(Icons.Rounded.Lock, contentDescription = null)
                     feature.isSubpage -> Icon(Icons.Rounded.ChevronRight, contentDescription = null)
-                    isExpanded -> Icon(Icons.Rounded.ExpandLess, contentDescription = "Collapse")
-                    else -> Icon(Icons.Rounded.ExpandMore, contentDescription = "Expand")
+                    isExpanded -> Icon(Icons.Rounded.ExpandLess, contentDescription = stringResource(R.string.common_collapse))
+                    else -> Icon(Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.common_expand))
                 }
             }
             AnimatedVisibility(visible = isExpanded && !feature.isSubpage) {

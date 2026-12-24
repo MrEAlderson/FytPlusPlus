@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.audio.SpectrumMeter
 import de.marcely.fytplusplus.ui.audio.SpectrumSnapshot
 import de.marcely.fytplusplus.ui.audio.outputSpectrum
@@ -42,6 +44,7 @@ import de.marcely.fytplusplus.ui.common.openOverlaySettings
 import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.util.str
 
 /**
  * The treble of what is playing, with the sibilance range marked on it. Its frequency axis matches the
@@ -69,39 +72,38 @@ fun SibilanceSpectrum(range: ClosedFloatingPointRange<Float>) {
     SideEffect { SpectrumOverlay.range = range }
 
     if (SpectrumOverlay.isShown) {
-        Note("The spectrum is open as an overlay.")
-        OutlinedButton(onClick = SpectrumOverlay::close) { Text("Close overlay") }
+        Note(stringResource(R.string.sibilance_spectrum_spectrum_open_as_overlay))
+        OutlinedButton(onClick = SpectrumOverlay::close) { Text(stringResource(R.string.sibilance_spectrum_close_overlay)) }
         return
     }
 
     if (!isShown) {
         if (!isAllowed()) {
             Note(
-                "See where the \"s\" sounds of your music are. Android asks for the microphone, but only what the " +
-                    "head unit plays is read. Nothing is recorded."
+                stringResource(R.string.sibilance_spectrum_see_where_sounds_your_music)
             )
         }
         if (wasDenied) {
-            Notice("Microphone not allowed", "Allow it for FYT++ in Android's app settings.")
+            Notice(stringResource(R.string.common_microphone_not_allowed), stringResource(R.string.sibilance_spectrum_allow_fyt_plus_plus_androids))
         }
         OutlinedButton(
             onClick = { if (isAllowed()) isShown = true else request.launch(Manifest.permission.RECORD_AUDIO) }
         ) {
-            Text("Show live spectrum")
+            Text(stringResource(R.string.sibilance_spectrum_show_live_spectrum))
         }
         return
     }
 
     LiveSpectrum(range, graphHeight = 160.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { isShown = false }) { Text("Hide spectrum") }
+        OutlinedButton(onClick = { isShown = false }) { Text(stringResource(R.string.sibilance_spectrum_hide_spectrum)) }
         OutlinedButton(
             onClick = {
                 overlayProblem = when {
                     !Settings.canDrawOverlays(context) -> if (openOverlaySettings(context)) {
-                        "Allow FYT++ to display over other apps, come back and tap again."
+                        str(R.string.sibilance_spectrum_allow_fyt_plus_plus_display)
                     } else {
-                        "This firmware has no setting to let apps display over others."
+                        str(R.string.sibilance_spectrum_this_firmware_has_no_setting)
                     }
 
                     SpectrumOverlay.show(context) -> {
@@ -109,14 +111,14 @@ fun SibilanceSpectrum(range: ClosedFloatingPointRange<Float>) {
                         null
                     }
 
-                    else -> "Couldn't open the overlay."
+                    else -> str(R.string.sibilance_spectrum_couldnt_open_overlay)
                 }
             }
         ) {
-            Text("Show as overlay")
+            Text(stringResource(R.string.sibilance_spectrum_show_as_overlay))
         }
     }
-    overlayProblem?.let { Notice("Overlay not shown", it) }
+    overlayProblem?.let { Notice(stringResource(R.string.sibilance_spectrum_overlay_not_shown), it) }
 }
 
 /** The frequency readout and the bars, read from the output for as long as they are on screen. */
@@ -125,7 +127,7 @@ internal fun LiveSpectrum(range: ClosedFloatingPointRange<Float>, graphHeight: D
     val spectrum = remember { outputSpectrum() }
     val snapshot by spectrum.collectAsStateWithLifecycle(SpectrumSnapshot())
     if (snapshot.failed) {
-        Notice("Can't show the spectrum", "This firmware doesn't let apps read the audio output.", tone = StatusTone.ERROR)
+        Notice(stringResource(R.string.sibilance_spectrum_cant_show_spectrum), stringResource(R.string.sibilance_spectrum_this_firmware_doesnt_let_apps), tone = StatusTone.ERROR)
         return
     }
 
@@ -146,10 +148,10 @@ private fun Readout(hz: Float?, range: ClosedFloatingPointRange<Float>) {
         )
         Text(
             text = when {
-                hz == null -> "Play some music"
-                hz < range.start -> "loudest treble · below your range"
-                hz > range.endInclusive -> "loudest treble · above your range"
-                else -> "loudest treble · in your range"
+                hz == null -> stringResource(R.string.sibilance_spectrum_play_some_music)
+                hz < range.start -> stringResource(R.string.sibilance_spectrum_loudest_treble_below_your_range)
+                hz > range.endInclusive -> stringResource(R.string.sibilance_spectrum_loudest_treble_above_your_range)
+                else -> stringResource(R.string.sibilance_spectrum_loudest_treble_your_range)
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -171,7 +173,7 @@ private fun SpectrumGraph(snapshot: SpectrumSnapshot, range: ClosedFloatingPoint
         Modifier
             .fillMaxWidth()
             .height(height)
-            .semantics { contentDescription = "Spectrum of the treble that is playing" }
+            .semantics { contentDescription = str(R.string.sibilance_spectrum_spectrum_treble_playing) }
     ) {
         // The slider's track ends half a thumb inside its bounds.
         val inset = 2.dp.toPx()

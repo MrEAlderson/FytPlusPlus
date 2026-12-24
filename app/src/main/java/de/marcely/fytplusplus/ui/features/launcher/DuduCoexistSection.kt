@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.LogSection
 import de.marcely.fytplusplus.ui.components.Note
@@ -22,32 +24,26 @@ internal fun DuduCoexistCard(
 ) {
     SettingsCard {
         SwitchRow(
-            title = "Keep DUDU usable (experimental)",
-            description = "DUDU stays the system home, your launcher is shown on top of it.",
+            title = stringResource(R.string.dudu_coexist_keep_dudu_usable_experimental),
+            description = stringResource(R.string.dudu_coexist_dudu_stays_system_home_your),
             isChecked = uiState.isActive,
             onCheckedChange = onEnabledChanged,
             isEnabled = isRoot && !uiState.isLoading
         )
         if (uiState.isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         Note(
-            uiState.overlayTarget?.substringBefore('/')?.let { "Shown on top: $it" } ?: "Choose the launcher to show above first."
+            uiState.overlayTarget?.substringBefore('/')?.let { stringResource(R.string.dudu_coexist_shown_top, it) } ?: stringResource(R.string.dudu_coexist_choose_launcher_show_above_first)
         )
         if (!isRoot) RootNotice()
-        uiState.message?.let { Notice("That didn't work", it, tone = StatusTone.ERROR) }
+        uiState.message?.let { Notice(stringResource(R.string.common_didnt_work), it, tone = StatusTone.ERROR) }
     }
 }
 
 @Composable
 internal fun DuduCoexistHelp() {
     HelpSection(
-        title = "About DUDU coexistence",
-        text = "When another launcher replaces DUDU, DUDU's settings turn white and its system info stays blank. " +
-            "This keeps DUDU as the system home, so that keeps working, and shows your launcher on top.\n\n" +
-            "• Choose your launcher above first.\n" +
-            "• DUDU may flash briefly when you press HOME, before your launcher is back.\n" +
-            "• DUDU's own settings and system info stay reachable.\n" +
-            "• Needs root. Survives sleep and reboot.\n" +
-            "• \"Reset default launcher\" above undoes it."
+        title = stringResource(R.string.dudu_coexist_about_dudu_coexistence),
+        text = stringResource(R.string.dudu_coexist_when_another_launcher_replaces_dudu)
     )
 }
 
@@ -55,7 +51,7 @@ internal fun DuduCoexistHelp() {
 internal fun DuduCoexistLog(log: String?, onRefresh: () -> Unit) {
     LogSection(
         log = log,
-        emptyText = "No activity yet. Turn on \"Keep DUDU usable\" to keep DUDU as HOME and overlay your launcher; what the daemon does shows up here.",
+        emptyText = stringResource(R.string.dudu_coexist_no_activity_yet_turn_keep),
         onRefresh = onRefresh
     )
 }

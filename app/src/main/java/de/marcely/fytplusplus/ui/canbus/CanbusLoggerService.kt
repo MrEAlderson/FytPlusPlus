@@ -13,6 +13,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 
 /**
  * Keeps the process, and with it [CanbusLogger], alive while the user has the logger record in the
@@ -42,7 +44,7 @@ class CanbusLoggerService : Service() {
 
     private fun goForeground(): Boolean = try {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Canbox logger", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL_ID, str(R.string.common_canbox_logger), NotificationManager.IMPORTANCE_LOW)
         )
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, CanbusLoggerActivity::class.java),
@@ -54,10 +56,10 @@ class CanbusLoggerService : Service() {
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
-            .setContentTitle("Canbox logger is recording")
-            .setContentText("Open the logger to see or save the frames.")
+            .setContentTitle(str(R.string.canbus_logger_service_canbox_logger_recording))
+            .setContentText(str(R.string.canbus_logger_service_open_logger_see_or_save))
             .setContentIntent(open)
-            .addAction(0, "Stop", stop)
+            .addAction(0, str(R.string.common_stop), stop)
             .setOngoing(true)
             .build()
         ServiceCompat.startForeground(

@@ -4,7 +4,9 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -163,8 +165,8 @@ class UpdateViewModel(
                 throw e
             } catch (_: Exception) {
                 fail(
-                    if (isDownloaded) "The update could not be installed."
-                    else "The download failed. Check your internet connection and try again."
+                    if (isDownloaded) str(R.string.common_update_could_not_be_installed)
+                    else str(R.string.update_download_failed_check_your_internet)
                 )
             }
         }

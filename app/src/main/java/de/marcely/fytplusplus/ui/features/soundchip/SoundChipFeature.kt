@@ -29,10 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.events.AppEvent
 import de.marcely.fytplusplus.soundchip.SoundChipState
 import de.marcely.fytplusplus.soundchip.SoundChipState.Phase
@@ -49,15 +52,16 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.FeatureToggle
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
 
 object SoundChipFeature : Feature {
     override val id = "dead_sound_fix"
-    override val title = "Dead sound fix"
-    override val description =
-        "Brings the sound back by itself when it disappears, for example after starting the engine."
+    override val title: String get() = str(R.string.sound_chip_dead_sound_fix)
+    override val description: String get() =
+        str(R.string.sound_chip_brings_sound_back_by_itself)
     override val icon: ImageVector = Icons.Rounded.HealthAndSafety
     override val category = FeatureCategory.STABILITY
     override val requires = Privilege.ROOT
@@ -69,16 +73,16 @@ object SoundChipFeature : Feature {
         val chip by viewModel.chip.collectAsStateWithLifecycle()
         val isAbsent by viewModel.isAbsent.collectAsStateWithLifecycle()
         val toggle = FeatureToggle(isEnabled, viewModel::setEnabled, isSupported = !isAbsent)
-        if (!isEnabled) return FeatureState("Off", toggle = toggle)
+        if (!isEnabled) return FeatureState(stringResource(R.string.common_off), toggle = toggle)
         val (text, tone) = when (chip.phase) {
-            Phase.CHECKING, Phase.SUSPICIOUS -> "Checking..." to StatusTone.NEUTRAL
-            Phase.WORKING -> "Sound chip works" to StatusTone.ACTIVE
-            Phase.PAUSED -> "Waiting for the car" to StatusTone.NEUTRAL
-            Phase.DROPPED -> "Sound chip stopped" to StatusTone.ERROR
-            Phase.REPAIRING -> "Bringing the sound back..." to StatusTone.ACTIVE
-            Phase.UNREADABLE -> "Can't read the sound chip" to StatusTone.WARNING
-            Phase.UNFAMILIAR -> "Not seen working yet" to StatusTone.WARNING
-            Phase.UNSUPPORTED -> "Not supported" to StatusTone.UNSUPPORTED
+            Phase.CHECKING, Phase.SUSPICIOUS -> stringResource(R.string.common_checking) to StatusTone.NEUTRAL
+            Phase.WORKING -> stringResource(R.string.sound_chip_sound_chip_works) to StatusTone.ACTIVE
+            Phase.PAUSED -> stringResource(R.string.common_waiting_car) to StatusTone.NEUTRAL
+            Phase.DROPPED -> stringResource(R.string.sound_chip_sound_chip_stopped) to StatusTone.ERROR
+            Phase.REPAIRING -> stringResource(R.string.sound_chip_bringing_sound_back) to StatusTone.ACTIVE
+            Phase.UNREADABLE -> stringResource(R.string.sound_chip_cant_read_sound_chip) to StatusTone.WARNING
+            Phase.UNFAMILIAR -> stringResource(R.string.sound_chip_not_seen_working_yet) to StatusTone.WARNING
+            Phase.UNSUPPORTED -> stringResource(R.string.common_not_supported) to StatusTone.UNSUPPORTED
         }
         return FeatureState(text, tone, toggle)
     }
@@ -99,33 +103,25 @@ object SoundChipFeature : Feature {
             val look = look(chip, isEnabled)
             StatusCard(title = look.title, text = look.text, tone = look.tone, icon = look.icon, isBusy = look.isBusy) {
                 if (chip.phase == Phase.WORKING) Reading(chip)
-                if (chip.phase == Phase.UNREADABLE) chip.problem?.let { Note("Answer: $it") }
+                if (chip.phase == Phase.UNREADABLE) chip.problem?.let { Note(stringResource(R.string.sound_chip_answer, it)) }
             }
         }
 
-        SectionLabel("Recent")
+        SectionLabel(stringResource(R.string.sound_chip_recent))
         SettingsCard {
             if (history.isEmpty()) {
-                Note(if (isEnabled) "Nothing happened so far." else "Nothing is recorded while this is off.")
+                Note(if (isEnabled) stringResource(R.string.sound_chip_nothing_happened_so_far) else stringResource(R.string.sound_chip_nothing_recorded_while_this_off))
             }
             history.forEach { HistoryRow(it) }
         }
 
         HelpSection(
-            "Why the sound disappears" to
-                "Everything you hear passes one chip in the head unit. When the power dips for a moment, typically " +
-                "while the engine starts, this chip can lose its settings. The firmware doesn't notice, so it stays " +
-                "silent until the next restart.",
-            "What this does" to
-                "FYT++ looks at the chip every 3 seconds while the car is on. If its settings are gone for more than " +
-                "4 seconds, it tells the firmware to set the chip up again. About 10 seconds later the sound is back, " +
-                "with your volume and sound settings as they were.",
-            "Limits" to
-                "• Only for units with the AK7739 sound chip.\n" +
-                "• It has to see the chip working once first, and again after a firmware update.\n" +
-                "• After 3 repairs within 10 minutes it stops until the next start of the car.\n" +
-                "• It can't notice when only the amplifier loses the optical signal.\n" +
-                "• FYT++ only reads from the chip and never changes it itself."
+            stringResource(R.string.sound_chip_why_sound_disappears) to
+                stringResource(R.string.sound_chip_everything_you_hear_passes_one),
+            stringResource(R.string.common_what_this_does) to
+                stringResource(R.string.sound_chip_fyt_plus_plus_looks_at),
+            stringResource(R.string.sound_chip_limits) to
+                stringResource(R.string.sound_chip_only_units_ak7739_sound_chip)
         )
     }
 
@@ -138,42 +134,41 @@ object SoundChipFeature : Feature {
     )
 
     private fun look(chip: SoundChipState, isEnabled: Boolean): Look = when (chip.phase) {
-        Phase.CHECKING -> Look(Icons.Rounded.HourglassEmpty, "Checking the sound chip", "One moment.", StatusTone.NEUTRAL, isBusy = true)
+        Phase.CHECKING -> Look(Icons.Rounded.HourglassEmpty, str(R.string.sound_chip_checking_sound_chip), str(R.string.common_one_moment), StatusTone.NEUTRAL, isBusy = true)
         Phase.WORKING -> Look(
-            Icons.AutoMirrored.Rounded.VolumeUp, "The sound chip works",
-            if (chip.isSoundReturning) "It was repaired. The sound is back in a few seconds." else "It has all its settings.",
+            Icons.AutoMirrored.Rounded.VolumeUp, str(R.string.sound_chip_sound_chip_works_2),
+            if (chip.isSoundReturning) str(R.string.sound_chip_was_repaired_sound_back_few) else str(R.string.sound_chip_has_all_settings),
             StatusTone.ACTIVE
         )
         Phase.SUSPICIOUS -> Look(
-            Icons.Rounded.HourglassEmpty, "Something is off", "Making sure before doing anything.", StatusTone.NEUTRAL, isBusy = true
+            Icons.Rounded.HourglassEmpty, str(R.string.sound_chip_something_off), str(R.string.sound_chip_making_sure_before_doing_anything), StatusTone.NEUTRAL, isBusy = true
         )
         Phase.DROPPED -> Look(
-            Icons.AutoMirrored.Rounded.VolumeOff, "The sound chip stopped",
+            Icons.AutoMirrored.Rounded.VolumeOff, str(R.string.sound_chip_sound_chip_stopped_2),
             when {
-                !isEnabled -> "There is no sound now. Switch this on to bring it back."
-                chip.hasGivenUp -> "Repairing it didn't last. Restart the head unit to get the sound back."
-                else -> "It is repaired in a moment."
+                !isEnabled -> str(R.string.sound_chip_there_no_sound_now_switch)
+                chip.hasGivenUp -> str(R.string.sound_chip_repairing_didnt_last_restart_head)
+                else -> str(R.string.sound_chip_repaired_moment)
             },
             StatusTone.ERROR
         )
         Phase.REPAIRING -> Look(
-            Icons.Rounded.Build, "Bringing the sound back", "This takes about 10 seconds.", StatusTone.NEUTRAL, isBusy = true
+            Icons.Rounded.Build, str(R.string.sound_chip_bringing_sound_back_2), str(R.string.sound_chip_this_takes_about_10_seconds), StatusTone.NEUTRAL, isBusy = true
         )
         Phase.PAUSED -> Look(
-            Icons.Rounded.Pause, "Waiting", "The chip is only checked while the car and the display are on.", StatusTone.NEUTRAL
+            Icons.Rounded.Pause, str(R.string.sound_chip_waiting), str(R.string.sound_chip_chip_only_checked_while_car), StatusTone.NEUTRAL
         )
         Phase.UNREADABLE -> Look(
-            Icons.Rounded.QuestionMark, "Can't read the sound chip", "It keeps trying. Check that root access is still granted.",
+            Icons.Rounded.QuestionMark, str(R.string.sound_chip_cant_read_sound_chip), str(R.string.sound_chip_keeps_trying_check_root_access),
             StatusTone.WARNING
         )
         Phase.UNFAMILIAR -> Look(
-            Icons.Rounded.QuestionMark, "Not seen working yet",
-            "If there is no sound, restart the head unit once. If there is sound, this firmware uses other settings " +
-                "and can't be watched.",
+            Icons.Rounded.QuestionMark, str(R.string.sound_chip_not_seen_working_yet),
+            str(R.string.sound_chip_if_there_no_sound_restart),
             StatusTone.WARNING
         )
         Phase.UNSUPPORTED -> Look(
-            Icons.Rounded.Block, "Not supported", "This unit doesn't have an AK7739 sound chip.", StatusTone.UNSUPPORTED
+            Icons.Rounded.Block, str(R.string.common_not_supported), str(R.string.sound_chip_this_unit_doesnt_have_ak7739), StatusTone.UNSUPPORTED
         )
     }
 
@@ -187,8 +182,8 @@ object SoundChipFeature : Feature {
             }
         }
         val seconds = ((now - chip.readAt) / 1000).coerceAtLeast(0)
-        val age = if (seconds < 2) "just now" else "$seconds s ago"
-        Note(listOfNotNull(chip.opticalKhz?.let { "Optical output $it kHz" }, "checked $age").joinToString(" · "))
+        val age = if (seconds < 2) stringResource(R.string.common_just_now) else stringResource(R.string.sound_chip_ago, seconds)
+        Note(listOfNotNull(chip.opticalKhz?.let { stringResource(R.string.sound_chip_optical_output_khz, it) }, stringResource(R.string.sound_chip_checked, age)).joinToString(" · "))
     }
 
     @Composable
@@ -197,7 +192,7 @@ object SoundChipFeature : Feature {
             Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(event.level.tone.color()))
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                val times = if (event.count > 1) " (${event.count} times)" else ""
+                val times = if (event.count > 1) pluralStringResource(R.plurals.sound_chip_times, event.count, event.count) else ""
                 Text(event.title + times, style = MaterialTheme.typography.bodyMedium)
                 // The raw values behind it are only of interest in the Events tab.
                 event.detail?.let { Note(it.substringBefore(" (")) }

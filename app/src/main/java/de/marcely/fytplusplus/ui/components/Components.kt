@@ -32,10 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.marcely.fytplusplus.R
 
 /**
  * What a status means. [WARNING] is for what needs the user or can't work here, such as a missing setup;
@@ -135,7 +137,7 @@ fun ExpandableSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = if (isExpanded) "Collapse" else "Expand") { isExpanded = !isExpanded }
+                .clickable(onClickLabel = if (isExpanded) stringResource(R.string.common_collapse) else stringResource(R.string.common_expand)) { isExpanded = !isExpanded }
                 .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -160,7 +162,7 @@ fun ExpandableSection(
  * @param text paragraphs separated by an empty line; lines starting with "• " become a list
  */
 @Composable
-fun HelpSection(text: String, modifier: Modifier = Modifier, title: String = "How it works") {
+fun HelpSection(text: String, modifier: Modifier = Modifier, title: String = stringResource(R.string.components_how_works)) {
     ExpandableSection(title = title, modifier = modifier) {
         Paragraphs(text, modifier = Modifier.padding(bottom = 8.dp))
     }
@@ -168,7 +170,7 @@ fun HelpSection(text: String, modifier: Modifier = Modifier, title: String = "Ho
 
 /** Like the other one, for longer explanations: [topics] are pairs of a heading and its text. */
 @Composable
-fun HelpSection(vararg topics: Pair<String, String>, modifier: Modifier = Modifier, title: String = "How it works") {
+fun HelpSection(vararg topics: Pair<String, String>, modifier: Modifier = Modifier, title: String = stringResource(R.string.components_how_works)) {
     ExpandableSection(title = title, modifier = modifier) {
         Column(modifier = Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             topics.forEach { (heading, text) ->
@@ -206,7 +208,7 @@ fun LogSection(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ExpandableSection(title = "Activity log", modifier = modifier) {
+    ExpandableSection(title = stringResource(R.string.components_activity_log), modifier = modifier) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -223,7 +225,7 @@ fun LogSection(
                         .padding(12.dp)
                 )
                 IconButton(onClick = onRefresh) {
-                    Icon(imageVector = Icons.Rounded.Refresh, contentDescription = "Refresh log")
+                    Icon(imageVector = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.components_refresh_log))
                 }
             }
         }

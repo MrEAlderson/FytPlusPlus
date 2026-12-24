@@ -1,5 +1,9 @@
 package de.marcely.fytplusplus.canbus.tunnel
 
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
+
 /** The made up values the test screen puts on the cluster. */
 data class TestValues(
     val title: String = "FYT++ Test Title",
@@ -24,15 +28,21 @@ data class TestValues(
 )
 
 /** The state of a simulated call, as com.syu.ms reports it (ENDING: the moments after hanging up). */
-enum class CallPhase(val title: String, val phoneState: Int) {
-    RINGING("Incoming, ringing", CarSnapshot.PHONE_RING),
-    DIALING("Outgoing, dialing", CarSnapshot.PHONE_DIAL),
-    TALKING("Talking", CarSnapshot.PHONE_TALK),
-    ENDING("Just hung up", 0),
+enum class CallPhase(@param:StringRes private val titleRes: Int, val phoneState: Int) {
+    RINGING(R.string.canbox_test_incoming_ringing, CarSnapshot.PHONE_RING),
+    DIALING(R.string.canbox_test_outgoing_dialing, CarSnapshot.PHONE_DIAL),
+    TALKING(R.string.canbox_test_talking, CarSnapshot.PHONE_TALK),
+    ENDING(R.string.canbox_test_just_hung_up, 0);
+
+    val title: String get() = str(titleRes)
 }
 
 /** What the simulated head unit plays. */
-enum class SimSource(val title: String) { FM("FM"), AM("AM"), DAB("DAB"), BLUETOOTH("Bluetooth"), USB("USB"), OFF("Off") }
+enum class SimSource(private val fixedTitle: String?) {
+    FM("FM"), AM("AM"), DAB("DAB"), BLUETOOTH("Bluetooth"), USB("USB"), OFF(null);
+
+    val title: String get() = fixedTitle ?: str(R.string.common_off)
+}
 
 /** What a test of one checkbox feeds the planner, and what should be seen then. */
 object CanboxTest {
@@ -142,25 +152,25 @@ object CanboxTest {
     fun expectation(extra: CanboxExtra, values: TestValues): String {
         val mhz = "%.2f".format(values.frequency / 100.0)
         return when (extra) {
-            CanboxExtra.AUDIO_SOURCE -> "Audio view shows FM $mhz MHz."
-            CanboxExtra.RADIO_PRESET -> "Audio view shows station button ${values.preset}."
-            CanboxExtra.FM_NAME -> "Audio view shows \"${values.stationName}\"."
+            CanboxExtra.AUDIO_SOURCE -> str(R.string.canbox_test_audio_view_shows_fm_mhz, mhz)
+            CanboxExtra.RADIO_PRESET -> str(R.string.canbox_test_audio_view_shows_station_button, values.preset)
+            CanboxExtra.FM_NAME -> str(R.string.canbox_test_audio_view_shows, values.stationName)
             CanboxExtra.DAB_NAME, CanboxExtra.TRACK_TITLE, CanboxExtra.USB_TITLE ->
-                "Audio view shows \"${values.title}\"."
-            CanboxExtra.CALL_STATE -> "The car treats this as a running call."
-            CanboxExtra.CALL_NUMBER -> "Phone view shows ${values.callerNumber}."
-            CanboxExtra.CALL_NAME -> "Phone view shows ${values.callerName}."
-            CanboxExtra.TURN_ARROWS -> "Navigation view shows a U-turn in ${values.metersToTurn} m with its bar."
+                str(R.string.canbox_test_audio_view_shows, values.title)
+            CanboxExtra.CALL_STATE -> str(R.string.canbox_test_car_treats_this_as_running)
+            CanboxExtra.CALL_NUMBER -> str(R.string.canbox_test_phone_view_shows, values.callerNumber)
+            CanboxExtra.CALL_NAME -> str(R.string.canbox_test_phone_view_shows, values.callerName)
+            CanboxExtra.TURN_ARROWS -> str(R.string.canbox_test_navigation_view_shows_u_turn, values.metersToTurn)
             CanboxExtra.TRIP ->
-                "Navigation view shows ${"%.1f".format(values.metersLeft / 1000.0)} km and ${values.minutesLeft} min left."
-            CanboxExtra.DESTINATION -> "Navigation view shows \"${values.road}\"."
-            CanboxExtra.SPEED_LIMIT -> "A ${values.speedLimit} km/h sign."
-            CanboxExtra.SPEED_CAMERA -> "A fixed camera warning at ${values.speedLimit} km/h (unconfirmed)."
-            CanboxExtra.HEADING -> "The compass points to ${values.heading} degrees (90 is east)."
-            CanboxExtra.LANGUAGE_VOLUME -> "Cluster shows the system language; a volume popup may appear."
-            CanboxExtra.IDENTITY -> "No visible change expected."
-            CanboxExtra.IDLE_FRAMES -> "No visible change expected. Watch for warnings."
-            CanboxExtra.NETWORK_MANAGEMENT -> "No visible change expected. The car may stay awake longer."
+                str(R.string.canbox_test_navigation_view_shows_km_min, "%.1f".format(values.metersLeft / 1000.0), values.minutesLeft)
+            CanboxExtra.DESTINATION -> str(R.string.canbox_test_navigation_view_shows, values.road)
+            CanboxExtra.SPEED_LIMIT -> str(R.string.canbox_test_km_h_sign, values.speedLimit)
+            CanboxExtra.SPEED_CAMERA -> str(R.string.canbox_test_fixed_camera_warning_at_km, values.speedLimit)
+            CanboxExtra.HEADING -> str(R.string.canbox_test_compass_points_degrees_90_east, values.heading)
+            CanboxExtra.LANGUAGE_VOLUME -> str(R.string.canbox_test_cluster_shows_system_language_volume)
+            CanboxExtra.IDENTITY -> str(R.string.canbox_test_no_visible_change_expected)
+            CanboxExtra.IDLE_FRAMES -> str(R.string.canbox_test_no_visible_change_expected_watch)
+            CanboxExtra.NETWORK_MANAGEMENT -> str(R.string.canbox_test_no_visible_change_expected_car)
         }
     }
 }

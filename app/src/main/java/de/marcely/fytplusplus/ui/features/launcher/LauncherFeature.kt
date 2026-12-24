@@ -10,9 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
@@ -21,11 +23,12 @@ import de.marcely.fytplusplus.ui.features.Privilege
 import de.marcely.fytplusplus.ui.launcher.DefaultLauncherContent
 import de.marcely.fytplusplus.ui.launcher.LauncherViewModel
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 
 object LauncherFeature : Feature {
     override val id = "default_launcher"
-    override val title = "Default launcher"
-    override val description = "Choose which home app the head unit starts."
+    override val title: String get() = str(R.string.launcher_default_launcher)
+    override val description: String get() = str(R.string.launcher_choose_which_home_app_head)
     override val icon: ImageVector = Icons.Rounded.Home
     override val category = FeatureCategory.SYSTEM
     override val requires = Privilege.SHELL
@@ -47,7 +50,7 @@ object LauncherFeature : Feature {
         // Not through LauncherViewModel: creating it lists every home app and loads their icons.
         val changes by LauncherViewModel.changes.collectAsStateWithLifecycle()
         val label = remember(changes) { chosenLauncherLabel(context) }
-        return FeatureState(label ?: "Firmware default")
+        return FeatureState(label ?: stringResource(R.string.launcher_firmware_default))
     }
 
     @Composable

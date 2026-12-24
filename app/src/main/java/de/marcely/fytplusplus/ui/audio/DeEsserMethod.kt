@@ -1,17 +1,24 @@
 package de.marcely.fytplusplus.ui.audio
 
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
+
 /**
  * How the de-esser works. [SIMPLE] is [AudioDsp]'s compressor; the others run in [SystemEffect].
  *
  * @param effectId what the native effect calls it, see fytdeess.c
  */
 enum class DeEsserMethod(
-    val title: String,
-    val summary: String,
+    @param:StringRes private val titleRes: Int,
+    @param:StringRes private val summaryRes: Int,
     val needsRoot: Boolean,
     val effectId: Int
 ) {
-    SIMPLE("Simple", "Turns the range down when it gets loud. Works without root.", false, -1),
-    ADAPTIVE("Adaptive", "Compares the \"s\" with the rest of the song, so loud tracks work too.", true, 0),
-    DEBESS("DeBess", "Airwindows' de-esser. Reacts to how sharp the sound is, not to a range.", true, 1)
+    SIMPLE(R.string.common_simple, R.string.de_esser_turns_range_down_when_gets, false, -1),
+    ADAPTIVE(R.string.de_esser_adaptive, R.string.de_esser_compares_rest_song_so_loud, true, 0),
+    DEBESS(R.string.de_esser_debess, R.string.de_esser_airwindows_de_esser_reacts_how, true, 1);
+
+    val title: String get() = str(titleRes)
+    val summary: String get() = str(summaryRes)
 }

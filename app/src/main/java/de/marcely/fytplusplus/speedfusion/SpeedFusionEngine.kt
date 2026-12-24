@@ -24,12 +24,14 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
 import de.marcely.fytplusplus.canbus.raise.FrameAssembler
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -494,8 +496,8 @@ object SpeedFusionEngine {
             preferences.speedFusionData = data.serialize()
             if (data.gaps.count > gaps.count) {
                 EventLog.add(
-                    EventCategory.SYSTEM, EventLevel.INFO, "Bridged a GPS gap",
-                    "${data.gaps.distance.toInt() - gaps.distance.toInt()} m driven on the canbox speed."
+                    EventCategory.SYSTEM, EventLevel.INFO, str(R.string.speed_fusion_engine_bridged_gps_gap),
+                    str(R.string.speed_fusion_engine_m_driven_canbox_speed, data.gaps.distance.toInt() - gaps.distance.toInt())
                 )
             }
         }

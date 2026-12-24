@@ -1,6 +1,9 @@
 package de.marcely.fytplusplus.privacy
 
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.privacy.gnss.AgnssServer
+import de.marcely.fytplusplus.util.plural
+import de.marcely.fytplusplus.util.str
 
 /** One line of the status checklist. */
 data class Check(val title: String, val state: State, val detail: String) {
@@ -21,9 +24,9 @@ data class Verdict(
      * like a problem is only "not done yet".
      */
     fun whileApplying(): Verdict = if (level != Level.PROBLEM) this else Verdict(
-        "Applying...",
+        str(R.string.common_applying),
         Level.WAITING,
-        checks.map { if (it.state == Check.State.PROBLEM) Check(it.title, Check.State.WAITING, "Checking...") else it }
+        checks.map { if (it.state == Check.State.PROBLEM) Check(it.title, Check.State.WAITING, str(R.string.common_checking)) else it }
     )
 }
 
@@ -50,12 +53,12 @@ object PrivacyVerdict {
     private const val CONFIRMATION_WINDOW_MS = 6 * 3_600_000L
 
     fun agnss(mode: AgnssMode, device: DeviceStatus?, own: OwnProviderInfo, nowMillis: Long): Verdict {
-        if (device == null) return Verdict("Status unknown", Verdict.Level.NEUTRAL, detail = "Needs root access.")
+        if (device == null) return Verdict(str(R.string.privacy_status_unknown), Verdict.Level.NEUTRAL, detail = str(R.string.privacy_needs_root_access))
         if (!device.serviceExists) {
             return Verdict(
-                "Nothing to change",
+                str(R.string.privacy_nothing_change),
                 Verdict.Level.NEUTRAL,
-                detail = "This unit has no GPS assistance service (unicore_service)."
+                detail = str(R.string.privacy_this_unit_has_no_gps)
             )
         }
         return when (mode) {
@@ -69,17 +72,17 @@ object PrivacyVerdict {
         val failures = device.log.count { it.isFailure }
         val successes = device.log.count { it.isSuccess }
         val detail = when {
-            successes > 0 -> "The firmware's provider answered recently."
-            failures > 0 -> "$failures failed attempts in the recent log and no success: the provider in China answers too slowly for this unit."
-            else -> "No recent attempts in the log."
+            successes > 0 -> str(R.string.privacy_firmwares_provider_answered_recently)
+            failures > 0 -> str(R.string.privacy_failed_attempts_recent_log_no, failures)
+            else -> str(R.string.privacy_no_recent_attempts_log)
         }
         return Verdict(
-            "Uses Rx Networks (China)",
+            str(R.string.privacy_uses_rx_networks_china),
             Verdict.Level.NEUTRAL,
             listOf(
-                Check("Assistance service", if (device.isDaemonRunning) Check.State.OK else Check.State.WAITING,
-                    if (device.isDaemonRunning) "Running" else "Not running"),
-                Check("Downloads", if (successes > 0) Check.State.OK else Check.State.WAITING, detail)
+                Check(str(R.string.privacy_assistance_service), if (device.isDaemonRunning) Check.State.OK else Check.State.WAITING,
+                    if (device.isDaemonRunning) str(R.string.privacy_running) else str(R.string.privacy_not_running)),
+                Check(str(R.string.privacy_downloads), if (successes > 0) Check.State.OK else Check.State.WAITING, detail)
             )
         )
     }
@@ -87,16 +90,16 @@ object PrivacyVerdict {
     private fun off(device: DeviceStatus): Verdict {
         val stopped = !device.isDaemonRunning
         return Verdict(
-            if (stopped) "Off" else "Not off yet",
+            if (stopped) str(R.string.common_off) else str(R.string.privacy_not_off_yet),
             if (stopped) Verdict.Level.WORKING else Verdict.Level.PROBLEM,
             listOf(
                 Check(
-                    "Assistance service",
+                    str(R.string.privacy_assistance_service),
                     if (stopped) Check.State.OK else Check.State.PROBLEM,
-                    if (stopped) "Stopped. GPS works on its own; the first fix after a long stop can take longer." else "Still running"
+                    if (stopped) str(R.string.privacy_stopped_gps_works_own_first) else str(R.string.privacy_still_running)
                 )
             ),
-            detail = if (stopped) "Nothing is downloaded." else "The service is still running."
+            detail = if (stopped) str(R.string.privacy_nothing_downloaded) else str(R.string.privacy_service_still_running)
         )
     }
 
@@ -104,31 +107,31 @@ object PrivacyVerdict {
         val checks = ArrayList<Check>()
 
         checks += Check(
-            "Assistance service",
+            str(R.string.privacy_assistance_service),
             if (device.isDaemonRunning) Check.State.OK else Check.State.PROBLEM,
-            if (device.isDaemonRunning) "Running" else "Not running (${device.serviceState.ifEmpty { "unknown" }})"
+            if (device.isDaemonRunning) str(R.string.privacy_running) else str(R.string.privacy_not_running_2, device.serviceState.ifEmpty { str(R.string.common_unknown) })
         )
 
         val redirectOk = device.isRedirectActive && device.redirectPort == own.serverPort && own.serverPort > 0
         checks += Check(
-            "Redirect to FYT++",
+            str(R.string.privacy_redirect_fyt),
             if (redirectOk) Check.State.OK else Check.State.PROBLEM,
             when {
-                redirectOk -> "Active"
-                !device.isRedirectActive -> "Missing"
-                else -> "Points at port ${device.redirectPort}, FYT++ listens on ${own.serverPort}"
+                redirectOk -> str(R.string.common_active)
+                !device.isRedirectActive -> str(R.string.privacy_missing)
+                else -> str(R.string.privacy_points_at_port_fyt_plus, device.redirectPort, own.serverPort)
             }
         )
 
         checks += Check(
-            "FYT++ provider",
+            str(R.string.privacy_fyt_plus_plus_provider),
             if (own.isServerRunning) Check.State.OK else Check.State.PROBLEM,
-            if (own.isServerRunning) "Listening (127.0.0.1:${own.serverPort})" else "Not running"
+            if (own.isServerRunning) str(R.string.privacy_listening_127_0_0_1, own.serverPort) else str(R.string.privacy_not_running)
         )
 
         val hasData = own.availableSatellites > 0
         checks += Check(
-            "Satellite data",
+            str(R.string.privacy_satellite_data),
             when {
                 hasData -> Check.State.OK
                 own.isDownloading -> Check.State.WAITING
@@ -137,22 +140,22 @@ object PrivacyVerdict {
             },
             when {
                 hasData -> buildString {
-                    append("${own.availableSatellites} satellites (${systems(own.satellitesBySystem)})")
-                    own.source?.let { append(" from ${sourceTitle(it)}") }
-                    own.dataStoredMillis?.let { append(", downloaded ${ago(nowMillis - it)}") }
-                    own.downloadProblem?.let { append(". Last update failed: $it") }
+                    append(str(R.string.privacy_satellites, own.availableSatellites, systems(own.satellitesBySystem)))
+                    own.source?.let { append(str(R.string.privacy_from, sourceTitle(it))) }
+                    own.dataStoredMillis?.let { append(str(R.string.privacy_downloaded, ago(nowMillis - it))) }
+                    own.downloadProblem?.let { append(str(R.string.privacy_last_update_failed, it)) }
                 }
-                own.isDownloading -> "Downloading..."
+                own.isDownloading -> str(R.string.privacy_downloading)
                 own.downloadProblem != null -> own.downloadProblem
-                else -> "Downloaded on the first request"
+                else -> str(R.string.privacy_downloaded_first_request)
             }
         )
 
         val request = own.lastRequest
         checks += Check(
-            "Requests from the GPS",
+            str(R.string.privacy_requests_from_gps),
             if (request != null) Check.State.OK else Check.State.WAITING,
-            if (request != null) "Last one ${ago(nowMillis - request.atMillis)}" else "None yet. The GPS asks when an app needs location."
+            if (request != null) str(R.string.privacy_last_one, ago(nowMillis - request.atMillis)) else str(R.string.privacy_none_yet_gps_asks_when)
         )
 
         val served = own.lastServed
@@ -164,68 +167,68 @@ object PrivacyVerdict {
         }
         val isConfirmed = confirmedAt != null && nowMillis - confirmedAt < CONFIRMATION_WINDOW_MS
         checks += Check(
-            "Accepted by the GPS service",
+            str(R.string.privacy_accepted_by_gps_service),
             if (isConfirmed) Check.State.OK else Check.State.WAITING,
             when {
-                isConfirmed -> "Confirmed ${ago(nowMillis - confirmedAt!!)} (${served!!.satellites} satellites)"
-                served != null -> "Data sent ${ago(nowMillis - served.atMillis)}; no confirmation yet"
-                else -> "Nothing sent yet"
+                isConfirmed -> str(R.string.privacy_confirmed_satellites, ago(nowMillis - confirmedAt!!), served!!.satellites)
+                served != null -> str(R.string.privacy_data_sent_no_confirmation_yet, ago(nowMillis - served.atMillis))
+                else -> str(R.string.privacy_nothing_sent_yet)
             }
         )
 
         val problem = checks.firstOrNull { it.state == Check.State.PROBLEM }
         return when {
-            problem != null -> Verdict("Not working", Verdict.Level.PROBLEM, checks, "${problem.title}: ${problem.detail}")
+            problem != null -> Verdict(str(R.string.common_not_working), Verdict.Level.PROBLEM, checks, "${problem.title}: ${problem.detail}")
             isConfirmed -> Verdict(
-                "Working", Verdict.Level.WORKING, checks,
-                "The GPS got ${served!!.satellites} satellites ${ago(nowMillis - served.atMillis)}."
+                str(R.string.common_working), Verdict.Level.WORKING, checks,
+                str(R.string.privacy_gps_got_satellites, served!!.satellites, ago(nowMillis - served.atMillis))
             )
             served != null -> Verdict(
-                "Waiting for confirmation", Verdict.Level.WAITING, checks,
-                "The data was sent to the GPS ${ago(nowMillis - served.atMillis)}."
+                str(R.string.privacy_waiting_confirmation), Verdict.Level.WAITING, checks,
+                str(R.string.privacy_data_was_sent_gps, ago(nowMillis - served.atMillis))
             )
-            request != null && !hasData -> Verdict("Waiting for satellite data", Verdict.Level.WAITING, checks, "The GPS has already asked for it.")
-            else -> Verdict("Ready", Verdict.Level.WAITING, checks, "Waiting for the GPS to ask.")
+            request != null && !hasData -> Verdict(str(R.string.privacy_waiting_satellite_data), Verdict.Level.WAITING, checks, str(R.string.privacy_gps_has_already_asked))
+            else -> Verdict(str(R.string.common_ready), Verdict.Level.WAITING, checks, str(R.string.privacy_waiting_gps_ask))
         }
     }
 
     fun probe(mode: ProbeMode, device: DeviceStatus?): Verdict {
-        if (device == null) return Verdict("Status unknown", Verdict.Level.NEUTRAL, detail = "Needs root access.")
-        val current = if (device.isGoogleProbe) "Google only" else if (device.probeUrl.isEmpty()) "Huawei + Google" else device.probeUrl
+        if (device == null) return Verdict(str(R.string.privacy_status_unknown), Verdict.Level.NEUTRAL, detail = str(R.string.privacy_needs_root_access))
+        val current = if (device.isGoogleProbe) str(R.string.common_google_only) else if (device.probeUrl.isEmpty()) "Huawei + Google" else device.probeUrl
         return when (mode) {
-            ProbeMode.STOCK -> Verdict("Asks $current", Verdict.Level.NEUTRAL)
+            ProbeMode.STOCK -> Verdict(str(R.string.privacy_asks, current), Verdict.Level.NEUTRAL)
             ProbeMode.GOOGLE -> when {
-                device.isGoogleProbe -> Verdict("Working", Verdict.Level.WORKING, detail = "Only Google is asked.")
+                device.isGoogleProbe -> Verdict(str(R.string.common_working), Verdict.Level.WORKING, detail = str(R.string.privacy_only_google_asked))
                 device.resetprop == null -> Verdict(
-                    "Not working",
+                    str(R.string.common_not_working),
                     Verdict.Level.PROBLEM,
-                    detail = "Needs Magisk, KernelSU or APatch (resetprop)."
+                    detail = str(R.string.privacy_needs_magisk_kernelsu_or_apatch)
                 )
-                else -> Verdict("Not applied yet", Verdict.Level.PROBLEM, detail = "Still asks $current.")
+                else -> Verdict(str(R.string.privacy_not_applied_yet), Verdict.Level.PROBLEM, detail = str(R.string.privacy_still_asks, current))
             }
         }
     }
 
     fun fileServer(mode: FileServerMode, device: DeviceStatus?): Verdict {
-        if (device == null) return Verdict("Status unknown", Verdict.Level.NEUTRAL, detail = "Needs root access.")
-        val running = if (device.isFileServerListening) "running" else "not running"
+        if (device == null) return Verdict(str(R.string.privacy_status_unknown), Verdict.Level.NEUTRAL, detail = str(R.string.privacy_needs_root_access))
+        val running = if (device.isFileServerListening) str(R.string.privacy_running_2) else str(R.string.privacy_not_running_3)
         return when (mode) {
             FileServerMode.STOCK -> Verdict(
-                if (device.isFileServerListening) "Open to the network" else "Open when started",
+                if (device.isFileServerListening) str(R.string.privacy_open_network) else str(R.string.privacy_open_when_started),
                 Verdict.Level.NEUTRAL,
-                detail = "The server is $running right now."
+                detail = str(R.string.privacy_server_right_now, running)
             )
             FileServerMode.BLOCK -> if (device.isFileServerBlocked) {
-                Verdict("Working", Verdict.Level.WORKING, detail = "Blocked from the network. The server is $running.")
+                Verdict(str(R.string.common_working), Verdict.Level.WORKING, detail = str(R.string.privacy_blocked_from_network_server, running))
             } else {
-                Verdict("Not working", Verdict.Level.PROBLEM, detail = "The block rule is missing.")
+                Verdict(str(R.string.common_not_working), Verdict.Level.PROBLEM, detail = str(R.string.privacy_block_rule_missing))
             }
         }
     }
 
     fun sourceTitle(source: String): String = when (source) {
-        "worldwide" -> "the worldwide file"
-        else -> "station ${source.take(4)}"
+        "worldwide" -> str(R.string.privacy_worldwide_file)
+        else -> str(R.string.privacy_station, source.take(4))
     }
 
     private fun systems(counts: Map<Char, Int>): String = listOf('G' to "GPS", 'E' to "Galileo", 'C' to "BeiDou", 'R' to "GLONASS", 'J' to "QZSS")
@@ -235,10 +238,10 @@ object PrivacyVerdict {
     fun ago(ms: Long): String {
         val minutes = ms / 60_000
         return when {
-            ms < 60_000 -> "just now"
-            minutes < 60 -> "$minutes min ago"
-            minutes < 48 * 60 -> "${minutes / 60} h ago"
-            else -> "${minutes / 1440} days ago"
+            ms < 60_000 -> str(R.string.common_just_now)
+            minutes < 60 -> str(R.string.privacy_min_ago, minutes)
+            minutes < 48 * 60 -> str(R.string.privacy_h_ago, minutes / 60)
+            else -> plural(R.plurals.privacy_days_ago, (minutes / 1440).toInt(), (minutes / 1440).toInt())
         }
     }
 }

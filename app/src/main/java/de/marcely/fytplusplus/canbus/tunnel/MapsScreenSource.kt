@@ -12,7 +12,9 @@ import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.util.str
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -44,9 +46,8 @@ data class MapsScreen(
 object MapsScreenSource : NavigationSource {
     private const val TAG = "MapsScreen"
     override val id = "maps_screen"
-    override val title = "Google Maps' screen"
-    override val provides = "Kind of turn, destination name, speed limit (with Maps' speed limits setting on). " +
-        "While Maps is on screen."
+    override val title: String get() = str(R.string.maps_screen_google_maps_screen)
+    override val provides: String get() = str(R.string.maps_screen_kind_turn_destination_name_speed)
 
     /** What was read is forgotten when Maps hasn't shown anything for this long: it went away. */
     private const val STALE_MS = 15_000L
@@ -118,13 +119,13 @@ object MapsScreenSource : NavigationSource {
     }
 
     override fun status(context: Context): SourceStatus {
-        if (!isMapsInstalled(context)) return SourceStatus(SourceState.UNAVAILABLE, "Google Maps isn't installed")
-        if (!isEnabled(context)) return SourceStatus(SourceState.NEEDS_ACCESS, "Needs to be allowed as an accessibility service")
+        if (!isMapsInstalled(context)) return SourceStatus(SourceState.UNAVAILABLE, str(R.string.maps_screen_google_maps_isnt_installed))
+        if (!isEnabled(context)) return SourceStatus(SourceState.NEEDS_ACCESS, str(R.string.maps_screen_needs_be_allowed_as_accessibility))
         unreadable?.let { return SourceStatus(SourceState.FAILED, it) }
         val current = fresh()
         return when {
-            current?.isGuiding == true || current?.speedLimit != null -> SourceStatus(SourceState.WORKING, "Reading Maps")
-            else -> SourceStatus(SourceState.READY, "Waiting for Maps to be on screen")
+            current?.isGuiding == true || current?.speedLimit != null -> SourceStatus(SourceState.WORKING, str(R.string.maps_screen_reading_maps))
+            else -> SourceStatus(SourceState.READY, str(R.string.maps_screen_waiting_maps_be_screen))
         }
     }
 
@@ -191,7 +192,7 @@ class MapsScreenService : AccessibilityService() {
                 Log.i(TAG, "Maps answers too slowly; trying again later")
             } catch (t: Throwable) {
                 Log.w(TAG, "Reading Maps failed", t)
-                onMain { MapsScreenSource.failed("Reading Maps failed: ${t.javaClass.simpleName}") }
+                onMain { MapsScreenSource.failed(str(R.string.maps_screen_reading_maps_failed, t.javaClass.simpleName)) }
             }
         }, READ_MS)
     }
@@ -254,7 +255,7 @@ class MapsScreenService : AccessibilityService() {
             }
             find("speed_limit").firstOrNull { it.isVisibleToUser }?.let { sign ->
                 val units = find("speedometer").joinToString(" ") { texts(it, deadline) }.lowercase(Locale.ROOT)
-                read = read.copy(speedLimit = MapsScreen.limit(texts(sign, deadline)), isMph = "mph" in units)
+                read = read.copy(speedLimit = MapsScreen.limit(texts(sign, deadline)), isMph = str(R.string.maps_screen_mph) in units)
             }
             (find("place_details_title") + find("collapsed_querybox_destination_waypoint_text") + find("destination_textbox"))
                 .firstNotNullOfOrNull { it.text?.toString()?.trim()?.takeIf(String::isNotEmpty) }
@@ -281,7 +282,7 @@ class MapsScreenService : AccessibilityService() {
             missingSince = 0L
         }
         MapsScreenSource.failed(
-            if (missingSince != 0L && now - missingSince > MISSING_MS) "This Maps version's screen can't be read" else null
+            if (missingSince != 0L && now - missingSince > MISSING_MS) str(R.string.maps_screen_this_maps_versions_screen_cant) else null
         )
         MapsScreenSource.update(read)
     }

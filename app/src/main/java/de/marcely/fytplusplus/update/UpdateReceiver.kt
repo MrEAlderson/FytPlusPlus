@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import de.marcely.fytplusplus.MainActivity
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
@@ -12,6 +13,7 @@ import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.ui.autostart.AutoStartReceiver
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -36,7 +38,7 @@ class UpdateReceiver : BroadcastReceiver() {
                 try {
                     context.startActivity(confirm!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {
-                    UpdateInstaller.report(InstallResult.Failed("Android's installer could not be opened."))
+                    UpdateInstaller.report(InstallResult.Failed(str(R.string.update_androids_installer_could_not_be)))
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
@@ -44,7 +46,7 @@ class UpdateReceiver : BroadcastReceiver() {
             else -> {
                 val message = failureMessage(status)
                 EventLog.add(
-                    EventCategory.SYSTEM, EventLevel.ERROR, "Update failed",
+                    EventCategory.SYSTEM, EventLevel.ERROR, str(R.string.common_update_failed),
                     intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: message
                 )
                 UpdateInstaller.report(InstallResult.Failed(message))
@@ -57,7 +59,7 @@ class UpdateReceiver : BroadcastReceiver() {
         val requestedAt = prefs.updateRelaunchRequestedAt
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
         if (noteVersion(prefs, version)) {
-            EventLog.add(EventCategory.SYSTEM, EventLevel.SUCCESS, "Updated to version $version")
+            EventLog.add(EventCategory.SYSTEM, EventLevel.SUCCESS, str(R.string.update_updated_version, version))
         }
         // Not for updates installed some other way (Android Studio, a file manager).
         val relaunch = System.currentTimeMillis() - requestedAt in 0..RELAUNCH_WINDOW_MS
@@ -88,10 +90,10 @@ class UpdateReceiver : BroadcastReceiver() {
 
     private fun failureMessage(status: Int): String = when (status) {
         PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
-            "The update doesn't fit the installed app (for example a differently signed build)."
-        PackageInstaller.STATUS_FAILURE_STORAGE -> "There is not enough free storage."
-        PackageInstaller.STATUS_FAILURE_BLOCKED -> "The system blocked the installation."
-        else -> "The update could not be installed."
+            str(R.string.update_update_doesnt_fit_installed_app)
+        PackageInstaller.STATUS_FAILURE_STORAGE -> str(R.string.update_there_not_enough_free_storage)
+        PackageInstaller.STATUS_FAILURE_BLOCKED -> str(R.string.update_system_blocked_installation)
+        else -> str(R.string.common_update_could_not_be_installed)
     }
 
     companion object {

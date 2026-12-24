@@ -5,6 +5,7 @@ import android.util.Log
 import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import java.io.File
 
 /**
@@ -79,7 +80,7 @@ object AndroidAutoReject {
      */
     fun apply(context: Context, enabled: Boolean): Result {
         if (!SUExecutor.isAccessActive.value) {
-            return Result.Failure("Needs Root (Settings > Access) to open $DEV_PATH and freeze CarLink.")
+            return Result.Failure(str(R.string.android_auto_reject_needs_root_settings_access_open, DEV_PATH))
         }
         return if (enabled) start(context) else stop(context)
     }
@@ -87,7 +88,7 @@ object AndroidAutoReject {
     /** Stops and starts again, e.g. after switching between respond and capture mode. Blocking. */
     fun restart(context: Context): Result {
         if (!SUExecutor.isAccessActive.value) {
-            return Result.Failure("Needs Root (Settings > Access) to open $DEV_PATH and freeze CarLink.")
+            return Result.Failure(str(R.string.android_auto_reject_needs_root_settings_access_open, DEV_PATH))
         }
         stop(context)
         return start(context)
@@ -111,7 +112,7 @@ object AndroidAutoReject {
             writeScript(context)
         } catch (e: Exception) {
             Log.e(TAG, "Could not write the responder script", e)
-            return Result.Failure("Could not write the responder script: ${e.message ?: e.javaClass.simpleName}")
+            return Result.Failure(str(R.string.android_auto_reject_could_not_write_responder_script, e.message ?: e.javaClass.simpleName))
         }
 
         val dir = context.filesDir.absolutePath
@@ -123,7 +124,7 @@ object AndroidAutoReject {
         val launch = "setsid sh $script $dir $action </dev/null >/dev/null 2>&1 &"
         val result = SUExecutor.execute(launch, asRootUser = true)
         if (!result.isSuccess) {
-            return Result.Failure("Could not start the responder (exit ${result.exitCode}).")
+            return Result.Failure(str(R.string.android_auto_reject_could_not_start_responder_exit, result.exitCode))
         }
 
         // The daemon writes its PID file right after launch; give it a moment, then confirm.
@@ -152,7 +153,7 @@ object AndroidAutoReject {
         }
         val result = SUExecutor.execute(cmd, asRootUser = true)
         if (!result.isSuccess && isActive(context)) {
-            return Result.Failure("Could not stop the responder (exit ${result.exitCode}).")
+            return Result.Failure(str(R.string.android_auto_reject_could_not_stop_responder_exit, result.exitCode))
         }
         return Result.Ok(false)
     }

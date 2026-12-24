@@ -29,7 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.assistant.AssistantApp
 import de.marcely.fytplusplus.assistant.ButtonRoute
 import de.marcely.fytplusplus.ui.common.rememberAppIconBitmap
@@ -58,25 +60,25 @@ internal fun AssistantDetails(
                     Spacer(modifier = Modifier.width(12.dp))
                 }
                 Text(
-                    text = uiState.selected?.label ?: "No assistant chosen",
+                    text = uiState.selected?.label ?: stringResource(R.string.assistant_no_assistant_chosen),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedButton(onClick = { isPickerShown = true }) {
-                    Text("Choose assistant")
+                    Text(stringResource(R.string.assistant_choose_assistant))
                 }
             }
 
             val selected = uiState.selected ?: return@SettingsCard
 
             if (!selected.hasOverlay) {
-                Note("${selected.label} has no overlay, so it opens full screen.")
+                Note(stringResource(R.string.assistant_has_no_overlay_so_opens, selected.label))
             } else if (uiState.needsSystemAssistant) {
                 Notice(
-                    title = "Overlay not ready yet",
-                    text = "Make ${selected.label} Android's digital assistant. With access set up, FYT++ does it for you."
+                    title = stringResource(R.string.assistant_overlay_not_ready_yet),
+                    text = stringResource(R.string.assistant_make_androids_digital_assistant_access, selected.label)
                 ) {
-                    NoticeAction("Open assistant settings") {
+                    NoticeAction(stringResource(R.string.assistant_open_assistant_settings)) {
                         context.tryStart(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
                     }
                 }
@@ -84,31 +86,30 @@ internal fun AssistantDetails(
 
             if (selected.hasOverlay) {
                 SwitchRow(
-                    title = "Hide screen flash",
-                    description = "No flash around the edges. In return, the assistant can't answer questions about what's " +
-                        "on the screen. Needs access.",
+                    title = stringResource(R.string.assistant_hide_screen_flash),
+                    description = stringResource(R.string.assistant_no_flash_around_edges_return),
                     isChecked = uiState.isScreenFlashHidden,
                     onCheckedChange = onScreenFlashHiddenChanged
                 )
             }
 
             when (uiState.route) {
-                ButtonRoute.FYT -> Notice("The assistant button is set up", null, tone = StatusTone.ACTIVE)
+                ButtonRoute.FYT -> Notice(stringResource(R.string.assistant_assistant_button_set_up), null, tone = StatusTone.ACTIVE)
                 ButtonRoute.SELECTOR -> Notice(
-                    title = "One step left",
-                    text = "With access set up, FYT++ does this for you.",
-                    steps = listOf("Tap \"Test\" below.", "Choose \"FYT++ Assistant Button\", then \"Always\".")
+                    title = stringResource(R.string.assistant_one_step_left),
+                    text = stringResource(R.string.assistant_access_set_up_fyt_plus),
+                    steps = listOf(stringResource(R.string.assistant_tap_test_below), stringResource(R.string.assistant_choose_fyt_plus_plus_assistant))
                 )
                 ButtonRoute.OTHER_APP -> Notice(
-                    title = "Another app has the button",
+                    title = stringResource(R.string.assistant_another_app_has_button),
                     text = null,
-                    steps = listOf("Open that app's info and clear its defaults under \"Open by default\".", "Come back and tap \"Test\".")
-                ) { NoticeAction("Open app info") { context.openCurrentHandlerSettings() } }
+                    steps = listOf(stringResource(R.string.assistant_open_apps_info_clear_defaults), stringResource(R.string.assistant_come_back_tap_test))
+                ) { NoticeAction(stringResource(R.string.assistant_open_app_info)) { context.openCurrentHandlerSettings() } }
             }
 
             // The same intent the button sends.
             OutlinedButton(onClick = { context.tryStart(Intent(Intent.ACTION_VOICE_COMMAND)) }) {
-                Text("Test")
+                Text(stringResource(R.string.assistant_test))
             }
         }
     }
@@ -135,10 +136,10 @@ private fun AssistantPickerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose assistant") },
+        title = { Text(stringResource(R.string.assistant_choose_assistant)) },
         text = {
             if (apps.isEmpty()) {
-                Text("No assistant app is installed.")
+                Text(stringResource(R.string.assistant_no_assistant_app_installed))
             } else {
                 LazyColumn {
                     items(apps, key = { it.packageName }) { app ->
@@ -155,14 +156,14 @@ private fun AssistantPickerDialog(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(text = app.label, style = MaterialTheme.typography.titleSmall)
-                                Note(if (app.hasOverlay) "Overlay" else "Full screen")
+                                Note(if (app.hasOverlay) stringResource(R.string.assistant_overlay) else stringResource(R.string.assistant_full_screen))
                             }
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
 }
 

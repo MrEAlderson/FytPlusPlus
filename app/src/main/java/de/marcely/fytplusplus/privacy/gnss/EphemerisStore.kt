@@ -1,5 +1,7 @@
 package de.marcely.fytplusplus.privacy.gnss
 
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
@@ -90,7 +92,7 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
                     val body = try {
                         http.get(stationUrl(station, kind, hour))
                     } catch (e: IOException) {
-                        return Result.Failed("No connection to BKG (${e.message ?: e.javaClass.simpleName})")
+                        return Result.Failed(str(R.string.ephemeris_store_no_connection_bkg, e.message ?: e.javaClass.simpleName))
                     } ?: continue
                     if (!looksLikeGzip(body)) continue
                     if (!store(cacheFile(name(station), hour), body, generation)) return Result.Outdated
@@ -111,9 +113,9 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
         val body = try {
             http.get(worldwideUrl(day)) ?: http.get(worldwideUrl(day - 1))
         } catch (e: IOException) {
-            return Result.Failed("No connection to BKG (${e.message ?: e.javaClass.simpleName})")
-        } ?: return Result.Failed("BKG has no data right now")
-        if (!looksLikeGzip(body)) return Result.Failed("BKG sent something unexpected")
+            return Result.Failed(str(R.string.ephemeris_store_no_connection_bkg, e.message ?: e.javaClass.simpleName))
+        } ?: return Result.Failed(str(R.string.ephemeris_store_bkg_has_no_data_right))
+        if (!looksLikeGzip(body)) return Result.Failed(str(R.string.ephemeris_store_bkg_sent_something_unexpected))
         val file = File(dir, "$WORLD_PREFIX${dayTag(day)}.rnx.gz")
         if (!store(file, body, generation, nowMillis)) return Result.Outdated
         return Result.Downloaded("worldwide", body.size)
@@ -176,7 +178,7 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
         tmp.writeBytes(body)
         if (!tmp.renameTo(file)) {
             tmp.delete()
-            throw IOException("Can't store ${file.name}")
+            throw IOException(str(R.string.ephemeris_store_cant_store, file.name))
         }
     }
 
@@ -238,7 +240,7 @@ class EphemerisStore(private val dir: File, private val http: Http = Http.DEFAUL
                 val n = input.read(buffer)
                 if (n < 0) break
                 out.write(buffer, 0, n)
-                if (out.size() > limit) throw IOException("Too large")
+                if (out.size() > limit) throw IOException(str(R.string.ephemeris_store_too_large))
             }
             return out.toByteArray()
         }

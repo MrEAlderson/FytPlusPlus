@@ -20,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.SyuSoundConnection
 import de.marcely.fytplusplus.ui.audio.DeEsserMethod
 import de.marcely.fytplusplus.ui.audio.EngineState
@@ -39,12 +41,13 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.FeatureToggle
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.util.str
 import kotlin.math.roundToInt
 
 object DeEsserFeature : Feature {
     override val id = "de_esser"
-    override val title = "De-esser"
-    override val description = "Softens harsh \"s\" sounds in your music."
+    override val title: String get() = str(R.string.de_esser_de_esser)
+    override val description: String get() = str(R.string.de_esser_softens_harsh_sounds_your_music)
     override val icon: ImageVector = Icons.Rounded.GraphicEq
     override val category = FeatureCategory.SOUND
 
@@ -68,9 +71,9 @@ object DeEsserFeature : Feature {
         val problem = (uiState.engine as? EngineState.Failed)?.deEsser == true ||
             (uiState.method == DeEsserMethod.SIMPLE && uiState.message != null)
         return when {
-            !uiState.isEnabled -> FeatureState("Off", toggle = toggle)
-            problem -> FeatureState("Problem, see details", StatusTone.ERROR, toggle)
-            else -> FeatureState("On · ${uiState.method.title}", StatusTone.ACTIVE, toggle)
+            !uiState.isEnabled -> FeatureState(stringResource(R.string.common_off), toggle = toggle)
+            problem -> FeatureState(stringResource(R.string.common_problem_see_details), StatusTone.ERROR, toggle)
+            else -> FeatureState(stringResource(R.string.common_on_2, uiState.method.title), StatusTone.ACTIVE, toggle)
         }
     }
 
@@ -86,14 +89,13 @@ object DeEsserFeature : Feature {
 
         if (uiState.opticalMode == SyuSoundConnection.MODE_FULL_BYPASS) {
             NoticeCard(
-                title = "Doesn't reach the optical output",
-                text = "It is in full bypass. To change that, set DUDU's \"SPDIF Pass-through\" to the mode through " +
-                    "the DSP with sound effects off."
+                title = stringResource(R.string.de_esser_doesnt_reach_optical_output),
+                text = stringResource(R.string.de_esser_full_bypass_change_set_dudus)
             )
         }
 
         SettingsCard {
-            AudioLabel("Method")
+            AudioLabel(stringResource(R.string.common_method))
             // The method waiting for the warning to be confirmed.
             var asked by remember { mutableStateOf<DeEsserMethod?>(null) }
             Column(modifier = Modifier.selectableGroup()) {
@@ -104,8 +106,8 @@ object DeEsserFeature : Feature {
                         description = method.summary,
                         isSelected = uiState.method == method,
                         isEnabled = isAvailable && uiState.work == null,
-                        tag = if (method.needsRoot) "System effect" else null,
-                        warning = if (isAvailable) null else "Needs root",
+                        tag = if (method.needsRoot) stringResource(R.string.common_system_effect) else null,
+                        warning = if (isAvailable) null else stringResource(R.string.common_needs_root),
                         onClick = {
                             // Between the two system effects nothing new happens to the system.
                             if (method.needsRoot && !uiState.method.needsRoot) asked = method
@@ -130,7 +132,7 @@ object DeEsserFeature : Feature {
                 isUsed = uiState.method.needsRoot,
                 isEnabled = uiState.isEnabled,
                 message = uiState.message.takeIf { !uiState.method.needsRoot },
-                offHint = "Switch the de-esser on to hear it."
+                offHint = stringResource(R.string.de_esser_switch_de_esser_hear)
             )
         }
 
@@ -138,8 +140,8 @@ object DeEsserFeature : Feature {
         if (uiState.method.needsRoot) {
             SettingsCard {
                 SwitchRow(
-                    title = "Hear only what's removed",
-                    description = "For testing. Switches off when you leave this screen.",
+                    title = stringResource(R.string.de_esser_hear_only_whats_removed),
+                    description = stringResource(R.string.de_esser_testing_switches_off_when_you),
                     isChecked = uiState.onlyRemoved,
                     onCheckedChange = viewModel::setOnlyRemoved,
                     isEnabled = uiState.isEnabled && uiState.engine == EngineState.Running && uiState.work == null
@@ -149,13 +151,13 @@ object DeEsserFeature : Feature {
 
         SettingsCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) { AudioLabel("Fine tuning") }
+                Column(modifier = Modifier.weight(1f)) { AudioLabel(stringResource(R.string.common_fine_tuning)) }
                 // Kept in place while hidden, so that the card does not jump when a setting changes.
                 TextButton(
                     onClick = viewModel::reset,
                     enabled = !uiState.isDefault,
                     modifier = Modifier.alpha(if (uiState.isDefault) 0f else 1f)
-                ) { Text("Reset") }
+                ) { Text(stringResource(R.string.common_reset)) }
             }
             Tuning(uiState, viewModel)
         }
@@ -172,7 +174,7 @@ object DeEsserFeature : Feature {
             }
         }
 
-        UnloadSystemEffect(uiState.isLoaded, uiState.work, "adaptive leveler", viewModel::unload)
+        UnloadSystemEffect(uiState.isLoaded, uiState.work, stringResource(R.string.de_esser_adaptive_leveler), viewModel::unload)
 
         HelpSection(help(uiState.method))
     }
@@ -182,35 +184,35 @@ object DeEsserFeature : Feature {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             when (uiState.method) {
                 DeEsserMethod.SIMPLE ->
-                    TuningSlider("Strength", uiState.strength, 0, 100, "%", "Higher catches more.", viewModel::setStrength)
+                    TuningSlider(stringResource(R.string.common_strength), uiState.strength, 0, 100, "%", stringResource(R.string.de_esser_higher_catches_more), viewModel::setStrength)
 
                 DeEsserMethod.ADAPTIVE -> {
                     TuningSlider(
-                        "Strength", uiState.strength, 0, 100, "%",
-                        "Higher catches more, but also dulls the beat.", viewModel::setStrength
+                        stringResource(R.string.common_strength), uiState.strength, 0, 100, "%",
+                        stringResource(R.string.de_esser_higher_catches_more_but_also), viewModel::setStrength
                     )
                     TuningSlider(
-                        "Largest cut", uiState.maxCutDb, 3, 30, " dB",
-                        "The most it ever takes away.", viewModel::setMaxCut
+                        stringResource(R.string.de_esser_largest_cut), uiState.maxCutDb, 3, 30, " dB",
+                        stringResource(R.string.de_esser_most_ever_takes_away), viewModel::setMaxCut
                     )
                 }
 
                 DeEsserMethod.DEBESS -> {
                     TuningSlider(
-                        "Intensity", uiState.intensity, 0, 100, "%",
-                        "How readily it reacts.", viewModel::setIntensity
+                        stringResource(R.string.de_esser_intensity), uiState.intensity, 0, 100, "%",
+                        stringResource(R.string.de_esser_how_readily_reacts), viewModel::setIntensity
                     )
                     TuningSlider(
-                        "Sharpness", uiState.sharpness, 5, 100, "%",
-                        "How picky it is about what counts as an \"s\".", viewModel::setSharpness
+                        stringResource(R.string.de_esser_sharpness), uiState.sharpness, 5, 100, "%",
+                        stringResource(R.string.de_esser_how_picky_about_what_counts), viewModel::setSharpness
                     )
                     TuningSlider(
-                        "Depth", uiState.depth, 0, 100, "%",
-                        "Lower cuts more.", viewModel::setDepth
+                        stringResource(R.string.de_esser_depth), uiState.depth, 0, 100, "%",
+                        stringResource(R.string.de_esser_lower_cuts_more), viewModel::setDepth
                     )
                     TuningSlider(
-                        "Filter", uiState.filter, 1, 100, "%",
-                        "Lower cuts deeper into the sound. Try this one first.", viewModel::setFilter
+                        stringResource(R.string.de_esser_filter), uiState.filter, 1, 100, "%",
+                        stringResource(R.string.de_esser_lower_cuts_deeper_into_sound), viewModel::setFilter
                     )
                 }
             }
@@ -218,21 +220,15 @@ object DeEsserFeature : Feature {
     }
 
     private fun help(method: DeEsserMethod): String {
-        val common = "\n\nNo method removes every \"s\" without a trace: hi-hats and other sharp sounds are " +
-            "turned down along with it. Switch the de-esser off and on to compare."
-        val root = "\n\nThis method runs as an effect of FYT++'s own inside the head unit's audio service. A " +
-            "reboot takes it out again and the app then loads it anew. It is also taken out if you uninstall " +
-            "the app or if the audio service starts crashing."
+        val common = str(R.string.de_esser_no_method_removes_every_without)
+        val root = str(R.string.de_esser_this_method_runs_as_effect)
         return when (method) {
             DeEsserMethod.SIMPLE ->
-                "Android's own compressor, working on your range only. It acts above a fixed level, so very " +
-                    "loud or very quiet songs are treated differently." + common
+                str(R.string.de_esser_androids_own_compressor_working_your) + common
             DeEsserMethod.ADAPTIVE ->
-                "Cuts when your range gets much stronger than it has been over the last seconds. The sound " +
-                    "is delayed by about 20 ms." + root + common
+                str(R.string.de_esser_cuts_when_your_range_gets) + root + common
             DeEsserMethod.DEBESS ->
-                "DeBess by Chris Johnson (Airwindows, MIT license). It watches how abruptly the waveform " +
-                    "changes. It has no delay and no range, and it reacts differently at other volumes." +
+                str(R.string.de_esser_debess_by_chris_johnson_airwindows) +
                     root + common
         }
     }
@@ -246,7 +242,7 @@ private fun BandSlider(
 ) {
     fun khz(hz: Float) = "%.1f".format(hz / 1000f)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) { AudioLabel("Where the \"s\" is") }
+        Column(modifier = Modifier.weight(1f)) { AudioLabel(stringResource(R.string.de_esser_where)) }
         Text(
             text = "${khz(range.start)} – ${khz(range.endInclusive)} kHz",
             style = MaterialTheme.typography.bodyMedium,

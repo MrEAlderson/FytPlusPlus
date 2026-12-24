@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.assistant.AssistantButton
 import de.marcely.fytplusplus.battery.BatteryMonitor
 import de.marcely.fytplusplus.events.EventCategory
@@ -27,6 +28,7 @@ import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import de.marcely.fytplusplus.util.AppScope
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -278,7 +280,7 @@ open class AutoStartReceiver : BroadcastReceiver() {
         if (action == ACTION_ACC_OFF && handlesAccOff) {
             // Car is being switched off: stop anything that costs power before the unit sleeps.
             // Nothing waits here (no access wait, no alarms): the unit is about to suspend.
-            EventLog.add(EventCategory.CAR, EventLevel.INFO, "Car switched off", "ACC OFF received")
+            EventLog.add(EventCategory.CAR, EventLevel.INFO, str(R.string.auto_start_car_switched_off), str(R.string.auto_start_acc_off_received))
             DeviceState.onAccOff()
             BatteryMonitor.update(context)
             fallbackWakeAt = 0L
@@ -335,14 +337,14 @@ open class AutoStartReceiver : BroadcastReceiver() {
             // Recorded right away: the work below waits for access and the process may be killed meanwhile.
             when (event) {
                 ACTION_ACC_ON -> EventLog.add(
-                    EventCategory.CAR, EventLevel.INFO, "Car switched on",
+                    EventCategory.CAR, EventLevel.INFO, str(R.string.auto_start_car_switched),
                     if (isMissedAccOn) when (action) {
-                        ACTION_DISPLAY_WAKE -> "Display turned on again (no ACC ON received yet)"
-                        else -> "Wake-up detected by the periodic check (no ACC ON received)"
-                    } else "ACC ON received"
+                        ACTION_DISPLAY_WAKE -> str(R.string.auto_start_display_turned_again_no_acc)
+                        else -> str(R.string.auto_start_wake_up_detected_by_periodic)
+                    } else str(R.string.auto_start_acc_received)
                 )
                 ACTION_PERIODIC_CHECK -> Unit
-                else -> EventLog.add(EventCategory.CAR, EventLevel.INFO, "Head unit booted")
+                else -> EventLog.add(EventCategory.CAR, EventLevel.INFO, str(R.string.auto_start_head_unit_booted))
             }
 
             // Also brings the service back if the process had been killed.

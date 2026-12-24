@@ -3,6 +3,8 @@ package de.marcely.fytplusplus.ui.features.extradim
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.ui.features.wifi.WifiShellOutput
 import de.marcely.fytplusplus.events.EventLevel
@@ -11,6 +13,7 @@ import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -58,12 +61,14 @@ object ExtraDimResync {
     const val SLEEP_STATE_ON = 1
     const val SLEEP_STATE_UNKNOWN = 2
 
-    enum class Trigger(val label: String) {
+    enum class Trigger(@param:StringRes private val labelRes: Int) {
         /** ACC ON / boot: waits for the display, then re-applies. */
-        WAKE("wake-up"),
+        WAKE(R.string.extra_dim_resync_wake_up),
 
         /** "Re-apply now" in the Extra Dim details: right away, also with the option switched off. */
-        MANUAL("manual re-apply")
+        MANUAL(R.string.extra_dim_resync_manual_re_apply);
+
+        val label: String get() = str(labelRes)
     }
 
     data class Status(val isRunning: Boolean, val message: String, val atMillis: Long)
@@ -120,7 +125,7 @@ object ExtraDimResync {
         if (trigger == Trigger.WAKE && !PreferenceManager.getInstance(appContext).isExtraDimResyncEnabled) return null
         synchronized(lock) {
             if (job?.isActive == true) {
-                Log.i(TAG, "${trigger.label}: re-apply already running.")
+                Log.i(TAG, "$trigger: re-apply already running.")
                 return null
             }
             if (coldBoot) {
@@ -181,7 +186,7 @@ object ExtraDimResync {
         val section = lines.drop(header + 1)
             .takeWhile { it.isBlank() || it.first().isWhitespace() }
             .joinToString("\n")
-        if (section.contains("Not available")) return ServiceState(false, null, null)
+        if (section.contains(str(R.string.common_not_available))) return ServiceState(false, null, null)
         val activated = Regex("""Activated:\s*(true|false)""").find(section)?.groupValues?.get(1)?.toBoolean()
         val strength = Regex("""mStrength\s*=\s*(-?\d+)""").find(section)?.groupValues?.get(1)?.toIntOrNull()
         if (activated == null && strength == null) return null
@@ -215,19 +220,19 @@ object ExtraDimResync {
         var message: String? = null
         var level: EventLevel? = null
         try {
-            publish(true, "Re-applying Extra Dim (${trigger.label})...")
+            publish(true, str(R.string.extra_dim_resync_re_applying_extra_dim, trigger.label))
             val result = run(context, trigger, coldBoot)
             message = result.message
             level = result.level
         } catch (e: CancellationException) {
-            message = "Stopped: ${e.message ?: "cancelled"}."
+            message = str(R.string.common_stopped, e.message ?: "cancelled")
             throw e
         } catch (e: Throwable) {
             Log.e(TAG, "Re-apply failed", e)
-            message = "Failed: ${e.message ?: e.javaClass.simpleName}"
+            message = str(R.string.common_failed, e.message ?: e.javaClass.simpleName)
             level = EventLevel.ERROR
         } finally {
-            val text = message ?: "Stopped."
+            val text = message ?: str(R.string.common_stopped_2)
             Log.i(TAG, text)
             publish(false, text)
             // A failed cold-boot run must not stop the other boot signal (BOOT_COMPLETED) from trying again.
@@ -236,11 +241,11 @@ object ExtraDimResync {
             }
             level?.let {
                 val title = when (it) {
-                    EventLevel.SUCCESS -> "Extra Dim re-applied"
-                    EventLevel.INFO -> "Extra Dim left as it is"
-                    else -> "Extra Dim not re-applied"
+                    EventLevel.SUCCESS -> str(R.string.extra_dim_resync_extra_dim_re_applied)
+                    EventLevel.INFO -> str(R.string.extra_dim_resync_extra_dim_left_as)
+                    else -> str(R.string.extra_dim_resync_extra_dim_not_re_applied)
                 }
-                EventLog.add(EventCategory.EXTRA_DIM, it, title, "$text (trigger: ${trigger.label})")
+                EventLog.add(EventCategory.EXTRA_DIM, it, title, str(R.string.common_trigger, text, trigger.label))
             }
             val prefs = PreferenceManager.getInstance(context)
             prefs.extraDimResyncLastStatus = text
@@ -254,23 +259,23 @@ object ExtraDimResync {
     private suspend fun run(context: Context, trigger: Trigger, coldBoot: Boolean): RunResult {
         val startedAt = SystemClock.elapsedRealtime()
         if (trigger == Trigger.WAKE) {
-            if (!awaitCarOn(context)) return RunResult("Skipped: the display did not come on.", null)
+            if (!awaitCarOn(context)) return RunResult(str(R.string.extra_dim_resync_skipped_display_did_not_come), null)
             delay(if (coldBoot) SETTLE_AFTER_BOOT_MS else SETTLE_AFTER_WAKE_MS)
-            if (!DeviceState.isCarOn(context)) return RunResult("Skipped: the car was switched off.", null)
+            if (!DeviceState.isCarOn(context)) return RunResult(str(R.string.extra_dim_resync_skipped_car_was_switched_off), null)
         }
         val waitMs = if (trigger == Trigger.WAKE) WAKE_ACCESS_WAIT_MS else MANUAL_ACCESS_WAIT_MS
         if (!SUExecutor.awaitAccess(waitMs)) {
-            return RunResult("Not re-applied: FYT++ needs shell access (Root, Shizuku or ADB in Settings > Access).", EventLevel.WARNING)
+            return RunResult(str(R.string.extra_dim_resync_not_re_applied_fyt_plus), EventLevel.WARNING)
         }
 
         val prefs = PreferenceManager.getInstance(context)
         val sleepState = prefs.extraDimStateAtSleep
         prefs.extraDimStateAtSleep = SLEEP_STATE_NONE // Consumed by this run, whatever its outcome.
 
-        val activated = readSetting(KEY_ACTIVATED) ?: return RunResult("Could not read the Extra Dim setting.", EventLevel.WARNING)
-        val level = readSetting(KEY_LEVEL) ?: return RunResult("Could not read the Extra Dim intensity.", EventLevel.WARNING)
-        val service = readServiceState() ?: return RunResult("Could not read Extra Dim's state (dumpsys color_display).", EventLevel.WARNING)
-        if (!service.isAvailable) return RunResult("Extra Dim is not available on this device.", EventLevel.WARNING)
+        val activated = readSetting(KEY_ACTIVATED) ?: return RunResult(str(R.string.extra_dim_resync_could_not_read_extra_dim), EventLevel.WARNING)
+        val level = readSetting(KEY_LEVEL) ?: return RunResult(str(R.string.extra_dim_resync_could_not_read_extra_dim_2), EventLevel.WARNING)
+        val service = readServiceState() ?: return RunResult(str(R.string.extra_dim_resync_could_not_read_extra_dims), EventLevel.WARNING)
+        if (!service.isAvailable) return RunResult(str(R.string.extra_dim_resync_extra_dim_not_available_this), EventLevel.WARNING)
 
         val wantOn = activated.value == 1
         val outcome = when {
@@ -278,7 +283,7 @@ object ExtraDimResync {
             wantOn -> nudgeStrength(level.value, service.strength)
             shouldPulseOff(sleepState, trigger, SystemClock.elapsedRealtime()) -> pulseOff(level.value)
             else -> return RunResult(
-                "Extra Dim is off, as it was when the car was switched off: nothing to re-apply.", null
+                str(R.string.extra_dim_resync_extra_dim_off_as_was), null
             )
         }
         if (!outcome.applied) {
@@ -286,14 +291,14 @@ object ExtraDimResync {
             return RunResult(outcome.message, if (isOtherApp) EventLevel.INFO else EventLevel.WARNING)
         }
         val seconds = String.format(Locale.US, "%.1f", (SystemClock.elapsedRealtime() - startedAt) / 1000.0)
-        val after = if (trigger == Trigger.WAKE) " $seconds s after the ${trigger.label}" else ""
+        val after = if (trigger == Trigger.WAKE) str(R.string.extra_dim_resync_after, seconds, trigger.label) else ""
         return RunResult("${outcome.message}$after.", EventLevel.SUCCESS)
     }
 
     private class Outcome(val applied: Boolean, val message: String)
 
-    private const val CHANGED_BY_OTHER_APP =
-        "Extra Dim was changed by another app meanwhile; FYT++ left that app's values as they are."
+    private val CHANGED_BY_OTHER_APP: String
+        get() = str(R.string.extra_dim_resync_extra_dim_was_changed_by)
 
     /** ColorDisplayService is out of step with the setting: make it read the setting again with a real change. */
     private suspend fun reassertActivation(wantOn: Boolean): Outcome {
@@ -308,15 +313,15 @@ object ExtraDimResync {
         if (current != null && current != opposite) return Outcome(false, CHANGED_BY_OTHER_APP)
         putSetting(KEY_ACTIVATED, wanted)
         val took = awaitService { it.isActivated == wantOn }
-        if (!took) return Outcome(false, "Re-sent Extra Dim, but Android did not take it within ${STEP_TIMEOUT_MS / 1000} s.")
+        if (!took) return Outcome(false, str(R.string.extra_dim_resync_re_sent_extra_dim_but, STEP_TIMEOUT_MS / 1000))
         delay(FRAME_SETTLE_MS)
-        return Outcome(true, "Extra Dim re-applied (${if (wantOn) "on" else "off"}; Android had missed the last change)")
+        return Outcome(true, str(R.string.extra_dim_resync_extra_dim_re_applied_android, if (wantOn) str(R.string.common_on_3) else str(R.string.common_off_2)))
     }
 
     /** Extra Dim on: one intensity step away and back, so the matrix is sent to the hardware twice. */
     private suspend fun nudgeStrength(level: Int?, serviceStrength: Int?): Outcome {
         // Where the intensity ends up: the setting, or (unset) the default ColorDisplayService reports.
-        val strength = level ?: serviceStrength ?: return Outcome(false, "Could not read the Extra Dim intensity.")
+        val strength = level ?: serviceStrength ?: return Outcome(false, str(R.string.extra_dim_resync_could_not_read_extra_dim_2))
         val target = nudgeTarget(strength)
         putSetting(KEY_LEVEL, target)
         val took = awaitService { it.strength == target }
@@ -327,10 +332,10 @@ object ExtraDimResync {
         restoreLevel(level)
         val restored = awaitService { it.strength == strength }
         if (!took || !restored) {
-            return Outcome(false, "Re-sent Extra Dim, but Android did not take it within ${STEP_TIMEOUT_MS / 1000} s.")
+            return Outcome(false, str(R.string.extra_dim_resync_re_sent_extra_dim_but, STEP_TIMEOUT_MS / 1000))
         }
         delay(FRAME_SETTLE_MS)
-        return Outcome(true, "Extra Dim re-applied (on, intensity $strength)")
+        return Outcome(true, str(R.string.extra_dim_resync_extra_dim_re_applied_intensity, strength))
     }
 
     /**
@@ -359,9 +364,9 @@ object ExtraDimResync {
         if (off) delay(FRAME_SETTLE_MS)
         restoreLevelIfOurs(level)
         if (!on || !off) {
-            return Outcome(false, "Re-sent Extra Dim (off), but Android did not take it within ${STEP_TIMEOUT_MS / 1000} s.")
+            return Outcome(false, str(R.string.extra_dim_resync_re_sent_extra_dim_off, STEP_TIMEOUT_MS / 1000))
         }
-        return Outcome(true, "Extra Dim re-applied (off)")
+        return Outcome(true, str(R.string.extra_dim_resync_extra_dim_re_applied_off))
     }
 
     private fun restoreLevel(level: Int?) {

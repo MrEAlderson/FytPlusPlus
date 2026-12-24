@@ -6,9 +6,11 @@ import android.os.Build
 import android.provider.MediaStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -73,13 +75,13 @@ class WifiLabViewModel(application: Application) : AndroidViewModel(application)
         job?.cancel()
     }
 
-    fun runChecks() = launchStep("Checking the unit", needsHotspot = false) { app ->
+    fun runChecks() = launchStep(str(R.string.common_checking_unit), needsHotspot = false) { app ->
         val text = WifiLab.probeCapabilities(::log)
         _uiState.update { it.copy(data = it.data.copy(capabilities = text)) }
         log("Checks done. iw ${if (WifiLab.hasIw(text)) "is available" else "is not available"}.")
     }
 
-    fun runScans() = launchStep("Measuring scans", needsHotspot = false) { app ->
+    fun runScans() = launchStep(str(R.string.wifi_lab_measuring_scans), needsHotspot = false) { app ->
         val state = _uiState.value
         val iw = state.tryIw && WifiLab.hasIw(state.data.capabilities)
         if (state.tryIw && !iw) log("Run the checks first (or iw isn't on this unit): channel scan skipped.")
@@ -97,7 +99,7 @@ class WifiLabViewModel(application: Application) : AndroidViewModel(application)
 
     fun runConnect() {
         _uiState.update { it.copy(isConfirmingConnect = false) }
-        launchStep("Measuring connects", needsHotspot = true) { app ->
+        launchStep(str(R.string.wifi_lab_measuring_connects), needsHotspot = true) { app ->
             val state = _uiState.value
             _uiState.update { it.copy(data = it.data.copy(targetSsid = state.selectedSsid)) }
             WifiLab.measureConnect(
@@ -127,13 +129,13 @@ class WifiLabViewModel(application: Application) : AndroidViewModel(application)
         job = viewModelScope.launch {
             try {
                 WifiLab.exclusive { block(app) }
-                _uiState.update { it.copy(message = "$name: done.") }
+                _uiState.update { it.copy(message = str(R.string.wifi_lab_done, name)) }
             } catch (e: CancellationException) {
-                _uiState.update { it.copy(message = "$name: stopped.") }
+                _uiState.update { it.copy(message = str(R.string.wifi_lab_stopped, name)) }
                 throw e
             } catch (e: Throwable) {
                 log("Failed: ${e.message ?: e.javaClass.simpleName}")
-                _uiState.update { it.copy(message = "$name failed: ${e.message ?: e.javaClass.simpleName}") }
+                _uiState.update { it.copy(message = str(R.string.wifi_lab_failed, name, e.message ?: e.javaClass.simpleName)) }
             } finally {
                 _uiState.update { it.copy(runningStep = null) }
             }
@@ -146,7 +148,7 @@ class WifiLabViewModel(application: Application) : AndroidViewModel(application)
     fun export() {
         val state = _uiState.value
         if (state.data.isEmpty) {
-            _uiState.update { it.copy(exportError = "Nothing measured yet.", exportedPath = null) }
+            _uiState.update { it.copy(exportError = str(R.string.wifi_lab_nothing_measured_yet), exportedPath = null) }
             return
         }
         val text = WifiLabReport.build(state.data)
@@ -154,7 +156,7 @@ class WifiLabViewModel(application: Application) : AndroidViewModel(application)
             val result = withContext(Dispatchers.IO) { save(text) }
             _uiState.update {
                 if (result.isSuccess) it.copy(exportedPath = result.getOrNull(), exportError = null)
-                else it.copy(exportedPath = null, exportError = result.exceptionOrNull()?.message ?: "Could not save.")
+                else it.copy(exportedPath = null, exportError = result.exceptionOrNull()?.message ?: str(R.string.wifi_lab_could_not_save))
             }
         }
     }
@@ -184,7 +186,7 @@ class WifiLabViewModel(application: Application) : AndroidViewModel(application)
             val target = "/sdcard/Download/$name"
             val result = SUExecutor.execute("mkdir -p /sdcard/Download; cp ${shellQuote(cache.absolutePath)} ${shellQuote(target)}")
             cache.delete()
-            if (result.isSuccess) Result.success("Download/$name") else Result.failure(Exception(result.stderr.ifBlank { "copy failed" }.take(160)))
+            if (result.isSuccess) Result.success("Download/$name") else Result.failure(Exception(result.stderr.ifBlank { str(R.string.wifi_lab_copy_failed) }.take(160)))
         } catch (e: Exception) {
             Result.failure(e)
         }

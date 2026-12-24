@@ -3,6 +3,8 @@ package de.marcely.fytplusplus.canbus.tunnel
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 
 /** How far a [NavigationSource] is from telling the canbox anything. */
 enum class SourceState {
@@ -69,7 +71,7 @@ object NavigationSources {
     }
 
     fun status(context: Context, source: NavigationSource): SourceStatus =
-        safe(source) { source.status(context) } ?: SourceStatus(SourceState.FAILED, "Couldn't be checked")
+        safe(source) { source.status(context) } ?: SourceStatus(SourceState.FAILED, str(R.string.navigation_couldnt_be_checked))
 
     /** The guidance from all sources together. */
     fun navigation(): NavigationState? {
@@ -116,9 +118,8 @@ fun mergeNavigation(states: List<NavigationState>): NavigationState? {
 /** The navigation app's notification: Google Maps (patched builds too), OsmAnd and, barely, Waze. */
 object NotificationNavigationSource : NavigationSource {
     override val id = "notification"
-    override val title = "Navigation notification"
-    override val provides = "Distance to the turn, road, distance and time left; arrows learned from the pictures. " +
-        "Google Maps, OsmAnd, Waze."
+    override val title: String get() = str(R.string.common_navigation_notification)
+    override val provides: String get() = str(R.string.navigation_distance_turn_road_distance_time)
 
     /** What each arrow picture means, as the user chose and as learned; the engine keeps them in step with the settings. */
     @Volatile
@@ -134,14 +135,14 @@ object NotificationNavigationSource : NavigationSource {
 
     override fun status(context: Context): SourceStatus {
         if (!CanboxNotificationListener.isGranted(context)) {
-            return SourceStatus(SourceState.NEEDS_ACCESS, "Needs the notification access")
+            return SourceStatus(SourceState.NEEDS_ACCESS, str(R.string.common_needs_notification_access))
         }
         val seen = CanboxNotificationListener.lastSeen
         return when {
-            CanboxNotificationListener.navigation != null -> SourceStatus(SourceState.WORKING, "Reading ${seen?.app ?: "the app"}")
+            CanboxNotificationListener.navigation != null -> SourceStatus(SourceState.WORKING, str(R.string.navigation_reading, seen?.app ?: str(R.string.navigation_app)))
             seen != null && CanboxNotificationListener.isGuiding ->
-                SourceStatus(SourceState.FAILED, "${seen.app}'s notification can't be read")
-            else -> SourceStatus(SourceState.READY, "Waiting for a navigation app to guide")
+                SourceStatus(SourceState.FAILED, str(R.string.navigation_notification_cant_be_read, seen.app))
+            else -> SourceStatus(SourceState.READY, str(R.string.navigation_waiting_navigation_app_guide))
         }
     }
 

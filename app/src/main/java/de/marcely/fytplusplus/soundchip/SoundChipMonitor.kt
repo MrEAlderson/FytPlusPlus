@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.SyuLink
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
@@ -13,6 +14,7 @@ import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -202,7 +204,7 @@ object SoundChipMonitor {
                 if (prefs.soundChipFirmware != firmware) prefs.soundChipFirmware = firmware
                 if (isDropReported) {
                     isDropReported = false
-                    log(EventLevel.INFO, "Sound chip works again", "The firmware set it up itself.")
+                    log(EventLevel.INFO, str(R.string.sound_chip_monitor_sound_chip_works_again), str(R.string.sound_chip_monitor_firmware_set_up_itself))
                 }
                 val isSoundReturning = _state.value.isSoundReturning &&
                     SystemClock.uptimeMillis() - repairedAt < SOUND_RETURNS_MS
@@ -237,8 +239,8 @@ object SoundChipMonitor {
         if (!prefs.isSoundChipMonitorEnabled) return
         if (!isDropReported) {
             isDropReported = true
-            val what = if (reading.health == ChipHealth.SILENT) "It doesn't answer." else "It lost its settings."
-            log(EventLevel.WARNING, "Sound chip stopped working", "$what (${reading.describe()})")
+            val what = if (reading.health == ChipHealth.SILENT) str(R.string.sound_chip_monitor_doesnt_answer) else str(R.string.sound_chip_monitor_lost_settings)
+            log(EventLevel.WARNING, str(R.string.sound_chip_monitor_sound_chip_stopped_working), "$what (${reading.describe()})")
         }
         // Until the car is started again, or the chip works after all.
         if (_state.value.hasGivenUp) return
@@ -249,8 +251,8 @@ object SoundChipMonitor {
         } else {
             _state.update { it.copy(hasGivenUp = true) }
             log(
-                EventLevel.ERROR, "Sound chip can't be repaired",
-                "${RepairBudget.MAX_REPAIRS} repairs didn't last. The next try is after the next start of the car."
+                EventLevel.ERROR, str(R.string.sound_chip_monitor_sound_chip_cant_be_repaired),
+                str(R.string.sound_chip_monitor_repairs_didnt_last_next_try, RepairBudget.MAX_REPAIRS)
             )
         }
     }
@@ -274,15 +276,15 @@ object SoundChipMonitor {
                 repairedAt = SystemClock.uptimeMillis()
                 _state.update { it.copy(isSoundReturning = true) }
                 show(SoundChipState.Phase.WORKING)
-                log(EventLevel.SUCCESS, "Sound chip repaired")
+                log(EventLevel.SUCCESS, str(R.string.sound_chip_monitor_sound_chip_repaired))
             }
             Outcome.NOT_BACK -> {
                 show(SoundChipState.Phase.DROPPED)
-                log(EventLevel.ERROR, "Sound chip didn't come back", "The firmware didn't set it up within ${REPAIR_MAX_MS / 1000} seconds.")
+                log(EventLevel.ERROR, str(R.string.sound_chip_monitor_sound_chip_didnt_come_back), str(R.string.sound_chip_monitor_firmware_didnt_set_up_within, REPAIR_MAX_MS / 1000))
             }
             Outcome.NOT_TOLD -> {
                 show(SoundChipState.Phase.DROPPED)
-                log(EventLevel.ERROR, "Sound chip not repaired", "The firmware could not be told to set it up.")
+                log(EventLevel.ERROR, str(R.string.sound_chip_monitor_sound_chip_not_repaired), str(R.string.sound_chip_monitor_firmware_could_not_be_told))
             }
             Outcome.INTERRUPTED -> show(SoundChipState.Phase.PAUSED)
         }

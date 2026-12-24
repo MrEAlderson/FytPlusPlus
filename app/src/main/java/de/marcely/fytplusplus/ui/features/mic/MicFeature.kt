@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,6 +56,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.mic.MicKind
 import de.marcely.fytplusplus.mic.MicMeter
 import de.marcely.fytplusplus.mic.MicRecorder
@@ -76,13 +78,14 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
 import de.marcely.fytplusplus.ui.features.RootNotice
+import de.marcely.fytplusplus.util.str
 import kotlin.math.roundToInt
 
 object MicFeature : Feature {
     override val id = "microphone"
-    override val title = "Microphone"
-    override val description =
-        "See which app uses the microphone, test which one picks you up, and turn on USB mics."
+    override val title: String get() = str(R.string.mic_microphone)
+    override val description: String get() =
+        str(R.string.mic_see_which_app_uses_microphone)
     override val icon: ImageVector = Icons.Rounded.Mic
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
@@ -115,20 +118,20 @@ object MicFeature : Feature {
         StatusCard(summary.title, summary.detail, summary.tone, icon = summary.icon)
 
         // ---- internal / external
-        SectionLabel("Which mic")
+        SectionLabel(stringResource(R.string.mic_which_mic))
         SettingsCard {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MicChoiceTile(
-                    title = "Internal",
-                    subtitle = "Mic built into the unit",
+                    title = stringResource(R.string.mic_internal),
+                    subtitle = stringResource(R.string.mic_mic_built_into_unit),
                     isSelected = uiState.isBackMic == false,
                     isEnabled = uiState.isSwitchReachable,
                     onClick = { viewModel.selectBackMic(false) },
                     modifier = Modifier.weight(1f)
                 )
                 MicChoiceTile(
-                    title = "External",
-                    subtitle = "Mic plugged into the unit",
+                    title = stringResource(R.string.mic_external),
+                    subtitle = stringResource(R.string.mic_mic_plugged_into_unit),
                     isSelected = uiState.isBackMic == true,
                     isEnabled = uiState.isSwitchReachable,
                     onClick = { viewModel.selectBackMic(true) },
@@ -137,40 +140,40 @@ object MicFeature : Feature {
             }
             when {
                 !uiState.isSwitchReachable -> Notice(
-                    "Head unit not reachable", "The mic can't be switched here.", icon = Icons.Rounded.LinkOff
+                    stringResource(R.string.common_head_unit_not_reachable), stringResource(R.string.mic_mic_cant_be_switched_here), icon = Icons.Rounded.LinkOff
                 )
                 uiState.isBackMic == null -> Notice(
-                    "Current mic unknown", "If switching does nothing, this model has no switchable mic."
+                    stringResource(R.string.mic_current_mic_unknown), stringResource(R.string.mic_if_switching_does_nothing_this)
                 )
                 uiState.recordsBothMics -> Notice(
-                    "This unit records both mics", "The switch may change nothing. Test in both positions to compare."
+                    stringResource(R.string.mic_this_unit_records_both_mics), stringResource(R.string.mic_switch_may_change_nothing_test)
                 )
-                else -> Note("Not every unit reacts to this switch. Test below in both positions to compare.")
+                else -> Note(stringResource(R.string.mic_not_every_unit_reacts_this))
             }
-            uiState.switchNote?.let { Notice("That didn't work", it, tone = StatusTone.ERROR) }
+            uiState.switchNote?.let { Notice(stringResource(R.string.common_didnt_work), it, tone = StatusTone.ERROR) }
         }
 
         // ---- USB
-        SectionLabel("USB mic")
+        SectionLabel(stringResource(R.string.common_usb_mic))
         SettingsCard {
             SwitchRow(
-                title = "Support USB mics",
-                description = "FYT firmware ignores USB sound devices unless this is on.",
+                title = stringResource(R.string.mic_support_usb_mics),
+                description = stringResource(R.string.mic_fyt_firmware_ignores_usb_sound),
                 isChecked = uiState.usbEnabled == true,
                 onCheckedChange = viewModel::setUsbEnabled,
                 isEnabled = uiState.hasRoot && !uiState.isUsbBusy && uiState.usbEnabled != null
             )
             when {
                 !uiState.hasRoot -> RootNotice()
-                uiState.usbEnabled == null -> Note("Reading the current setting...")
+                uiState.usbEnabled == null -> Note(stringResource(R.string.mic_reading_current_setting))
             }
             uiState.usbMessage?.let { Note(it) }
             if (uiState.usbEnabled == true) {
                 Note(
                     if (uiState.isUsbPresent) {
-                        "A USB mic is connected. Android prefers it over the built-in mic."
+                        stringResource(R.string.mic_usb_mic_connected_android_prefers)
                     } else {
-                        "No USB mic detected yet."
+                        stringResource(R.string.mic_no_usb_mic_detected_yet)
                     },
                     tone = if (uiState.isUsbPresent) StatusTone.ACTIVE else StatusTone.NEUTRAL
                 )
@@ -178,22 +181,19 @@ object MicFeature : Feature {
         }
 
         // ---- test
-        SectionLabel("Test")
+        SectionLabel(stringResource(R.string.mic_test))
         TestCard(viewModel, uiState)
 
         // Below the test: it appears as soon as the test records and would push the level bars away.
         if (uiState.recorders.isNotEmpty()) RecordersCard(uiState.recorders, uiState.canNameApps)
 
         HelpSection(
-            "Internal and external" to
-                "The head unit has an internal mic and an input for an external one on the back. The switch is the " +
-                "same as \"Back MIC switch\" in the stock settings. Some units confirm the change but always record both.",
-            "Which bar is which mic" to
-                "Record and tap one of the mics with a finger. Its bar jumps.",
-            "Why an app hears nothing" to
-                "Android lets only one app really record at a time; the others get silence. Voice assistants that " +
-                "listen all the time are the usual reason. \"Recording now\" shows who has the mic.\n\n" +
-                "Naming the apps needs access (Settings > Access)."
+            stringResource(R.string.mic_internal_external) to
+                stringResource(R.string.mic_head_unit_has_internal_mic),
+            stringResource(R.string.mic_which_bar_which_mic) to
+                stringResource(R.string.mic_record_tap_one_mics_finger),
+            stringResource(R.string.mic_why_app_hears_nothing) to
+                stringResource(R.string.mic_android_lets_only_one_app)
         )
     }
 }
@@ -214,26 +214,26 @@ data class MicSummary(
             val route = routeText(state, holders.firstOrNull()?.kind)
 
             if (blocked.isNotEmpty()) {
-                val victims = names(blocked, "An app")
-                val blockers = if (holders.isEmpty()) "another app" else names(holders, "another app")
+                val victims = names(blocked, str(R.string.mic_app))
+                val blockers = if (holders.isEmpty()) str(R.string.mic_another_app) else names(holders, str(R.string.mic_another_app))
                 return MicSummary(
-                    title = "Blocked",
-                    detail = "$victims hears silence because $blockers has the mic.",
+                    title = str(R.string.mic_blocked),
+                    detail = str(R.string.mic_hears_silence_because_has_mic, victims, blockers),
                     tone = StatusTone.WARNING,
                     icon = Icons.Rounded.MicOff
                 )
             }
             if (holders.isNotEmpty()) {
                 return MicSummary(
-                    title = "In use: ${names(holders, "an app")}",
-                    detail = "Recording from $route.",
+                    title = str(R.string.mic_use, names(holders, str(R.string.mic_app_2))),
+                    detail = str(R.string.mic_recording_from, route),
                     tone = StatusTone.ACTIVE,
                     icon = Icons.Rounded.GraphicEq
                 )
             }
             return MicSummary(
-                title = "Free",
-                detail = "Apps will record from $route.",
+                title = str(R.string.mic_free),
+                detail = str(R.string.mic_apps_will_record_from, route),
                 tone = StatusTone.NEUTRAL,
                 icon = Icons.Rounded.Mic
             )
@@ -247,19 +247,24 @@ data class MicSummary(
             }
             return if (effective == MicKind.BUILT_IN) {
                 when {
-                    state.recordsBothMics -> "the unit's two mics at once"
+                    state.recordsBothMics -> str(R.string.mic_units_two_mics_at_once)
                     // The switch position is all that is known; not every unit follows it.
-                    state.isBackMic == true -> "the unit's mic (set to external)"
-                    state.isBackMic == false -> "the unit's mic (set to internal)"
-                    else -> "the unit's mic"
+                    state.isBackMic == true -> str(R.string.mic_units_mic_set_external)
+                    state.isBackMic == false -> str(R.string.mic_units_mic_set_internal)
+                    else -> str(R.string.mic_units_mic)
                 }
             } else {
-                "the ${effective.label.replaceFirstChar { it.lowercase() }}"
+                when (effective) {
+                    MicKind.WIRED -> str(R.string.mic_wired_headset_mic)
+                    MicKind.USB -> str(R.string.mic_usb_mic)
+                    MicKind.BLUETOOTH -> str(R.string.mic_bluetooth_mic)
+                    else -> str(R.string.mic_other_input)
+                }
             }
         }
 
         private fun names(recorders: List<MicRecorder>, fallback: String): String =
-            recorders.map { it.app?.label ?: fallback }.distinct().joinToString(" and ")
+            recorders.map { it.app?.label ?: fallback }.distinct().joinToString(str(R.string.mic_and))
     }
 }
 
@@ -267,11 +272,11 @@ data class MicSummary(
 
 @Composable
 private fun RecordersCard(recorders: List<MicRecorder>, canNameApps: Boolean) {
-    SectionLabel("Recording now")
+    SectionLabel(stringResource(R.string.mic_recording_now))
     SettingsCard {
         recorders.forEach { RecorderRow(it) }
         if (!canNameApps && recorders.any { it.app == null }) {
-            Note("Grant shell access in Settings > Access to see the app names.")
+            Note(stringResource(R.string.mic_grant_shell_access_settings_access))
         }
     }
 }
@@ -293,7 +298,7 @@ private fun RecorderRow(recorder: MicRecorder) {
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(app?.label ?: "Unknown app", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(app?.label ?: stringResource(R.string.mic_unknown_app), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(
                 "${recorder.sourceName.replaceFirstChar { it.uppercase() }}" +
                     (recorder.kind?.let { " · ${it.label}" } ?: ""),
@@ -302,7 +307,7 @@ private fun RecorderRow(recorder: MicRecorder) {
             )
         }
         Tag(
-            text = if (recorder.isSilenced) "Silenced" else "Has the mic",
+            text = if (recorder.isSilenced) stringResource(R.string.mic_silenced) else stringResource(R.string.mic_has_mic),
             tone = if (recorder.isSilenced) StatusTone.WARNING else StatusTone.ACTIVE
         )
     }
@@ -363,9 +368,9 @@ private fun TestCard(viewModel: MicViewModel, state: MicUiState) {
     SettingsCard {
         // Nothing to choose from while there is only the unit's own input.
         if (state.inputs.size > 1) {
-            Text("Listen to", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.mic_listen), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                InputChip("What apps get", state.testInputId == null, !state.isTesting) { viewModel.selectTestInput(null) }
+                InputChip(stringResource(R.string.mic_what_apps_get), state.testInputId == null, !state.isTesting) { viewModel.selectTestInput(null) }
                 state.inputs.forEach { input ->
                     InputChip(input.name, state.testInputId == input.device.id, !state.isTesting) {
                         viewModel.selectTestInput(input.device.id)
@@ -377,9 +382,9 @@ private fun TestCard(viewModel: MicViewModel, state: MicUiState) {
         Button(onClick = ::startTest, enabled = !state.isTesting && state.playingMic == null) {
             Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(if (state.isTesting) "Listening..." else "Record 4 s", maxLines = 1)
+            Text(if (state.isTesting) stringResource(R.string.mic_listening) else stringResource(R.string.mic_record_4), maxLines = 1)
         }
-        Note(if (state.isTesting) "Say something." else "Records what you say and shows which mic picks it up.")
+        Note(if (state.isTesting) stringResource(R.string.mic_say_something) else stringResource(R.string.mic_records_what_you_say_shows))
 
         if (state.isTesting) {
             state.levels.forEachIndexed { index, level ->
@@ -393,21 +398,21 @@ private fun TestCard(viewModel: MicViewModel, state: MicUiState) {
                 }
             }
         }
-        if (wasDenied) Notice("Microphone not allowed", "Allow it for FYT++ to run the test.")
-        if (state.hasPlaybackFailed) Notice("Couldn't play it back", "Try again in a moment.", tone = StatusTone.ERROR)
+        if (wasDenied) Notice(stringResource(R.string.common_microphone_not_allowed), stringResource(R.string.mic_allow_fyt_plus_plus_run))
+        if (state.hasPlaybackFailed) Notice(stringResource(R.string.mic_couldnt_play_back), stringResource(R.string.mic_try_again_moment), tone = StatusTone.ERROR)
         state.testResult?.let { TestResultNote(it, state) }
     }
 }
 
 /** The unit's two mics can't be told apart from here, so they only get a number. */
-private fun micName(index: Int, count: Int): String = if (count > 1) "Mic ${index + 1}" else "Mic"
+private fun micName(index: Int, count: Int): String = if (count > 1) str(R.string.mic_mic, index + 1) else str(R.string.mic_mic_2)
 
 private fun RecordedMic.describe(): String {
     val db = MicMeter.toDb(peak).roundToInt()
     return when (verdict) {
-        RecordedMic.Verdict.HEARD -> "Heard you. Loudest point $db dB."
-        RecordedMic.Verdict.FAINT -> "Only very quiet sound ($db dB). Speak up or get closer."
-        RecordedMic.Verdict.NOTHING -> "Heard nothing ($db dB). Not connected, or not used by this unit."
+        RecordedMic.Verdict.HEARD -> str(R.string.mic_heard_you_loudest_point_db, db)
+        RecordedMic.Verdict.FAINT -> str(R.string.mic_only_very_quiet_sound_db, db)
+        RecordedMic.Verdict.NOTHING -> str(R.string.mic_heard_nothing_db_not_connected, db)
     }
 }
 
@@ -444,7 +449,7 @@ private fun PlayButton(isPlaying: Boolean, onClick: () -> Unit) {
             modifier = Modifier.size(18.dp)
         )
         Spacer(Modifier.width(8.dp))
-        Text(if (isPlaying) "Stop" else "Play back", maxLines = 1)
+        Text(if (isPlaying) stringResource(R.string.common_stop) else stringResource(R.string.mic_play_back), maxLines = 1)
     }
 }
 
@@ -457,12 +462,12 @@ private fun InputChip(label: String, isSelected: Boolean, isEnabled: Boolean, on
 @Composable
 private fun TestResultNote(result: MicTestResult, state: MicUiState) {
     when {
-        result.error != null -> Notice("The test failed", result.error, tone = StatusTone.ERROR)
+        result.error != null -> Notice(stringResource(R.string.mic_test_failed), result.error, tone = StatusTone.ERROR)
         result.wasSilenced -> {
             val holders = state.recorders.filter { !it.isSilenced && it.app?.isSelf != true }
-            val who = holders.mapNotNull { it.app?.label }.distinct().joinToString(" and ")
+            val who = holders.mapNotNull { it.app?.label }.distinct().joinToString(stringResource(R.string.mic_and))
             Notice(
-                "Blocked", (if (who.isNotEmpty()) who else "Another app") + " has the mic, so the test only got silence.",
+                stringResource(R.string.mic_blocked), stringResource(R.string.mic_has_mic_so_test_only, if (who.isNotEmpty()) who else stringResource(R.string.mic_another_app_2)),
                 icon = Icons.Rounded.MicOff
             )
         }

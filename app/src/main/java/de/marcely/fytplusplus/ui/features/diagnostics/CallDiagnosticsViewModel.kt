@@ -3,9 +3,11 @@ package de.marcely.fytplusplus.ui.features.diagnostics
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.diagnostics.CallDiagnosticsDumper
 import de.marcely.fytplusplus.diagnostics.CallSample
 import de.marcely.fytplusplus.diagnostics.DiagnosticsResult
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -56,7 +58,7 @@ class CallDiagnosticsViewModel : ViewModel() {
                         isRecording = false,
                         lastResult = DiagnosticsResult(
                             success = false,
-                            error = "Nothing could be written. Is a shell or root access mode granted?"
+                            error = str(R.string.call_diagnostics_nothing_could_be_written_shell)
                         )
                     )
                 }

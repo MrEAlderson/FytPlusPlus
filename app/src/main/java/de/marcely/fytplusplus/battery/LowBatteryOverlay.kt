@@ -30,15 +30,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.common.OverlayOwner
 import de.marcely.fytplusplus.ui.common.SwipeAwayLayout
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlin.math.roundToInt
 
 /**
@@ -68,7 +71,7 @@ object LowBatteryOverlay {
         closeNow()
         val app = context.applicationContext
         if (!isAllowed(app) || !open(app, tenths)) {
-            Toast.makeText(app, "Car battery is low: ${CarBattery.format(tenths)}", Toast.LENGTH_LONG).show()
+            Toast.makeText(app, str(R.string.low_battery_overlay_car_battery_low, CarBattery.format(tenths)), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -158,7 +161,7 @@ object LowBatteryOverlay {
                 // Mirrored as a whole, so that the button always has the text next to it and not the icon.
                 if (isDriverOnRight) Symbol() else OkButton()
                 Text(
-                    "Car battery is low: ${CarBattery.format(tenths)}",
+                    stringResource(R.string.low_battery_overlay_car_battery_low, CarBattery.format(tenths)),
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )

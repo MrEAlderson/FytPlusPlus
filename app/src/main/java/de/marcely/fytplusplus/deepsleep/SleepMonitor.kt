@@ -10,6 +10,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.SystemProperties
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
@@ -19,6 +20,7 @@ import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AccListenerService
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,7 +101,7 @@ object SleepMonitor {
             val store = SleepStore(app)
             if (store.fragileBoot.let { it != null && it != bootCount(app) }) {
                 store.fragileBoot = null
-                trip(app, "The unit was restarted right after it woke up.")
+                trip(app, str(R.string.sleep_monitor_unit_was_restarted_right_after))
             }
             val mark = store.mark
             when {
@@ -174,7 +176,7 @@ object SleepMonitor {
         }
         // Without a duration, the worst is assumed.
         val isSuspicious = parkedMs == null || RestartCause.of(parkedMs) == RestartCause.SUSPICIOUS
-        if (mark.isOn && isSuspicious) trip(context, "The unit started anew instead of waking up after it was parked.")
+        if (mark.isOn && isSuspicious) trip(context, str(R.string.sleep_monitor_unit_started_anew_instead_waking))
         _revision.value++
     }
 
@@ -183,7 +185,7 @@ object SleepMonitor {
         val store = SleepStore(context)
         if (store.isTripped || readProperty(DeepSleepHook.PROP_ENABLED) == "0") return
         store.isTripped = true
-        EventLog.add(EventCategory.SYSTEM, EventLevel.WARNING, "Real sleep switched itself off", reason)
+        EventLog.add(EventCategory.SYSTEM, EventLevel.WARNING, str(R.string.sleep_monitor_real_sleep_switched_itself_off), reason)
         launch("Switching off") { switchOff(context) }
     }
 
@@ -215,8 +217,8 @@ object SleepMonitor {
     suspend fun setOn(context: Context, isOn: Boolean): String? = withContext(worker) {
         val result = writeProperty(isOn)
         val error = when {
-            !result.isSuccess -> "Couldn't change it: ${result.stderr.ifBlank { "exit code ${result.exitCode}" }}"
-            isPropertySet() != isOn -> "The unit didn't keep the change."
+            !result.isSuccess -> str(R.string.common_couldnt_change, result.stderr.ifBlank { str(R.string.common_exit_code, result.exitCode) })
+            isPropertySet() != isOn -> str(R.string.common_unit_didnt_keep_change)
             else -> null
         }
         if (error == null) {

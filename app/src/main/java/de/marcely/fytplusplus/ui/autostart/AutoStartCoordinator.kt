@@ -3,17 +3,22 @@ package de.marcely.fytplusplus.ui.autostart
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** What triggered an auto-start run. */
-enum class AutoStartSource(val label: String) {
-    BOOT("boot"),
-    ACC_ON("ACC ON"),
-    PERIODIC("periodic check"),
-    USER("settings change"),
-    APP_OPEN("app opened"),
-    UPDATE("update")
+enum class AutoStartSource(@param:StringRes private val labelRes: Int) {
+    BOOT(R.string.common_boot),
+    ACC_ON(R.string.auto_start_coordinator_acc),
+    PERIODIC(R.string.auto_start_coordinator_periodic_check),
+    USER(R.string.auto_start_coordinator_settings_change),
+    APP_OPEN(R.string.auto_start_coordinator_app_opened),
+    UPDATE(R.string.auto_start_coordinator_update);
+
+    val label: String get() = str(labelRes)
 }
 
 /**
@@ -48,11 +53,11 @@ object AutoStartCoordinator {
 
         val sinceLast = SystemClock.elapsedRealtime() - lastRunFinishedAt
         if (lastRunFinishedAt != 0L && sinceLast in 0 until SYSTEM_TRIGGER_COOLDOWN_MS) {
-            log("Skipping auto-start from ${source.label}: previous run finished ${sinceLast}ms ago.")
+            log("Skipping auto-start from $source: previous run finished ${sinceLast}ms ago.")
             return false
         }
         if (!mutex.tryLock()) {
-            log("Skipping auto-start from ${source.label}: a run is already in progress.")
+            log("Skipping auto-start from $source: a run is already in progress.")
             return false
         }
         try {

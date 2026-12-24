@@ -8,10 +8,13 @@ import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.DynamicsProcessing
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.SyuSoundConnection
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,16 +30,19 @@ import kotlin.math.max
  * @param strength what is stored in the preferences
  */
 enum class LevelerAmount(
-    val title: String,
-    val summary: String,
+    @param:StringRes private val titleRes: Int,
+    @param:StringRes private val summaryRes: Int,
     val strength: Int,
     val thresholdDb: Float,
     val ratio: Float,
     val makeupDb: Float
 ) {
-    LIGHT("Light", "Takes the edge off big jumps. Keeps most of the dynamics.", 25, -18f, 1.7f, 2f),
-    MEDIUM("Medium", "A noticeably steadier level for driving.", 50, -22f, 2.5f, 4f),
-    STRONG("Strong", "Nearly constant level, for loud roads and spoken word.", 85, -26f, 4f, 6f);
+    LIGHT(R.string.audio_dsp_light, R.string.audio_dsp_takes_edge_off_big_jumps, 25, -18f, 1.7f, 2f),
+    MEDIUM(R.string.audio_dsp_medium, R.string.audio_dsp_noticeably_steadier_level_driving, 50, -22f, 2.5f, 4f),
+    STRONG(R.string.audio_dsp_strong, R.string.audio_dsp_nearly_constant_level_loud_roads, 85, -26f, 4f, 6f);
+
+    val title: String get() = str(titleRes)
+    val summary: String get() = str(summaryRes)
 
     /** The gain applied to a steady signal of [levelDb]. */
     fun gainDb(levelDb: Float): Float =

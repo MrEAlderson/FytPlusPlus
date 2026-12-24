@@ -25,12 +25,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.access.AccessViewModel
 import de.marcely.fytplusplus.ui.autostart.AutoStartScreen
 import de.marcely.fytplusplus.ui.events.EventsScreen
 import de.marcely.fytplusplus.ui.features.FeaturesScreen
 import de.marcely.fytplusplus.ui.settings.SettingsScreen
 import de.marcely.fytplusplus.ui.settings.SettingsSection
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.launch
 
 /**
@@ -75,7 +77,7 @@ fun MainScreen(
         if (isInitialCheckDone && !isAccessActive && selectedTab.requiresAccess) {
             openAccessSettings()
             snackbarHostState.showSnackbar(
-                message = "Access was lost. Set it up again here.",
+                message = str(R.string.main_access_was_lost_set_up),
             )
         }
     }
@@ -88,7 +90,7 @@ fun MainScreen(
                 if (tab.requiresAccess && !isAccessActive) {
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(
-                            message = "Set up access in Settings first",
+                            message = str(R.string.main_set_up_access_settings_first),
                         )
                     }
                 } else {

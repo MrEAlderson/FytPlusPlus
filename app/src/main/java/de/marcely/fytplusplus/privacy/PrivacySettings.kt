@@ -1,35 +1,44 @@
 package de.marcely.fytplusplus.privacy
 
 import android.content.Context
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 
 /** How the GNSS assistance daemon (vendor.unicore_service) gets its data. */
-enum class AgnssMode(val title: String) {
+enum class AgnssMode(@param:StringRes private val titleRes: Int) {
     /** The firmware's provider, untouched. */
-    STOCK("Stock"),
+    STOCK(R.string.common_stock),
 
     /** The daemon is stopped: no downloads at all. */
-    OFF("Off"),
+    OFF(R.string.common_off),
 
     /** The daemon is answered by FYT++ with data from a public station. */
-    OWN("Own provider")
+    OWN(R.string.common_own_provider);
+
+    val title: String get() = str(titleRes)
 }
 
 /** Which server Android asks to see whether a network has internet. */
-enum class ProbeMode(val title: String) {
+enum class ProbeMode(@param:StringRes private val titleRes: Int) {
     /** The firmware's choice, a Huawei server, next to Google's. */
-    STOCK("Stock (Huawei + Google)"),
+    STOCK(R.string.privacy_stock_huawei_plus_google),
 
     /** Google's server only, as on most Android devices. */
-    GOOGLE("Google only")
+    GOOGLE(R.string.common_google_only);
+
+    val title: String get() = str(titleRes)
 }
 
 /** Who can reach the DUDU File Manager's file sharing web server (no password, port 4571). */
-enum class FileServerMode(val title: String) {
+enum class FileServerMode(@param:StringRes private val titleRes: Int) {
     /** Anyone on the same network, as the firmware ships it. */
-    STOCK("Stock"),
+    STOCK(R.string.common_stock),
 
     /** Only apps on the unit itself. */
-    BLOCK("Block")
+    BLOCK(R.string.common_block);
+
+    val title: String get() = str(titleRes)
 }
 
 /** The Privacy feature's choices; its own file so it doesn't touch the other settings. */

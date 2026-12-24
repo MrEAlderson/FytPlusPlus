@@ -14,7 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.ui.components.DetailHeader
 import de.marcely.fytplusplus.ui.components.ListDetailLayout
@@ -45,7 +47,7 @@ fun FeaturesScreen(
     val ordered = features.sortedBy { it.category }
 
     ListDetailLayout(
-        title = "Features",
+        title = stringResource(R.string.common_features),
         items = ordered,
         idOf = Feature::id,
         selectedId = selectedId,
@@ -54,10 +56,10 @@ fun FeaturesScreen(
         list = { highlightedId ->
             if (isInitialCheckDone && activeMode == null) {
                 NoticeCard(
-                    title = "Access isn't set up",
-                    text = "Most features need it.",
+                    title = stringResource(R.string.common_access_isnt_set_up),
+                    text = stringResource(R.string.features_most_features_need),
                     icon = Icons.Rounded.Lock
-                ) { NoticeAction("Set up", onOpenAccess) }
+                ) { NoticeAction(stringResource(R.string.common_set_up), onOpenAccess) }
             }
             FeatureCategory.entries.forEach { category ->
                 val inCategory = ordered.filter { it.category == category }

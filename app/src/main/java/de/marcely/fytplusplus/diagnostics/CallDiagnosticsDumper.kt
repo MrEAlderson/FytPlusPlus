@@ -1,6 +1,8 @@
 package de.marcely.fytplusplus.diagnostics
 
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -23,7 +25,7 @@ data class CallSample(
         val mark = if (isMarked) "  [MARK]" else ""
         val mode = audioMode.ifBlank { "mode unknown" }
         return "t+${elapsedSeconds}s  $mode  ·  $runningPcm PCM running" +
-            (if (rates.isNotBlank()) " ($rates Hz)" else "") + mark
+            (if (rates.isNotBlank()) str(R.string.call_diagnostics_dumper_hz, rates) else "") + mark
     }
 }
 
@@ -180,7 +182,7 @@ object CallDiagnosticsDumper {
             if (filePath.isNullOrBlank()) {
                 return@withContext DiagnosticsResult(
                     success = false,
-                    error = result.stderr.ifBlank { "The report could not be finished." }
+                    error = result.stderr.ifBlank { str(R.string.call_diagnostics_dumper_report_could_not_be_finished) }
                 )
             }
             DiagnosticsResult(

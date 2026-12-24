@@ -6,10 +6,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.CommandResult
 import de.marcely.fytplusplus.shell.INSTALL_TIMEOUT_MS
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +49,7 @@ class DuduSettingsViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    fun install() = change("Could not install") { context ->
+    fun install() = change(str(R.string.dudu_settings_could_not_install)) { context ->
         val apk = unpack(context)
         // Piped, because the package manager itself may not open files of an app.
         SUExecutor.execute(
@@ -56,7 +58,7 @@ class DuduSettingsViewModel(application: Application) : AndroidViewModel(applica
         ).also { if (!it.isTimedOut) apk.delete() }
     }
 
-    fun uninstall() = change("Could not uninstall") { SUExecutor.execute("pm uninstall $PACKAGE") }
+    fun uninstall() = change(str(R.string.dudu_settings_could_not_uninstall)) { SUExecutor.execute("pm uninstall $PACKAGE") }
 
     fun open() {
         val context = getApplication<Application>()
@@ -64,7 +66,7 @@ class DuduSettingsViewModel(application: Application) : AndroidViewModel(applica
         try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {
-            _uiState.update { it.copy(message = "Could not open it: ${e.message ?: e.javaClass.simpleName}") }
+            _uiState.update { it.copy(message = str(R.string.dudu_settings_could_not_open, e.message ?: e.javaClass.simpleName)) }
         }
     }
 
@@ -78,7 +80,7 @@ class DuduSettingsViewModel(application: Application) : AndroidViewModel(applica
             val message = try {
                 val result = command(getApplication())
                 if (result.isSuccess) null
-                else "$failure: " + result.stderr.ifBlank { result.stdout }.ifBlank { "exit code ${result.exitCode}" }
+                else "$failure: " + result.stderr.ifBlank { result.stdout }.ifBlank { str(R.string.common_exit_code, result.exitCode) }
             } catch (e: IOException) {
                 "$failure: ${e.message}"
             }

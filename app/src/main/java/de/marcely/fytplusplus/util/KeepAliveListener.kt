@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.features.extradim.ExtraDimResync
 import de.marcely.fytplusplus.ui.features.wifi.WifiFastConnect
 import android.util.Log
@@ -65,8 +66,8 @@ class KeepAliveListener : NotificationListenerService() {
             if (isGranted(context) != enabled) return false
             if (enabled) {
                 EventLog.add(
-                    EventCategory.SYSTEM, EventLevel.INFO, "Notification access granted",
-                    "Helps Android keep FYT++ running. Notifications are not read."
+                    EventCategory.SYSTEM, EventLevel.INFO, str(R.string.keep_alive_listener_notification_access_granted),
+                    str(R.string.keep_alive_listener_helps_android_keep_fyt_plus)
                 )
             }
             return true

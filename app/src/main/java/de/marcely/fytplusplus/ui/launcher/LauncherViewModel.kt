@@ -5,10 +5,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.SystemProperties
 import de.marcely.fytplusplus.shell.CommandResult
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,12 +99,12 @@ class LauncherViewModel(
 
             val isSuccess = result.isSuccess
             val message = if (isSuccess) {
-                "${launcher.label} is now the default launcher."
+                str(R.string.launcher_now_default_launcher, launcher.label)
             } else {
-                "The command failed (exit code ${result.exitCode})."
+                str(R.string.launcher_command_failed_exit_code, result.exitCode)
             }
             val warning = if (propResult.isSuccess) null
-            else "It may not survive sleep or a restart, because that part needs root."
+            else str(R.string.launcher_may_not_survive_sleep_or)
 
             _uiState.update {
                 it.copy(
@@ -133,7 +135,7 @@ class LauncherViewModel(
             _uiState.update {
                 it.copy(
                     isSettingDefault = false,
-                    actionMessage = "Reset default launcher configuration.",
+                    actionMessage = str(R.string.launcher_reset_default_launcher_configuration),
                     actionWarning = null,
                     lastCommandResult = CommandResult(0, "")
                 )

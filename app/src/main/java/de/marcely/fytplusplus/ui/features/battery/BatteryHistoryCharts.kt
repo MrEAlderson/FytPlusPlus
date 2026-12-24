@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -33,11 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.battery.BatteryDay
 import de.marcely.fytplusplus.battery.BatteryMonitor
 import de.marcely.fytplusplus.battery.BatteryRecord
 import de.marcely.fytplusplus.battery.CarBattery
 import de.marcely.fytplusplus.ui.components.Note
+import de.marcely.fytplusplus.util.str
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -54,7 +57,7 @@ fun BatteryHistoryCharts(week: List<BatteryDay>, limit: Int) {
         ?: week.lastOrNull { it.records.isNotEmpty() } ?: return
     val scale = VoltageScale.of(week, limit)
 
-    Note("Lowest to highest voltage of each day. Tap a day to see more.")
+    Note(stringResource(R.string.battery_history_charts_lowest_highest_voltage_each_day))
     WeekChart(week, selected, limit, scale, onSelect = { selectedDate = it.date })
     DayDetails(selected, isToday = selected == week.last(), limit, scale)
 }
@@ -120,7 +123,7 @@ private fun WeekChart(
 
     Canvas(
         Modifier.fillMaxWidth().height(200.dp)
-            .semantics { contentDescription = "Battery voltage by day. $spoken" }
+            .semantics { contentDescription = str(R.string.battery_history_charts_battery_voltage_by_day, spoken) }
             .pointerInput(scale) {
                 detectTapGestures { tap ->
                     val plot = Plot(Size(size.width.toFloat(), size.height.toFloat()), this, scale)
@@ -142,7 +145,7 @@ private fun WeekChart(
         val width = 16.dp.toPx()
         week.forEachIndexed { index, day ->
             val x = plot.left + (index + 0.5f) * slot
-            labelBelow(if (index == week.lastIndex) "Today" else weekday(day.date), x, plot, look, if (day == selected) strong else look.label)
+            labelBelow(if (index == week.lastIndex) str(R.string.common_today) else weekday(day.date), x, plot, look, if (day == selected) strong else look.label)
             val low = day.lowest ?: return@forEachIndexed
             val high = day.highest ?: return@forEachIndexed
             // A day with hardly any difference is still a dot.
@@ -173,8 +176,8 @@ private fun DayDetails(day: BatteryDay, isToday: Boolean, limit: Int, scale: Vol
         )
         val shown = picked
         Note(
-            if (shown != null) "${CarBattery.format(shown.tenths)} at ${time(shown)}"
-            else "Lowest: ${CarBattery.format(lowest.tenths)} at ${time(lowest)}"
+            if (shown != null) stringResource(R.string.battery_history_charts_at, CarBattery.format(shown.tenths), time(shown))
+            else stringResource(R.string.battery_history_charts_lowest_at, CarBattery.format(lowest.tenths), time(lowest))
         )
     }
 
@@ -189,7 +192,7 @@ private fun DayDetails(day: BatteryDay, isToday: Boolean, limit: Int, scale: Vol
 
     Canvas(
         Modifier.fillMaxWidth().height(160.dp)
-            .semantics { contentDescription = "Battery voltage over the day, ${range(day)}" }
+            .semantics { contentDescription = str(R.string.battery_history_charts_battery_voltage_over_day, range(day)) }
             .pointerInput(day.date, scale) {
                 detectTapGestures { tap ->
                     val plot = Plot(Size(size.width.toFloat(), size.height.toFloat()), this, scale)
@@ -237,9 +240,9 @@ private fun weekday(date: LocalDate): String = DateTimeFormatter.ofPattern("EEE"
 
 /** "12.1 V to 14.3 V" */
 private fun range(day: BatteryDay): String {
-    val low = day.lowest?.tenths ?: return "nothing noted"
+    val low = day.lowest?.tenths ?: return str(R.string.battery_history_charts_nothing_noted)
     val high = day.highest?.tenths ?: low
-    return if (low == high) CarBattery.format(low) else "${CarBattery.format(low)} to ${CarBattery.format(high)}"
+    return if (low == high) CarBattery.format(low) else str(R.string.battery_history_charts_to, CarBattery.format(low), CarBattery.format(high))
 }
 
 private const val HOUR_MS = 3_600_000.0

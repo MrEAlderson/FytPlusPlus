@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 
 object FytPlatformChecker {
@@ -63,12 +64,11 @@ fun FytCompatibilityGate(
                 isIgnored = true
             },
             title = {
-                Text(text = "Device Not Supported")
+                Text(text = stringResource(R.string.fyt_compatibility_device_not_supported))
             },
             text = {
                 Text(
-                    text = "This application is designed for FYT-based Android head units and relies on system properties such as 'ro.fyt.platform' or 'syu.fyt.platform'.\n\n" +
-                            "Neither property was detected on this device, meaning it is not officially recognized as an FYT head unit. You can proceed at your own risk, but some hardware-specific integrations may not function correctly."
+                    text = stringResource(R.string.fyt_compatibility_this_application_designed_fyt_based)
                 )
             },
             confirmButton = {
@@ -77,7 +77,7 @@ fun FytCompatibilityGate(
                         isIgnored = true
                     }
                 ) {
-                    Text("I understand")
+                    Text(stringResource(R.string.fyt_compatibility_i_understand))
                 }
             },
             properties = DialogProperties(

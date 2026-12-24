@@ -8,6 +8,7 @@ import android.os.Build
 import android.provider.MediaStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.SyuCanbusConnection
 import de.marcely.fytplusplus.canbus.tunnel.CanboxProtocol
 import de.marcely.fytplusplus.canbus.raise.FrameAssembler
@@ -15,6 +16,7 @@ import de.marcely.fytplusplus.canbus.raise.DecodedFrame
 import de.marcely.fytplusplus.canbus.raise.Profile
 import de.marcely.fytplusplus.canbus.raise.RaiseHyundai
 import de.marcely.fytplusplus.canbus.raise.hex
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -81,7 +83,7 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
         "canbox-log-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".txt"
 
     /** Writes every entry in the log, raw and decoded, to [uri]. */
-    fun save(uri: Uri) = save { resolver -> resolver.openOutputStream(uri) to "" }
+    fun save(uri: Uri) = save { resolver -> resolver.openOutputStream(uri) to null }
 
     /** The same without asking where to: for units without a file picker. */
     fun saveToDownloads(name: String) = save { resolver ->
@@ -92,15 +94,15 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
                 put(MediaStore.Downloads.RELATIVE_PATH, "Download")
             }
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            uri?.let(resolver::openOutputStream) to " to Download/$name"
+            uri?.let(resolver::openOutputStream) to "Download/$name"
         } else {
             val file = File(getApplication<Application>().getExternalFilesDir(null) ?: error("No storage"), name)
-            file.outputStream() to " to ${file.path}"
+            file.outputStream() to file.path
         }
     }
 
     /** @param open the stream to write to, and where that is, for the message */
-    private fun save(open: (ContentResolver) -> Pair<OutputStream?, String>) {
+    private fun save(open: (ContentResolver) -> Pair<OutputStream?, String?>) {
         val snapshot = CanbusLogger.currentEntries()
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -108,10 +110,10 @@ class CanbusLoggerViewModel(application: Application) : AndroidViewModel(applica
                     val (stream, place) = open(getApplication<Application>().contentResolver)
                     stream?.bufferedWriter()?.use { out ->
                         out.write(CanbusLogger.snapshotText(snapshot))
-                    } ?: error("Could not open the file")
-                    "Saved ${snapshot.size} frames$place"
+                    } ?: error(str(R.string.canbus_logger_could_not_open_file))
+                    if (place == null) str(R.string.canbus_logger_saved_frames, snapshot.size) else str(R.string.canbus_logger_saved_frames_2, snapshot.size, place)
                 } catch (e: Exception) {
-                    "Saving failed: ${e.message ?: e.javaClass.simpleName}"
+                    str(R.string.canbus_logger_saving_failed, e.message ?: e.javaClass.simpleName)
                 }
             }
             _message.value = result

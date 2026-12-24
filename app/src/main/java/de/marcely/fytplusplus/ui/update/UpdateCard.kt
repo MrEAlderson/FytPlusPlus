@@ -24,11 +24,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.Notice
 import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
@@ -54,7 +56,7 @@ fun UpdateCard(
                 .padding(16.dp)
         ) {
             Text(
-                text = "Installed version: ${uiState.currentVersion}",
+                text = stringResource(R.string.common_installed_version, uiState.currentVersion),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -74,13 +76,13 @@ fun UpdateCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Check when I open the app",
+                        text = stringResource(R.string.update_card_check_when_i_open_app),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Asks GitHub for a newer release. Never in the background.",
+                        text = stringResource(R.string.update_card_asks_github_newer_release_never),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -94,14 +96,14 @@ fun UpdateCard(
             val release = uiState.release
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (release != null && uiState.phase != UpdatePhase.CHECKING) {
-                    Button(onClick = onShowUpdate) { Text("Update to ${release.version}") }
+                    Button(onClick = onShowUpdate) { Text(stringResource(R.string.update_card_update, release.version)) }
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 OutlinedButton(
                     onClick = onCheckNow,
                     enabled = uiState.phase != UpdatePhase.CHECKING && !uiState.isBusy
                 ) {
-                    Text("Check for updates")
+                    Text(stringResource(R.string.update_card_check_updates))
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 when (uiState.phase) {
@@ -115,14 +117,14 @@ fun UpdateCard(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("You're up to date", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.update_card_youre_up_date), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                     }
                     else -> Unit
                 }
             }
             if (uiState.phase == UpdatePhase.CHECK_FAILED) {
                 Notice(
-                    "Couldn't check for updates", "Are you online?",
+                    stringResource(R.string.update_card_couldnt_check_updates), stringResource(R.string.update_card_are_you_online),
                     modifier = Modifier.padding(top = 12.dp), tone = StatusTone.ERROR
                 )
             }

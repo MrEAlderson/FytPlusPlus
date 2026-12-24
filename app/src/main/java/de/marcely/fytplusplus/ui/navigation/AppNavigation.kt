@@ -1,6 +1,7 @@
 package de.marcely.fytplusplus.ui.navigation
 
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
@@ -15,9 +16,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 
 /**
@@ -64,7 +67,7 @@ fun AppNavigationRail(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Lock,
-                                        contentDescription = "Access Required",
+                                        contentDescription = stringResource(R.string.app_navigation_access_required),
                                         modifier = Modifier.size(10.dp),
                                     )
                                 }
@@ -82,7 +85,8 @@ fun AppNavigationRail(
                     Text(
                         text = tab.title,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        modifier = if (isLocked) Modifier.alpha(0.4f) else Modifier,
+                        // The rail is as wide as its longest label, which is long in some languages.
+                        modifier = Modifier.padding(horizontal = 6.dp).alpha(if (isLocked) 0.4f else 1f),
                     )
                 },
                 colors = NavigationRailItemDefaults.colors(

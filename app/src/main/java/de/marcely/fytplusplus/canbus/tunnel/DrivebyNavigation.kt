@@ -14,7 +14,9 @@ import android.os.Messenger
 import android.os.RemoteException
 import android.util.Log
 import androidx.core.content.ContextCompat
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
+import de.marcely.fytplusplus.util.str
 
 /**
  * Follows the guidance of the Maps on Driveby Auto's car screen, as Driveby Auto gets it the way Android
@@ -41,8 +43,7 @@ object DrivebyNavigation : NavigationSource {
 
     override val id = "driveby_auto"
     override val title = "Driveby Auto"
-    override val provides = "Everything Android Auto gets: kind of turn, roundabout exit, distances, time, " +
-        "destination, speed limit. While Maps runs on Driveby Auto's car screen."
+    override val provides: String get() = str(R.string.driveby_navigation_everything_android_auto_gets_kind)
     override val isExclusive = true
 
     /** Whether traffic drives on the left where the car is; kept in step by [CanboxEngine]. */
@@ -99,7 +100,7 @@ object DrivebyNavigation : NavigationSource {
                 roundabout = null
                 state = null
                 speedLimit = null
-                error = "Its data can't be read: update FYT++?"
+                error = str(R.string.driveby_navigation_data_cant_be_read_update)
             }
         }
         true
@@ -115,13 +116,13 @@ object DrivebyNavigation : NavigationSource {
     }
 
     override fun status(context: Context): SourceStatus = when (access(context)) {
-        Access.UNAVAILABLE -> SourceStatus(SourceState.UNAVAILABLE, "Not installed, or too old")
-        Access.NOT_ALLOWED -> SourceStatus(SourceState.NEEDS_ACCESS, "Needs the route guidance permission")
+        Access.UNAVAILABLE -> SourceStatus(SourceState.UNAVAILABLE, str(R.string.driveby_navigation_not_installed_or_too_old))
+        Access.NOT_ALLOWED -> SourceStatus(SourceState.NEEDS_ACCESS, str(R.string.driveby_navigation_needs_route_guidance_permission))
         Access.ALLOWED -> when {
             error != null -> SourceStatus(SourceState.FAILED, error!!)
-            !isConnected -> SourceStatus(SourceState.READY, "Not connected")
-            state != null || speedLimit != null -> SourceStatus(SourceState.WORKING, "Reading Maps on the car screen")
-            else -> SourceStatus(SourceState.READY, "Waiting for Maps on its car screen")
+            !isConnected -> SourceStatus(SourceState.READY, str(R.string.common_not_connected))
+            state != null || speedLimit != null -> SourceStatus(SourceState.WORKING, str(R.string.driveby_navigation_reading_maps_car_screen))
+            else -> SourceStatus(SourceState.READY, str(R.string.driveby_navigation_waiting_maps_car_screen))
         }
     }
 
@@ -159,7 +160,7 @@ object DrivebyNavigation : NavigationSource {
                 if (wanted) bind() else unbind()
             } catch (t: Throwable) {
                 Log.w(TAG, "Following Driveby Auto failed", t)
-                error = "Couldn't connect: ${t.javaClass.simpleName}"
+                error = str(R.string.driveby_navigation_couldnt_connect, t.javaClass.simpleName)
             }
         }
     }

@@ -3,8 +3,10 @@ package de.marcely.fytplusplus.ui.features.androidauto
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,7 +63,7 @@ class AndroidAutoViewModel(application: Application) : AndroidViewModel(applicat
     fun setEnabled(enabled: Boolean) {
         if (_uiState.value.isLoading) return
         if (!_uiState.value.isAccessActive) {
-            _uiState.update { it.copy(message = "Active Root access is required for the Android Auto responder.") }
+            _uiState.update { it.copy(message = str(R.string.android_auto_active_root_access_required_android)) }
             return
         }
         _uiState.update { it.copy(isLoading = true, message = null) }

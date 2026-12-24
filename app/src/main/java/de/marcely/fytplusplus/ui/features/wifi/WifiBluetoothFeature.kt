@@ -27,11 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.ActionButton
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
@@ -42,11 +45,12 @@ import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.FeatureToggle
+import de.marcely.fytplusplus.util.str
 
 object WifiBluetoothFeature : Feature {
     override val id = "wifi_bluetooth"
-    override val title = "Wi-Fi with Bluetooth"
-    override val description = "Connects to your hotspot as soon as a phone connects via Bluetooth."
+    override val title: String get() = str(R.string.wifi_bluetooth_wi_fi_bluetooth)
+    override val description: String get() = str(R.string.wifi_bluetooth_connects_your_hotspot_as_soon)
     override val icon: ImageVector = Icons.Rounded.Wifi
     override val category = FeatureCategory.SYSTEM
 
@@ -57,9 +61,9 @@ object WifiBluetoothFeature : Feature {
         val count = uiState.ssids.size
         val toggle = FeatureToggle(uiState.isEnabled, viewModel::setEnabled)
         return when {
-            !uiState.isEnabled -> FeatureState("Off", toggle = toggle)
-            count == 0 -> FeatureState("Add a hotspot", StatusTone.WARNING, toggle)
-            else -> FeatureState(if (count == 1) "On, 1 hotspot" else "On, $count hotspots", StatusTone.ACTIVE, toggle)
+            !uiState.isEnabled -> FeatureState(stringResource(R.string.common_off), toggle = toggle)
+            count == 0 -> FeatureState(stringResource(R.string.wifi_bluetooth_add_hotspot), StatusTone.WARNING, toggle)
+            else -> FeatureState(pluralStringResource(R.plurals.wifi_bluetooth_hotspots_2, count, count), StatusTone.ACTIVE, toggle)
         }
     }
 
@@ -84,12 +88,12 @@ object WifiBluetoothFeature : Feature {
                 )
                 if (!uiState.isAccessActive) {
                     Notice(
-                        "Works better with access",
-                        "Without it, FYT++ can't switch Wi-Fi on and finds your hotspot later. Set it up in Settings > Access."
+                        stringResource(R.string.wifi_bluetooth_works_better_access),
+                        stringResource(R.string.wifi_bluetooth_without_fyt_plus_plus_cant)
                     )
                 }
                 ActionButton(
-                    text = "Connect now",
+                    text = stringResource(R.string.wifi_bluetooth_connect_now),
                     onClick = viewModel::connectNow,
                     isRunning = uiState.isConnecting,
                     isEnabled = uiState.ssids.isNotEmpty(),
@@ -98,10 +102,7 @@ object WifiBluetoothFeature : Feature {
             }
         }
         HelpSection(
-            "Switches Wi-Fi on and connects to one of your hotspots. Also speeds up the reconnect after ACC ON.\n\n" +
-                "Connect to each hotspot once by hand, so that it is saved in Android's Wi-Fi settings.\n\n" +
-                "Android alone looks for networks only every 20 to 160 seconds. With access, FYT++ doesn't have to wait " +
-                "for that. If Android keeps ignoring a visible hotspot after failed attempts, FYT++ resets Wi-Fi once."
+            stringResource(R.string.wifi_bluetooth_switches_wi_fi_connects_one)
         )
     }
 }
@@ -122,9 +123,9 @@ private fun WifiSsidList(
         }
     }
 
-    Text(text = "Hotspots", style = MaterialTheme.typography.titleSmall)
+    Text(text = stringResource(R.string.wifi_bluetooth_hotspots), style = MaterialTheme.typography.titleSmall)
     if (ssids.isEmpty()) {
-        Note("No hotspots added yet.")
+        Note(stringResource(R.string.wifi_bluetooth_no_hotspots_added_yet))
     }
     ssids.forEach { ssid ->
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -136,7 +137,7 @@ private fun WifiSsidList(
             Spacer(modifier = Modifier.width(12.dp))
             Text(text = ssid, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             IconButton(onClick = { onRemove(ssid) }) {
-                Icon(imageVector = Icons.Rounded.Delete, contentDescription = "Remove $ssid")
+                Icon(imageVector = Icons.Rounded.Delete, contentDescription = stringResource(R.string.wifi_bluetooth_remove, ssid))
             }
         }
     }
@@ -145,8 +146,8 @@ private fun WifiSsidList(
         OutlinedTextField(
             value = input,
             onValueChange = { input = it },
-            label = { Text("Wi-Fi SSID") },
-            placeholder = { Text("e.g. MyHotspot") },
+            label = { Text(stringResource(R.string.wifi_bluetooth_wi_fi_ssid)) },
+            placeholder = { Text(stringResource(R.string.wifi_bluetooth_e_g_myhotspot)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { submit() }),
@@ -154,7 +155,7 @@ private fun WifiSsidList(
         )
         Spacer(modifier = Modifier.width(8.dp))
         IconButton(onClick = submit, enabled = input.isNotBlank()) {
-            Icon(imageVector = Icons.Rounded.Add, contentDescription = "Add SSID")
+            Icon(imageVector = Icons.Rounded.Add, contentDescription = stringResource(R.string.wifi_bluetooth_add_ssid))
         }
     }
 
@@ -165,11 +166,11 @@ private fun WifiSsidList(
         OutlinedButton(onClick = { addableSsid?.let(onAdd) }) {
             Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Add current network \"$shownSsid\"")
+            Text(stringResource(R.string.wifi_bluetooth_add_current_network, shownSsid))
         }
     }
 
     if (isNameUnreadable) {
-        Note("Wi-Fi is connected. Reading its name needs access (Settings > Access).")
+        Note(stringResource(R.string.wifi_bluetooth_wi_fi_connected_reading_name))
     }
 }

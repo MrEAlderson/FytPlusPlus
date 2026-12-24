@@ -3,21 +3,25 @@ package de.marcely.fytplusplus.util
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
 
 /**
  * How FYT++ gets through the firmware's force-stop at sleep. Exactly one method is active, so that
  * each can be tried on its own.
  */
-enum class SleepProtection(val title: String, val description: String) {
+enum class SleepProtection(@param:StringRes private val titleRes: Int, @param:StringRes private val descriptionRes: Int) {
     LISTENER(
-        "Notification listener",
-        "FYT++ is stopped, and Android starts it again right away. Needs access once, to grant itself " +
-            "notification access; notifications are not read."
+        R.string.sleep_protection_notification_listener,
+        R.string.sleep_protection_fyt_plus_plus_stopped_android
     ),
     KEYBOARD(
-        "Keyboard service",
-        "The cleanup spares apps that look like a keyboard, so FYT++ is never stopped. Needs nothing."
+        R.string.sleep_protection_keyboard_service,
+        R.string.sleep_protection_cleanup_spares_apps_look_like
     );
+
+    val title: String get() = str(titleRes)
+    val description: String get() = str(descriptionRes)
 
     /**
      * Enables this method's component and disables the other one. Blocking (shell I/O for the

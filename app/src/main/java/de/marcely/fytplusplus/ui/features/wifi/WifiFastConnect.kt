@@ -8,6 +8,8 @@ import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
 import de.marcely.fytplusplus.events.EventLog
@@ -15,6 +17,8 @@ import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.plural
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -49,15 +53,17 @@ import java.util.Locale
 object WifiFastConnect {
     private const val TAG = "WifiFastConnect"
 
-    enum class Trigger(val label: String, val mayEnableWifi: Boolean) {
+    enum class Trigger(@param:StringRes private val labelRes: Int, val mayEnableWifi: Boolean) {
         /** FYT Bluetooth event (phone connected). Switching Wi-Fi on is part of the feature. */
-        BLUETOOTH("Bluetooth event", true),
+        BLUETOOTH(R.string.wifi_fast_connect_bluetooth_event, true),
 
         /** ACC ON / boot. The firmware restores Wi-Fi itself; this only speeds up the search. */
-        WAKE("wake-up (ACC ON / boot)", false),
+        WAKE(R.string.wifi_fast_connect_wake_up_acc_boot, false),
 
         /** "Connect now" in the Features screen. */
-        MANUAL("manual start", true)
+        MANUAL(R.string.wifi_fast_connect_manual_start, true);
+
+        val label: String get() = str(labelRes)
     }
 
     data class Status(val isRunning: Boolean, val message: String, val atMillis: Long)
@@ -135,7 +141,7 @@ object WifiFastConnect {
      */
     fun start(context: Context, trigger: Trigger, coldBoot: Boolean = false): Job? {
         if (de.marcely.fytplusplus.ui.features.wifi.lab.WifiLab.isBusy) {
-            Log.d(TAG, "Wi-Fi lab is measuring; ignoring ${trigger.label}.")
+            Log.d(TAG, "Wi-Fi lab is measuring; ignoring $trigger.")
             return null
         }
         val appContext = context.applicationContext ?: context
@@ -143,11 +149,11 @@ object WifiFastConnect {
         if (!prefs.isWifiWithBluetoothEnabled) return null
         val ssids = prefs.wifiWithBluetoothSsids
         if (ssids.isEmpty()) {
-            Log.d(TAG, "No SSID configured; ignoring ${trigger.label}.")
+            Log.d(TAG, "No SSID configured; ignoring $trigger.")
             return null
         }
         if (!DeviceState.isCarOn(appContext)) {
-            Log.d(TAG, "Car is off; ignoring ${trigger.label}.")
+            Log.d(TAG, "Car is off; ignoring $trigger.")
             return null
         }
         synchronized(lock) {
@@ -161,7 +167,7 @@ object WifiFastConnect {
             if (current != null && !current.closing) {
                 current.restartRequested = true
                 if (trigger.mayEnableWifi) current.enableWifiRequested = true
-                Log.i(TAG, "${trigger.label}: search already running; restarting its scan schedule.")
+                Log.i(TAG, "$trigger: search already running; restarting its scan schedule.")
                 return null
             }
             val session = Session(appContext, trigger, ssids)
@@ -207,7 +213,7 @@ object WifiFastConnect {
     private fun now(): Long = SystemClock.elapsedRealtime()
 
     /** `"A"`, or `"A" or "B"`, for status messages. */
-    private fun quoted(ssids: List<String>): String = ssids.joinToString(" or ") { "\"$it\"" }
+    private fun quoted(ssids: List<String>): String = ssids.joinToString(str(R.string.wifi_fast_connect_or)) { "\"$it\"" }
 
     private class CarOffException : Exception("the car was switched off")
 
@@ -231,26 +237,31 @@ object WifiFastConnect {
         private var resetDone = false
         private var resetSkippedByCooldown = false
 
+        /** Nothing had to be done, or the run was cut short. */
+        private var isUneventful = false
+
         suspend fun execute() {
             var message: String? = null
             try {
-                publish(true, "Looking for ${quoted(ssids)} (${trigger.label})...")
+                publish(true, str(R.string.wifi_fast_connect_looking, quoted(ssids), trigger.label))
                 message = run()
             } catch (_: CarOffException) {
-                message = "Stopped: the car was switched off."
+                isUneventful = true
+                message = str(R.string.wifi_fast_connect_stopped_car_was_switched_off)
             } catch (e: CancellationException) {
-                message = "Stopped: ${e.message ?: "cancelled"}."
+                isUneventful = true
+                message = str(R.string.common_stopped, e.message ?: "cancelled")
                 throw e
             } catch (e: Throwable) {
                 Log.e(TAG, "Fast connect failed", e)
-                message = "Failed: ${e.message ?: e.javaClass.simpleName}"
+                message = str(R.string.common_failed, e.message ?: e.javaClass.simpleName)
             } finally {
                 restoreWifiIfCarOff()
                 synchronized(lock) {
                     closing = true
                     if (active === this) active = null
                 }
-                val text = message ?: "Stopped."
+                val text = message ?: str(R.string.common_stopped_2)
                 Log.i(TAG, text)
                 publish(false, text)
                 recordEvent(text)
@@ -263,19 +274,21 @@ object WifiFastConnect {
         private fun recordEvent(text: String) {
             // Automatic runs that had nothing to do or were cut short aren't worth an entry; a run
             // started by hand is always recorded.
-            val isUneventful = text.startsWith("Already connected") || text.startsWith("Stopped")
             if (isUneventful && trigger != Trigger.MANUAL) return
             val isConnected = isWifiConnected(context)
             EventLog.add(
                 EventCategory.WIFI,
                 if (isConnected) EventLevel.SUCCESS else EventLevel.WARNING,
-                if (isConnected) "Wi-Fi with Bluetooth: connected" else "Wi-Fi with Bluetooth: not connected",
-                "$text (trigger: ${trigger.label})"
+                if (isConnected) str(R.string.wifi_fast_connect_wi_fi_bluetooth_connected) else str(R.string.wifi_fast_connect_wi_fi_bluetooth_not_connected),
+                str(R.string.common_trigger, text, trigger.label)
             )
         }
 
         private suspend fun run(): String {
-            if (isWifiConnected(context)) return "Already connected to Wi-Fi."
+            if (isWifiConnected(context)) {
+                isUneventful = true
+                return str(R.string.wifi_fast_connect_already_connected_wi_fi)
+            }
 
             // Returns at once when no mode is selected; after a cold start su/Shizuku/adbd may still be coming up.
             val hasAccess = SUExecutor.awaitAccess(ACCESS_WAIT_MS)
@@ -293,9 +306,7 @@ object WifiFastConnect {
             if (saved != null) {
                 targets = ssids.mapNotNull { WifiShellOutput.findSavedNetwork(saved, it)?.ssid }.distinct()
                 if (targets.isEmpty()) {
-                    return "${quoted(ssids)} is not saved in Android's Wi-Fi settings, so Android can't join it " +
-                        "automatically. Connect to it once by hand (with the password); after that FYT++ " +
-                        "speeds up every connection."
+                    return str(R.string.wifi_fast_connect_not_saved_androids_wi_fi, quoted(ssids))
                 }
             } else {
                 Log.w(TAG, "Could not read the saved networks; continuing without that check.")
@@ -315,7 +326,10 @@ object WifiFastConnect {
             while (true) {
                 ensureCarOn()
                 if (isWifiConnected(context)) return connectedMessage()
-                if (wifiState() != WifiManager.WIFI_STATE_ENABLED) return "Stopped: Wi-Fi was switched off."
+                if (wifiState() != WifiManager.WIFI_STATE_ENABLED) {
+                    isUneventful = true
+                    return str(R.string.wifi_fast_connect_stopped_wi_fi_was_switched)
+                }
 
                 if (consumeRestart()) {
                     Log.i(TAG, "New trigger: restarting the scan schedule.")
@@ -332,7 +346,7 @@ object WifiFastConnect {
                         requestScan()
                         lastScanAt = now()
                         resultsPending = true
-                        publish(true, "Searching for ${quoted(targets)} (scan $scans)...")
+                        publish(true, str(R.string.wifi_fast_connect_searching_scan, quoted(targets), scans))
                     }
                 }
 
@@ -363,7 +377,7 @@ object WifiFastConnect {
                 if (stuck && stuckTarget != null && !resetDone && isResetAllowed()) {
                     resetWifi(stuckTarget, now() - firstSeenAt)
                     if (isWifiConnected(context)) return connectedMessage()
-                    if (wifiState() != WifiManager.WIFI_STATE_ENABLED) return "Wi-Fi did not come back after the reset."
+                    if (wifiState() != WifiManager.WIFI_STATE_ENABLED) return str(R.string.wifi_fast_connect_wi_fi_did_not_come)
                     // Android scans by itself right after Wi-Fi comes up; continue with the next slot.
                     searchStart = now()
                     nextSlot = 1
@@ -382,31 +396,27 @@ object WifiFastConnect {
             val seen = seenTarget
             return if (seen != null) {
                 val resetInfo = when {
-                    resetDone -> ", even after a Wi-Fi reset"
-                    resetSkippedByCooldown -> " (Wi-Fi reset skipped: the last one was less than 10 minutes ago)"
+                    resetDone -> str(R.string.wifi_fast_connect_even_after_wi_fi_reset)
+                    resetSkippedByCooldown -> str(R.string.wifi_fast_connect_wi_fi_reset_skipped_last)
                     else -> ""
                 }
-                "\"$seen\" was visible but Android did not join it$resetInfo. Check the password and that " +
-                    "auto-connect is on for this network in Android's Wi-Fi settings."
+                str(R.string.wifi_fast_connect_was_visible_but_android_did, seen, resetInfo)
             } else {
-                "${quoted(targets)} was not found ($scans scans in ${(now() - startedAt) / 1000} s). Is the hotspot on? " +
-                    "Head units find 2.4 GHz hotspots faster and more reliably than 5 GHz ones."
+                str(R.string.wifi_fast_connect_was_not_found_scans_hotspot, quoted(targets), scans, (now() - startedAt) / 1000)
             }
         }
 
         private suspend fun runWithoutAccess(): String {
             scans++
             val accepted = appScan()
-            publish(true, "Waiting for Android to join ${quoted(ssids)}...")
+            publish(true, str(R.string.wifi_fast_connect_waiting_android_join, quoted(ssids)))
             val deadline = now() + NO_ACCESS_WAIT_MS
             while (now() < deadline) {
                 ensureCarOn()
                 if (isWifiConnected(context)) return connectedMessage()
                 delay(POLL_MS)
             }
-            return "Not connected yet. Without shell access FYT++ can only request one Android scan, and " +
-                "Android throttles those (this one was ${if (accepted) "accepted" else "rejected"}). " +
-                "Grant Root, Shizuku or ADB in Settings > Access for fast connect."
+            return str(R.string.wifi_fast_connect_not_connected_yet_without_shell, if (accepted) "accepted" else "rejected")
         }
 
         /** Returns null once Wi-Fi is on, otherwise why it isn't. */
@@ -424,20 +434,20 @@ object WifiFastConnect {
                 delay(250)
             }
             if (!mayEnableWifi()) {
-                return "Wi-Fi is off after the wake-up; FYT++ switches it on when the phone connects via Bluetooth."
+                return str(R.string.wifi_fast_connect_wi_fi_off_after_wake)
             }
             if (isAirplaneModeOn()) {
-                return "Wi-Fi is off and airplane mode is on (the firmware uses it while sleeping); not overriding it."
+                return str(R.string.wifi_fast_connect_wi_fi_off_airplane_mode)
             }
             if (!hasAccess) {
-                return "Wi-Fi is off and FYT++ has no shell access to switch it on. Grant Root, Shizuku or ADB in Settings > Access."
+                return str(R.string.wifi_fast_connect_wi_fi_off_fyt_plus)
             }
             Log.i(TAG, "Wi-Fi is off: switching it on.")
-            publish(true, "Switching Wi-Fi on...")
+            publish(true, str(R.string.wifi_fast_connect_switching_wi_fi))
             enabledByUs = true
             setWifiEnabled(true)
             if (awaitWifiState(WifiManager.WIFI_STATE_ENABLED, WIFI_ENABLE_TIMEOUT_MS)) return null
-            return "Wi-Fi did not switch on within ${WIFI_ENABLE_TIMEOUT_MS / 1000} s."
+            return str(R.string.wifi_fast_connect_wi_fi_did_not_switch, WIFI_ENABLE_TIMEOUT_MS / 1000)
         }
 
         /** Wi-Fi off/on: clears Android's temporary BSSID and network blocks (same effect as a manual reconnect). */
@@ -445,7 +455,7 @@ object WifiFastConnect {
             resetDone = true
             lastWifiResetAt = now()
             Log.i(TAG, "\"$target\" visible for ${visibleForMs / 1000} s but not joined: resetting Wi-Fi to clear temporary blocks.")
-            publish(true, "\"$target\" is visible but not joined: resetting Wi-Fi...")
+            publish(true, str(R.string.wifi_fast_connect_visible_but_not_joined_resetting, target))
             setWifiEnabled(false)
             awaitWifiState(WifiManager.WIFI_STATE_DISABLED, WIFI_DISABLE_TIMEOUT_MS)
             ensureCarOn() // Car switched off meanwhile: leave Wi-Fi off.
@@ -562,12 +572,12 @@ object WifiFastConnect {
         private fun connectedMessage(): String {
             val seconds = String.format(Locale.US, "%.1f", (now() - startedAt) / 1000.0)
             val details = buildList {
-                if (scans > 0) add("$scans scan${if (scans == 1) "" else "s"}")
-                if (enabledByUs) add("Wi-Fi switched on")
-                if (resetDone) add("after a Wi-Fi reset")
+                if (scans > 0) add(plural(R.plurals.wifi_fast_connect_scans, scans, scans))
+                if (enabledByUs) add(str(R.string.wifi_fast_connect_wi_fi_switched))
+                if (resetDone) add(str(R.string.wifi_fast_connect_after_wi_fi_reset))
             }
             val suffix = if (details.isEmpty()) "." else " (${details.joinToString()})."
-            return "Connected to Wi-Fi $seconds s after the ${trigger.label}$suffix"
+            return str(R.string.wifi_fast_connect_connected_wi_fi_after, seconds, trigger.label, suffix)
         }
     }
 }

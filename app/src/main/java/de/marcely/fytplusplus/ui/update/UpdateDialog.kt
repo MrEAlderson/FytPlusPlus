@@ -25,8 +25,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import de.marcely.fytplusplus.update.AppRelease
 import de.marcely.fytplusplus.update.UpdatePhase
@@ -51,11 +53,11 @@ fun UpdateDialog(
         title = {
             Text(
                 when (uiState.phase) {
-                    UpdatePhase.DOWNLOADING -> "Downloading update"
-                    UpdatePhase.INSTALLING -> "Installing update"
-                    UpdatePhase.NEEDS_PERMISSION -> "One more step"
-                    UpdatePhase.INSTALL_FAILED -> "Update failed"
-                    else -> "Update available"
+                    UpdatePhase.DOWNLOADING -> stringResource(R.string.update_dialog_downloading_update)
+                    UpdatePhase.INSTALLING -> stringResource(R.string.update_dialog_installing_update)
+                    UpdatePhase.NEEDS_PERMISSION -> stringResource(R.string.update_dialog_one_more_step)
+                    UpdatePhase.INSTALL_FAILED -> stringResource(R.string.common_update_failed)
+                    else -> stringResource(R.string.update_dialog_update_available)
                 }
             )
         },
@@ -71,17 +73,16 @@ fun UpdateDialog(
                     }
                     UpdatePhase.INSTALLING -> {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        Text("FYT++ closes while it is being replaced.")
+                        Text(stringResource(R.string.update_dialog_fyt_plus_plus_closes_while))
                     }
                     UpdatePhase.NEEDS_PERMISSION -> Text(
-                        "Android needs your permission before FYT++ can install updates. " +
-                            "Allow it in the settings, come back and tap Install."
+                        stringResource(R.string.update_dialog_android_needs_your_permission_before)
                     )
                     UpdatePhase.INSTALL_FAILED -> Text(uiState.errorMessage.orEmpty())
                     else -> {
                         val size = release.apkSize.takeIf { it > 0 }
                             ?.let { " · " + Formatter.formatShortFileSize(context, it) }.orEmpty()
-                        Text("Version ${uiState.currentVersion} → ${release.version}$size")
+                        Text(stringResource(R.string.update_dialog_version, uiState.currentVersion, release.version, size))
                         if (release.notes.isNotEmpty()) {
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -105,7 +106,7 @@ fun UpdateDialog(
         },
         confirmButton = {
             when (uiState.phase) {
-                UpdatePhase.DOWNLOADING -> TextButton(onClick = onCancelDownload) { Text("Cancel") }
+                UpdatePhase.DOWNLOADING -> TextButton(onClick = onCancelDownload) { Text(stringResource(R.string.common_cancel)) }
                 UpdatePhase.INSTALLING -> Unit
                 UpdatePhase.NEEDS_PERMISSION -> Column {
                     Button(onClick = {
@@ -114,16 +115,16 @@ fun UpdateDialog(
                             Uri.parse("package:${context.packageName}")
                         )
                         runCatching { context.startActivity(settings) }
-                    }) { Text("Open settings") }
-                    TextButton(onClick = onInstall) { Text("Install") }
+                    }) { Text(stringResource(R.string.update_dialog_open_settings)) }
+                    TextButton(onClick = onInstall) { Text(stringResource(R.string.common_install)) }
                 }
-                UpdatePhase.INSTALL_FAILED -> Button(onClick = onInstall) { Text("Try again") }
-                else -> Button(onClick = onInstall) { Text("Update now") }
+                UpdatePhase.INSTALL_FAILED -> Button(onClick = onInstall) { Text(stringResource(R.string.update_dialog_try_again)) }
+                else -> Button(onClick = onInstall) { Text(stringResource(R.string.update_dialog_update_now)) }
             }
         },
         dismissButton = {
             if (!uiState.isBusy) {
-                TextButton(onClick = onDismiss) { Text("Later") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.update_dialog_later)) }
             }
         }
     )

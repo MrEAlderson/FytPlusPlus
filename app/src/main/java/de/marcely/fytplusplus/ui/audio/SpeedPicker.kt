@@ -1,19 +1,24 @@
 package de.marcely.fytplusplus.ui.audio
 
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.speedfusion.FusionController
+import de.marcely.fytplusplus.util.str
 import kotlin.math.abs
 import kotlin.math.max
 
 enum class SpeedSource { CAR, GPS }
 
 /** Which speed the user wants to go by. */
-enum class SpeedMode(val title: String) {
+enum class SpeedMode(@param:StringRes private val titleRes: Int) {
     /** The car's if the canbox reports a plausible one, else GPS. */
-    AUTO("Automatic"),
-    GPS("GPS"),
+    AUTO(R.string.common_automatic),
+    GPS(R.string.speed_picker_gps),
 
     /** The car's, whatever it is; without one, nothing is added. */
-    CAN("CAN")
+    CAN(R.string.speed_picker_can);
+
+    val title: String get() = str(titleRes)
 }
 
 /**

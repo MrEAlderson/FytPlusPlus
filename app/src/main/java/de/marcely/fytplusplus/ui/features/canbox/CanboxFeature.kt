@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.tunnel.CanboxFrames
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -67,12 +69,13 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
 import de.marcely.fytplusplus.ui.features.rememberHasHeadUnit
+import de.marcely.fytplusplus.util.str
 
 object CanboxFeature : Feature {
     override val id = "canbox_extras"
-    override val title = "Canbox extras (Raise, Hyundai i30 PD)"
-    override val description =
-        "Sends the car what your original head unit sent and the canbox leaves out. Needs the patched canbox firmware."
+    override val title: String get() = str(R.string.canbox_canbox_extras_raise_hyundai_i30)
+    override val description: String get() =
+        str(R.string.canbox_sends_car_what_your_original)
     override val icon: ImageVector = Icons.Rounded.DirectionsCar
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.NONE
@@ -93,16 +96,16 @@ object CanboxFeature : Feature {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val status by viewModel.status.collectAsStateWithLifecycle()
         val count = uiState.extras.size
-        if (!rememberHasHeadUnit()) return FeatureState("Not supported", StatusTone.UNSUPPORTED, isSupported = false)
-        if (count == 0) return FeatureState("Off")
+        if (!rememberHasHeadUnit()) return FeatureState(stringResource(R.string.common_not_supported), StatusTone.UNSUPPORTED, isSupported = false)
+        if (count == 0) return FeatureState(stringResource(R.string.common_off))
         return when (status) {
-            CanboxStatus.RUNNING -> FeatureState("$count of ${CanboxExtra.entries.size} on", StatusTone.ACTIVE)
-            CanboxStatus.BUS_ASLEEP -> FeatureState("Waiting for the car")
-            CanboxStatus.OFF, CanboxStatus.CONNECTING -> FeatureState("Connecting...")
-            CanboxStatus.NO_HEAD_UNIT -> FeatureState("Head unit not reachable", StatusTone.WARNING)
-            CanboxStatus.WRONG_PROFILE -> FeatureState("Wrong car profile", StatusTone.WARNING)
-            CanboxStatus.NO_ANSWER -> FeatureState("Canbox doesn't answer", StatusTone.WARNING)
-            CanboxStatus.OLD_FIRMWARE -> FeatureState("Canbox firmware outdated", StatusTone.WARNING)
+            CanboxStatus.RUNNING -> FeatureState(stringResource(R.string.canbox_of_on, count, CanboxExtra.entries.size), StatusTone.ACTIVE)
+            CanboxStatus.BUS_ASLEEP -> FeatureState(stringResource(R.string.common_waiting_car))
+            CanboxStatus.OFF, CanboxStatus.CONNECTING -> FeatureState(stringResource(R.string.common_connecting))
+            CanboxStatus.NO_HEAD_UNIT -> FeatureState(stringResource(R.string.common_head_unit_not_reachable), StatusTone.WARNING)
+            CanboxStatus.WRONG_PROFILE -> FeatureState(stringResource(R.string.canbox_wrong_car_profile), StatusTone.WARNING)
+            CanboxStatus.NO_ANSWER -> FeatureState(stringResource(R.string.canbox_canbox_doesnt_answer), StatusTone.WARNING)
+            CanboxStatus.OLD_FIRMWARE -> FeatureState(stringResource(R.string.canbox_canbox_firmware_outdated), StatusTone.WARNING)
         }
     }
 
@@ -114,22 +117,22 @@ object CanboxFeature : Feature {
         val context = LocalContext.current
 
         NoticeCard(
-            title = "Only for a Raise canbox in a Hyundai i30 PD",
-            text = "With any other car or canbox, leave everything here off. It may do nothing or confuse the cluster."
+            title = stringResource(R.string.canbox_only_raise_canbox_hyundai_i30),
+            text = stringResource(R.string.canbox_any_other_car_or_canbox)
         )
         val hasHeadUnit = rememberHasHeadUnit()
         if (!hasHeadUnit) HeadUnitNotice() else if (uiState.extras.isNotEmpty()) ConnectionStatus(status)
 
         FilledTonalButton(onClick = { context.open(Intent(context, CanboxTestActivity::class.java)) }) {
-            Text("Connection check and tests")
+            Text(stringResource(R.string.canbox_connection_check_tests))
         }
 
         if (uiState.extras.any { it.needsNotifications } && !uiState.hasNotificationAccess) {
             NoticeCard(
-                title = "Allow notification access",
-                text = "Titles and navigation need it. Only media and navigation apps are read."
+                title = stringResource(R.string.common_allow_notification_access),
+                text = stringResource(R.string.canbox_titles_navigation_need_only_media)
             ) {
-                NoticeAction("Allow") { context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                NoticeAction(stringResource(R.string.common_allow)) { context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             }
         }
         if (CanboxExtra.HEADING in uiState.extras && !uiState.hasLocation) {
@@ -160,16 +163,15 @@ object CanboxFeature : Feature {
                     }
                     if (group == CanboxExtra.Group.NAVIGATION) {
                         CheckRow(
-                            title = "Count the distance down when an update is late",
-                            description = "Uses the car's speed when the navigation app takes longer than 1.5 seconds, for up " +
-                                "to 3 seconds.",
+                            title = stringResource(R.string.canbox_count_distance_down_when_update),
+                            description = stringResource(R.string.canbox_uses_cars_speed_when_navigation),
                             isChecked = uiState.distanceCountdown,
                             isEnabled = hasHeadUnit,
                             onCheckedChange = viewModel::setDistanceCountdown,
                         )
                         CheckRow(
-                            title = "Round the distance to the turn",
-                            description = "Steps of 100 m above 1 km, 50 m above 300 m, else 10 m.",
+                            title = stringResource(R.string.canbox_round_distance_turn),
+                            description = stringResource(R.string.canbox_steps_100_m_above_1),
                             isChecked = uiState.distanceRounding,
                             isEnabled = hasHeadUnit,
                             onCheckedChange = viewModel::setDistanceRounding,
@@ -179,33 +181,25 @@ object CanboxFeature : Feature {
             }
         }
 
-        SectionLabel("Car bus")
+        SectionLabel(stringResource(R.string.canbox_car_bus))
         SettingsCard {
             CheckRow(
-                title = "Pause when the car goes to sleep",
-                description = "Stops sending, so the canbox doesn't keep the car awake. Untick it if something misbehaves.",
+                title = stringResource(R.string.canbox_pause_when_car_goes_sleep),
+                description = stringResource(R.string.canbox_stops_sending_so_canbox_doesnt),
                 isChecked = uiState.pauseOnSleep,
                 onCheckedChange = viewModel::setPauseOnSleep,
             )
         }
 
         HelpSection(
-            "How to start" to
-                "This has been tested only in an emulator, and only for a Raise canbox in a Hyundai i30 PD. Try one box " +
-                "at a time, with the car parked.\n\n" +
-                "It needs the patched canbox firmware and a Raise Hyundai/Kia profile of protocol 362, such as " +
-                "Sorento 2018.",
-            "What a box does" to
-                "Each one sends one thing your original head unit put on the car's bus, in place of the canbox's own " +
-                "version. Unticked, or a few seconds after FYT++ stops, the canbox behaves as before.",
-            "Where the data comes from" to
-                "• Titles: music, radio and video apps, and the head unit for music over Bluetooth.\n" +
-                "• Navigation: Driveby Auto while Maps runs on its car screen, otherwise Google Maps' own screen and " +
-                "the notification of Google Maps or OsmAnd. Waze shows too little to rely on.\n" +
-                "• Speed cameras: Blitzer.de PRO on the head unit. Through Android Auto its warnings are only a picture.",
-            "For other apps" to
-                "• Speed limit: broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh or mph.\n" +
-                "• Destination: broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text."
+            stringResource(R.string.canbox_how_start) to
+                stringResource(R.string.canbox_this_has_been_tested_only),
+            stringResource(R.string.canbox_what_box_does) to
+                stringResource(R.string.canbox_each_one_sends_one_thing),
+            stringResource(R.string.canbox_where_data_comes_from) to
+                stringResource(R.string.canbox_titles_music_radio_video_apps),
+            stringResource(R.string.canbox_other_apps) to
+                stringResource(R.string.canbox_speed_limit_broadcast_de_marcely)
         )
     }
 
@@ -216,9 +210,9 @@ object CanboxFeature : Feature {
         var isOpen by remember { mutableStateOf(false) }
         val chosen = CanboxFrames.LANGUAGES.firstOrNull { it.code == language }
         fun title(option: CanboxFrames.ClusterLanguage?) = when {
-            option == null -> "System language"
+            option == null -> str(R.string.canbox_system_language)
             option.isConfirmed -> option.title
-            else -> "${option.title} (unconfirmed)"
+            else -> str(R.string.canbox_unconfirmed, option.title)
         }
         Column(Modifier.padding(start = 56.dp, end = 8.dp, bottom = 8.dp)) {
             ExposedDropdownMenuBox(expanded = isOpen, onExpandedChange = { isOpen = it }) {
@@ -227,7 +221,7 @@ object CanboxFeature : Feature {
                     onValueChange = {},
                     readOnly = true,
                     singleLine = true,
-                    label = { Text("Cluster language") },
+                    label = { Text(stringResource(R.string.canbox_cluster_language)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isOpen) },
                     modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
                 )
@@ -246,8 +240,8 @@ object CanboxFeature : Feature {
             }
             Text(
                 when {
-                    chosen == null -> "Languages the cluster isn't known to have are sent as English."
-                    !chosen.isConfirmed -> "Unconfirmed: the cluster may show another language."
+                    chosen == null -> stringResource(R.string.canbox_languages_cluster_isnt_known_have)
+                    !chosen.isConfirmed -> stringResource(R.string.canbox_unconfirmed_cluster_may_show_another)
                     else -> ""
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -265,11 +259,11 @@ object CanboxFeature : Feature {
             SourceState.READY, SourceState.UNAVAILABLE -> StatusTone.NEUTRAL
         }
         val state = when (status.state) {
-            SourceState.UNAVAILABLE -> "Not available"
-            SourceState.NEEDS_ACCESS -> "Needs access"
-            SourceState.READY -> "Ready"
-            SourceState.WORKING -> "Working"
-            SourceState.FAILED -> "Not working"
+            SourceState.UNAVAILABLE -> stringResource(R.string.common_not_available)
+            SourceState.NEEDS_ACCESS -> stringResource(R.string.common_needs_access)
+            SourceState.READY -> stringResource(R.string.common_ready)
+            SourceState.WORKING -> stringResource(R.string.common_working)
+            SourceState.FAILED -> stringResource(R.string.common_not_working)
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -282,30 +276,30 @@ object CanboxFeature : Feature {
     }
 
     private fun List<Int>.summary() =
-        if (size > 3) "$size IDs" else joinToString { "0x%03X".format(it) }
+        if (size > 3) str(R.string.canbox_ids, size) else joinToString { "0x%03X".format(it) }
 
     /** The connection to the canbox, while something is ticked. */
     @Composable
     private fun ConnectionStatus(status: CanboxStatus) = when (status) {
-        CanboxStatus.RUNNING -> StatusCard("Connected", "The canbox answers.", StatusTone.ACTIVE)
+        CanboxStatus.RUNNING -> StatusCard(stringResource(R.string.common_connected), stringResource(R.string.canbox_canbox_answers), StatusTone.ACTIVE)
         CanboxStatus.BUS_ASLEEP -> StatusCard(
-            "Waiting for the car", "The canbox is connected, but the car is asleep or about to be.",
+            stringResource(R.string.common_waiting_car), stringResource(R.string.canbox_canbox_connected_but_car_asleep),
             StatusTone.NEUTRAL, icon = Icons.Rounded.Pause
         )
         CanboxStatus.OFF, CanboxStatus.CONNECTING -> StatusCard(
-            "Connecting", "One moment.", StatusTone.NEUTRAL, icon = Icons.Rounded.HourglassEmpty, isBusy = true
+            stringResource(R.string.common_connecting_2), stringResource(R.string.common_one_moment), StatusTone.NEUTRAL, icon = Icons.Rounded.HourglassEmpty, isBusy = true
         )
         CanboxStatus.NO_HEAD_UNIT -> HeadUnitNotice()
         CanboxStatus.WRONG_PROFILE -> StatusCard(
-            "Wrong car profile",
-            "Pick a Raise Hyundai/Kia profile of protocol 362 in the head unit's settings, such as Sorento 2018.",
+            stringResource(R.string.canbox_wrong_car_profile),
+            stringResource(R.string.canbox_pick_raise_hyundai_kia_profile),
             StatusTone.WARNING
         )
         CanboxStatus.OLD_FIRMWARE -> StatusCard(
-            "Canbox firmware outdated", "Flash the current file of the patched firmware.", StatusTone.WARNING
+            stringResource(R.string.canbox_canbox_firmware_outdated), stringResource(R.string.canbox_flash_current_file_patched_firmware), StatusTone.WARNING
         )
         CanboxStatus.NO_ANSWER -> StatusCard(
-            "The canbox doesn't answer", "It needs the patched firmware. Nothing else is sent until it answers.",
+            stringResource(R.string.canbox_canbox_doesnt_answer_2), stringResource(R.string.canbox_needs_patched_firmware_nothing_else),
             StatusTone.WARNING
         )
     }
@@ -318,7 +312,7 @@ object CanboxFeature : Feature {
             viewModel.onPermissionsChanged()
         }
         SettingsCard {
-            Note("Navigation and speed cameras come from these. The first one that guides is used.")
+            Note(stringResource(R.string.canbox_navigation_speed_cameras_come_from))
             sources.forEach { (source, status) ->
                 SourceRow(source, status)
                 if (status.state == SourceState.NEEDS_ACCESS) {
@@ -328,7 +322,7 @@ object CanboxFeature : Feature {
                             if (source == DrivebyNavigation) permission.launch(DrivebyNavigation.PERMISSION)
                             else source.accessIntent(context)?.let { context.open(it) }
                         }
-                    }) { Text("Allow ${source.title}") }
+                    }) { Text(stringResource(R.string.canbox_allow, source.title)) }
                 }
             }
         }
@@ -346,17 +340,17 @@ object CanboxFeature : Feature {
         }
         SettingsCard {
             Note(
-                "Which sources the audio view may show. Apps appear here once they have played something.",
+                stringResource(R.string.canbox_which_sources_audio_view_may),
             )
             CheckRow(
-                title = "Radio",
-                description = "The head unit's own FM and AM radio.",
+                title = stringResource(R.string.common_radio),
+                description = stringResource(R.string.canbox_head_units_own_fm_am),
                 isChecked = MediaSources.RADIO !in disabled,
                 onCheckedChange = { onChange(MediaSources.RADIO, it) },
             )
             CheckRow(
-                title = "Bluetooth audio",
-                description = "Music from a phone over Bluetooth.",
+                title = stringResource(R.string.canbox_bluetooth_audio),
+                description = stringResource(R.string.canbox_music_from_phone_over_bluetooth),
                 isChecked = MediaSources.BLUETOOTH !in disabled,
                 onCheckedChange = { onChange(MediaSources.BLUETOOTH, it) },
             )
@@ -376,8 +370,8 @@ object CanboxFeature : Feature {
     @Composable
     private fun LocationCard(context: Context, onChanged: () -> Unit) {
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { onChanged() }
-        NoticeCard("Allow location for the heading", "Choose \"Allow all the time\".") {
-            NoticeAction("Allow location") {
+        NoticeCard(stringResource(R.string.canbox_allow_location_heading), stringResource(R.string.common_choose_allow_all_time)) {
+            NoticeAction(stringResource(R.string.common_allow_location)) {
                 launcher.launch(
                     arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
                 )
@@ -386,7 +380,7 @@ object CanboxFeature : Feature {
                 context.open(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                 )
-            }) { Text("App settings") }
+            }) { Text(stringResource(R.string.common_app_settings)) }
         }
     }
 

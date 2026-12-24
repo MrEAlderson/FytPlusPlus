@@ -1,17 +1,28 @@
 package de.marcely.fytplusplus.ui.features
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.AccessMode
 import de.marcely.fytplusplus.ui.components.LocalSettingsUsable
 import de.marcely.fytplusplus.ui.components.StatusTone
+import de.marcely.fytplusplus.util.str
 
 /** The least access a feature needs to be of any use. */
-enum class Privilege(val lockedText: String) {
-    NONE(""),
-    SHELL("Needs access"),
-    ROOT("Needs root");
+enum class Privilege {
+    NONE,
+    SHELL,
+    ROOT;
+
+    val lockedText: String
+        get() = when (this) {
+            NONE -> ""
+            SHELL -> str(R.string.common_needs_access)
+            ROOT -> str(R.string.common_needs_root)
+        }
 
     /** @param activeMode the working access mode, null if there is none */
     fun isMetBy(activeMode: AccessMode?): Boolean = when (this) {
@@ -22,13 +33,15 @@ enum class Privilege(val lockedText: String) {
 }
 
 /** Groups of the feature list, in display order. */
-enum class FeatureCategory(val title: String) {
-    SYSTEM("System"),
-    STABILITY("Stability"),
-    SOUND("Sound"),
+enum class FeatureCategory(@param:StringRes private val titleRes: Int) {
+    SYSTEM(R.string.common_system),
+    STABILITY(R.string.feature_stability),
+    SOUND(R.string.common_sound),
 
     /** Not on the Features screen: these are listed under Settings > Developer. */
-    DEVELOPER("Developer")
+    DEVELOPER(R.string.common_developer);
+
+    val title: String get() = str(titleRes)
 }
 
 /** The switch in a feature's list row. */
@@ -61,7 +74,7 @@ fun Feature.rowState(isUnlocked: Boolean): FeatureState {
     if (!isUnlocked) return FeatureState(requires.lockedText, StatusTone.UNSUPPORTED)
     val state = state()
     // The same whether it is on or off. The page says why.
-    return if (state.isSupported) state else state.copy(status = "Not supported", tone = StatusTone.UNSUPPORTED)
+    return if (state.isSupported) state else state.copy(status = stringResource(R.string.common_not_supported), tone = StatusTone.UNSUPPORTED)
 }
 
 /** [Feature.Details], with the settings greyed out if the unit can't use them. */

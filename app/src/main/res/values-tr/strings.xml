@@ -1,0 +1,1801 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acc_listener_channel">Arka plan hizmeti</string>
+    <string name="acc_listener_title">Arka planda çalışıyor</string>
+    <string name="assistant_button_label">FYT++ Asistan Düğmesi</string>
+    <string name="maps_screen_service_label">FYT++ canbox: Google Maps</string>
+    <string name="maps_screen_service_description">Aracın gösterge paneli için Google Maps ekranını okur: sonraki dönüş, hedef ve hız sınırı levhası. Başka hiçbir uygulamaya bakılmaz ve hiçbir şey saklanmaz.</string>
+    <string name="canbox_notification_listener_label">Canbox verileri</string>
+
+    <!-- Used in several places -->
+    <string name="common_needs_notification_access">Bildirim erişimi gerekiyor</string>
+    <string name="common_km_h">, %1$s km/sa</string>
+    <string name="common_m">, %1$s m sonra</string>
+    <string name="common_caller_number">Arayan numarası</string>
+    <string name="common_caller_name">Arayan adı</string>
+    <string name="common_speed_limit">Hız sınırı</string>
+    <string name="common_language_volume">Dil ve ses düzeyi</string>
+    <string name="common_unused_oem_frames">Kullanılmayan orijinal çerçeveler</string>
+    <string name="common_navigation">Navigasyon</string>
+    <string name="common_off">Kapalı</string>
+    <string name="common_not_connected">Bağlı değil</string>
+    <string name="common_navigation_notification">Navigasyon bildirimi</string>
+    <string name="common_exit_code">çıkış kodu %1$s</string>
+    <string name="common_couldnt_change">Değiştirilemedi: %1$s</string>
+    <string name="common_unit_didnt_keep_change">Ünite değişikliği korumadı.</string>
+    <string name="common_usb_mic">USB mikrofon</string>
+    <string name="common_stock">Orijinal</string>
+    <string name="common_own_provider">Kendi sağlayıcımız</string>
+    <string name="common_google_only">Yalnızca Google</string>
+    <string name="common_block">Engelle</string>
+    <string name="common_applying">Uygulanıyor...</string>
+    <string name="common_checking">Denetleniyor...</string>
+    <string name="common_unknown">bilinmiyor</string>
+    <string name="common_active">Etkin</string>
+    <string name="common_not_working">Çalışmıyor</string>
+    <string name="common_working">Çalışıyor</string>
+    <string name="common_ready">Hazır</string>
+    <string name="common_just_now">az önce</string>
+    <string name="common_connected">Bağlı</string>
+    <string name="common_couldnt_connect">Bağlanılamadı</string>
+    <string name="common_connecting">Bağlanıyor...</string>
+    <string name="common_access_isnt_set_up">Erişim ayarlanmadı</string>
+    <string name="common_recommended">Önerilen</string>
+    <string name="common_not_set_up">Ayarlanmadı</string>
+    <string name="common_not_available">Kullanılamıyor</string>
+    <string name="common_simple">Basit</string>
+    <string name="common_automatic">Otomatik</string>
+    <string name="common_boot">açılış</string>
+    <string name="common_delete">Sil</string>
+    <string name="common_cancel">İptal</string>
+    <string name="common_canbox_logger">Canbox günlükçüsü</string>
+    <string name="common_open">Aç</string>
+    <string name="common_back">Geri</string>
+    <string name="common_clear">Temizle</string>
+    <string name="common_connecting_2">Bağlanıyor</string>
+    <string name="common_one_moment">Bir dakika.</string>
+    <string name="common_head_unit_not_reachable">Üniteye ulaşılamıyor</string>
+    <string name="common_unknown_error">bilinmeyen hata</string>
+    <string name="common_failed">Başarısız: %1$s</string>
+    <string name="common_close">Kapat</string>
+    <string name="common_settings">Ayarlar</string>
+    <string name="common_stop">Durdur</string>
+    <string name="common_collapse">Daralt</string>
+    <string name="common_expand">Genişlet</string>
+    <string name="common_auto_start">Otomatik başlatma</string>
+    <string name="common_sound">Ses</string>
+    <string name="common_system">Sistem</string>
+    <string name="common_events">Olaylar</string>
+    <string name="common_reset">Sıfırla</string>
+    <string name="common_today">Bugün</string>
+    <string name="common_needs_root_access">Root erişimi gerekiyor</string>
+    <string name="common_needs_access">Erişim gerekiyor</string>
+    <string name="common_set_up">Ayarla</string>
+    <string name="common_problem_see_details">Sorun var, ayrıntılara bakın</string>
+    <string name="common_on">Açık</string>
+    <string name="common_didnt_work">Bu işe yaramadı</string>
+    <string name="common_on_2">Açık · %1$s</string>
+    <string name="common_method">Yöntem</string>
+    <string name="common_system_effect">Sistem efekti</string>
+    <string name="common_needs_root">Root gerekiyor</string>
+    <string name="common_fine_tuning">İnce ayar</string>
+    <string name="common_strength">Güç</string>
+    <string name="common_couldnt_change_sound">Ses değiştirilemedi</string>
+    <string name="common_this_firmware_may_not_allow">Bu yazılım buna izin vermiyor olabilir.</string>
+    <string name="common_microphone_not_allowed">Mikrofona izin verilmedi</string>
+    <string name="common_what_does">Ne yapar</string>
+    <string name="common_not_active_yet">Henüz etkin değil</string>
+    <string name="common_not_supported">Desteklenmiyor</string>
+    <string name="common_allow">İzin ver</string>
+    <string name="common_waiting_car">Araç bekleniyor</string>
+    <string name="common_allow_notification_access">Bildirim erişimine izin ver</string>
+    <string name="common_radio">Radyo</string>
+    <string name="common_choose_allow_all_time">“Her zaman izin ver”i seçin.</string>
+    <string name="common_allow_location">Konuma izin ver</string>
+    <string name="common_app_settings">Uygulama ayarları</string>
+    <string name="common_not_ready">Hazır değil</string>
+    <string name="common_m_2">%1$s m</string>
+    <string name="common_what_this_does">Bu ne yapar</string>
+    <string name="common_saved_downloads">İndirilenler\'e kaydedildi</string>
+    <string name="common_seconds">%1$s saniye</string>
+    <string name="common_not_rooted_yet">Henüz root değil</string>
+    <string name="common_checking_unit">Ünite denetleniyor</string>
+    <string name="common_basic">Temel</string>
+    <string name="common_advanced">Gelişmiş</string>
+    <string name="common_stopped">Durduruldu: %1$s.</string>
+    <string name="common_stopped_2">Durduruldu.</string>
+    <string name="common_trigger">%1$s (tetikleyici: %2$s)</string>
+    <string name="common_on_3">açık</string>
+    <string name="common_off_2">kapalı</string>
+    <string name="common_developer">Geliştirici</string>
+    <string name="common_features">Özellikler</string>
+    <string name="common_pick_launcher_use_first">Önce kullanılacak launcher\'ı seçin.</string>
+    <string name="common_install">Yükle</string>
+    <string name="common_installed_version">Yüklü sürüm: %1$s</string>
+    <string name="common_update_failed">Güncelleme başarısız</string>
+    <string name="common_update_could_not_be_installed">Güncelleme yüklenemedi.</string>
+
+    <!-- AssistantButtonActivity -->
+    <string name="assistant_button_activity_fyt_plus_plus_could_not">FYT++ seçilen asistanı açamadı.</string>
+
+    <!-- BatteryMonitor -->
+    <string name="battery_monitor_car_battery_low">Araç aküsü zayıf</string>
+    <string name="battery_monitor_your_limit">%1$s, sınırınız %2$s</string>
+
+    <!-- LowBatteryOverlay -->
+    <string name="low_battery_overlay_car_battery_low">Araç aküsü zayıf: %1$s</string>
+
+    <!-- BlitzerDeSource -->
+    <string name="blitzer_de_speed_cameras_hazards_cameras_limit">Uyarı bildiriminden, kameranın sınırıyla birlikte hız kameraları ve tehlikeler.</string>
+    <string name="blitzer_de_not_installed_head_unit">Ünitede yüklü değil</string>
+    <string name="blitzer_de_warning_cant_be_read">“%1$s” uyarısı okunamıyor</string>
+    <string name="blitzer_de_waiting_warning_blitzer_de_shows">Bir uyarı bekleniyor. Blitzer.de bunları yalnızca arka plandayken ve uyarı bildirimleri ayarı açıkken bildirim olarak gösterir.</string>
+
+    <!-- CanboxExtra -->
+    <string name="canbox_extra_audio_source_frequency">Ses kaynağı ve frekans</string>
+    <string name="canbox_extra_radio_band_frequency_bluetooth_media">Gösterge panelinde radyo bandı ve frekansı, Bluetooth, medya ve arama durumu. Medya uygulamaları Bluetooth sesi olarak görünür.</string>
+    <string name="canbox_extra_radio_preset_number">Kayıtlı radyo istasyonu numarası</string>
+    <string name="canbox_extra_station_button_use">Kullanılan istasyon düğmesi.</string>
+    <string name="canbox_extra_fm_station_name">FM istasyon adı</string>
+    <string name="canbox_extra_rds_name_station">İstasyonun RDS adı.</string>
+    <string name="canbox_extra_dab_station_name">DAB istasyon adı</string>
+    <string name="canbox_extra_what_dab_app_reports_as">Bir DAB uygulamasının başlık olarak bildirdiği şey.</string>
+    <string name="canbox_extra_track_title">Parça adı</string>
+    <string name="canbox_extra_title_what_playing">Çalan parçanın adı.</string>
+    <string name="canbox_extra_usb_media_title">USB medya başlığı</string>
+    <string name="canbox_extra_title_again_id_usb_media">Ünitenin kendi oynatıcısı öndeyken, USB medyası için olan ID ile yine parça adı.</string>
+    <string name="canbox_extra_phone_call_status">Telefon arama durumu</string>
+    <string name="canbox_extra_tells_car_bluetooth_call_running">Araca bir Bluetooth aramasının sürdüğünü bildirir.</string>
+    <string name="canbox_extra_number_current_call">Geçerli aramanın numarası.</string>
+    <string name="canbox_extra_contact_name_current_call">Geçerli aramanın kişi adı.</string>
+    <string name="canbox_extra_turn_by_turn_arrows">Dönüş okları</string>
+    <string name="canbox_extra_distance_next_turn_bar_arrows">Sonraki dönüşe mesafe, çubuğu ve aşağıda atadığınız oklar. Driveby Auto\'dan, yoksa navigasyon uygulamasının bildiriminden.</string>
+    <string name="canbox_extra_distance_time_destination">Hedefe mesafe ve süre</string>
+    <string name="canbox_extra_from_driveby_auto_else_navigation">Driveby Auto\'dan, yoksa navigasyon uygulamasının bildiriminden.</string>
+    <string name="canbox_extra_destination_name">Hedef adı</string>
+    <string name="canbox_extra_where_route_goes_as_driveby">Driveby Auto\'ya göre rotanın gittiği yer; yoksa sonraki yol ya da başka bir uygulamanın FYT++\'a gönderdiği hedef.</string>
+    <string name="canbox_extra_limit_maps_sign_from_driveby">Maps\'teki levhanın sınırı, Driveby Auto\'dan ya da başka bir uygulamanın FYT++\'a gönderdiği. Maps kendi ekranında bunu yalnızca hız sınırları ayarı açıkken gösterir.</string>
+    <string name="canbox_extra_speed_cameras">Hız kameraları</string>
+    <string name="canbox_extra_camera_warner_app_warns_limit">Bir uyarı uygulamasının bildirdiği kamera ve sınırı (yukarıdaki kaynaklardan). Doğrulanmadı: gösterge paneli hiçbir şey göstermeyebilir.</string>
+    <string name="canbox_extra_gps_heading">GPS yönü</string>
+    <string name="canbox_extra_driving_direction_clusters_compass_while">Sürüş yönü: rota gösterilmediğinde gösterge panelinin pusulası ve telematik birimi için. Konumun kendisi gönderilmez. Gösterge panelinin beklediği gibi ünite kimliğini de gönderir.</string>
+    <string name="canbox_extra_cluster_language_systems_or_one">Gösterge panelinin dili (sistemin dili ya da seçtiğiniz) ve ünitenin ses kademesi.</string>
+    <string name="canbox_extra_head_unit_identity_boot_message">Ünite kimliği ve açılış mesajı</string>
+    <string name="canbox_extra_unit_type_as_oem_head">Orijinal ünitenin bildirdiği birim türü ve açılış sonrası mesajı.</string>
+    <string name="canbox_extra_frames_oem_unit_sends_fixed">Orijinal ünitenin sabit içerikle gönderdiği çerçeveler. Yalnızca araçta bir şey eksikse deneyin.</string>
+    <string name="canbox_extra_network_management">Ağ yönetimi</string>
+    <string name="canbox_extra_replays_what_oem_unit_says">Orijinal ünitenin veri yolunda yalnızken söylediğini yineler (“limp home”). Bu gerçek ağ yönetimi değildir: araç kayıtlarında gösterge paneli ve ağ geçidi, ünite olmadan kendi halkalarını sürdürür. Modülleri uyanık tutabilir: aküye dikkat edin.</string>
+    <string name="canbox_extra_audio">Ses</string>
+    <string name="canbox_extra_phone">Telefon</string>
+    <string name="canbox_extra_car_head_unit">Araç ve ünite</string>
+
+    <!-- CanboxTest -->
+    <string name="canbox_test_incoming_ringing">Gelen, çalıyor</string>
+    <string name="canbox_test_outgoing_dialing">Giden, aranıyor</string>
+    <string name="canbox_test_talking">Konuşuluyor</string>
+    <string name="canbox_test_just_hung_up">Az önce kapandı</string>
+    <string name="canbox_test_audio_view_shows_fm_mhz">Ses görünümü FM %1$s MHz gösterir.</string>
+    <string name="canbox_test_audio_view_shows_station_button">Ses görünümü istasyon düğmesi %1$s gösterir.</string>
+    <string name="canbox_test_audio_view_shows">Ses görünümü “%1$s” gösterir.</string>
+    <string name="canbox_test_car_treats_this_as_running">Araç bunu süren bir arama sayar.</string>
+    <string name="canbox_test_phone_view_shows">Telefon görünümü %1$s gösterir.</string>
+    <string name="canbox_test_navigation_view_shows_u_turn">Navigasyon görünümü %1$s m sonra çubuğuyla birlikte bir U dönüşü gösterir.</string>
+    <string name="canbox_test_navigation_view_shows_km_min">Navigasyon görünümü %1$s km ve %2$s dk kaldığını gösterir.</string>
+    <string name="canbox_test_navigation_view_shows">Navigasyon görünümü “%1$s” gösterir.</string>
+    <string name="canbox_test_km_h_sign">%1$s km/sa levhası.</string>
+    <string name="canbox_test_fixed_camera_warning_at_km">%1$s km/sa için sabit kamera uyarısı (doğrulanmadı).</string>
+    <string name="canbox_test_compass_points_degrees_90_east">Pusula %1$s dereceyi gösterir (90 doğudur).</string>
+    <string name="canbox_test_cluster_shows_system_language_volume">Gösterge paneli sistem dilini gösterir; ses düzeyi göstergesi belirebilir.</string>
+    <string name="canbox_test_no_visible_change_expected">Görünür bir değişiklik beklenmiyor.</string>
+    <string name="canbox_test_no_visible_change_expected_watch">Görünür bir değişiklik beklenmiyor. Uyarılara dikkat edin.</string>
+    <string name="canbox_test_no_visible_change_expected_car">Görünür bir değişiklik beklenmiyor. Araç daha uzun süre uyanık kalabilir.</string>
+
+    <!-- DrivebyNavigation -->
+    <string name="driveby_navigation_everything_android_auto_gets_kind">Android Auto\'nun aldığı her şey: dönüş türü, dönel kavşak çıkışı, mesafeler, süre, hedef, hız sınırı. Maps, Driveby Auto\'nun araç ekranında çalışırken.</string>
+    <string name="driveby_navigation_data_cant_be_read_update">Verileri okunamıyor: FYT++ güncellensin mi?</string>
+    <string name="driveby_navigation_not_installed_or_too_old">Yüklü değil ya da çok eski</string>
+    <string name="driveby_navigation_needs_route_guidance_permission">Rota kılavuzu izni gerekiyor</string>
+    <string name="driveby_navigation_reading_maps_car_screen">Araç ekranındaki Maps okunuyor</string>
+    <string name="driveby_navigation_waiting_maps_car_screen">Araç ekranında Maps bekleniyor</string>
+    <string name="driveby_navigation_couldnt_connect">Bağlanılamadı: %1$s</string>
+
+    <!-- MapsScreenSource -->
+    <string name="maps_screen_google_maps_screen">Google Maps ekranı</string>
+    <string name="maps_screen_kind_turn_destination_name_speed">Dönüş türü, hedef adı, hız sınırı (Maps\'in hız sınırları ayarı açıkken). Maps ekrandayken.</string>
+    <string name="maps_screen_google_maps_isnt_installed">Google Maps yüklü değil</string>
+    <string name="maps_screen_needs_be_allowed_as_accessibility">Erişilebilirlik hizmeti olarak izin verilmeli</string>
+    <string name="maps_screen_reading_maps">Maps okunuyor</string>
+    <string name="maps_screen_waiting_maps_be_screen">Maps\'in ekrana gelmesi bekleniyor</string>
+    <string name="maps_screen_reading_maps_failed">Maps okunamadı: %1$s</string>
+    <string name="maps_screen_mph">mil/sa</string>
+    <string name="maps_screen_this_maps_versions_screen_cant">Bu Maps sürümünün ekranı okunamıyor</string>
+
+    <!-- NavigationParser -->
+    <string name="navigation_parser_u_turn_left">Sola U dönüşü</string>
+    <string name="navigation_parser_u_turn_right">Sağa U dönüşü</string>
+    <string name="navigation_parser_sharp_left">Keskin sola</string>
+    <string name="navigation_parser_sharp_right">Keskin sağa</string>
+    <string name="navigation_parser_slight_left">Hafif sola</string>
+    <string name="navigation_parser_slight_right">Hafif sağa</string>
+    <string name="navigation_parser_roundabout">Dönel kavşak</string>
+    <string name="navigation_parser_left">Sola</string>
+    <string name="navigation_parser_right">Sağa</string>
+    <string name="navigation_parser_straight">Düz</string>
+    <string name="navigation_parser_arrival">Varış</string>
+    <string name="navigation_parser_arrival_left_road">Varış, yolun solunda</string>
+    <string name="navigation_parser_arrival_right_road">Varış, yolun sağında</string>
+    <string name="navigation_parser_fork_keep_left">Yol ayrımı, soldan</string>
+    <string name="navigation_parser_fork_keep_right">Yol ayrımı, sağdan</string>
+    <string name="navigation_parser_exit_left">Soldan çıkış</string>
+    <string name="navigation_parser_exit_right">Sağdan çıkış</string>
+    <string name="navigation_parser_ferry">Feribot</string>
+    <string name="navigation_parser_ramp_or_merge">Katılım yolu veya birleşme</string>
+    <string name="navigation_parser_fixed_camera">Sabit kamera</string>
+    <string name="navigation_parser_mobile_camera">Mobil kamera</string>
+    <string name="navigation_parser_red_light_camera">Kırmızı ışık kamerası</string>
+    <string name="navigation_parser_section_control">Ortalama hız kontrolü</string>
+    <string name="navigation_parser_other_warning">Diğer uyarı</string>
+
+    <!-- NavigationSource -->
+    <string name="navigation_couldnt_be_checked">Denetlenemedi</string>
+    <string name="navigation_distance_turn_road_distance_time">Dönüşe mesafe, yol, kalan mesafe ve süre; oklar resimlerden öğrenilir. Google Maps, OsmAnd, Waze.</string>
+    <string name="navigation_app">uygulama</string>
+    <string name="navigation_reading">%1$s okunuyor</string>
+    <string name="navigation_notification_cant_be_read">%1$s bildirimi okunamıyor</string>
+    <string name="navigation_waiting_navigation_app_guide">Bir navigasyon uygulamasının yönlendirmesi bekleniyor</string>
+
+    <!-- SleepMonitor -->
+    <string name="sleep_monitor_unit_was_restarted_right_after">Ünite uyandıktan hemen sonra yeniden başladı.</string>
+    <string name="sleep_monitor_unit_started_anew_instead_waking">Ünite, park edildikten sonra uyanmak yerine baştan başladı.</string>
+    <string name="sleep_monitor_real_sleep_switched_itself_off">Gerçek uyku kendini kapattı</string>
+
+    <!-- CallDiagnosticsDumper -->
+    <string name="call_diagnostics_dumper_hz">" (%1$s Hz)"</string>
+    <string name="call_diagnostics_dumper_report_could_not_be_finished">Rapor tamamlanamadı.</string>
+
+    <!-- DiagnosticsDumper -->
+    <string name="diagnostics_dumper_no_output_shell_root_access">Çıktı yok — shell veya root erişimi verilmiş mi?</string>
+
+    <!-- FytCompatibility -->
+    <string name="fyt_compatibility_device_not_supported">Cihaz desteklenmiyor</string>
+    <string name="fyt_compatibility_this_application_designed_fyt_based">Bu uygulama FYT tabanlı Android araç üniteleri için tasarlanmıştır ve “ro.fyt.platform” ya da “syu.fyt.platform” gibi sistem özelliklerine dayanır.\n\nBu cihazda hiçbiri bulunamadı, yani cihaz resmi olarak bir FYT ünitesi olarak tanınmıyor. Riski üstlenerek devam edebilirsiniz, ancak donanıma özgü bazı işlevler düzgün çalışmayabilir.</string>
+    <string name="fyt_compatibility_i_understand">Anladım</string>
+
+    <!-- MicMonitor -->
+    <string name="mic_monitor_built_mic">Yerleşik mikrofon</string>
+    <string name="mic_monitor_wired_headset_mic">Kablolu kulaklık mikrofonu</string>
+    <string name="mic_monitor_bluetooth_mic">Bluetooth mikrofon</string>
+    <string name="mic_monitor_other_input">Diğer giriş</string>
+    <string name="mic_monitor_microphone">mikrofon</string>
+    <string name="mic_monitor_camcorder">kamera</string>
+    <string name="mic_monitor_voice_recognition">ses tanıma</string>
+    <string name="mic_monitor_call_voice_chat">arama / sesli sohbet</string>
+    <string name="mic_monitor_raw_microphone">ham mikrofon</string>
+    <string name="mic_monitor_performance">performans</string>
+    <string name="mic_monitor_audio">ses</string>
+
+    <!-- MicTester -->
+    <string name="mic_tester_microphone_couldnt_be_opened_another">Mikrofon açılamadı. Başka bir uygulama onu özel olarak mı kullanıyor?</string>
+    <string name="mic_tester_system_refused_route">Sistem %1$s girişine geçmeyi reddetti.</string>
+    <string name="mic_tester_microphone_refused_start">Mikrofon başlamayı reddetti.</string>
+    <string name="mic_tester_reading_from_microphone_failed">Mikrofondan okunamadı (%1$s).</string>
+    <string name="mic_tester_recording_failed">Kayıt başarısız: %1$s</string>
+
+    <!-- EphemerisStore -->
+    <string name="ephemeris_store_no_connection_bkg">BKG bağlantısı yok (%1$s)</string>
+    <string name="ephemeris_store_bkg_has_no_data_right">BKG\'de şu anda veri yok</string>
+    <string name="ephemeris_store_bkg_sent_something_unexpected">BKG beklenmedik bir şey gönderdi</string>
+    <string name="ephemeris_store_cant_store">%1$s saklanamıyor</string>
+    <string name="ephemeris_store_too_large">Çok büyük</string>
+
+    <!-- StationCatalog -->
+    <string name="station_catalog_europe">Avrupa</string>
+    <string name="station_catalog_americas">Amerika</string>
+    <string name="station_catalog_africa">Afrika</string>
+    <string name="station_catalog_asia">Asya</string>
+    <string name="station_catalog_oceania">Okyanusya</string>
+
+    <!-- PrivacyController -->
+    <string name="privacy_no_free_local_port_provider">Sağlayıcı için boş yerel port yok</string>
+    <string name="privacy_exit">çıkış %1$s</string>
+    <string name="privacy_redirect_could_not_be_set">Yönlendirme kurulamadı (%1$s)</string>
+    <string name="privacy_changing_connectivity_check_needs_magisk">Bağlantı denetimini değiştirmek için Magisk, KernelSU veya APatch gerekiyor</string>
+    <string name="privacy_connectivity_check_could_not_be">Bağlantı denetimi değiştirilemedi</string>
+    <string name="privacy_file_managers_server_could_not">Dosya yöneticisinin sunucusu engellenemedi (%1$s)</string>
+
+    <!-- PrivacySettings -->
+    <string name="privacy_stock_huawei_plus_google">Orijinal (Huawei + Google)</string>
+
+    <!-- PrivacyVerdict -->
+    <string name="privacy_status_unknown">Durum bilinmiyor</string>
+    <string name="privacy_needs_root_access">Root erişimi gerekiyor.</string>
+    <string name="privacy_nothing_change">Değiştirilecek bir şey yok</string>
+    <string name="privacy_this_unit_has_no_gps">Bu ünitede GPS yardım hizmeti yok (unicore_service).</string>
+    <string name="privacy_firmwares_provider_answered_recently">Yazılımın sağlayıcısı yakın zamanda yanıt verdi.</string>
+    <string name="privacy_failed_attempts_recent_log_no">Son günlükte %1$s başarısız deneme var, başarılı olan yok: Çin\'deki sağlayıcı bu ünite için çok yavaş yanıt veriyor.</string>
+    <string name="privacy_no_recent_attempts_log">Günlükte yakın zamanlı deneme yok.</string>
+    <string name="privacy_uses_rx_networks_china">Rx Networks kullanılıyor (Çin)</string>
+    <string name="privacy_assistance_service">Yardım hizmeti</string>
+    <string name="privacy_running">Çalışıyor</string>
+    <string name="privacy_not_running">Çalışmıyor</string>
+    <string name="privacy_downloads">İndirmeler</string>
+    <string name="privacy_not_off_yet">Henüz kapanmadı</string>
+    <string name="privacy_stopped_gps_works_own_first">Durduruldu. GPS kendi başına çalışır; uzun bir duruştan sonra ilk konum daha uzun sürebilir.</string>
+    <string name="privacy_still_running">Hâlâ çalışıyor</string>
+    <string name="privacy_nothing_downloaded">Hiçbir şey indirilmez.</string>
+    <string name="privacy_service_still_running">Hizmet hâlâ çalışıyor.</string>
+    <string name="privacy_not_running_2">Çalışmıyor (%1$s)</string>
+    <string name="privacy_redirect_fyt">FYT++\'a yönlendirme</string>
+    <string name="privacy_missing">Eksik</string>
+    <string name="privacy_points_at_port_fyt_plus">%1$s portunu gösteriyor, FYT++ %2$s portunu dinliyor</string>
+    <string name="privacy_fyt_plus_plus_provider">FYT++ sağlayıcısı</string>
+    <string name="privacy_listening_127_0_0_1">Dinliyor (127.0.0.1:%1$s)</string>
+    <string name="privacy_satellite_data">Uydu verileri</string>
+    <string name="privacy_satellites">%1$s uydu (%2$s)</string>
+    <string name="privacy_from">" – kaynak: %1$s"</string>
+    <string name="privacy_downloaded">, indirildi: %1$s</string>
+    <string name="privacy_last_update_failed">. Son güncelleme başarısız: %1$s</string>
+    <string name="privacy_downloading">İndiriliyor...</string>
+    <string name="privacy_downloaded_first_request">İlk istekte indirilir</string>
+    <string name="privacy_requests_from_gps">GPS\'ten gelen istekler</string>
+    <string name="privacy_last_one">Sonuncusu %1$s</string>
+    <string name="privacy_none_yet_gps_asks_when">Henüz yok. Bir uygulama konuma ihtiyaç duyduğunda GPS sorar.</string>
+    <string name="privacy_accepted_by_gps_service">GPS hizmetince kabul edildi</string>
+    <string name="privacy_confirmed_satellites">Doğrulandı: %1$s (%2$s uydu)</string>
+    <string name="privacy_data_sent_no_confirmation_yet">Veri gönderildi: %1$s; henüz doğrulama yok</string>
+    <string name="privacy_nothing_sent_yet">Henüz bir şey gönderilmedi</string>
+    <string name="privacy_gps_got_satellites">GPS %1$s uydu aldı, %2$s.</string>
+    <string name="privacy_waiting_confirmation">Doğrulama bekleniyor</string>
+    <string name="privacy_data_was_sent_gps">Veriler GPS\'e gönderildi, %1$s.</string>
+    <string name="privacy_waiting_satellite_data">Uydu verileri bekleniyor</string>
+    <string name="privacy_gps_has_already_asked">GPS bunları zaten istedi.</string>
+    <string name="privacy_waiting_gps_ask">GPS\'in sorması bekleniyor.</string>
+    <string name="privacy_asks">Sorulan: %1$s</string>
+    <string name="privacy_only_google_asked">Yalnızca Google\'a sorulur.</string>
+    <string name="privacy_needs_magisk_kernelsu_or_apatch">Magisk, KernelSU veya APatch gerekiyor (resetprop).</string>
+    <string name="privacy_not_applied_yet">Henüz uygulanmadı</string>
+    <string name="privacy_still_asks">Hâlâ sorulan: %1$s.</string>
+    <string name="privacy_running_2">çalışıyor</string>
+    <string name="privacy_not_running_3">çalışmıyor</string>
+    <string name="privacy_open_network">Ağa açık</string>
+    <string name="privacy_open_when_started">Başlatıldığında açık</string>
+    <string name="privacy_server_right_now">Sunucu şu anda %1$s.</string>
+    <string name="privacy_blocked_from_network_server">Ağdan engellendi. Sunucu %1$s.</string>
+    <string name="privacy_block_rule_missing">Engelleme kuralı eksik.</string>
+    <string name="privacy_worldwide_file">dünya geneli dosyası</string>
+    <string name="privacy_station">%1$s istasyonu</string>
+    <string name="privacy_min_ago">%1$s dk önce</string>
+    <string name="privacy_h_ago">%1$s sa önce</string>
+
+    <!-- SUExecutor -->
+    <string name="su_root_command_interrupted">Root komutu kesildi</string>
+    <string name="su_root_execution_error">Root yürütme hatası</string>
+    <string name="su_root_shell_busy">Root kabuğu meşgul</string>
+    <string name="su_root_access_not_available">Root erişimi yok</string>
+    <string name="su_root_shell_died">Root kabuğu kapandı</string>
+    <string name="su_root_command_timed_out_after">Root komutu %1$s ms sonra zaman aşımına uğradı</string>
+    <string name="su_shizuku_permission_not_granted">Shizuku izni verilmedi</string>
+    <string name="su_shizuku_command_timed_out_after">Shizuku komutu %1$s ms sonra zaman aşımına uğradı</string>
+    <string name="su_shizuku_execution_failed">Shizuku ile yürütülemedi</string>
+    <string name="su_adb_shell_probe_failed">ADB kabuğu denemesi başarısız</string>
+    <string name="su_adb_authorization_required_ro_adb">ADB yetkilendirmesi gerekiyor (ro.adb.secure=1). RSA anahtarıyla kimlik doğrulama desteklenmiyor.</string>
+    <string name="su_unexpected_adb_handshake_reply_0x">Beklenmeyen ADB el sıkışma yanıtı 0x%1$s</string>
+    <string name="su_adb_protocol_error">ADB protokol hatası</string>
+    <string name="su_connection_refused">Bağlantı reddedildi</string>
+    <string name="su_adb_authorization_required_ro_adb_2">ADB yetkilendirmesi gerekiyor (ro.adb.secure=1).</string>
+    <string name="su_unexpected_adb_handshake_reply">Beklenmeyen ADB el sıkışma yanıtı</string>
+    <string name="su_adb_command_timed_out_after">ADB komutu %1$s ms sonra zaman aşımına uğradı</string>
+    <string name="su_adb_shell_closed_without_reporting">ADB kabuğu çıkış durumu bildirmeden kapandı</string>
+    <string name="su_invalid_adb_payload_length">Geçersiz ADB veri uzunluğu %1$s</string>
+    <string name="su_no_active_access_mode_selected">Etkin bir erişim yöntemi seçilmedi</string>
+
+    <!-- SoundChipMonitor -->
+    <string name="sound_chip_monitor_sound_chip_works_again">Ses yongası yeniden çalışıyor</string>
+    <string name="sound_chip_monitor_firmware_set_up_itself">Yazılım onu kendisi ayarladı.</string>
+    <string name="sound_chip_monitor_doesnt_answer">Yanıt vermiyor.</string>
+    <string name="sound_chip_monitor_lost_settings">Ayarlarını kaybetti.</string>
+    <string name="sound_chip_monitor_sound_chip_stopped_working">Ses yongası çalışmayı bıraktı</string>
+    <string name="sound_chip_monitor_sound_chip_cant_be_repaired">Ses yongası onarılamıyor</string>
+    <string name="sound_chip_monitor_repairs_didnt_last_next_try">%1$s onarım kalıcı olmadı. Sonraki deneme, aracın bir sonraki çalıştırılmasından sonra.</string>
+    <string name="sound_chip_monitor_sound_chip_repaired">Ses yongası onarıldı</string>
+    <string name="sound_chip_monitor_sound_chip_didnt_come_back">Ses yongası geri gelmedi</string>
+    <string name="sound_chip_monitor_firmware_didnt_set_up_within">Yazılım onu %1$s saniye içinde ayarlamadı.</string>
+    <string name="sound_chip_monitor_sound_chip_not_repaired">Ses yongası onarılmadı</string>
+    <string name="sound_chip_monitor_firmware_could_not_be_told">Yazılıma onu ayarlaması söylenemedi.</string>
+
+    <!-- SpeedFusionEngine -->
+    <string name="speed_fusion_engine_bridged_gps_gap">GPS boşluğu dolduruldu</string>
+    <string name="speed_fusion_engine_m_driven_canbox_speed">Canbox hızıyla %1$s m gidildi.</string>
+
+    <!-- AccessScreen -->
+    <string name="access_choose_one">Birini seçin</string>
+    <string name="access_unlocks_every_feature_works_magisk">Tüm özellikleri açar. Magisk, KernelSU veya SuperSU ile çalışır.</string>
+    <string name="access_test_root_access">Root erişimini dene</string>
+    <string name="access_units_without_root_needs_shizuku">Root olmayan üniteler için. Shizuku uygulaması gerekiyor.</string>
+    <string name="access_allow_shizuku">Shizuku\'da izin ver</string>
+    <string name="access_local_adb">Yerel ADB</string>
+    <string name="access_units_without_root_uses_androids">Root olmayan üniteler için. Android\'in kablosuz hata ayıklamasını kullanır.</string>
+    <string name="access_ip_address">IP adresi</string>
+    <string name="access_port">Port</string>
+    <string name="access_connect_adb">ADB\'yi bağla</string>
+    <string name="access_access_set_up">Erişim ayarlandı</string>
+    <string name="access_fyt_plus_plus_uses">FYT++ şunu kullanıyor: %1$s.</string>
+    <string name="access_most_features_need_choose_one">Çoğu özellik buna ihtiyaç duyar. Aşağıdakilerden birini seçin.</string>
+    <string name="access_granted">Verildi</string>
+    <string name="access_denied">Reddedildi</string>
+    <string name="access_command_execution_test">Komut yürütme denemesi</string>
+    <string name="access_shell_command">Shell komutu</string>
+    <string name="access_e_g_getprop_ro_fyt">ör. getprop ro.fyt.platform</string>
+    <string name="access_running">Çalışıyor...</string>
+    <string name="access_run_command">Komutu çalıştır</string>
+    <string name="access_exit_code">Çıkış kodu: %1$s</string>
+
+    <!-- AccessViewModel -->
+    <string name="access_connected_adb_at">ADB\'ye bağlanıldı: %1$s:%2$s</string>
+    <string name="access_failed_connect_adb_at">ADB\'ye bağlanılamadı: %1$s:%2$s</string>
+
+    <!-- AudioDsp -->
+    <string name="audio_dsp_light">Hafif</string>
+    <string name="audio_dsp_takes_edge_off_big_jumps">Büyük sıçramaları yumuşatır. Dinamiğin çoğunu korur.</string>
+    <string name="audio_dsp_medium">Orta</string>
+    <string name="audio_dsp_noticeably_steadier_level_driving">Sürüş için belirgin biçimde daha dengeli bir düzey.</string>
+    <string name="audio_dsp_strong">Güçlü</string>
+    <string name="audio_dsp_nearly_constant_level_loud_roads">Gürültülü yollar ve konuşma için neredeyse sabit düzey.</string>
+
+    <!-- DeEsserMethod -->
+    <string name="de_esser_turns_range_down_when_gets">Yükseldiğinde aralığı kısar. Root olmadan çalışır.</string>
+    <string name="de_esser_adaptive">Uyarlanır</string>
+    <string name="de_esser_compares_rest_song_so_loud">“s” sesini şarkının geri kalanıyla karşılaştırır, bu yüzden yüksek sesli parçalarda da çalışır.</string>
+    <string name="de_esser_airwindows_de_esser_reacts_how">Airwindows\'un de-esser\'ı. Bir aralığa değil, sesin ne kadar keskin olduğuna tepki verir.</string>
+
+    <!-- LevelerMethod -->
+    <string name="leveler_turns_loud_parts_down_lifts">Yüksek bölümleri kısar ve her şeyi sabit bir miktar yükseltir. Root olmadan çalışır.</string>
+    <string name="leveler_look_ahead">Önden bakan</string>
+    <string name="leveler_catches_peaks_before_they_play">Tepeleri çalınmadan önce yakalar ve sesin yüksekliğini güçlü basa aldanmadan değerlendirir.</string>
+
+    <!-- SystemEffect -->
+    <string name="system_effect_could_not_unload_reboot_does">Bellekten kaldırılamadı. Yeniden başlatmak kaldırır.</string>
+    <string name="system_effect_root_access_not_available">Root erişimi yok.</string>
+    <string name="system_effect_unit_went_down_while_was">Kullanılırken ünite kapandı, bu yüzden devre dışı bırakıldı.</string>
+    <string name="system_effect_audio_service_kept_restarting_so">Ses hizmeti sürekli yeniden başladı, bu yüzden devre dışı bırakıldı.</string>
+    <string name="system_effect_not_this_device">Bu cihaz için değil: %1$s.</string>
+    <string name="system_effect_could_not_load">Yüklenemedi: %1$s.</string>
+    <string name="system_effect_loading_took_too_long">Yüklenmesi çok uzun sürdü.</string>
+    <string name="system_effect_root_command_failed">Root komutu başarısız: %1$s</string>
+    <string name="system_effect_could_not_attach_effect">Efekt bağlanamadı.</string>
+    <string name="system_effect_tap_method_again_retry">Yeniden denemek için yönteme tekrar dokunun.</string>
+
+    <!-- AppHealth -->
+    <string name="app_health_had_been_closed">kapatılmıştı</string>
+    <string name="app_health_had_been_killed_only_process">sonlandırılmıştı; yalnızca işlemi geri geldi</string>
+    <string name="app_health_only_background_process_was_running">yalnızca bir arka plan işlemi çalışıyordu</string>
+    <string name="app_health_background_service_or_overlay_had">arka plan hizmeti veya kaplaması durmuştu</string>
+
+    <!-- AutoStartCoordinator -->
+    <string name="auto_start_coordinator_periodic_check">düzenli denetim</string>
+    <string name="auto_start_coordinator_settings_change">ayar değişikliği</string>
+    <string name="auto_start_coordinator_app_opened">uygulama açıldı</string>
+    <string name="auto_start_coordinator_update">güncelleme</string>
+
+    <!-- AutoStartExecutor -->
+    <string name="auto_start_no_wi_fi_internet_within">%1$s s içinde internetli Wi-Fi yok (tetikleyici: %2$s)</string>
+    <string name="auto_start_trigger">Tetikleyici: %1$s</string>
+    <string name="auto_start_restarted_killed_app">Sonlandırılan bir uygulama yeniden başlatıldı</string>
+    <string name="auto_start_force_killed_configured_apps">Ayarlı uygulamalar zorla durduruldu</string>
+    <string name="auto_start_started_by_hand_auto_start">Otomatik başlatma sekmesinden elle başlatıldı</string>
+    <string name="auto_start_could_not_be_stopped">durdurulamadı</string>
+
+    <!-- AutoStartReceiver -->
+    <string name="auto_start_car_switched_off">Araç kapatıldı</string>
+    <string name="auto_start_acc_off_received">ACC OFF alındı</string>
+    <string name="auto_start_car_switched">Araç açıldı</string>
+    <string name="auto_start_display_turned_again_no_acc">Ekran yeniden açıldı (henüz ACC ON alınmadı)</string>
+    <string name="auto_start_wake_up_detected_by_periodic">Uyanma düzenli denetimle algılandı (ACC ON alınmadı)</string>
+    <string name="auto_start_acc_received">ACC ON alındı</string>
+    <string name="auto_start_head_unit_booted">Ünite açıldı</string>
+
+    <!-- AutoStartScreen -->
+    <string name="auto_start_add_auto_start_item">Otomatik başlatma öğesi ekle</string>
+    <string name="auto_start_auto_start_manager">Otomatik başlatma yöneticisi</string>
+    <string name="auto_start_configure_apps_activities_services_launch">Arka planda başlatılacak uygulamaları, etkinlikleri ve hizmetleri ayarlayın. Hem normal hem hızlı açılış desteklenir</string>
+    <string name="auto_start_advanced_settings">Gelişmiş ayarlar</string>
+    <string name="auto_start_hidden_screen_periodic_checks_testing">Gizli ekran, düzenli denetimler ve deneme</string>
+    <string name="auto_start_collapse_advanced">Gelişmişi daralt</string>
+    <string name="auto_start_expand_advanced">Gelişmişi genişlet</string>
+    <string name="auto_start_start_apps_hidden_screen_experimental">Uygulamaları gizli ekranda başlat (deneysel)</string>
+    <string name="auto_start_apps_activities_are_first_started">Uygulamalar ve etkinlikler önce görünmez bir sanal ekranda başlatılır, böylece açılış ekranları kullandığınız şeyi kapatmaz. Yaklaşık %1$s saniye sonra gerçek ekrana taşınırlar ve önceki uygulama yeniden öne alınır; bu yine de kısa bir titreme gösterebilir. Root (Shizuku/ADB ile çalışmayabilir) ve ek ekranlarda uygulamalara izin veren bir yazılım gerekir. Bir uygulama orada başlatılamazsa normal şekilde başlatılır.</string>
+    <string name="auto_start_periodic_auto_start_checks">Düzenli otomatik başlatma denetimleri</string>
+    <string name="auto_start_starts_missing_items_again_including">Eksik öğeleri yeniden başlatır; yazılımın sonlandırdığı ve Android\'in yalnızca boş bir işlem olarak geri getirdiği uygulamalar dahil</string>
+    <string name="auto_start_periodic_interval">Denetim aralığı</string>
+    <string name="auto_start_s">s</string>
+    <string name="auto_start_test_auto_start_force_kill">Otomatik başlatmayı ve zorla durdurmayı dene</string>
+    <string name="auto_start_stops_everything_auto_start_list">Yeniden başlayıp başlamadığını denemek için otomatik başlatma listesindeki her şeyi durdurur.</string>
+    <string name="auto_start_killing_configured_apps">Ayarlı uygulamalar durduruluyor...</string>
+    <string name="auto_start_force_kill_configured_apps">Ayarlı uygulamaları zorla durdur</string>
+    <string name="auto_start_nothing_starts_automatically_yet">Henüz hiçbir şey otomatik başlamıyor</string>
+    <string name="auto_start_tap_plus_add_app_activity">Uygulama, etkinlik veya hizmet eklemek için + düğmesine dokunun.</string>
+    <string name="auto_start_apps">Uygulamalar</string>
+    <string name="auto_start_activities">Etkinlikler</string>
+    <string name="auto_start_services">Hizmetler</string>
+    <string name="auto_start_delete_auto_start_item">Otomatik başlatma öğesini sil</string>
+    <string name="auto_start_are_you_sure_you_want">“%1$s” otomatik başlatmadan kaldırılsın mı?</string>
+    <string name="auto_start_advanced_item_options">Gelişmiş öğe seçenekleri</string>
+    <string name="auto_start_delete_item">Öğeyi sil</string>
+    <string name="auto_start_wi_fi">Wi-Fi ile</string>
+    <string name="auto_start_only_launch_when_wi_fi">Yalnızca Wi-Fi ve internet bağlıyken başlat</string>
+    <string name="auto_start_add_auto_start_item_2">Otomatik başlatma öğesi ekle</string>
+    <string name="auto_start_1_choose_type">1. Türü seçin</string>
+    <string name="auto_start_system_apps">Sistem uygulamaları</string>
+    <string name="auto_start_2_select_application">2. Uygulamayı seçin</string>
+    <string name="auto_start_search_apps">Uygulama ara...</string>
+    <string name="auto_start_3_select_service">3. HİZMETİ seçin</string>
+    <string name="auto_start_3_select_activity">3. ETKİNLİĞİ seçin</string>
+    <string name="auto_start_change_app">Uygulamayı değiştir</string>
+    <string name="auto_start_app">Uygulama: %1$s</string>
+    <string name="auto_start_no_services_found_package">Pakette hizmet bulunamadı.</string>
+    <string name="auto_start_no_activities_found_package">Pakette etkinlik bulunamadı.</string>
+    <string name="auto_start_summary">Özet</string>
+    <string name="auto_start_summary_tap_reconfigure">Özet (değiştirmek için dokunun)</string>
+    <string name="auto_start_reconfigure">Yeniden ayarla</string>
+    <string name="auto_start_type">Tür: %1$s</string>
+    <string name="auto_start_component">Bileşen: %1$s</string>
+    <string name="auto_start_selected_app">Seçilen uygulama</string>
+    <string name="auto_start_change">Değiştir</string>
+    <string name="auto_start_add">Ekle</string>
+    <string name="auto_start_force_kill_results">Zorla durdurma sonuçları</string>
+    <string name="auto_start_auto_start_apps_kill_operation">Otomatik başlatılan uygulamaların durdurma özeti</string>
+    <string name="auto_start_nothing_stop">Durdurulacak bir şey yok</string>
+    <string name="auto_start_no_auto_start_items_are">Ayarlı otomatik başlatma öğesi yok.</string>
+    <string name="auto_start_stopped_already_not_running">Durdurulan: %1$s. Zaten çalışmayan: %2$s.</string>
+    <string name="auto_start_couldnt_be_stopped">" Durdurulamayan: %1$s."</string>
+    <string name="auto_start_killed_apps">Durdurulan uygulamalar (%1$s)</string>
+    <string name="auto_start_killed">Durduruldu</string>
+    <string name="auto_start_failed">Başarısız</string>
+    <string name="auto_start_already_not_running">Zaten çalışmayanlar (%1$s)</string>
+    <string name="auto_start_not_running">Çalışmıyor</string>
+    <string name="auto_start_app_2">UYGULAMA</string>
+    <string name="auto_start_activity">ETKİNLİK</string>
+    <string name="auto_start_service">HİZMET</string>
+
+    <!-- CanbusLoggerCard -->
+    <string name="canbus_logger_card_shows_data_canbox_sends_head">Canbox\'ın üniteye gönderdiği verileri ham ya da çözülmüş olarak gösterir (Raise Hyundai/Kia protokolü). Salt okunur; root gerekmez.</string>
+
+    <!-- CanbusLoggerScreen -->
+    <string name="canbus_logger_retry">Yeniden dene</string>
+    <string name="canbus_logger_known_commands">Bilinen komutlar</string>
+    <string name="canbus_logger_info">Bilgi</string>
+    <string name="canbus_logger_continue">Devam et</string>
+    <string name="canbus_logger_pause">Duraklat</string>
+    <string name="canbus_logger_save">Kaydet</string>
+    <string name="canbus_logger_readable">Okunur</string>
+    <string name="canbus_logger_raw">Ham</string>
+    <string name="canbus_logger_raw_sniffer">Ham dinleyici</string>
+    <string name="canbus_logger_only_changes">Yalnızca değişiklikler</string>
+    <string name="canbus_logger_keep_logging_background">Arka planda kaydetmeyi sürdür</string>
+    <string name="canbus_logger_decoder">Çözücü: %1$s</string>
+    <string name="canbus_logger_written_newest_files">Yazıldığı yer: %1$s (en yeni %2$s dosya)</string>
+    <string name="canbus_logger_paused_new_frames_are_not">Duraklatıldı: yeni çerçeveler kaydedilmiyor</string>
+    <string name="canbus_logger_skipped">" (%1$s atlandı)"</string>
+    <string name="canbus_logger_waiting_canbox">Canbox bekleniyor</string>
+    <string name="canbus_logger_switch_ignition_press_steering_wheel">Kontağı açın, bir direksiyon tuşuna basın veya bir kapı açın.</string>
+    <string name="canbus_logger_head_units_service_didnt_accept">Ünitenin hizmeti bağlantıyı kabul etmedi.</string>
+    <string name="canbus_logger_sniffer_no_answer_from_patched">Dinleyici: yamalı canbox\'tan yanıt yok (tünel yazılımı ve canbus protokolü 362 gerekiyor)</string>
+    <string name="canbus_logger_sniffer_canbox_firmware_too_old">Dinleyici: canbox yazılımı çok eski (sürüm %1$s), güncel dosyayı yükleyin</string>
+    <string name="canbus_logger_sniffer_switching">Dinleyici: açılıyor…</string>
+    <string name="canbus_logger_sniffer_car_frames_passed_left">Dinleyici açık: %1$s araç çerçevesi iletildi, %2$s atlandı (bağlantı meşgul)</string>
+    <string name="canbus_logger_connecting">Bağlanıyor…</string>
+    <string name="canbus_logger_disconnected">Bağlantı kesildi</string>
+    <string name="canbus_logger_canbus_id_protocol">" · canbus ID %1$s (protokol %2$s)"</string>
+    <string name="canbus_logger_frames">%1$s%2$s · %3$s çerçeve</string>
+    <string name="canbus_logger_about_canbox_logger">Canbox günlükçüsü hakkında</string>
+    <string name="canbus_logger_shows_what_canbox_sends_head">Canbox\'ın üniteye ne gönderdiğini gösterir. MCU üzerinden bağlı her canbox ile, yani her Raise Hyundai/Kia canbus ID\'si ile çalışır. Bunlar ham CAN çerçeveleri değildir: canbox, aracın CAN veri yolunu kendi seri protokolüne çevirir ve ham dinleyici açık değilse yalnızca yazılımının bildiğini iletir.</string>
+    <string name="canbus_logger_raw_sniffer_canbox_fyts_tunnel">Ham dinleyici: FYT++\'ın tünel yazılımına sahip bir canbox (canbus protokolü 362), araçtan aldığı CAN çerçevelerini de iletir; bunlar “Car bus 0x…” olarak gösterilir. Saniyede en fazla 200 tane ve yalnızca üniteye giden bağlantıda yer varken gönderir, bu yüzden yoğun bir veri yolunda bazıları atlanır; sayıları gösterilir. “Yalnızca değişiklikler”, verileri aynı ID veya komuta sahip son çerçeveyle aynı olanları atlar, ama veri yolunun neyi göndermeyi sürdürdüğünü görebilmeniz için her %1$s s\'de birini yineler (o zaman canbox her çerçeveyi iletir ve bu uygulama süzer). Bilinen ID\'lerin çerçeveleri açıklanır, ör. hız, dış sıcaklık ve motor.</string>
+    <string name="canbus_logger_logger_records_while_this_screen">Günlükçü bu ekran açıkken kaydeder. “Arka planda kaydetmeyi sürdür”, kapattıktan sonra da sürmesini sağlar; durdurmak için bir bildirim gösterilir. Ekran son %1$s kaydı tutar (“Kaydet” bunları yazar), ama her şey aynı anda bir dosyaya da yazılır: en fazla %3$s MB\'lık %2$s dosya saklanır, en eskisi silinir. “Sent by FYT++” adlı kayıtlar, uygulamanın canbox\'a verdikleridir.</string>
+    <string name="canbus_logger_path_car_can_canbox_mcu">Yol: araç CAN\'i → canbox → MCU → com.syu.ms. FYT++, com.syu.ms\'e kaydolur (hizmet com.syu.ms.toolkit, canbus modülü 7, güncelleme 1019), o da her çerçeveyi iletir. Root gerekmez. İlk kayıttan sonra com.syu.ms yeniden başlayana kadar iletmeyi sürdürür.</string>
+    <string name="canbus_logger_decoding_depends_canbus_id_selected">Çözümleme, ünitede seçili canbus ID\'sine bağlıdır (alttaki 16 bit protokoldür). 447 (Sonata 9 E ve diğerleri) ile 362 (Tucson, Sportage, Sorento ve diğerleri) protokollerinin kendi kuralları vardır. Diğer protokoller 447 kurallarıyla çözülür ve her alan doğrulanmamış olarak işaretlenir, çünkü bunların canbox yazılımı aynı komut numaralarını farklı kullanabilir.</string>
+    <string name="canbus_logger_raw_bytes_are_len_cmd">Ham baytlar [len, cmd, data…] biçimindedir. len, hattaki çerçeve uzunluğudur (veri + 4); başlık ve sağlama toplamını MCU zaten çıkarmıştır. Okunur görünümde d0, d1, … veri baytlarıdır.</string>
+    <string name="canbus_logger_only_frames_from_canbox_are">Yalnızca canbox\'tan gelen çerçeveler görünür. Ünitenin canbox\'a gönderdikleri (saat, ayarlar, ses kaynağı, …) gösterilmez; o yön için “Bilinen komutlar”a bakın.</string>
+    <string name="canbus_logger_readable_view_red_cards_are">Okunur görünüm: kırmızı kartlar orijinal yazılımın işlemediği komutlardır. ? ile işaretli satırlar tahmindir veya bilinmiyordur (orijinal arayüzde etiketi yok) ve çözücünün kullanmadığı her veri baytı bilinmeyen olarak listelenir. Anlamlar, kaynak koda çevrilmiş com.syu.ms ve com.syu.canbus\'tan gelir.</string>
+    <string name="canbus_logger_save_writes_entries_screen_as">“Kaydet”, ekrandaki kayıtları metin olarak, ham ve çözülmüş biçimde, günlükçünün aldığı her çerçevenin sayısıyla birlikte yazar.</string>
+    <string name="canbus_logger_protocol">" (protokol %1$s)"</string>
+    <string name="canbus_logger_canbox_hu">Canbox → ünite</string>
+    <string name="canbus_logger_hu_canbox">Ünite → canbox</string>
+    <string name="canbus_logger_no_own_list_this_protocol">Bu protokolün kendi listesi yok; protokol 447 listesi gösteriliyor.</string>
+    <string name="canbus_logger_sent_by_com_syu_ms">com.syu.ms tarafından protokol 447 için gönderilir (362 neredeyse aynıdır); günlükte görünmez.</string>
+    <string name="canbus_logger_reported_0x52_id_value_written">0x52 [id, value] ile bildirilir, 0x83 [id, value] ile yazılır. ? ile işaretli kayıtların orijinal arayüzde etiketi yoktur.</string>
+
+    <!-- CanbusLoggerService -->
+    <string name="canbus_logger_service_canbox_logger_recording">Canbox günlükçüsü kaydediyor</string>
+    <string name="canbus_logger_service_open_logger_see_or_save">Çerçeveleri görmek veya kaydetmek için günlükçüyü açın.</string>
+
+    <!-- CanbusLoggerViewModel -->
+    <string name="canbus_logger_could_not_open_file">Dosya açılamadı</string>
+    <string name="canbus_logger_saved_frames">%1$s çerçeve kaydedildi</string>
+    <string name="canbus_logger_saved_frames_2">%1$s çerçeve kaydedildi: %2$s</string>
+    <string name="canbus_logger_saving_failed">Kaydedilemedi: %1$s</string>
+
+    <!-- Components -->
+    <string name="components_how_works">Nasıl çalışır</string>
+    <string name="components_activity_log">Etkinlik günlüğü</string>
+    <string name="components_refresh_log">Günlüğü yenile</string>
+
+    <!-- Notices -->
+    <string name="notices_dismiss">Kapat</string>
+    <string name="notices_system_service_doesnt_answer_this">Sistem hizmeti yanıt vermiyor. Bu yalnızca FYT ünitelerinde çalışır.</string>
+    <string name="notices_open_vector_lsposed_manager_enable">Vector (LSPosed) yöneticisini açın ve FYT++\'ı %1$s için etkinleştirin.</string>
+    <string name="notices_open_vector_lsposed_manager_enable_2">Vector (LSPosed) yöneticisini açın ve FYT++\'ı etkinleştirin.</string>
+    <string name="notices_restart_head_unit_this_also">Üniteyi yeniden başlatın. Bu, her FYT++ güncellemesinden sonra da gerekir.</string>
+
+    <!-- EventsScreen -->
+    <string name="events_car">Araç</string>
+    <string name="events_what_fyt_plus_plus_did">FYT++\'ın yaptıkları, en yeniler önce</string>
+    <string name="events_clear_events">Olayları temizle</string>
+    <string name="events_no_events_yet">Henüz olay yok</string>
+    <string name="events_acc_off_started_apps_extra">ACC açık/kapalı, başlatılan uygulamalar, Extra Dim ve Wi-Fi işlemleri burada görünür.</string>
+    <string name="events_no_matching_events">Eşleşen olay yok</string>
+    <string name="events_try_another_search_or_fewer">Başka bir arama veya daha az filtre deneyin.</string>
+    <string name="events_reset_filters">Filtreleri sıfırla</string>
+    <string name="events_clear_all_events">Tüm olaylar temizlensin mi?</string>
+    <string name="events_whole_history_deleted_this_cant">Tüm geçmiş silinir. Bu geri alınamaz.</string>
+    <string name="events_search_events_or_apps">Olay veya uygulama ara</string>
+    <string name="events_clear_search">Aramayı temizle</string>
+    <string name="events_problems">Sorunlar</string>
+    <string name="events_problem">Sorun</string>
+    <string name="events_since">başlangıç: %1$s</string>
+    <string name="events_yesterday">Dün</string>
+
+    <!-- AccessNotice -->
+    <string name="access_notice_set_up_root_once_use">Bunu kullanmak için bir kez root ayarlayın.</string>
+    <string name="access_notice_set_up_root_shizuku_or">Bunu kullanmak için bir kez Root, Shizuku veya ADB ayarlayın.</string>
+    <string name="access_notice_set_up_settings_access">Ayarlar &gt; Erişim bölümünde ayarlayın.</string>
+
+    <!-- AndroidAutoFeature -->
+    <string name="android_auto_android_auto_popup_fix">Android Auto uyarısı düzeltmesi</string>
+    <string name="android_auto_stops_phones_stuck_connecting_android">Telefonda takılı kalan “Android Auto\'ya bağlanılıyor” bildirimini durdurur.</string>
+    <string name="android_auto_capture_only">Açık, yalnızca kayıt</string>
+    <string name="android_auto_capture_only_dont_respond">Yalnızca kaydet (yanıt verme)</string>
+    <string name="android_auto_diagnosis_only_logs_what_phone">Tanılama için: yalnızca telefonun gönderdiklerini kaydeder.</string>
+    <string name="android_auto_bluetooth_module_advertises_wireless_android">Bluetooth modülü kablosuz Android Auto\'yu kendiliğinden duyurur, bu yüzden telefon sürekli bağlanmayı dener. Bu özellik telefonun denemesine “hayır” yanıtı verir, böylece yeniden bağlantı olmadan durur.\n\nYalnızca kayıt için bu açıkken telefonunuzu bir kez bağlayın, sonra etkinlik günlüğünü okuyun: reddin ayarlanabilmesi için tam mesajları gösterir. CarLink o sırada da dondurulur.</string>
+    <string name="android_auto_limitations">Sınırlamalar</string>
+    <string name="android_auto_carlink_frozen_while_this_so">• Bu açıkken CarLink dondurulur, bu yüzden kablolu Android Auto da çalışmaz. Kapatmak CarLink\'i tamamen geri getirir.\n• Telefon kısa süre daha deneyebilir.\n• Bir Bluetooth aygıtını açmak ve CarLink\'i dondurmak için root gerekir.\n• Uykudan ve yeniden başlatmadan sonra da sürer. Yazılıma hiçbir şey yazılmaz.</string>
+    <string name="android_auto_no_activity_yet_turn_this">Henüz etkinlik yok. Bunu bir telefon bağlıyken açın; modülün gönderdikleri ve FYT++\'ın yanıtları burada görünür.</string>
+
+    <!-- AndroidAutoReject -->
+    <string name="android_auto_reject_needs_root_settings_access_open">%1$s aygıtını açmak ve CarLink\'i dondurmak için Root gerekiyor (Ayarlar &gt; Erişim).</string>
+    <string name="android_auto_reject_could_not_write_responder_script">Yanıtlayıcı betiği yazılamadı: %1$s</string>
+    <string name="android_auto_reject_could_not_start_responder_exit">Yanıtlayıcı başlatılamadı (çıkış %1$s).</string>
+    <string name="android_auto_reject_could_not_stop_responder_exit">Yanıtlayıcı durdurulamadı (çıkış %1$s).</string>
+
+    <!-- AndroidAutoViewModel -->
+    <string name="android_auto_active_root_access_required_android">Android Auto yanıtlayıcısı için etkin root erişimi gerekiyor.</string>
+
+    <!-- AssistantDetails -->
+    <string name="assistant_no_assistant_chosen">Asistan seçilmedi</string>
+    <string name="assistant_choose_assistant">Asistan seç</string>
+    <string name="assistant_has_no_overlay_so_opens">%1$s için kaplama yok, bu yüzden tam ekran açılır.</string>
+    <string name="assistant_overlay_not_ready_yet">Kaplama henüz hazır değil</string>
+    <string name="assistant_make_androids_digital_assistant_access">%1$s uygulamasını Android\'in dijital asistanı yapın. Erişim ayarlıysa bunu sizin için FYT++ yapar.</string>
+    <string name="assistant_open_assistant_settings">Asistan ayarlarını aç</string>
+    <string name="assistant_hide_screen_flash">Ekran parlamasını gizle</string>
+    <string name="assistant_no_flash_around_edges_return">Kenarlarda parlama olmaz. Buna karşılık asistan ekrandakiler hakkındaki soruları yanıtlayamaz. Erişim gerekiyor.</string>
+    <string name="assistant_assistant_button_set_up">Asistan düğmesi ayarlandı</string>
+    <string name="assistant_one_step_left">Bir adım kaldı</string>
+    <string name="assistant_access_set_up_fyt_plus">Erişim ayarlıysa bunu sizin için FYT++ yapar.</string>
+    <string name="assistant_tap_test_below">Aşağıdaki “Dene” düğmesine dokunun.</string>
+    <string name="assistant_choose_fyt_plus_plus_assistant">“FYT++ Asistan Düğmesi”ni, sonra “Her zaman”ı seçin.</string>
+    <string name="assistant_another_app_has_button">Düğme başka bir uygulamada</string>
+    <string name="assistant_open_apps_info_clear_defaults">O uygulamanın bilgilerini açın ve “Varsayılan olarak aç” altındaki varsayılanlarını temizleyin.</string>
+    <string name="assistant_come_back_tap_test">Geri dönün ve “Dene” düğmesine dokunun.</string>
+    <string name="assistant_open_app_info">Uygulama bilgilerini aç</string>
+    <string name="assistant_test">Dene</string>
+    <string name="assistant_no_assistant_app_installed">Yüklü asistan uygulaması yok.</string>
+    <string name="assistant_overlay">Kaplama</string>
+    <string name="assistant_full_screen">Tam ekran</string>
+
+    <!-- AssistantFeature -->
+    <string name="assistant_assistant_button_fix">Asistan düğmesi düzeltmesi</string>
+    <string name="assistant_when_assistant_button_always_asks">Asistan düğmesi her seferinde hangi uygulamanın kullanılacağını soruyorsa veya asistanınızı düzgün açmıyorsa.</string>
+    <string name="assistant_choose_assistant_2">Bir asistan seçin</string>
+    <string name="assistant_on">Açık, %1$s</string>
+    <string name="assistant_setup_not_finished">Kurulum tamamlanmadı</string>
+
+    <!-- DeEsserFeature -->
+    <string name="de_esser_de_esser">De-esser</string>
+    <string name="de_esser_softens_harsh_sounds_your_music">Müziğinizdeki sert “s” seslerini yumuşatır.</string>
+    <string name="de_esser_doesnt_reach_optical_output">Optik çıkışa ulaşmıyor</string>
+    <string name="de_esser_full_bypass_change_set_dudus">Tam bypass durumunda. Bunu değiştirmek için DUDU\'nun “SPDIF Pass-through” ayarını, ses efektleri kapalıyken DSP üzerinden geçen moda getirin.</string>
+    <string name="de_esser_switch_de_esser_hear">Duymak için de-esser\'ı açın.</string>
+    <string name="de_esser_hear_only_whats_removed">Yalnızca çıkarılanı dinle</string>
+    <string name="de_esser_testing_switches_off_when_you">Deneme için. Bu ekrandan çıkınca kapanır.</string>
+    <string name="de_esser_adaptive_leveler">Uyarlanır dengeleyici</string>
+    <string name="de_esser_higher_catches_more">Yükseltince daha çok yakalar.</string>
+    <string name="de_esser_higher_catches_more_but_also">Yükseltince daha çok yakalar, ama ritmi de köreltir.</string>
+    <string name="de_esser_largest_cut">En büyük kısma</string>
+    <string name="de_esser_most_ever_takes_away">En fazla bu kadar azaltır.</string>
+    <string name="de_esser_intensity">Yoğunluk</string>
+    <string name="de_esser_how_readily_reacts">Ne kadar kolay tepki verdiği.</string>
+    <string name="de_esser_sharpness">Keskinlik</string>
+    <string name="de_esser_how_picky_about_what_counts">Neyi “s” sayacağı konusunda ne kadar titiz olduğu.</string>
+    <string name="de_esser_depth">Derinlik</string>
+    <string name="de_esser_lower_cuts_more">Düşürünce daha çok kısar.</string>
+    <string name="de_esser_filter">Filtre</string>
+    <string name="de_esser_lower_cuts_deeper_into_sound">Düşürünce sesin daha derinine iner. Önce bunu deneyin.</string>
+    <string name="de_esser_no_method_removes_every_without">\n\nHiçbir yöntem her “s” sesini iz bırakmadan kaldıramaz: hi-hat\'ler ve diğer keskin sesler de birlikte kısılır. Karşılaştırmak için de-esser\'ı kapatıp açın.</string>
+    <string name="de_esser_this_method_runs_as_effect">\n\nBu yöntem, ünitenin ses hizmeti içinde FYT++\'ın kendi efekti olarak çalışır. Yeniden başlatma onu kaldırır, sonra uygulama yeniden yükler. Uygulamayı kaldırırsanız veya ses hizmeti çökmeye başlarsa da kaldırılır.</string>
+    <string name="de_esser_androids_own_compressor_working_your">Android\'in kendi sıkıştırıcısı, yalnızca sizin aralığınızda çalışır. Sabit bir düzeyin üstünde devreye girer, bu yüzden çok yüksek veya çok alçak sesli şarkılar farklı işlenir.</string>
+    <string name="de_esser_cuts_when_your_range_gets">Aralığınız son saniyelerde olduğundan çok daha güçlü olduğunda kısar. Ses yaklaşık 20 ms gecikir.</string>
+    <string name="de_esser_debess_by_chris_johnson_airwindows">Chris Johnson\'ın DeBess\'i (Airwindows, MIT lisansı). Dalga biçiminin ne kadar ani değiştiğini izler. Gecikmesi ve aralığı yoktur ve başka ses düzeylerinde farklı tepki verir.</string>
+    <string name="de_esser_where">“s” sesinin yeri</string>
+
+    <!-- LevelerFeature -->
+    <string name="leveler_adaptive_leveler">Uyarlanır dengeleyici</string>
+    <string name="leveler_evens_out_loud_quiet_passages">Yüksek ve alçak bölümleri dengeler, böylece gürültülü bir kabinde ikisini de duyarsınız.</string>
+    <string name="leveler_switch_leveler_hear">Duymak için dengeleyiciyi açın.</string>
+    <string name="leveler_evening_out">Dengeleme</string>
+    <string name="leveler_how_close_loud_quiet_songs">Yüksek ve alçak sesli şarkıların birbirine ne kadar yaklaştırıldığı.</string>
+    <string name="leveler_loudness">Yükseklik</string>
+    <string name="leveler_how_loud_should_end_up">Sonunda ne kadar yüksek olacağı. Sıfıra yaklaştıkça daha yüksektir.</string>
+    <string name="leveler_largest_boost">En büyük yükseltme</string>
+    <string name="leveler_most_quiet_passage_ever_turned">Alçak bir bölüm en fazla bu kadar yükseltilir.</string>
+    <string name="leveler_reaction_time">Tepki süresi</string>
+    <string name="leveler_s">" s"</string>
+    <string name="leveler_longer_keeps_swings_within_song">Uzatınca şarkı içindeki dalgalanmalar korunur.</string>
+    <string name="leveler_shapes_head_units_speakers_optical">\n\nÜnitenin hoparlörlerini etkiler (ve tam bypass dışında optik çıkışı).</string>
+    <string name="leveler_car_cabin_has_high_changing">Araç kabininde arka plan gürültüsü yüksek ve değişkendir, bu yüzden alçak bölümler kaybolur, yüksekler öne fırlar. Bu özellik yüksek bölümleri kısar ve her şeyi sabit bir miktar yükseltir, böylece alçak bölümler duyulur. Çok dinamik kayıtlardaki kısa tepeler yine de kırpılabilir.</string>
+    <string name="leveler_follows_loudness_over_last_moments">Son anların yüksekliğini izler ve ses düzeyini hedefinize doğru götürür; güçlü bir ritim onu pompalamasın diye yüksekliği bası kısılmış olarak değerlendirir. Bir sınırlayıcı tepeleri 5 ms önceden görür, bu yüzden kırpılmazlar. Sessizlik yükseltilmez.\n\nÜnitenin ses hizmeti içinde FYT++\'ın kendi efekti olarak, de-esser ile ortak çalışır. Yeniden başlatma onu kaldırır, sonra uygulama yeniden yükler.</string>
+
+    <!-- LoudnessFeature -->
+    <string name="loudness_loudness_compensation">Loudness dengelemesi</string>
+    <string name="loudness_keeps_bass_treble_full_at">Kulağınızın kaybettiği düşük ses düzeyinde bas ve tizleri dolgun tutar.</string>
+    <string name="loudness_on">Açık · %%%1$s</string>
+    <string name="loudness_amount">Miktar</string>
+    <string name="loudness_normal_volume">Normal ses düzeyi</string>
+    <string name="loudness_bass_treble_are_lifted_below">Bunun altında bas ve tizler yükseltilir. Sesi müziğin dolgun geldiği düzeye getirin ve düğmeye basın.</string>
+    <string name="loudness_volume_now">\nŞu anki ses düzeyi: %%%1$s</string>
+    <string name="loudness_this_volume_sounds_full">Bu düzey dolgun geliyor</string>
+    <string name="loudness_human_hearing_loses_bass_lesser">Ses alçaldıkça insan kulağı bası ve (daha az ölçüde) tizi kaybeder. Bu özellik ikisini de yükseltir; ses düzeyi normalinizin ne kadar altındaysa o kadar çok. Yükseltme bozulma yapmasın diye geri kalan her şey kısılarak elde edilir, bu yüzden etkinken genel düzey biraz düşer.\n\nÜnitenin yükselticisinden okunan, fiziksel düğmeyle ayarlanan ses düzeyini izler; o yoksa Android\'in medya ses düzeyini.</string>
+    <string name="loudness_off_no_compensation">Kapalı — dengeleme yok.</string>
+    <string name="loudness_light_subtle_lift_at_low">Hafif — düşük seste belli belirsiz bir yükseltme.</string>
+    <string name="loudness_medium_noticeably_fuller_when_listening">Orta — alçak sesle dinlerken belirgin biçimde daha dolgun.</string>
+    <string name="loudness_strong_maximum_low_volume_bass">Güçlü — düşük seste en fazla bas/tiz yükseltmesi.</string>
+
+    <!-- SibilanceSpectrum -->
+    <string name="sibilance_spectrum_spectrum_open_as_overlay">Spektrum kaplama olarak açık.</string>
+    <string name="sibilance_spectrum_close_overlay">Kaplamayı kapat</string>
+    <string name="sibilance_spectrum_see_where_sounds_your_music">Müziğinizdeki “s” seslerinin nerede olduğunu görün. Android mikrofonu sorar, ama yalnızca ünitenin çaldığı okunur. Hiçbir şey kaydedilmez.</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_androids">Android\'in uygulama ayarlarında FYT++ için izin verin.</string>
+    <string name="sibilance_spectrum_show_live_spectrum">Canlı spektrumu göster</string>
+    <string name="sibilance_spectrum_hide_spectrum">Spektrumu gizle</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_display">FYT++\'ın diğer uygulamaların üzerinde görünmesine izin verin, geri dönüp yeniden dokunun.</string>
+    <string name="sibilance_spectrum_this_firmware_has_no_setting">Bu yazılımda uygulamaları diğerlerinin üzerinde gösterme ayarı yok.</string>
+    <string name="sibilance_spectrum_couldnt_open_overlay">Kaplama açılamadı.</string>
+    <string name="sibilance_spectrum_show_as_overlay">Kaplama olarak göster</string>
+    <string name="sibilance_spectrum_overlay_not_shown">Kaplama gösterilmiyor</string>
+    <string name="sibilance_spectrum_cant_show_spectrum">Spektrum gösterilemiyor</string>
+    <string name="sibilance_spectrum_this_firmware_doesnt_let_apps">Bu yazılım, uygulamaların ses çıkışını okumasına izin vermiyor.</string>
+    <string name="sibilance_spectrum_play_some_music">Müzik çalın</string>
+    <string name="sibilance_spectrum_loudest_treble_below_your_range">en yüksek tiz · aralığınızın altında</string>
+    <string name="sibilance_spectrum_loudest_treble_above_your_range">en yüksek tiz · aralığınızın üstünde</string>
+    <string name="sibilance_spectrum_loudest_treble_your_range">en yüksek tiz · aralığınızda</string>
+    <string name="sibilance_spectrum_spectrum_treble_playing">Çalan tizlerin spektrumu</string>
+
+    <!-- SpectrumOverlay -->
+    <string name="spectrum_overlay_drag_move">Taşımak için sürükleyin</string>
+    <string name="spectrum_overlay_close_overlay">Kaplamayı kapat</string>
+
+    <!-- SpeedVolumeFeature -->
+    <string name="speed_volume_speed_adaptive_volume">Hıza göre ses düzeyi</string>
+    <string name="speed_volume_turns_volume_up_as_you">Hızlandıkça sesi açar, yavaşladıkça geri kısar.</string>
+    <string name="speed_volume_up_plus_at_km_h">Açık · %2$s km/sa hızda en çok +%1$s</string>
+    <string name="speed_volume_speed_source">Hız kaynağı</string>
+    <string name="speed_volume_using_gps_instead">Bunun yerine GPS kullanılıyor</string>
+    <string name="speed_volume_speed_your_canbox_reports_doesnt">Canbox\'ınızın bildirdiği hız onunla uyuşmuyor.</string>
+    <string name="speed_volume_enhanced_smoothness">Geliştirilmiş akıcılık</string>
+    <string name="speed_volume_glides_between_volume_steps_instead">Ses kademeleri arasında sıçramak yerine kayar.</string>
+    <string name="speed_volume_drag_ends_set_where_starts">Nerede başlayacağını ve ne kadar ekleyeceğini ayarlamak için uçları sürükleyin. Nasıl yükseleceğini değiştirmek için ortayı sürükleyin (şimdi: %1$s).</string>
+    <string name="speed_volume_km_h_from_plus_volume">%1$s km/sa (kaynak: %2$s) · ses +%3$s</string>
+    <string name="speed_volume_no_speed_from_your_canbox">Canbox\'ınızdan henüz hız gelmedi. Hiçbir şey eklenmiyor.</string>
+    <string name="speed_volume_waiting_speed_gps_needs_moment">Hız bekleniyor. GPS\'in açık havada biraz zamana ihtiyacı var.</string>
+    <string name="speed_volume_reset_curve">Eğriyi sıfırla</string>
+    <string name="speed_volume_head_units_own_speed_compensation">Bu açıkken ünitenin kendi hız dengelemesi duraklatılır, böylece ikisi üst üste binmez.</string>
+    <string name="speed_volume_road_wind_noise_grow_speed">Yol ve rüzgâr gürültüsü hızla artar, bu yüzden bu özellik ünitenin gerçek ses düzeyini kademe kademe yükseltir. Her kaynakla çalışır: uygulamalar, radyo ve Bluetooth.\n\nDüğmeyi istediğiniz zaman çevirin. Değişikliğiniz korunur; hız yalnızca üzerine ekler veya kendi kademelerini geri alır. Ses kapalıyken hiçbir şey değişmez.</string>
+    <string name="speed_volume_cars_speed_reacts_faster_than">Aracın hızı GPS\'ten daha çabuk tepki verir ve tünellerde de çalışır, ama her canbox bunu bildirmez. “Otomatik”, varsa ve GPS ile uyuşuyorsa onu kullanır.</string>
+    <string name="speed_volume_adds_volume_inside_head_units">Ses düzeyini ünitenin ses sürücüsü içinde, duyulamayacak kadar küçük adımlarla ekler. Ses düzeyi sayısı ayarladığınız yerde kalır.\n\nAK7739 ses yongası ve Vector (LSPosed) yöneticisinde com.syu.ms için etkin FYT++ gerekir. Bunlar yoksa ses tam kademelerle değişir.</string>
+    <string name="speed_volume_loudness_compensation">Loudness dengelemesi ile</string>
+    <string name="speed_volume_bass_treble_lift_follows_volume">Bas ve tiz yükseltmesi, hız için eklenen kademeleri değil, seçtiğiniz ses düzeyini izler.</string>
+    <string name="speed_volume_connecting_sound_driver_whole_steps">Ses sürücüsüne bağlanıyor. O zamana kadar tam kademeler.</string>
+    <string name="speed_volume_until_then_volume_changes_whole">O zamana kadar ses tam kademelerle değişir.</string>
+    <string name="speed_volume_this_firmware_or_sound_chip">Bu yazılım veya ses yongası bunu yapamaz. Ses tam kademelerle değişir.</string>
+    <string name="speed_volume_ready_starts_next_time_volume">Hazır. Ses düzeyi bir dahaki sefere değiştiğinde başlar.</string>
+    <string name="speed_volume_active">Etkin.</string>
+    <string name="speed_volume_car">araç</string>
+    <string name="speed_volume_rises_early">erken yükselir</string>
+    <string name="speed_volume_rises_late">geç yükselir</string>
+    <string name="speed_volume_rises_evenly">eşit yükselir</string>
+
+    <!-- SystemEffectControls -->
+    <string name="system_effect_use">“%1$s” kullanılsın mı?</string>
+    <string name="system_effect_fyt_plus_plus_loads_own">FYT++, ünitenin ses sistemine kendi efektini yükler.\n\n• Yüklenirken ses birkaç saniye kesilir.\n• İçindeki bir hata tüm sesi durdurabilir veya en kötü durumda üniteyi yeniden başlatabilir.\n• Yeniden başlatma onu her zaman kaldırır.\n\nNavigasyon veya arama sırasında açmayın.</string>
+    <string name="system_effect_use_2">Kullan</string>
+    <string name="system_effect_using_simple_now">Şimdilik “Basit” kullanılıyor</string>
+    <string name="system_effect_loading_audio_restarts_few_seconds">Yükleniyor, ses birkaç saniyeliğine yeniden başlıyor…</string>
+    <string name="system_effect_running">Çalışıyor.</string>
+    <string name="system_effect_unload_system_effect">Sistem efektini kaldır</string>
+    <string name="system_effect_unloading_audio_restarting">Kaldırılıyor, ses yeniden başlıyor…</string>
+    <string name="system_effect_restarts_audio_goes_back_simple">Sesi yeniden başlatır. “%1$s” da “Basit” yöntemine döner.</string>
+
+    <!-- BatteryHistoryCharts -->
+    <string name="battery_history_charts_lowest_highest_voltage_each_day">Her günün en düşük ve en yüksek gerilimi. Daha fazlası için bir güne dokunun.</string>
+    <string name="battery_history_charts_battery_voltage_by_day">Günlere göre akü gerilimi. %1$s</string>
+    <string name="battery_history_charts_at">%1$s, saat %2$s</string>
+    <string name="battery_history_charts_lowest_at">En düşük: %1$s, saat %2$s</string>
+    <string name="battery_history_charts_battery_voltage_over_day">Gün boyunca akü gerilimi, %1$s</string>
+    <string name="battery_history_charts_nothing_noted">kayıt yok</string>
+    <string name="battery_history_charts_to">%1$s – %2$s</string>
+
+    <!-- LowBatteryFeature -->
+    <string name="low_battery_low_battery_warning">Zayıf akü uyarısı</string>
+    <string name="low_battery_warns_you_when_car_battery">Araç aküsü boşalırken, motor artık çalışmaz hâle gelmeden önce sizi uyarır.</string>
+    <string name="low_battery_low">%1$s, düşük</string>
+    <string name="low_battery_voltage_not_available">Gerilim bilgisi yok</string>
+    <string name="low_battery_reading_voltage">Gerilim okunuyor...</string>
+    <string name="low_battery_this_head_unit_doesnt_report">Bu ünite gerilimi bildirmiyor, bu yüzden uyarı verilemez.</string>
+    <string name="low_battery_only_when_car_running">Yalnızca araç çalışırken</string>
+    <string name="low_battery_no_warning_while_engine_off">Motor kapalıyken uyarı yok.</string>
+    <string name="low_battery_last_7_days">Son 7 gün</string>
+    <string name="low_battery_keep_history">Geçmişi tut</string>
+    <string name="low_battery_notes_voltage_every_5_minutes">Araç açıkken her 5 dakikada bir gerilimi kaydeder.</string>
+    <string name="low_battery_only_while_low_battery_warning">Yalnızca zayıf akü uyarısı açıkken.</string>
+    <string name="low_battery_nothing_noted_yet_first_entry">Henüz kayıt yok. İlk kayıt, başlatmadan yaklaşık bir dakika sonra gelir.</string>
+    <string name="low_battery_when_warns">Ne zaman uyarır</string>
+    <string name="low_battery_if_voltage_stays_below_your">Gerilim yarım dakika boyunca sınırınızın altında kalırsa, ekranda ne varsa onun üzerinde bir uyarı gösterilir: en erken başlatmadan bir dakika sonra ve sürüş başına bir kez. Marş motorununki gibi kısa düşüşler sayılmaz.\n\nUyarıyı kaydırarak kaldırın veya sürücü tarafındaki OK düğmesine dokunun.</string>
+    <string name="low_battery_what_normal">Normal olan nedir</string>
+    <string name="low_battery_engine_off_about_12_7">• Motor kapalı: dolu aküde yaklaşık 12,7 V, neredeyse boş aküde 11,8 V.\n• Motor açık: genellikle 13,5 ile 14,5 V arası. Sürüş sırasında düşük kalıyorsa sorun alternatörde olabilir.\n• Ünite çoğu zaman aküde olandan 0,1 ile 0,3 V daha az gösterir. Sizinki daha çok sapıyorsa burada gösterilenlere uygun bir sınır seçin.</string>
+    <string name="low_battery_you_arent_warned_engine_off">Motor kapalıyken uyarılmazsınız, ör. müzik dinlerken. Canbox\'ınız motor devrini bildirmiyorsa araç yalnızca hareket ederken çalışıyor sayılır.</string>
+    <string name="low_battery_does_use_battery">Aküyü tüketir mi?</string>
+    <string name="low_battery_no_while_car_off_nothing">Hayır. Araç kapalıyken hiçbir şey ölçülmez ve hiçbir şey üniteyi uyandırmaz.</string>
+    <string name="low_battery_below_your_limit">%1$s sınırınızın altında.</string>
+    <string name="low_battery_battery_being_charged">Akü şarj oluyor.</string>
+    <string name="low_battery_above_your_limit">%1$s sınırınızın üstünde.</string>
+    <string name="low_battery_allow_display_over_other_apps">Diğer uygulamaların üzerinde göstermeye izin ver</string>
+    <string name="low_battery_this_firmware_has_no_setting">Bu yazılımda bunun için ayar yok. Ayarlar\'da erişimi ayarlayın, FYT++ buna kendisi izin verebilir.</string>
+    <string name="low_battery_until_then_warning_only_short">O zamana kadar uyarı yalnızca kısa bir mesajdır.</string>
+    <string name="low_battery_warn_below">Şunun altında uyar</string>
+    <string name="low_battery_show_test_warning">Deneme uyarısı göster</string>
+    <string name="low_battery_reset">%1$s değerine sıfırla</string>
+
+    <!-- CanboxFeature -->
+    <string name="canbox_canbox_extras_raise_hyundai_i30">Canbox ekleri (Raise, Hyundai i30 PD)</string>
+    <string name="canbox_sends_car_what_your_original">Orijinal ünitenizin araca gönderdiği ama canbox\'ın atladığı şeyleri araca gönderir. Yamalı canbox yazılımı gerekiyor.</string>
+    <string name="canbox_of_on">%1$s/%2$s açık</string>
+    <string name="canbox_wrong_car_profile">Yanlış araç profili</string>
+    <string name="canbox_canbox_doesnt_answer">Canbox yanıt vermiyor</string>
+    <string name="canbox_canbox_firmware_outdated">Canbox yazılımı eski</string>
+    <string name="canbox_only_raise_canbox_hyundai_i30">Yalnızca Hyundai i30 PD içindeki Raise canbox için</string>
+    <string name="canbox_any_other_car_or_canbox">Başka bir araç veya canbox varsa buradaki her şeyi kapalı bırakın. Hiçbir şey yapmayabilir veya gösterge panelini şaşırtabilir.</string>
+    <string name="canbox_connection_check_tests">Bağlantı denetimi ve denemeler</string>
+    <string name="canbox_titles_navigation_need_only_media">Başlıklar ve navigasyon için gerekli. Yalnızca medya ve navigasyon uygulamaları okunur.</string>
+    <string name="canbox_count_distance_down_when_update">Güncelleme gecikince mesafeyi geri say</string>
+    <string name="canbox_uses_cars_speed_when_navigation">Navigasyon uygulaması 1,5 saniyeden uzun sürerse, en çok 3 saniye boyunca aracın hızını kullanır.</string>
+    <string name="canbox_round_distance_turn">Dönüşe olan mesafeyi yuvarla</string>
+    <string name="canbox_steps_100_m_above_1">1 km üstünde 100 m, 300 m üstünde 50 m, diğer durumda 10 m adımlar.</string>
+    <string name="canbox_car_bus">Araç veri yolu</string>
+    <string name="canbox_pause_when_car_goes_sleep">Araç uykuya geçince duraklat</string>
+    <string name="canbox_stops_sending_so_canbox_doesnt">Canbox aracı uyanık tutmasın diye göndermeyi durdurur. Bir şey yanlış davranırsa işareti kaldırın.</string>
+    <string name="canbox_how_start">Nasıl başlanır</string>
+    <string name="canbox_this_has_been_tested_only">Bu yalnızca bir emülatörde ve yalnızca Hyundai i30 PD içindeki Raise canbox için denendi. Araç park hâlindeyken kutuları teker teker deneyin.\n\nYamalı canbox yazılımı ve Sorento 2018 gibi, protokol 362 kullanan bir Raise Hyundai/Kia profili gerekiyor.</string>
+    <string name="canbox_what_box_does">Bir kutu ne yapar</string>
+    <string name="canbox_each_one_sends_one_thing">Her biri, orijinal ünitenizin araç veri yoluna koyduğu tek bir şeyi, canbox\'ın kendi sürümünün yerine gönderir. İşaretsizken ya da FYT++ durduktan birkaç saniye sonra canbox eskisi gibi davranır.</string>
+    <string name="canbox_where_data_comes_from">Veriler nereden gelir</string>
+    <string name="canbox_titles_music_radio_video_apps">• Başlıklar: müzik, radyo ve video uygulamaları; Bluetooth üzerinden müzik için ünite.\n• Navigasyon: Maps, Driveby Auto\'nun araç ekranında çalışırken Driveby Auto; yoksa Google Maps\'in kendi ekranı ve Google Maps veya OsmAnd bildirimi. Waze güvenilemeyecek kadar az şey gösterir.\n• Hız kameraları: ünitedeki Blitzer.de PRO. Android Auto üzerinden uyarıları yalnızca bir resimdir.</string>
+    <string name="canbox_other_apps">Diğer uygulamalar için</string>
+    <string name="canbox_speed_limit_broadcast_de_marcely">• Hız sınırı: broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh veya mph.\n• Hedef: broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text.</string>
+    <string name="canbox_system_language">Sistem dili</string>
+    <string name="canbox_unconfirmed">%1$s (doğrulanmadı)</string>
+    <string name="canbox_cluster_language">Gösterge paneli dili</string>
+    <string name="canbox_languages_cluster_isnt_known_have">Gösterge panelinde olduğu bilinmeyen diller İngilizce olarak gönderilir.</string>
+    <string name="canbox_unconfirmed_cluster_may_show_another">Doğrulanmadı: gösterge paneli başka bir dil gösterebilir.</string>
+    <string name="canbox_ids">%1$s ID</string>
+    <string name="canbox_canbox_answers">Canbox yanıt veriyor.</string>
+    <string name="canbox_canbox_connected_but_car_asleep">Canbox bağlı, ama araç uykuda ya da uyumak üzere.</string>
+    <string name="canbox_pick_raise_hyundai_kia_profile">Ünitenin ayarlarında, Sorento 2018 gibi, protokol 362 kullanan bir Raise Hyundai/Kia profili seçin.</string>
+    <string name="canbox_flash_current_file_patched_firmware">Yamalı yazılımın güncel dosyasını yükleyin.</string>
+    <string name="canbox_canbox_doesnt_answer_2">Canbox yanıt vermiyor</string>
+    <string name="canbox_needs_patched_firmware_nothing_else">Yamalı yazılıma ihtiyacı var. Yanıt verene kadar başka bir şey gönderilmez.</string>
+    <string name="canbox_navigation_speed_cameras_come_from">Navigasyon ve hız kameraları buradan gelir. Yönlendirme yapan ilk kaynak kullanılır.</string>
+    <string name="canbox_allow">İzin ver: %1$s</string>
+    <string name="canbox_which_sources_audio_view_may">Ses görünümünün hangi kaynakları gösterebileceği. Uygulamalar bir şey çaldıktan sonra burada görünür.</string>
+    <string name="canbox_head_units_own_fm_am">Ünitenin kendi FM ve AM radyosu.</string>
+    <string name="canbox_bluetooth_audio">Bluetooth sesi</string>
+    <string name="canbox_music_from_phone_over_bluetooth">Bluetooth üzerinden telefondan müzik.</string>
+    <string name="canbox_allow_location_heading">Yön için konuma izin ver</string>
+
+    <!-- CanboxTestScreen -->
+    <string name="canbox_test_canbox_connection_tests">Canbox bağlantısı ve denemeleri</string>
+    <string name="canbox_test_connection">Bağlantı</string>
+    <string name="canbox_test_simulated_head_unit">Benzetimli ünite</string>
+    <string name="canbox_test_arrow_codes">Ok kodları</string>
+    <string name="canbox_test_what_head_unit_reports">Ünitenin bildirdikleri</string>
+    <string name="canbox_test_custom_frames">Özel çerçeveler</string>
+    <string name="canbox_test_frames_given_canbox">Canbox\'a verilen çerçeveler</string>
+    <string name="canbox_test_1_head_unit_service">1. Ünite hizmeti</string>
+    <string name="canbox_test_not_reachable">ulaşılamıyor</string>
+    <string name="canbox_test_connected">bağlı</string>
+    <string name="canbox_test_waiting">bekleniyor</string>
+    <string name="canbox_test_2_car_profile_protocol">2. Araç profili (protokol %1$s)</string>
+    <string name="canbox_test_car_protocol">araç %1$s, protokol %2$s</string>
+    <string name="canbox_test_3_patched_firmware_answers">3. Yamalı yazılım yanıt veriyor</string>
+    <string name="canbox_test_no_answer">yanıt yok</string>
+    <string name="canbox_test_version_flash_current_file">sürüm %1$s: güncel dosyayı yükleyin</string>
+    <string name="canbox_test_version_ago">sürüm %1$s, %2$s s önce</string>
+    <string name="canbox_test_4_car_bus">4. Araç veri yolu</string>
+    <string name="canbox_test_ready">hazır</string>
+    <string name="canbox_test_asleep">uykuda</string>
+    <string name="canbox_test_kbit">%1$s kbit/s, %2$s</string>
+    <string name="canbox_test_5_commands_arriving">5. Ulaşan komutlar</string>
+    <string name="canbox_test_of">%1$s/%2$s</string>
+    <string name="canbox_test_6_frames_car_bus">6. Araç veri yolundaki çerçeveler</string>
+    <string name="canbox_test_sent_failed">%1$s gönderildi, %2$s başarısız</string>
+    <string name="canbox_test_7_frames_box_repeats_now">7. Canbox\'ın şu anda yinelediği çerçeveler</string>
+    <string name="canbox_test_none">yok</string>
+    <string name="canbox_test_counters_are_boxs_own_since">Sayaçlar canbox\'ın kendisine aittir ve güç aldığından beri sayar. Bu denetim için hiçbir şeyin işaretli olması gerekmez.</string>
+    <string name="canbox_test_audio_source">Ses kaynağı</string>
+    <string name="canbox_test_audio_titles">Ses başlıkları</string>
+    <string name="canbox_test_phone_call">Telefon araması</string>
+    <string name="canbox_test_turn_arrows">Dönüş okları</string>
+    <string name="canbox_test_trip_destination">Yolculuk ve hedef</string>
+    <string name="canbox_test_speed_limit_cameras">Hız sınırı ve kameralar</string>
+    <string name="canbox_test_compass_heading">Pusula yönü</string>
+    <string name="canbox_test_head_unit_identity">Ünite kimliği</string>
+    <string name="canbox_test_network_management_replay">Ağ yönetimi yinelemesi</string>
+    <string name="canbox_test_each_switch_keeps_frames_group">Her anahtar, gerçek ünitenin yaptığı gibi grubunun çerçevelerini araç veri yolunda tutar ve altındaki seçeneklere uyar. Araç park hâlindeyken deneyin.</string>
+    <string name="canbox_test_steps_1_4_above_have">Önce yukarıdaki 1–4 arası adımlar çalışmalı.</string>
+    <string name="canbox_test_also_sends_oem_unit_sends">Ayrıca gönderilen: %1$s (orijinal ünite bunları birlikte gönderir).</string>
+    <string name="canbox_test_lab_tries_turn_frames_other">Laboratuvar, dönüş çerçevesinin diğer alanlarını (yan sokaklar, birimler, ondalıklar), tezgâh kayıtlarında hiç olmayan çerçeveleri, Android Auto, CarPlay ve adım adım yönlendirme metin kanallarını ve arama durumlarını dener.</string>
+    <string name="canbox_test_open_turn_by_turn_lab">Dönüş laboratuvarını aç</string>
+    <string name="canbox_test_fm_10_khz">FM (10 kHz)</string>
+    <string name="canbox_test_am_khz">AM (kHz)</string>
+    <string name="canbox_test_station_button">İstasyon düğmesi</string>
+    <string name="canbox_test_station_name_fm">İstasyon adı (FM)</string>
+    <string name="canbox_test_title_dab_bluetooth_usb">Başlık (DAB, Bluetooth, USB)</string>
+    <string name="canbox_test_which_one_shows_follows_source">Hangisinin görüneceği “Ses kaynağı” altında seçilen kaynağa bağlıdır.</string>
+    <string name="canbox_test_metres_turn">Dönüşe kalan metre</string>
+    <string name="canbox_test_road_destination">Yol (hedef)</string>
+    <string name="canbox_test_metres_left">Kalan metre</string>
+    <string name="canbox_test_minutes_left">Kalan dakika</string>
+    <string name="canbox_test_heading_deg">Yön: %1$s°</string>
+    <string name="canbox_test_volume_35">Ses düzeyi: %1$s/35</string>
+    <string name="canbox_test_by_hand">Elle</string>
+    <string name="canbox_test_text_utf_16_set_by">Metin, UTF-16 (kendi seçeneğiyle ayarlanır)</string>
+    <string name="canbox_test_display_type_0d_shows_arrows">Görüntü türü 0D okları gösterir (yön 0 düz, 3-15 sağ, 22,5 derecelik adımlarla 1B-2D sol, 18 yok). Diğer türler: 19 ayrım, 20/21 dönel kavşak, 2B-2E otoyollar, 40+ otoyol görünümü (bkz. CanboxFrames). 11-14, 17 ve 18 türleri bir kavşak gösterir: yön 0-2 düz, 0C-0E sağa ve 24-26 sola. Yan sokaklar ve diğer alanlar: dönüş laboratuvarına bakın.</string>
+    <string name="canbox_test_direction_code_each_maneuver_sends">Her manevranın gönderdiği yön kodu (0x115 içindeki bayt 3, görüntü türü 0D). Sağa dönüşler 22,5 derece başına 3\'tür (3 ile 15 arası), sola dönüşler 2D\'den 1B\'ye iner, 0 düz ve 18 ok yok demektir; diğer değerler kaydedilmez. Dönel kavşaklar, yol ayrımları ve varış kendi görüntü türlerini seçer.</string>
+    <string name="canbox_test_code">Kod</string>
+    <string name="canbox_test_play_something_tune_radio_or">Bir şey çalın, radyoyu ayarlayın veya arama yapın ve burada göründüğünü denetleyin.</string>
+    <string name="canbox_test_media_titles_navigation_cant_be">O olmadan medya başlıkları ve navigasyon okunamaz.</string>
+    <string name="canbox_test_active_app_fyt_id">Etkin uygulama (FYT ID)</string>
+    <string name="canbox_test_media_app">Medya uygulaması</string>
+    <string name="canbox_test_nothing_playing">çalan bir şey yok</string>
+    <string name="canbox_test_media_title">Medya başlığı</string>
+    <string name="canbox_test_bluetooth_music_title">Bluetooth müzik başlığı</string>
+    <string name="canbox_test_phone_state">Telefon durumu</string>
+    <string name="canbox_test_caller">Arayan</string>
+    <string name="canbox_test_volume">Ses düzeyi</string>
+    <string name="canbox_test_heading">Yön</string>
+    <string name="canbox_test_deg">%1$s°</string>
+    <string name="canbox_test_speed_limit_from_another_app">Başka bir uygulamadan hız sınırı</string>
+    <string name="canbox_test_disconnected">bağlı değil</string>
+    <string name="canbox_test_linking">bağlanıyor</string>
+    <string name="canbox_test_dialing">aranıyor</string>
+    <string name="canbox_test_ringing">çalıyor</string>
+    <string name="canbox_test_talking_2">konuşuluyor</string>
+    <string name="canbox_test_pairing">eşleniyor</string>
+    <string name="canbox_test_what_car_given_from_all">Hepsinden birlikte araca verilenler:</string>
+    <string name="canbox_test_turn">Dönüşe</string>
+    <string name="canbox_test_maneuver">Manevra</string>
+    <string name="canbox_test_road">Yol</string>
+    <string name="canbox_test_left">Kalan</string>
+    <string name="canbox_test_m_min">%1$s m, %2$s dk</string>
+    <string name="canbox_test_destination">Hedef</string>
+    <string name="canbox_test_speed_camera">Hız kamerası</string>
+    <string name="canbox_test_no_notification_seen_yet_start">Henüz bildirim görülmedi. Google Maps\'te (yamalı olanda da) veya OsmAnd\'da yönlendirmeyi başlatın.</string>
+    <string name="canbox_test_app">Uygulama</string>
+    <string name="canbox_test_title">Başlık</string>
+    <string name="canbox_test_text">Metin</string>
+    <string name="canbox_test_header">Üst bilgi</string>
+    <string name="canbox_test_guidance_has_ended_or_no">Yönlendirme sona erdi veya ondan mesafe okunamadı.</string>
+    <string name="canbox_test_read_next_turn">Okunan: sonraki dönüşe</string>
+    <string name="canbox_test_read_maneuver">Okunan: manevra</string>
+    <string name="canbox_test_read_road">Okunan: yol</string>
+    <string name="canbox_test_read_left">Okunan: kalan</string>
+    <string name="canbox_test_arrow_pictures_are_learned_from">Ok resimleri, metni manevrayı adlandıran adımlardan öğrenilir. Bu eksik veya yanlışsa ne anlama geldiğini seçin.</string>
+    <string name="canbox_test_arrow_picture">Ok resmi</string>
+    <string name="canbox_test_nothing_being_sent_nothing_ticked">Hiçbir şey gönderilmiyor: işaretli veya denenen bir şey yok.</string>
+    <string name="canbox_test_add_your_own_can_frames">Herhangi bir ID (0x000 – 0x7FF) ve 8 bayt ile kendi CAN çerçevelerinizi ekleyin. Açıkken, canbox özellikleri veya bu ekran çalıştığı sürece her 200 ms\'de bir gönderilirler. Canbox\'ta yuvası olan ID\'ler (çerçeve listesine bakın) o yuvanın gönderdiğinin yerine geçer; aynı anda en fazla %1$s başka ID gönderilebilir. Güncel canbox yazılımı gerekiyor.</string>
+    <string name="canbox_test_no_custom_frames_added_yet">Henüz özel çerçeve eklenmedi.</string>
+    <string name="canbox_test_id_above_0x7ff">" (ID 0x7FF üzerinde)"</string>
+    <string name="canbox_test_more_than_custom_ids_not">" (%1$s adetten fazla özel ID açık: gönderilmiyor)"</string>
+    <string name="canbox_test_replaces_boxs_slot">" (canbox yuvasının yerine geçer)"</string>
+    <string name="canbox_test_your_data">verileriniz</string>
+    <string name="canbox_test_add_custom_frame">Özel çerçeve ekle</string>
+
+    <!-- CanboxUpdateFeature -->
+    <string name="canbox_update_canbox_update_retry_experimental">Canbox güncellemesini yeniden deneme (deneysel)</string>
+    <string name="canbox_update_when_canbox_update_keeps_failing">Bir canbox güncellemesi sürekli başarısız oluyorsa. Vector modülünün com.syu.ms için etkin olması gerekir.</string>
+    <string name="canbox_update_keep_asking_canbox">Canbox\'a sormayı sürdür</string>
+    <string name="canbox_update_no_repeated_resets_during_canbox">Canbox güncellemesi sırasında yinelenen sıfırlama ve başarısızlık sonrası otomatik yeniden başlatma yapılmaz.</string>
+    <string name="canbox_update_firmwares_canbus_update_screen_resets">Yazılımın “CANBUS UPDATE” ekranı canbox\'ı birkaç saniyede bir sıfırlar. Bu açıkken bunun yerine canbox\'tan güncelleme moduna geçmesini istemeyi sürdürür.\n\n• Güncelleme sürekli başarısız olmuyorsa kapalı bırakın.\n• Değişiklik bir sonraki güncelleme denemesinde geçerli olur.\n• FYT++\'ı güncelledikten sonra üniteyi yeniden başlatın.\n• Yalnızca 26.1113D yazılımıyla denendi. Diğer sürümlerde etkisiz kalır.</string>
+
+    <!-- DeepSleepFeature -->
+    <string name="deep_sleep_real_sleep_experimental">Gerçek uyku (deneysel)</string>
+    <string name="deep_sleep_saves_car_battery_lets_head">Araç aküsünü korur: araç park hâlindeyken ünitenin gerçekten uyumasını sağlar.</string>
+    <string name="deep_sleep_on">Açık: %1$s</string>
+    <string name="deep_sleep_off">Kapalı: %1$s</string>
+    <string name="deep_sleep_checking_this_unit">Bu ünite denetleniyor</string>
+    <string name="deep_sleep_let_unit_really_sleep">Ünitenin gerçekten uyumasına izin ver</string>
+    <string name="deep_sleep_starts_one_minute_after_unit">Ünite uykuya geçtikten bir dakika sonra başlar ve ekran açılınca biter.</string>
+    <string name="deep_sleep_asleep_while_parked">Park hâlindeyken uyku</string>
+    <string name="deep_sleep_without_real_sleep">Gerçek uyku olmadan</string>
+    <string name="deep_sleep_real_sleep">Gerçek uyku ile</string>
+    <string name="deep_sleep_since_last_start_ago_processor">%1$s önceki son başlatmadan beri işlemci toplam %2$s uyudu.</string>
+    <string name="deep_sleep_recently_parked">Son parklar</string>
+    <string name="deep_sleep_nothing_measured_yet_every_time">Henüz ölçüm yok. Ünitenin 10 dakika veya daha uzun kapalı kaldığı her sefer burada listelenir.</string>
+    <string name="deep_sleep_why_units_stay_awake">Üniteler neden uyanık kalır</string>
+    <string name="deep_sleep_when_you_switch_car_off">Aracı kapattığınızda ekran, Wi-Fi, Bluetooth ve GPS kapanır. Ama yazılımın ana hizmeti (com.syu.ms), yaklaşık 3 gün sonra güç kesilene kadar işlemciyi uyanık tutar.</string>
+    <string name="deep_sleep_releases_exactly_lock_while_unit">Ünite park hâlindeyken tam olarak o kilidi serbest bırakır. Hiçbir şey kalıcı olarak değişmez: kapatıldığında yazılım eskisi gibi davranır. Vector (LSPosed) yöneticisinde com.syu.ms için etkin FYT++ gerekir.</string>
+    <string name="deep_sleep_percentages">Yüzdeler</string>
+    <string name="deep_sleep_they_are_measured_show_how">Bunlar ölçülmüştür ve ünitenin ne kadar akım çektiğini değil, işlemcinin ne kadar uyuduğunu gösterir.</string>
+    <string name="deep_sleep_if_doesnt_wake_up">Uyanmazsa</string>
+    <string name="deep_sleep_if_unit_has_start_anew">Ünite park edildikten sonraki bir gün içinde baştan başlamak zorunda kalırsa gerçek uyku kendini kapatır. Yaklaşık 3 gün sonra tam bir başlatma normaldir ve bu yolla önlenemez.</string>
+    <string name="deep_sleep_switch_real_sleep">Gerçek uyku açılsın mı?</string>
+    <string name="deep_sleep_this_new_depends_hardware_waking">Bu yenidir ve donanımın düzgün uyanmasına bağlıdır. Lütfen önce evde deneyin: aracı 15 dakika kapatın, sonra yeniden açın.\n\nEkran siyah kalırsa üniteyi sıfırlama düğmesiyle yeniden başlatın. Gerçek uyku o zaman kendini kapatır.</string>
+    <string name="deep_sleep_switch">Aç</string>
+    <string name="deep_sleep_has_been_held_now">" %1$s süredir tutuluyor."</string>
+    <string name="deep_sleep_this_unit_has_problem">bu ünitede sorun var</string>
+    <string name="deep_sleep_this_unit_has_problem_2">Bu ünitede sorun var</string>
+    <string name="deep_sleep_firmware_keeps_processor_awake_also">Yazılım, park hâlindeyken de işlemciyi uyanık tutuyor.%1$s</string>
+    <string name="deep_sleep_stays_awake_while_parked">parkta uyanık kalıyor</string>
+    <string name="deep_sleep_stays_awake_while_parked_2">Park hâlindeyken uyanık kalıyor</string>
+    <string name="deep_sleep_because_firmware_keeps_awake">%1$s, çünkü yazılım onu uyanık tutuyor.%2$s</string>
+    <string name="deep_sleep_something_else_keeps_awake">onu başka bir şey uyanık tutuyor</string>
+    <string name="deep_sleep_something_else_keeps_awake_2">Onu başka bir şey uyanık tutuyor</string>
+    <string name="deep_sleep_firmwares_lock_isnt_reason_so">%1$s. Nedeni yazılımın kilidi değil, bu yüzden gerçek uyku yardımcı olmaz.</string>
+    <string name="deep_sleep_not_needed">gerekli değil</string>
+    <string name="deep_sleep_you_dont_need_this">Buna ihtiyacınız yok</string>
+    <string name="deep_sleep_this_unit_sleeps_by_itself">Bu ünite kendiliğinden uyuyor. %1$s.</string>
+    <string name="deep_sleep_firmware_doesnt_hold_lock_keeps">Yazılım, diğer üniteleri uyanık tutan kilidi tutmuyor.</string>
+    <string name="deep_sleep_couldnt_check">denetlenemedi</string>
+    <string name="deep_sleep_couldnt_check_this_unit">Bu ünite denetlenemedi</string>
+    <string name="deep_sleep_fyt_plus_plus_needs_root">İşlemciyi neyin uyanık tuttuğunu görmek için FYT++ root erişimine ihtiyaç duyar.</string>
+    <string name="deep_sleep_switched_off_safety">güvenlik için kapatıldı</string>
+    <string name="deep_sleep_switched_off_safety_2">Güvenlik için kapatıldı</string>
+    <string name="deep_sleep_unit_started_anew_instead_waking">Ünite uyanmak yerine baştan başladı. Yeniden deneyebilirsiniz, ama iki kez olursa lütfen bunu kapalı bırakın.</string>
+    <string name="deep_sleep_not_active_yet">henüz etkin değil</string>
+    <string name="deep_sleep_part_fyt_plus_plus_runs">FYT++\'ın bir bölümü yazılımın içinde çalışır ve bir kez ayarlanması gerekir:</string>
+    <string name="deep_sleep_not_supported">desteklenmiyor</string>
+    <string name="deep_sleep_this_firmware_works_differently_so">Bu yazılım farklı çalışıyor, bu yüzden burada yapılacak bir şey yok. Bunu yeniden kapatabilirsiniz.</string>
+    <string name="deep_sleep_park_once_see_result">sonucu görmek için bir kez park edin</string>
+    <string name="deep_sleep_ready_park_once">Hazır: bir kez park edin</string>
+    <string name="deep_sleep_switch_car_off_15_minutes">Aracı 15 dakika veya daha uzun kapatın. Sonuç ardından burada gösterilir.</string>
+    <string name="deep_sleep_works">çalışıyor</string>
+    <string name="deep_sleep_works_2">Çalışıyor</string>
+    <string name="deep_sleep_without_real_sleep_was">" Gerçek uyku olmadan %1$s idi."</string>
+    <string name="deep_sleep_helps_little">biraz yardımcı oluyor</string>
+    <string name="deep_sleep_helps_little_2">Biraz yardımcı oluyor</string>
+    <string name="deep_sleep_something_else_wakes_up_at">%1$s. Onu zaman zaman başka bir şey uyandırıyor.</string>
+    <string name="deep_sleep_doesnt_help_yet">henüz yardımcı olmuyor</string>
+    <string name="deep_sleep_doesnt_help_yet_2">Henüz yardımcı olmuyor</string>
+    <string name="deep_sleep_something_else_kept_processor_awake">İşlemciyi başka bir şey uyanık tuttu. %1$s.</string>
+    <string name="deep_sleep_had_no_effect_last_time">son seferinde etkisi olmadı</string>
+    <string name="deep_sleep_no_effect_last_time">Son seferinde etkisi olmadı</string>
+    <string name="deep_sleep_normal_if_only_display_was">Araç hâlâ açıkken yalnızca ekran kapalıysa bu normaldir.</string>
+    <string name="deep_sleep_last_time_was_parked_slept">Son seferinde %1$s park hâlindeydi ve bunun %2$s kadarını uyuyarak geçirdi</string>
+    <string name="deep_sleep_also_held">" Şunlar da tutuldu: %1$s."</string>
+    <string name="deep_sleep_not_measured_yet">Henüz ölçülmedi</string>
+    <string name="deep_sleep_asleep_parked">%2$s parkın %1$s kadarı uykuda</string>
+    <string name="deep_sleep_full_start_after">%1$s sonra tam başlatma</string>
+    <string name="deep_sleep_normal_after_about_3_days">Yaklaşık 3 gün sonra normaldir</string>
+    <string name="deep_sleep_lost_power_or_didnt_wake">Gücü kesildi veya uyanmadı</string>
+    <string name="deep_sleep_earlier_than_usual_3_days">Olağan 3 günden önce</string>
+    <string name="deep_sleep_slept">%2$s içinde uyku: %1$s</string>
+    <string name="deep_sleep_d_h">%1$s g %2$s sa</string>
+    <string name="deep_sleep_d">%1$s g</string>
+    <string name="deep_sleep_h_min">%1$s sa %2$s dk</string>
+    <string name="deep_sleep_h">%1$s sa</string>
+    <string name="deep_sleep_min">%1$s dk</string>
+
+    <!-- CallDiagnosticsFeature -->
+    <string name="call_diagnostics_call_diagnostics">Arama tanılaması</string>
+    <string name="call_diagnostics_records_what_audio_system_does">Yüksek sesli konuşmanın veya gülmenin neden sert duyulduğunu bulmak için telefon görüşmesi sırasında ses sisteminin ne yaptığını kaydeder. İndirilenler\'e kaydedilir.</string>
+    <string name="call_diagnostics_recording">Kaydediliyor, %1$s/%2$s s</string>
+    <string name="call_diagnostics_finishing_report">Rapor tamamlanıyor…</string>
+    <string name="call_diagnostics_recording_failed">Kayıt başarısız</string>
+    <string name="call_diagnostics_record_during_call">Arama sırasında kaydet</string>
+    <string name="call_diagnostics_start_call">Bir arama başlatın.</string>
+    <string name="call_diagnostics_press_record">“Kaydı başlat”a basın.</string>
+    <string name="call_diagnostics_talk_until_other_side_gets">Karşı taraf yüksek sesle konuşana veya gülene kadar konuşun. Ses bozuk geldiği anda “İşaretle”ye basın.</string>
+    <string name="call_diagnostics_length">Süre</string>
+    <string name="call_diagnostics_mark_now">İşaretle (%1$s)</string>
+    <string name="call_diagnostics_record">Kaydı başlat</string>
+    <string name="call_diagnostics_collecting_log_masking_numbers">Günlük toplanıyor ve numaralar gizleniyor…</string>
+    <string name="call_diagnostics_recording_2">Kaydediliyor: %1$s/%2$s s.</string>
+    <string name="call_diagnostics_samples">Örnekler</string>
+    <string name="call_diagnostics_looks_at_audio_state_every">Ses durumuna 3 saniyede bir, ayrıca başlangıçta, her işarette ve sonda tümüyle bakar. Her bakışta: Android\'in ses modu (MODE_IN_CALL veya MODE_IN_COMMUNICATION, aramayı Android\'in taşıdığı anlamına gelir), Bluetooth SCO durumu, arama akışlarının ses düzeyi, çalışan her ALSA akışı ve örnekleme hızı (8000 Hz dar bant CVSD, 16000 Hz mSBC\'dir) ve ünitenin ses özellikleri (persist.btmic.gain, dsp gains, sys.lsec.*). Her tam görüntü ayrıca AudioFlinger iş parçacıklarını, parçalarını ve efektlerini, ses ilkesini, karıştırıcı denetimlerini ve Bluetooth ile Telecom ses satırlarını ekler. Sonda, ünitenin kendi ses modülüyle birlikte (ses düzeyi yazımları, mikrofon ve referans kazancı, gürültü azaltma ayarı) başlangıçtan beri olan günlük eklenir.\n\nÖrnek listesi iki şeyi hemen gösterir. Arama sürerken çalışan ALSA akışı yoksa Bluetooth modülü DSP\'yi doğrudan besliyor ve Android sesi hiç görmüyor demektir; bu yüzden hiçbir Android ses efekti onu biçimlendiremez. 8000 veya 16000 Hz\'de çalışan bir akış, onu Android\'in taşıdığı anlamına gelir.\n\nBluetooth, Telecom ve günlük bölümlerindeki telefon numaraları (7 veya daha çok rakam) ile tüm Bluetooth adresleri gizlenir; Bluetooth ve Telecom dökümleri ses satırlarına indirgenir, böylece kişi adları dışarıda kalır. Dosyadaki diğer her şey cihaz ve ses durumudur. Shell veya root erişim yöntemi gerekir (“Erişim” altında ayarlanır); root, normalde kilitli olan ALSA parametrelerini de okur.</string>
+
+    <!-- CallDiagnosticsViewModel -->
+    <string name="call_diagnostics_nothing_could_be_written_shell">Hiçbir şey yazılamadı. Shell veya root erişim yöntemi verilmiş mi?</string>
+
+    <!-- DiagnosticsFeature -->
+    <string name="diagnostics_generic_diagnostics">Genel tanılama</string>
+    <string name="diagnostics_one_off_snapshot_audio_pipeline">Ses hattının (AudioFlinger, ALSA, özellikler) ve sistem bilgilerinin tek seferlik görüntüsü, İndirilenler\'e kaydedilir. Arama sorunu için bunun yerine “Arama tanılaması”nı kullanın.</string>
+    <string name="diagnostics_collecting">Toplanıyor…</string>
+    <string name="diagnostics_export_failed">Dışa aktarılamadı</string>
+    <string name="diagnostics_save_audio_system_info">Ses ve sistem bilgilerini kaydet</string>
+    <string name="diagnostics_export_downloads">İndirilenler\'e aktar</string>
+    <string name="diagnostics_running_dumpsys_reading_proc_asound">dumpsys çalışıyor ve /proc/asound okunuyor…</string>
+    <string name="diagnostics_no_sample_rate_lines_found">Örnekleme hızı satırı bulunamadı.</string>
+    <string name="diagnostics_collects_everything_needed_reason_about">Dizüstü bilgisayar bağlamadan ses yolunu anlamak için gereken her şeyi toplar: `dumpsys media.audio_flinger` (çalışan birincil karıştırıcı iş parçacığının örnekleme hızı ve biçimi — çıkışın 96 kHz/32 bit mi yoksa 48 kHz mi çalıştığını kanıtlayan budur), `dumpsys media.audio_policy`, tüm ALSA `hw_params`, `/proc/asound/cards` + `pcm` ve ses `getprop`\'ları. Yukarıdaki özet, hızlı bir bakış için örnekleme hızı/biçim satırlarını çıkarır; tam rapor dosyadadır.\n\n/sdcard/Download/fytplusplus-diag-&lt;timestamp&gt;.txt dosyasına yazar; bunu ünitedeki bir dosya yöneticisinde açabilir veya adb/USB ile alabilirsiniz. Shell veya root erişim yöntemi gerekir (“Erişim” altında ayarlanır), çünkü dumpsys sıradan bir uygulamada olmayan DUMP iznini ister; root ayrıca normalde kilitli olan hw_params\'ı okumasını sağlar.</string>
+
+    <!-- EasyRoot -->
+    <string name="easy_root_developer_adb_reachable">Geliştirici adb\'sine ulaşılıyor</string>
+    <string name="easy_root_no_answer_127_0_0">127.0.0.1:5555 üzerinde yanıt yok</string>
+    <string name="easy_root_cant_reach_units_adb_open">Ünitenin adb\'sine ulaşılamıyor. Android geliştirici ayarlarını açın (PIN 7870), en üstteki ilk seçeneği (host/USB hata ayıklama ile ilgili olanı) açın, sonra denetimi yeniden çalıştırın.</string>
+    <string name="easy_root_fyt_head_unit">FYT ünitesi</string>
+    <string name="easy_root_secure_boot_relaxed">Secure boot gevşetilmiş</string>
+    <string name="easy_root_adb_root_allowed">adb root\'a izin var</string>
+    <string name="easy_root_unsigned_adb_allowed">İmzasız adb\'ye izin var</string>
+    <string name="easy_root_boot_partition_found">Boot bölümü bulundu</string>
+    <string name="easy_root_magisk_already_installed">Magisk zaten yüklü</string>
+    <string name="easy_root_this_doesnt_look_like_fyt">Bu bir FYT ünitesine benzemiyor (/odm/app/fyt.prop yok). Easy Root yalnızca FYT ünitelerini destekler.</string>
+    <string name="easy_root_secure_boot_ro_secure_boot">Secure boot açık (ro.secure_boot.state=%1$s). Yamalı bir boot reddedilirdi, bu yüzden bu ünitede root engellendi.</string>
+    <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Ünitede hata ayıklama yapılamıyor (ro.debuggable=%1$s), bu yüzden adb root olamaz. Root engellendi.</string>
+    <string name="easy_root_adb_requires_signed_keys_here">adb burada imzalı anahtar istiyor (ro.adb.secure=1), bu desteklenmiyor. Root engellendi.</string>
+    <string name="easy_root_couldnt_find_boot_partition_at">Boot bölümü %1$s yolunda bulunamadı. Güvende kalmak için root engellendi.</string>
+    <string name="easy_root_this_unit_already_rooted_nothing">Bu ünite zaten root\'lu — yapılacak bir şey yok.</string>
+    <string name="easy_root_this_unit_cant_be_rooted">Bu ünite root yapılamaz.</string>
+    <string name="easy_root_no_boot_partition">Boot bölümü yok.</string>
+    <string name="easy_root_downloading_magisk">Magisk indiriliyor</string>
+    <string name="easy_root_couldnt_get_magisk_connect_unit">Magisk alınamadı: %1$s. Üniteyi internete bağlayıp yeniden deneyin. Hiçbir şey değiştirilmedi.</string>
+    <string name="easy_root_switching_adb_root">adb root\'a geçiriliyor</string>
+    <string name="easy_root_couldnt_get_root_shell_over">adb üzerinden root kabuğu alınamadı. Hiçbir şey değiştirilmedi.</string>
+    <string name="easy_root_reading_current_boot_image">Geçerli boot imajı okunuyor</string>
+    <string name="easy_root_couldnt_read_boot_partition_nothing">Boot bölümü okunamadı. Hiçbir şey değiştirilmedi.</string>
+    <string name="easy_root_backing_up_stock_boot_image">Orijinal boot imajı yedekleniyor</string>
+    <string name="easy_root_couldnt_make_backup_stock_boot">Orijinal boot yedeklenemedi. Hiçbir şey değiştirilmedi.</string>
+    <string name="easy_root_preparing_magisk">Magisk hazırlanıyor</string>
+    <string name="easy_root_couldnt_unpack_magisk_nothing_was">Magisk açılamadı: %1$s. Hiçbir şey yazılmadı.</string>
+    <string name="easy_root_couldnt_stage_magisk_unit_nothing">Magisk üniteye yerleştirilemedi. Hiçbir şey yazılmadı.</string>
+    <string name="easy_root_patching_boot_image">Boot imajı yamalanıyor</string>
+    <string name="easy_root_patching_failed_so_nothing_was">Yamalama başarısız oldu, bu yüzden hiçbir şey yazılmadı. Orijinal yedek güvende.</string>
+    <string name="easy_root_writing_patched_boot_image">Yamalı boot imajı yazılıyor</string>
+    <string name="easy_root_writing_boot_image_failed_use">Boot imajı yazılamadı: %1$s. Yedeği geri koymak için “Orijinal boot\'u geri yükle”yi kullanın, sonra yeniden deneyin.</string>
+    <string name="easy_root_installing_magisk_app">Magisk uygulaması yükleniyor</string>
+    <string name="easy_root_no_stock_boot_backup_was">Ünitede orijinal boot yedeği bulunamadı.</string>
+    <string name="easy_root_backup_doesnt_look_like_boot">Yedek bir boot imajına benzemiyor, bu yüzden yazılmadı.</string>
+    <string name="easy_root_restoring_stock_boot_image">Orijinal boot imajı geri yükleniyor</string>
+    <string name="easy_root_restore_failed">Geri yükleme başarısız: %1$s</string>
+    <string name="easy_root_download_wasnt_signed_by_magisk">indirilen dosya Magisk tarafından imzalanmamış</string>
+    <string name="easy_root_couldnt_store_download">indirilen dosya saklanamadı</string>
+    <string name="easy_root_server_answered">sunucunun yanıtı: %1$s</string>
+    <string name="easy_root_download_answered">indirmenin yanıtı: %1$s</string>
+    <string name="easy_root_download_was_too_small">indirilen dosya çok küçük</string>
+    <string name="easy_root_refusing_non_https_link">HTTPS olmayan bağlantı reddedildi</string>
+    <string name="easy_root_redirect_had_no_target">bir yönlendirmenin hedefi yoktu</string>
+    <string name="easy_root_too_many_redirects">çok fazla yönlendirme</string>
+    <string name="easy_root_missing">eksik: %1$s</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_roots_this_fyt_head_unit">Bu FYT ünitesini Magisk ile, bilgisayar olmadan root yapar. Ünitenin kendi boot imajını yamalar, önce orijinalini yedekler ve emin olmadığı bir üniteye asla dokunmaz.</string>
+    <string name="easy_root_rooted">Root\'lu</string>
+    <string name="easy_root_not_rooted">Root değil</string>
+    <string name="easy_root_open_check">Denetlemek için açın</string>
+    <string name="easy_root_how_works_easy_root_downloads">Nasıl çalışır: Easy Root, resmi Magisk uygulamasını indirir (yani her zaman güncel sürümdür, eskimiş bir gömülü sürüm değil), gerçekten Magisk tarafından imzalandığını denetler, sonra ünitenizde zaten bulunan boot imajını okur, Magisk\'e tam olarak o imajı yamalatır ve aynı yuvaya geri yazar. Yama kendi yazılımınızdan oluşturulduğu için, root sonrası açılış döngüsüne yol açan “yanlış sürüm” olamaz. Ünitenin ilk seferde internete ihtiyacı vardır; doğrulanan indirme sonrası için saklanır.\n\nNeyi korur: herhangi bir şey yazmadan önce orijinal boot imajınızı üniteye ve dahili depolamaya (/sdcard/FytPlusPlus) kaydeder ve o yedek başarısız olduysa yazmayı reddeder. Önce yamalı imajın gerçek bir boot imajı olduğu denetlenir. Yalnızca etkin yuva değişir; diğer yuva orijinal boot\'unu korur.\n\nBir açılış takılırsa: Magisk\'in güvenli moduna girmek için DUDU logosu belirdiği anda direksiyondaki “ses kıs” tuşunu basılı tutun ya da buraya dönüp “Orijinal boot\'u geri yükle”yi kullanın.\n\nRoot sonrası: güncellemeleri uygulama içi güncelleyiciyle değil, USB bellekten yükleyin — güncelleyici root\'lu bir üniteyi açılış döngüsüne sokabilir. Her yazılım güncellemesinden sonra yeniden root yapmanız gerekir.</string>
+    <string name="easy_root_what_does_safety_net">Ne yapar ve güvenlik ağı</string>
+    <string name="easy_root_this_head_unit_rooted">Bu ünite root\'lu</string>
+    <string name="easy_root_run_safety_check_then_install">Güvenlik denetimini çalıştırın, sonra Magisk\'i yükleyin. Herhangi bir şey yazılmadan önce yedek alınır.</string>
+    <string name="easy_root_checking">Denetleniyor…</string>
+    <string name="easy_root_root_status_unknown">Root durumu bilinmiyor</string>
+    <string name="easy_root_reading_unit">Ünite okunuyor.</string>
+    <string name="easy_root_couldnt_reach_units_adb_yet">Ünitenin adb\'sine henüz ulaşılamadı. Aşağıdaki denetimi çalıştırın.</string>
+    <string name="easy_root_1_can_this_unit_be">1. Bu ünite root yapılabilir mi?</string>
+    <string name="easy_root_safety_check_only_reads_unit">Bir güvenlik denetimi. Üniteyi yalnızca okur ve hiçbir şeyi değiştirmez.</string>
+    <string name="easy_root_run_check">Denetle</string>
+    <string name="easy_root_check_again">Yeniden denetle</string>
+    <string name="easy_root_ready_root">Root için hazır</string>
+    <string name="easy_root_every_check_passed">Tüm denetimler geçti.</string>
+    <string name="easy_root_2_install_magisk">2. Magisk\'i yükleyin</string>
+    <string name="easy_root_almost_done_reboot_finish">Neredeyse bitti — bitirmek için yeniden başlatın</string>
+    <string name="easy_root_reboot_now">Şimdi yeniden başlat</string>
+    <string name="easy_root_root_this_head_unit_now">Bu ünite şimdi root yapılsın mı?</string>
+    <string name="easy_root_this_takes_minute_or_two">Bir iki dakika sürer ve Magisk\'i almak için ünitenin çevrimiçi olması gerekir. Bu sırada aracı kapatmayın.</string>
+    <string name="easy_root_download_verify_official_magisk_app">Resmi Magisk uygulamasını indirip doğrulamak.</string>
+    <string name="easy_root_back_up_your_current_stock">Geçerli (orijinal) boot imajınızı üniteye yedeklemek.</string>
+    <string name="easy_root_patch_image_magisk_write_back">O imajı Magisk ile yamalayıp geri yazmak.</string>
+    <string name="easy_root_install_magisk_app_then_you">Magisk uygulamasını yüklemek, sonra siz yeniden başlatırsınız.</string>
+    <string name="easy_root_yes_root">Evet, root yap</string>
+    <string name="easy_root_run_check_above_first">Önce yukarıdaki denetimi çalıştırın.</string>
+    <string name="easy_root_clear_check_above_before_you">Root yapmadan önce yukarıdaki denetim geçilmeli.</string>
+    <string name="easy_root_root_device">Cihazı root yap</string>
+    <string name="easy_root_didnt_work">İşe yaramadı</string>
+    <string name="easy_root_undo">Geri al</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">Ünitede orijinal boot\'un bir yedeği saklanır, böylece bir açılış başarısız olursa her şeyi eski hâline getirebilirsiniz.</string>
+    <string name="easy_root_restore_stock_boot_image">Orijinal boot imajı geri yüklensin mi?</string>
+    <string name="easy_root_this_writes_your_backed_up">Yedeklenen orijinal boot\'unuzu geri yazar ve yeniden başlatmadan sonra Magisk\'i kaldırır.</string>
+    <string name="easy_root_yes_restore">Evet, geri yükle</string>
+    <string name="easy_root_restore_stock_boot">Orijinal boot\'u geri yükle</string>
+    <string name="easy_root_details">Ayrıntılar</string>
+
+    <!-- EasyRootViewModel -->
+    <string name="easy_root_starting">Başlatılıyor</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk yazıldı. Bitirmek için yeniden başlatın.</string>
+    <string name="easy_root_install_magisk_app_by_hand">" Ardından Magisk uygulamasını elle yükleyin."</string>
+    <string name="easy_root_didnt_work_2">İşe yaramadı.</string>
+    <string name="easy_root_rebooting">Yeniden başlatılıyor</string>
+    <string name="easy_root_restoring">Geri yükleniyor</string>
+    <string name="easy_root_stock_boot_restored_reboot_finish">Orijinal boot geri yüklendi. Bitirmek için yeniden başlatın.</string>
+    <string name="easy_root_restore_failed_2">Geri yükleme başarısız.</string>
+
+    <!-- ExtraDimFeature -->
+    <string name="extra_dim_extra_dim_fix">Extra Dim düzeltmesi</string>
+    <string name="extra_dim_when_extra_dim_says_while">Extra Dim açık gösterip ekran parlak kalıyorsa veya kapalı gösterip karanlık kalıyorsa.</string>
+    <string name="extra_dim_this_unit_doesnt_have_extra">Bu ünitede Extra Dim yok.</string>
+    <string name="extra_dim_re_apply_now">Şimdi yeniden uygula</string>
+    <string name="extra_dim_androids_default_extra_dim_kept">Android\'in varsayılanı. Extra Dim yeniden başlatmalarda korunur ve hiçbir şey düzeltilmez.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept">Extra Dim yeniden başlatmadan sonra artık açık kalmaz. Bu yalnızca tek bir sistem ayarını değiştirir ve arka planda hiçbir şey çalıştırmaz. Ekranın karartmayı kendisinin kaybettiği uyku sonrasında yardımcı olmaz.</string>
+    <string name="extra_dim_like_basic_fyt_plus_plus">“Temel” gibidir; ayrıca FYT++ her ACC ON veya açılıştan 4 saniye sonra geçerli durumu ekrana gönderir. Bu, uyku sonrası uyuşmazlığı düzeltir ve Extra Dim\'i günün saatine göre açıp kapatan uygulamalarla çalışır.</string>
+    <string name="extra_dim_androids_default_nothing_corrected">Android\'in varsayılanı, hiçbir şey düzeltilmez.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept_2">Extra Dim yeniden başlatmadan sonra artık açık kalmaz.</string>
+    <string name="extra_dim_basic_re_applied_after_every">“Temel”, ayrıca her ACC ON veya açılıştan sonra yeniden uygulanır.</string>
+
+    <!-- ExtraDimResync -->
+    <string name="extra_dim_resync_wake_up">uyanma</string>
+    <string name="extra_dim_resync_manual_re_apply">elle yeniden uygulama</string>
+    <string name="extra_dim_resync_re_applying_extra_dim">Extra Dim yeniden uygulanıyor (%1$s)...</string>
+    <string name="extra_dim_resync_extra_dim_re_applied">Extra Dim yeniden uygulandı</string>
+    <string name="extra_dim_resync_extra_dim_left_as">Extra Dim olduğu gibi bırakıldı</string>
+    <string name="extra_dim_resync_extra_dim_not_re_applied">Extra Dim yeniden uygulanmadı</string>
+    <string name="extra_dim_resync_skipped_display_did_not_come">Atlandı: ekran açılmadı.</string>
+    <string name="extra_dim_resync_skipped_car_was_switched_off">Atlandı: araç kapatıldı.</string>
+    <string name="extra_dim_resync_not_re_applied_fyt_plus">Yeniden uygulanmadı: FYT++ shell erişimine ihtiyaç duyuyor (Ayarlar &gt; Erişim bölümünde Root, Shizuku veya ADB).</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim">Extra Dim ayarı okunamadı.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim_2">Extra Dim yoğunluğu okunamadı.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dims">Extra Dim durumu okunamadı (dumpsys color_display).</string>
+    <string name="extra_dim_resync_extra_dim_not_available_this">Extra Dim bu cihazda kullanılamıyor.</string>
+    <string name="extra_dim_resync_extra_dim_off_as_was">Extra Dim, araç kapatıldığındaki gibi kapalı: yeniden uygulanacak bir şey yok.</string>
+    <string name="extra_dim_resync_after">" (%2$s sonrası %1$s s)"</string>
+    <string name="extra_dim_resync_extra_dim_was_changed_by">Bu arada Extra Dim başka bir uygulama tarafından değiştirildi; FYT++ o uygulamanın değerlerini olduğu gibi bıraktı.</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_but">Extra Dim yeniden gönderildi, ama Android %1$s s içinde almadı.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_android">Extra Dim yeniden uygulandı (%1$s; Android son değişikliği kaçırmıştı)</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_intensity">Extra Dim yeniden uygulandı (açık, yoğunluk %1$s)</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_off">Extra Dim yeniden gönderildi (kapalı), ama Android %1$s s içinde almadı.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_off">Extra Dim yeniden uygulandı (kapalı)</string>
+
+    <!-- ExtraDimViewModel -->
+    <string name="extra_dim_active_shell_access_root_shizuku">Bunu değiştirmek için etkin shell erişimi (Root, Shizuku veya ADB) gerekiyor.</string>
+    <string name="extra_dim_could_not_change_extra_dim">Extra Dim ayarı değiştirilemedi (çıkış kodu %1$s).</string>
+
+    <!-- Feature -->
+    <string name="feature_stability">Kararlılık</string>
+
+    <!-- FeaturesScreen -->
+    <string name="features_most_features_need">Çoğu özellik buna ihtiyaç duyar.</string>
+
+    <!-- KeepAliveFeature -->
+    <string name="keep_alive_keep_alive_during_sleep">Uyku sırasında canlı tut</string>
+    <string name="keep_alive_keeps_fyt_plus_plus_working">Araç kapatıldıktan sonra FYT++\'ın çalışmasını sürdürür.</string>
+    <string name="keep_alive_reading_firmware_state">Yazılım durumu okunuyor...</string>
+    <string name="keep_alive_not_needed_this_firmware">Bu yazılımda gerekli değil</string>
+    <string name="keep_alive_state_unknown">Durum bilinmiyor</string>
+    <string name="keep_alive_entry_missing">Kayıt eksik</string>
+    <string name="keep_alive_default">Varsayılan</string>
+    <string name="keep_alive_notification_access_missing">Bildirim erişimi eksik</string>
+    <string name="keep_alive_keyboard_service_protects_fyt_plus">O zamana kadar FYT++\'ı klavye hizmeti korur.</string>
+    <string name="keep_alive_fyt_plus_plus_adds_by">Root erişimi etkin olduğu sürece FYT++ bunu kendisi ekler.</string>
+    <string name="keep_alive_when_car_switched_off_firmware">Araç kapatıldığında yazılım çalışan uygulamaları zorla durdurur; durdurulan FYT++, ACC ON\'u kaçırır. Yukarıdaki seçim FYT++\'ın bunu nasıl atlatacağını belirler.\n\nFYT++ kendini her zaman yazılımın uyku temizliği muafiyet listesine ekler (%1$s); bunun için root gerekir. Denetlenen DUDU7 yazılımında zorla durdurma bu listeye bakmaz.</string>
+    <string name="keep_alive_this_firmware_has_no_sleep">Bu yazılımda uyku temizliği listesi yok, bu yüzden muafiyet gerekmiyor.</string>
+    <string name="keep_alive_current_state_could_not_be">Geçerli durum okunamadı (%1$s için beklenmeyen biçim).</string>
+    <string name="keep_alive_current_state_unknown_grant_access">Geçerli durum bilinmiyor: okumak için Ayarlar &gt; Erişim bölümünde erişim verin.</string>
+    <string name="keep_alive_yes">evet</string>
+    <string name="keep_alive_no">hayır</string>
+    <string name="keep_alive_firmware_sleep_cleanup_fyt_plus">Yazılımın uyku temizliği: %1$s\nFYT++ muaf: %2$s</string>
+
+    <!-- DuduCoexistSection -->
+    <string name="dudu_coexist_keep_dudu_usable_experimental">DUDU\'yu kullanılabilir tut (deneysel)</string>
+    <string name="dudu_coexist_dudu_stays_system_home_your">DUDU sistemin ana ekranı olarak kalır, launcher\'ınız onun üzerinde gösterilir.</string>
+    <string name="dudu_coexist_shown_top">Üstte gösterilen: %1$s</string>
+    <string name="dudu_coexist_choose_launcher_show_above_first">Önce yukarıdan üstte gösterilecek launcher\'ı seçin.</string>
+    <string name="dudu_coexist_about_dudu_coexistence">DUDU ile birlikte çalışma hakkında</string>
+    <string name="dudu_coexist_when_another_launcher_replaces_dudu">Başka bir launcher DUDU\'nun yerini alınca DUDU\'nun ayarları beyaza döner ve sistem bilgisi boş kalır. Bu özellik, çalışmayı sürdürsün diye DUDU\'yu sistem ana ekranı olarak tutar ve launcher\'ınızı üstte gösterir.\n\n• Önce yukarıdan launcher\'ınızı seçin.\n• HOME\'a bastığınızda launcher\'ınız dönmeden önce DUDU kısaca görünebilir.\n• DUDU\'nun kendi ayarları ve sistem bilgisi erişilebilir kalır.\n• Root gerekiyor. Uykudan ve yeniden başlatmadan sonra da sürer.\n• Yukarıdaki “Varsayılan launcher\'ı sıfırla” bunu geri alır.</string>
+    <string name="dudu_coexist_no_activity_yet_turn_keep">Henüz etkinlik yok. DUDU\'yu HOME olarak tutup launcher\'ınızı üstünde göstermek için “DUDU\'yu kullanılabilir tut”u açın; arka plan işleminin yaptıkları burada görünür.</string>
+
+    <!-- DuduCoexistViewModel -->
+    <string name="dudu_coexist_active_root_access_required_dudu">DUDU ile birlikte çalışma için etkin root erişimi gerekiyor.</string>
+
+    <!-- DuduSettingsSection -->
+    <string name="dudu_settings_dudu_settings_app">DUDU ayarları uygulaması</string>
+    <string name="dudu_settings_opens_dudus_settings_from_any">DUDU\'nun ayarlarını her launcher\'dan açar.</string>
+    <string name="dudu_settings_update">Güncelle</string>
+    <string name="dudu_settings_uninstall">Kaldır</string>
+    <string name="dudu_settings_about_dudu_settings_app">DUDU ayarları uygulaması hakkında</string>
+    <string name="dudu_settings_installs_dudu_settings_which_shows">“DUDU Settings” uygulamasını yükler; uygulamalarınız arasında görünür ve launcher\'ınızın ana ekranına konabilir. DUDU\'nun ayarlarını doğrudan açar (DUDU olmayan ünitede FYT\'ninkileri).\n\nDUDU\'nun ayarları tamamen beyaz görünüyorsa veya sistem bilgisi yoksa yukarıdaki “DUDU\'yu kullanılabilir tut”u açın.</string>
+
+    <!-- DuduSettingsViewModel -->
+    <string name="dudu_settings_could_not_install">Yüklenemedi</string>
+    <string name="dudu_settings_could_not_uninstall">Kaldırılamadı</string>
+    <string name="dudu_settings_could_not_open">Açılamadı: %1$s</string>
+
+    <!-- LauncherFeature -->
+    <string name="launcher_default_launcher">Varsayılan launcher</string>
+    <string name="launcher_choose_which_home_app_head">Ünitenin hangi ana ekran uygulamasını başlatacağını seçin.</string>
+    <string name="launcher_firmware_default">Yazılımın varsayılanı</string>
+
+    <!-- MicFeature -->
+    <string name="mic_microphone">Mikrofon</string>
+    <string name="mic_see_which_app_uses_microphone">Mikrofonu hangi uygulamanın kullandığını görün, hangisinin sizi duyduğunu deneyin ve USB mikrofonları açın.</string>
+    <string name="mic_which_mic">Hangi mikrofon</string>
+    <string name="mic_internal">Dahili</string>
+    <string name="mic_mic_built_into_unit">Ünitede yerleşik mikrofon</string>
+    <string name="mic_external">Harici</string>
+    <string name="mic_mic_plugged_into_unit">Üniteye takılı mikrofon</string>
+    <string name="mic_mic_cant_be_switched_here">Mikrofon burada değiştirilemez.</string>
+    <string name="mic_current_mic_unknown">Geçerli mikrofon bilinmiyor</string>
+    <string name="mic_if_switching_does_nothing_this">Değiştirmek bir şey yapmıyorsa bu modelde değiştirilebilir mikrofon yoktur.</string>
+    <string name="mic_this_unit_records_both_mics">Bu ünite iki mikrofonu da kaydediyor</string>
+    <string name="mic_switch_may_change_nothing_test">Anahtar hiçbir şeyi değiştirmeyebilir. Karşılaştırmak için iki konumda da deneyin.</string>
+    <string name="mic_not_every_unit_reacts_this">Her ünite bu anahtara tepki vermez. Karşılaştırmak için aşağıda iki konumda da deneyin.</string>
+    <string name="mic_support_usb_mics">USB mikrofonları destekle</string>
+    <string name="mic_fyt_firmware_ignores_usb_sound">Bu açık değilse FYT yazılımı USB ses aygıtlarını yok sayar.</string>
+    <string name="mic_reading_current_setting">Geçerli ayar okunuyor...</string>
+    <string name="mic_usb_mic_connected_android_prefers">USB mikrofon bağlı. Android onu yerleşik mikrofona yeğler.</string>
+    <string name="mic_no_usb_mic_detected_yet">Henüz USB mikrofon algılanmadı.</string>
+    <string name="mic_test">Deneme</string>
+    <string name="mic_internal_external">Dahili ve harici</string>
+    <string name="mic_head_unit_has_internal_mic">Ünitede dahili bir mikrofon ve arkada harici mikrofon için bir giriş vardır. Anahtar, orijinal ayarlardaki “Back MIC switch” ile aynıdır. Bazı üniteler değişikliği onaylar ama her zaman ikisini de kaydeder.</string>
+    <string name="mic_which_bar_which_mic">Hangi çubuk hangi mikrofon</string>
+    <string name="mic_record_tap_one_mics_finger">Kaydı başlatın ve mikrofonlardan birine parmağınızla vurun. Onun çubuğu sıçrar.</string>
+    <string name="mic_why_app_hears_nothing">Bir uygulama neden hiçbir şey duymaz</string>
+    <string name="mic_android_lets_only_one_app">Android aynı anda yalnızca bir uygulamanın gerçekten kayıt yapmasına izin verir; diğerleri sessizlik alır. Olağan neden, sürekli dinleyen sesli asistanlardır. “Şu anda kaydedenler” mikrofonun kimde olduğunu gösterir.\n\nUygulamaları adlandırmak için erişim gerekir (Ayarlar &gt; Erişim).</string>
+    <string name="mic_app">Bir uygulama</string>
+    <string name="mic_another_app">başka bir uygulama</string>
+    <string name="mic_blocked">Engellendi</string>
+    <string name="mic_hears_silence_because_has_mic">Sessizlik duyan: %1$s. Mikrofonu kullanan: %2$s.</string>
+    <string name="mic_app_2">bir uygulama</string>
+    <string name="mic_use">Kullanan: %1$s</string>
+    <string name="mic_recording_from">Kayıt kaynağı: %1$s.</string>
+    <string name="mic_free">Boşta</string>
+    <string name="mic_apps_will_record_from">Uygulamaların kayıt kaynağı: %1$s.</string>
+    <string name="mic_units_two_mics_at_once">ünitenin iki mikrofonu aynı anda</string>
+    <string name="mic_units_mic_set_external">ünitenin mikrofonu (harici ayarlı)</string>
+    <string name="mic_units_mic_set_internal">ünitenin mikrofonu (dahili ayarlı)</string>
+    <string name="mic_units_mic">ünitenin mikrofonu</string>
+    <string name="mic_wired_headset_mic">kablolu kulaklık mikrofonu</string>
+    <string name="mic_usb_mic">USB mikrofon</string>
+    <string name="mic_bluetooth_mic">Bluetooth mikrofon</string>
+    <string name="mic_other_input">diğer giriş</string>
+    <string name="mic_and">" ve "</string>
+    <string name="mic_recording_now">Şu anda kaydedenler</string>
+    <string name="mic_grant_shell_access_settings_access">Uygulama adlarını görmek için Ayarlar &gt; Erişim bölümünde shell erişimi verin.</string>
+    <string name="mic_unknown_app">Bilinmeyen uygulama</string>
+    <string name="mic_silenced">Susturuldu</string>
+    <string name="mic_has_mic">Mikrofon onda</string>
+    <string name="mic_listen">Dinlenecek</string>
+    <string name="mic_what_apps_get">Uygulamaların aldığı</string>
+    <string name="mic_listening">Dinleniyor...</string>
+    <string name="mic_record_4">4 s kaydet</string>
+    <string name="mic_say_something">Bir şey söyleyin.</string>
+    <string name="mic_records_what_you_say_shows">Söylediklerinizi kaydeder ve hangi mikrofonun aldığını gösterir.</string>
+    <string name="mic_allow_fyt_plus_plus_run">Denemeyi çalıştırmak için FYT++\'a izin verin.</string>
+    <string name="mic_couldnt_play_back">Oynatılamadı</string>
+    <string name="mic_try_again_moment">Birazdan yeniden deneyin.</string>
+    <string name="mic_mic">Mikrofon %1$s</string>
+    <string name="mic_mic_2">Mikrofon</string>
+    <string name="mic_heard_you_loudest_point_db">Sizi duydu. En yüksek nokta %1$s dB.</string>
+    <string name="mic_only_very_quiet_sound_db">Yalnızca çok kısık ses (%1$s dB). Daha yüksek konuşun veya yaklaşın.</string>
+    <string name="mic_heard_nothing_db_not_connected">Hiçbir şey duymadı (%1$s dB). Bağlı değil veya bu ünite kullanmıyor.</string>
+    <string name="mic_play_back">Oynat</string>
+    <string name="mic_test_failed">Deneme başarısız</string>
+    <string name="mic_another_app_2">Başka bir uygulama</string>
+    <string name="mic_has_mic_so_test_only">Mikrofon başkasında (%1$s), bu yüzden deneme yalnızca sessizlik aldı.</string>
+
+    <!-- MicViewModel -->
+    <string name="mic_head_unit_cant_be_reached">Üniteye ulaşılamıyor.</string>
+    <string name="mic_head_unit_didnt_confirm_change">Ünite değişikliği onaylamadı. Bu modelde değiştirilebilir mikrofon olmayabilir.</string>
+    <string name="mic_unplug_replug_usb_mic_if">Açık. USB mikrofonu çıkarıp yeniden takın. Hâlâ görünmüyorsa üniteyi yeniden başlatın.</string>
+    <string name="mic_off_usb_mics_are_ignored">Kapalı. USB mikrofonlar bir sonraki takma veya yeniden başlatmadan sonra yine yok sayılır.</string>
+
+    <!-- PrivacyFeature -->
+    <string name="privacy_privacy">Gizlilik</string>
+    <string name="privacy_what_unit_sends_out_opens">Ünitenin kendiliğinden gönderdikleri ve açtıkları: GPS yardımı, internet denetimi ve dosya paylaşımı.</string>
+    <string name="privacy_reading_status">Durum okunuyor...</string>
+    <string name="privacy_full">Tam</string>
+    <string name="privacy_partly">Kısmen</string>
+    <string name="privacy_gps_assistance_gnss">GPS yardımı (A-GNSS)</string>
+    <string name="privacy_asks_server_china_often_fails">Çin\'deki bir sunucuya sorar. Diğer ülkelerde çoğu zaman başarısız olur</string>
+    <string name="privacy_gps_may_be_slow_start">GPS başlangıçta yavaş olabilir</string>
+    <string name="privacy_public_station_near_you">Size yakın halka açık istasyon</string>
+    <string name="privacy_check_update_now">Şimdi denetle ve güncelle</string>
+    <string name="privacy_check_now">Şimdi denetle</string>
+    <string name="privacy_internet_check">İnternet denetimi</string>
+    <string name="privacy_huawei_google">Huawei ve Google</string>
+    <string name="privacy_like_most_phones">Çoğu telefondaki gibi</string>
+    <string name="privacy_change_applies_from_next_time">Değişiklik, bir sonraki ağ bağlantısından itibaren geçerli olur.</string>
+    <string name="privacy_file_manager_sharing">Dosya yöneticisi paylaşımı</string>
+    <string name="privacy_anyone_same_wi_fi_no">Aynı Wi-Fi\'daki herkes, parolasız</string>
+    <string name="privacy_only_this_unit">Yalnızca bu ünite</string>
+    <string name="privacy_couldnt_apply_everything">Her şey uygulanamadı</string>
+    <string name="privacy_applied_at_every_boot_by">Her açılışta, FYT++ başlamadan önce root yöneticisi tarafından uygulanır.</string>
+    <string name="privacy_not_yet_saved_next_boot">Sonraki açılış için henüz kaydedilmedi: “Şimdi denetle”ye dokunun.</string>
+    <string name="privacy_applied_again_whenever_fyt_plus">FYT++ her başladığında yeniden uygulanır (root yöneticisinde açılış betiği yok).</string>
+    <string name="privacy_gps_assistance">GPS yardımı</string>
+    <string name="privacy_find_position_gps_chip_needs">GPS yongası konumunu bulmak için her uydunun yörüngesine ihtiyaç duyar. Bunu uydulardan okumak her biri için 30 saniye veya daha uzun sürer, bu yüzden üniteler bir sunucudan alır.\n\nYazılım Çin\'deki Rx Networks\'e sorar, ama yaklaşık 0,3 s süren bir yanıt için yalnızca 0,1 s bekler. Bu yüzden yanıtı hiç almaz ve her saniye yeniden sorar.</string>
+    <string name="privacy_firewall_rule_sends_these_requests">Bir güvenlik duvarı kuralı bu istekleri bunun yerine ünitedeki FYT++\'a gönderir. O da halka açık istasyonların son bir saatte aldığı yörüngelerle anında yanıt verir. Bunları Almanya\'nın federal haritacılık ve jeodezi kurumu BKG yayımlar.\n\nİstasyonun yakın olması gerekmez: bölgenizdeki istasyonlar aynı uyduları görür. Ünite veya konumu hakkında hiçbir şey gönderilmez. FYT++ çalışmıyorsa GPS yardımsız çalışır.</string>
+    <string name="privacy_android_asks_server_whether_network">Android, bir ağda gerçekten internet olup olmadığını bir sunucuya sorar. Bu yazılım Google\'ınkine bir Huawei sunucusu ekler. “Yalnızca Google” onu kaldırır.</string>
+    <string name="privacy_dudu_file_manager_can_share">DUDU dosya yöneticisi, ünitenin dosyalarını Wi-Fi üzerinden paylaşabilir (port 4571). O zaman aynı ağdaki herkes parolasız dosya indirebilir, yükleyebilir ve silebilir. “Engelle”, ünite dışından gelen her bağlantıyı reddeder.</string>
+    <string name="privacy_going_back">Geri dönmek</string>
+    <string name="privacy_stock_undoes_every_change">“Orijinal” tüm değişiklikleri geri alır.</string>
+    <string name="privacy_automatic">%1$s %2$s (otomatik)</string>
+    <string name="privacy_worldwide">Dünya geneli</string>
+    <string name="privacy_stations">İstasyonların yeri</string>
+    <string name="privacy_choose">Seç</string>
+    <string name="privacy_where_unit">Ünitenin bulunduğu yer: %1$s %2$s</string>
+    <string name="privacy_other">Diğer</string>
+    <string name="privacy_all_stations_merged_up_1">Tüm istasyonlar birlikte. Saatte 1,5 MB\'a kadar, bu yüzden yalnızca uygun ülke yoksa.</string>
+
+    <!-- SoundChipFeature -->
+    <string name="sound_chip_dead_sound_fix">Kaybolan ses düzeltmesi</string>
+    <string name="sound_chip_brings_sound_back_by_itself">Ses kaybolduğunda, örneğin motoru çalıştırdıktan sonra, onu kendiliğinden geri getirir.</string>
+    <string name="sound_chip_sound_chip_works">Ses yongası çalışıyor</string>
+    <string name="sound_chip_sound_chip_stopped">Ses yongası durdu</string>
+    <string name="sound_chip_bringing_sound_back">Ses geri getiriliyor...</string>
+    <string name="sound_chip_cant_read_sound_chip">Ses yongası okunamıyor</string>
+    <string name="sound_chip_not_seen_working_yet">Henüz çalışırken görülmedi</string>
+    <string name="sound_chip_answer">Yanıt: %1$s</string>
+    <string name="sound_chip_recent">Son olanlar</string>
+    <string name="sound_chip_nothing_happened_so_far">Şimdiye kadar bir şey olmadı.</string>
+    <string name="sound_chip_nothing_recorded_while_this_off">Bu kapalıyken hiçbir şey kaydedilmez.</string>
+    <string name="sound_chip_why_sound_disappears">Ses neden kaybolur</string>
+    <string name="sound_chip_everything_you_hear_passes_one">Duyduğunuz her şey ünitedeki tek bir yongadan geçer. Güç, genellikle motor çalışırken, bir an düştüğünde bu yonga ayarlarını kaybedebilir. Yazılım bunu fark etmez, bu yüzden bir sonraki yeniden başlatmaya kadar sessiz kalır.</string>
+    <string name="sound_chip_fyt_plus_plus_looks_at">FYT++, araç açıkken yongaya 3 saniyede bir bakar. Ayarları 4 saniyeden uzun süre yoksa yazılıma yongayı yeniden ayarlamasını söyler. Yaklaşık 10 saniye sonra ses, önceki ses düzeyi ve ses ayarlarınızla geri gelir.</string>
+    <string name="sound_chip_limits">Sınırlar</string>
+    <string name="sound_chip_only_units_ak7739_sound_chip">• Yalnızca AK7739 ses yongalı üniteler için.\n• Önce yongayı bir kez, yazılım güncellemesinden sonra da yeniden çalışırken görmesi gerekir.\n• 10 dakika içinde 3 onarımdan sonra, aracın bir sonraki çalıştırılmasına kadar durur.\n• Yalnızca yükseltici optik sinyali kaybederse bunu fark edemez.\n• FYT++ yongayı yalnızca okur, onu asla kendisi değiştirmez.</string>
+    <string name="sound_chip_checking_sound_chip">Ses yongası denetleniyor</string>
+    <string name="sound_chip_sound_chip_works_2">Ses yongası çalışıyor</string>
+    <string name="sound_chip_was_repaired_sound_back_few">Onarıldı. Ses birkaç saniye içinde geri gelir.</string>
+    <string name="sound_chip_has_all_settings">Tüm ayarları yerinde.</string>
+    <string name="sound_chip_something_off">Bir şeyler ters</string>
+    <string name="sound_chip_making_sure_before_doing_anything">Bir şey yapmadan önce emin olunuyor.</string>
+    <string name="sound_chip_sound_chip_stopped_2">Ses yongası durdu</string>
+    <string name="sound_chip_there_no_sound_now_switch">Şu anda ses yok. Geri getirmek için bunu açın.</string>
+    <string name="sound_chip_repairing_didnt_last_restart_head">Onarım kalıcı olmadı. Sesi geri almak için üniteyi yeniden başlatın.</string>
+    <string name="sound_chip_repaired_moment">Birazdan onarılacak.</string>
+    <string name="sound_chip_bringing_sound_back_2">Ses geri getiriliyor</string>
+    <string name="sound_chip_this_takes_about_10_seconds">Bu yaklaşık 10 saniye sürer.</string>
+    <string name="sound_chip_waiting">Bekleniyor</string>
+    <string name="sound_chip_chip_only_checked_while_car">Yonga yalnızca araç ve ekran açıkken denetlenir.</string>
+    <string name="sound_chip_keeps_trying_check_root_access">Denemeyi sürdürüyor. Root erişiminin hâlâ verili olduğunu denetleyin.</string>
+    <string name="sound_chip_if_there_no_sound_restart">Ses yoksa üniteyi bir kez yeniden başlatın. Ses varsa bu yazılım başka ayarlar kullanıyordur ve izlenemez.</string>
+    <string name="sound_chip_this_unit_doesnt_have_ak7739">Bu ünitede AK7739 ses yongası yok.</string>
+    <string name="sound_chip_ago">%1$s s önce</string>
+    <string name="sound_chip_optical_output_khz">Optik çıkış %1$s kHz</string>
+    <string name="sound_chip_checked">denetlendi: %1$s</string>
+
+    <!-- SpeedFusionFeature -->
+    <string name="speed_fusion_tunnel_positioning">Tünelde konumlama</string>
+    <string name="speed_fusion_keeps_your_position_moving_every">GPS kaybolduğunda aracın hızını kullanarak konumunuzu her navigasyon uygulamasında ilerletir.</string>
+    <string name="speed_fusion_needs_setup">Kurulum gerekiyor</string>
+    <string name="speed_fusion_canbox_has_no_speed">Canbox hız vermiyor</string>
+    <string name="speed_fusion_waiting_speed">Hız bekleniyor</string>
+    <string name="speed_fusion_canbox_speed_inaccurate">Canbox hızı hatalı</string>
+    <string name="speed_fusion_bridging_gps_gap">GPS boşluğu dolduruluyor</string>
+    <string name="speed_fusion_blending_into_gps">GPS ile harmanlanıyor</string>
+    <string name="speed_fusion_basic_mode_vector_module_off">Temel mod (Vector modülü kapalı)</string>
+    <string name="speed_fusion_check_speed_first">Önce hızı denetleyin</string>
+    <string name="speed_fusion_compare_dial_gps_mark_your">Kadranı GPS işaretiyle ve hız göstergenizle karşılaştırın. Yanlış hız konumu kötüleştirir.</string>
+    <string name="speed_fusion_how_much_helps">Ne kadar yararı var</string>
+    <string name="speed_fusion_real_gps_gaps">Gerçek GPS boşlukları</string>
+    <string name="speed_fusion_none_bridged_yet_switch_this">Henüz doldurulan yok. Bunu açın ve bir tünelden geçin.</string>
+    <string name="speed_fusion_test_runs_30_each_while">Deneme turları (her biri 30 s, GPS çalışırken)</string>
+    <string name="speed_fusion_keep_this_page_open_while">Sürüş sırasında bu sayfayı açık tutun; diğer uygulamalar için hiçbir şey değişmez.</string>
+    <string name="speed_fusion_reset_statistics">İstatistikleri sıfırla</string>
+    <string name="speed_fusion_basic_mode">Temel mod</string>
+    <string name="speed_fusion_while_gps_works_nothing_touched">GPS çalışırken hiçbir şeye dokunulmaz. Sürüş sırasında susarsa FYT++ son konumunuzu aracın hızıyla ilerletir ve bunu tüm uygulamalara verir.\n\nBu sırada GPS alıcısını duyamaz. Bu yüzden GPS\'in dönüp dönmediğini görmek için ilk olarak 15 saniye sonra, sonra her 20 saniyede bir %1$s süreyle kenara çekilir. Bu denetimler sırasında konum duraklar.\n\nUygulamalar bunun “sahte konum” olduğunu fark edebilir; birkaçı bunu reddeder.</string>
+    <string name="speed_fusion_advanced_mode">Gelişmiş mod</string>
+    <string name="speed_fusion_fyt_plus_plus_works_inside">FYT++, bir Vector modülü üzerinden Android\'in konum hizmeti içinde çalışır ve GPS çalışmayı sürdürür. GPS döndüğü anda boşluk biter, köprü altlarındaki kısa boşluklar da doldurulur ve GPS aracın hızıyla dengelenir.\n\nUygulamalar sıradan GPS görür. FYT++ duracak olursa GPS 3 saniye içinde değişmeden sürer.</string>
+    <string name="speed_fusion_turns">Dönüşler</string>
+    <string name="speed_fusion_has">kanıtlandı</string>
+    <string name="speed_fusion_not_yet">henüz değil</string>
+    <string name="speed_fusion_they_are_followed_only_once">Yalnızca ünitenin jiroskobu GPS ile uyuştuğunu kanıtladıktan sonra izlenirler (%1$s). O zamana kadar boşluğun düz gittiği varsayılır. Doldurma 5 dakika sonra durur.</string>
+    <string name="speed_fusion_good_know">Bilmekte yarar var</string>
+    <string name="speed_fusion_works_every_canbox_whose_profile">• Profili aracın hızını bildiren her canbox ile çalışır; çoğu bildirir.\n• Kendi tünel tahmini olan navigasyon uygulamaları az yarar görebilir.\n• İstatistiklerdeki “olmadan”, haritanın kalacağı yer olan, boşluktan önceki son GPS konumudur.</string>
+    <string name="speed_fusion_blends_speed_into_androids_own">Hızı Android\'in kendi GPS\'iyle harmanlar. Root ve Vector modülü gerekiyor.</string>
+    <string name="speed_fusion_bridging_gps_gap_2">GPS boşluğu dolduruluyor.</string>
+    <string name="speed_fusion_steadying_gps_cars_speed">GPS aracın hızıyla dengeleniyor.</string>
+    <string name="speed_fusion_gps_passes_unchanged_until_you">Siz sürene ve jiroskop onunla uyuşana kadar GPS değişmeden geçer.</string>
+    <string name="speed_fusion_until_then_basic_mode_used">O zamana kadar temel mod kullanılır.</string>
+    <string name="speed_fusion_time_find_gps_again">GPS\'i yeniden bulma süresi: %1$s</string>
+    <string name="speed_fusion_raise_if_your_position_lags">Tünelden çıktıktan sonra konumunuz geride kalıyorsa artırın. İçeride konum çok uzun duraklıyorsa azaltın.</string>
+    <string name="speed_fusion_1f_seconds">%.1f saniye</string>
+    <string name="speed_fusion_no_correction_needed">düzeltme gerekmiyor</string>
+    <string name="speed_fusion_corrected_by">düzeltme: %%%1$s%2$s</string>
+    <string name="speed_fusion_still_comparing_gps">Hâlâ GPS ile karşılaştırılıyor</string>
+    <string name="speed_fusion_drive_faster_than_30_km">Bir dakika boyunca 30 km/sa üzerinde sürün.</string>
+    <string name="speed_fusion_accurate">Doğru</string>
+    <string name="speed_fusion_within_km_h_gps">GPS\'ten farkı en çok %1$s km/sa, %2$s.</string>
+    <string name="speed_fusion_too_inaccurate">Çok hatalı</string>
+    <string name="speed_fusion_km_h_off_gps_even">Düzeltmeden sonra bile GPS\'ten %1$s km/sa farklı. Bu iyileşene kadar kullanılmaz.</string>
+    <string name="speed_fusion_average_off_without">Ortalama %1$s × %2$s: %3$s sapma, olmadan %4$s.</string>
+    <string name="speed_fusion_1f_km">%.1f km</string>
+    <string name="speed_fusion_id">" (ID %1$s)"</string>
+    <string name="speed_fusion_waiting_head_unit">Ünite bekleniyor</string>
+    <string name="speed_fusion_hasnt_reported_canbox_profile_yet">Canbox profilini henüz bildirmedi.</string>
+    <string name="speed_fusion_no_speed_from_your_canbox">Canbox\'ınızdan hız gelmiyor</string>
+    <string name="speed_fusion_gps_saw_you_driving_but">GPS sürdüğünüzü gördü, ama canbox hız göndermedi. Bu özellik etkisiz kalıyor.</string>
+    <string name="speed_fusion_canbox_profile">Canbox profili%1$s</string>
+    <string name="speed_fusion_drive_off_check">Denetlemek için yola çıkın</string>
+    <string name="speed_fusion_this_becomes_active_once_your">Canbox\'ınız%1$s bir hız bildirir bildirmez etkinleşir. Bazıları bunu hiç yapmaz.</string>
+    <string name="speed_fusion_your_canbox_reports_speed">Canbox\'ınız hızı bildiriyor</string>
+    <string name="speed_fusion_tunnel_positioning_can_use">Tünelde konumlama bunu kullanabilir%1$s.</string>
+    <string name="speed_fusion_setup_needed">Kurulum gerekiyor</string>
+    <string name="speed_fusion_fyt_plus_plus_can_allow">FYT++ ihtiyaç duyduğu her şeye kendisi izin verebilir.</string>
+    <string name="speed_fusion_set_up_me">Benim için ayarla</string>
+    <string name="speed_fusion_choose_mock_location_app">Sahte konum uygulamasını seçin</string>
+    <string name="speed_fusion_pick_fyt_plus_plus_developer">Bunun için Geliştirici seçeneklerinde FYT++\'ı seçin.</string>
+    <string name="speed_fusion_developer_options">Geliştirici seçenekleri</string>
+
+    <!-- Speedometer -->
+    <string name="speedometer_km_h_from_canbox">canbox\'tan km/sa</string>
+    <string name="speedometer_gps_km_h">GPS %1$s km/sa</string>
+    <string name="speedometer_no_gps">GPS yok</string>
+
+    <!-- WifiLab -->
+    <string name="wifi_lab_another_measurement_running">Başka bir ölçüm sürüyor.</string>
+    <string name="wifi_lab_fast_connect_searching_right_now">Hızlı bağlanma şu anda arıyor. Birazdan yeniden deneyin.</string>
+    <string name="wifi_lab_car_off">Araç kapalı.</string>
+    <string name="wifi_lab_pick_hotspot_first">Önce bir erişim noktası seçin.</string>
+
+    <!-- WifiLabFeature -->
+    <string name="wifi_lab_wi_fi_lab">Wi-Fi laboratuvarı</string>
+    <string name="wifi_lab_measures_how_fast_this_unit">Bu ünitenin erişim noktanızı ne kadar hızlı bulup bağlandığını ölçer ve sayıları İndirilenler\'e kaydeder. Yaptığı hiçbir şey kalıcı değildir.</string>
+    <string name="wifi_lab_results_ready">Sonuçlar hazır</string>
+    <string name="wifi_lab_benchmark_scans_connects">Arama ve bağlanmayı ölç</string>
+    <string name="wifi_lab_nothing_here_permanent">Buradaki hiçbir şey kalıcı değil</string>
+    <string name="wifi_lab_steps_1_2_only_read">1. ve 2. adımlar yalnızca okur ve arar. 3. adım Wi-Fi\'ı kapatıp açar, önce sorar ve her zaman yeniden açar.</string>
+    <string name="wifi_lab_hotspot">Erişim noktası</string>
+    <string name="wifi_lab_no_hotspot_yet">Henüz erişim noktası yok</string>
+    <string name="wifi_lab_add_one_under_features_wi">Önce Özellikler &gt; Bluetooth ile Wi-Fi bölümünden bir tane ekleyin.</string>
+    <string name="wifi_lab_turn_hotspot_at_phone_before">2. ve 3. adımdan önce telefonda erişim noktasını açın.</string>
+    <string name="wifi_lab_1_what_can_this_unit">1. Bu ünite neler yapabilir</string>
+    <string name="wifi_lab_looks_tools_iw_wpa_cli">Araçları (iw, wpa_cli), cmd wifi komutlarını ve Wi-Fi ayarlarını arar. Yalnızca okur.</string>
+    <string name="wifi_lab_run_checks">Denetimleri çalıştır</string>
+    <string name="wifi_lab_2_scan_speed">2. Arama hızı</string>
+    <string name="wifi_lab_how_long_one_full_scan">Tam bir aramanın ne kadar sürdüğü ve erişim noktanızın içinde olup olmadığı. Tekrar:</string>
+    <string name="wifi_lab_also_try_one_channel_scan">Tek kanalda aramayı da dene (iw)</string>
+    <string name="wifi_lab_experimental_only_if_checks_found">Deneysel. Yalnızca denetimler iw bulduysa. Yalnızca bir hatayla yanıt verebilir.</string>
+    <string name="wifi_lab_measure_scans">Aramayı ölç</string>
+    <string name="wifi_lab_3_connect_speed">3. Bağlanma hızı</string>
+    <string name="wifi_lab_switches_wi_fi_off_then">Wi-Fi\'ı kapatır, sonra açar ve erişim noktasına bağlanana kadar geçen süreyi ölçer: bir kez yalnızca Android\'in kendi aramasıyla (STOCK), bir kez de FYT++\'ın aramalarıyla (DRIVEN). Mod başına tekrar:</string>
+    <string name="wifi_lab_switch_wi_fi_off_times">Wi-Fi %1$s kez kapatılıp açılsın mı?</string>
+    <string name="wifi_lab_this_takes_about_minutes_your">Bu yaklaşık %1$s dakika sürer. Erişim noktası bağlantınız her seferinde kesilir.</string>
+    <string name="wifi_lab_yes_run">Evet, çalıştır</string>
+    <string name="wifi_lab_no">Hayır</string>
+    <string name="wifi_lab_measure_connects">Bağlanmayı ölç</string>
+    <string name="wifi_lab_progress">İlerleme</string>
+    <string name="wifi_lab_stop_wi_fi_restored">Durdur (Wi-Fi geri açılır)</string>
+    <string name="wifi_lab_results">Sonuçlar</string>
+    <string name="wifi_lab_save_downloads">İndirilenler\'e kaydet</string>
+    <string name="wifi_lab_couldnt_save">Kaydedilemedi</string>
+    <string name="wifi_lab_preview">Önizleme</string>
+    <string name="wifi_lab_why_these_numbers_connect_phones">Bu sayılar neden: bağlanma, telefonun erişim noktasının açılması, sonra onu yakalayan bir arama, ardından ilişkilendirme ve DHCP\'dir. 2. adım o aramanın ne kadar sürdüğünü (kısaltılabilen bölüm) ve erişim noktasının ne kadar güçlü ve hangi bantta göründüğünü gösterir. 3. adım, temiz bir Wi-Fi başlangıcından yalnız Android ile FYT++\'ın sık aramalarını karşılaştırır; bu, şimdiki yaklaşımın en iyi denemesidir.\n\nNeye dokunur: yalnızca hızlı bağlanmanın zaten kullandığı `cmd wifi start-scan` ve `cmd wifi set-wifi-enabled`. Her komutun bir zaman sınırı vardır ve araç kapatılınca kendiliğinden durur. Bluetooth ile tetiklenen hızlı bağlanma bu sırada kenarda bekler. Rapor süreleri ve cihaz bilgilerini içerir; donanım adresleri gizlenir ve diğer ağların adları kaydedilmez.</string>
+
+    <!-- WifiLabViewModel -->
+    <string name="wifi_lab_measuring_scans">Arama ölçülüyor</string>
+    <string name="wifi_lab_measuring_connects">Bağlanma ölçülüyor</string>
+    <string name="wifi_lab_done">%1$s: tamam.</string>
+    <string name="wifi_lab_stopped">%1$s: durduruldu.</string>
+    <string name="wifi_lab_failed">%1$s: başarısız (%2$s)</string>
+    <string name="wifi_lab_nothing_measured_yet">Henüz ölçüm yok.</string>
+    <string name="wifi_lab_could_not_save">Kaydedilemedi.</string>
+    <string name="wifi_lab_copy_failed">kopyalanamadı</string>
+
+    <!-- WifiBluetoothFeature -->
+    <string name="wifi_bluetooth_wi_fi_bluetooth">Bluetooth ile Wi-Fi</string>
+    <string name="wifi_bluetooth_connects_your_hotspot_as_soon">Bir telefon Bluetooth ile bağlanır bağlanmaz erişim noktanıza bağlanır.</string>
+    <string name="wifi_bluetooth_add_hotspot">Erişim noktası ekleyin</string>
+    <string name="wifi_bluetooth_works_better_access">Erişimle daha iyi çalışır</string>
+    <string name="wifi_bluetooth_without_fyt_plus_plus_cant">Onsuz FYT++ Wi-Fi\'ı açamaz ve erişim noktanızı daha geç bulur. Ayarlar &gt; Erişim bölümünde ayarlayın.</string>
+    <string name="wifi_bluetooth_connect_now">Şimdi bağlan</string>
+    <string name="wifi_bluetooth_switches_wi_fi_connects_one">Wi-Fi\'ı açar ve erişim noktalarınızdan birine bağlanır. ACC ON sonrası yeniden bağlanmayı da hızlandırır.\n\nAndroid\'in Wi-Fi ayarlarına kaydedilmesi için her erişim noktasına bir kez elle bağlanın.\n\nAndroid tek başına ağları yalnızca 20 ile 160 saniyede bir arar. Erişim varsa FYT++\'ın bunu beklemesi gerekmez. Android, başarısız denemelerden sonra görünür bir erişim noktasını yok saymayı sürdürürse FYT++ Wi-Fi\'ı bir kez sıfırlar.</string>
+    <string name="wifi_bluetooth_hotspots">Erişim noktaları</string>
+    <string name="wifi_bluetooth_no_hotspots_added_yet">Henüz erişim noktası eklenmedi.</string>
+    <string name="wifi_bluetooth_remove">Kaldır: %1$s</string>
+    <string name="wifi_bluetooth_wi_fi_ssid">Wi-Fi SSID</string>
+    <string name="wifi_bluetooth_e_g_myhotspot">ör. ErisimNoktam</string>
+    <string name="wifi_bluetooth_add_ssid">SSID ekle</string>
+    <string name="wifi_bluetooth_add_current_network">Geçerli ağı ekle: “%1$s”</string>
+    <string name="wifi_bluetooth_wi_fi_connected_reading_name">Wi-Fi bağlı. Adını okumak için erişim gerekiyor (Ayarlar &gt; Erişim).</string>
+
+    <!-- WifiFastConnect -->
+    <string name="wifi_fast_connect_bluetooth_event">Bluetooth olayı</string>
+    <string name="wifi_fast_connect_wake_up_acc_boot">uyanma (ACC ON / açılış)</string>
+    <string name="wifi_fast_connect_manual_start">elle başlatma</string>
+    <string name="wifi_fast_connect_or">" veya "</string>
+    <string name="wifi_fast_connect_looking">%1$s aranıyor (%2$s)...</string>
+    <string name="wifi_fast_connect_stopped_car_was_switched_off">Durduruldu: araç kapatıldı.</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_connected">Bluetooth ile Wi-Fi: bağlandı</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_not_connected">Bluetooth ile Wi-Fi: bağlanmadı</string>
+    <string name="wifi_fast_connect_already_connected_wi_fi">Wi-Fi zaten bağlı.</string>
+    <string name="wifi_fast_connect_not_saved_androids_wi_fi">%1$s Android\'in Wi-Fi ayarlarında kayıtlı değil, bu yüzden Android otomatik bağlanamıyor. Bir kez elle (parolayla) bağlanın; ardından FYT++ her bağlantıyı hızlandırır.</string>
+    <string name="wifi_fast_connect_stopped_wi_fi_was_switched">Durduruldu: Wi-Fi kapatıldı.</string>
+    <string name="wifi_fast_connect_searching_scan">%1$s aranıyor (arama %2$s)...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_come">Sıfırlamadan sonra Wi-Fi geri gelmedi.</string>
+    <string name="wifi_fast_connect_even_after_wi_fi_reset">, Wi-Fi sıfırlamasından sonra bile</string>
+    <string name="wifi_fast_connect_wi_fi_reset_skipped_last">" (Wi-Fi sıfırlaması atlandı: sonuncusu 10 dakikadan daha kısa süre önceydi)"</string>
+    <string name="wifi_fast_connect_was_visible_but_android_did">“%1$s” görünüyordu ama Android bağlanmadı%2$s. Parolayı ve Android\'in Wi-Fi ayarlarında bu ağ için otomatik bağlanmanın açık olduğunu denetleyin.</string>
+    <string name="wifi_fast_connect_was_not_found_scans_hotspot">%1$s bulunamadı (%3$s s içinde %2$s arama). Erişim noktası açık mı? Üniteler 2,4 GHz erişim noktalarını 5 GHz olanlardan daha hızlı ve güvenilir bulur.</string>
+    <string name="wifi_fast_connect_waiting_android_join">Android\'in şuna bağlanması bekleniyor: %1$s...</string>
+    <string name="wifi_fast_connect_not_connected_yet_without_shell">Henüz bağlı değil. Shell erişimi olmadan FYT++ yalnızca bir Android araması isteyebilir ve Android bunları kısıtlar (bu seferki: %1$s). Hızlı bağlanma için Ayarlar &gt; Erişim bölümünde Root, Shizuku veya ADB verin.</string>
+    <string name="wifi_fast_connect_wi_fi_off_after_wake">Uyandıktan sonra Wi-Fi kapalı; telefon Bluetooth ile bağlanınca FYT++ açar.</string>
+    <string name="wifi_fast_connect_wi_fi_off_airplane_mode">Wi-Fi kapalı ve uçak modu açık (yazılım uyurken kullanır); bu değiştirilmiyor.</string>
+    <string name="wifi_fast_connect_wi_fi_off_fyt_plus">Wi-Fi kapalı ve FYT++\'ın onu açmak için shell erişimi yok. Ayarlar &gt; Erişim bölümünde Root, Shizuku veya ADB verin.</string>
+    <string name="wifi_fast_connect_switching_wi_fi">Wi-Fi açılıyor...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_switch">Wi-Fi %1$s s içinde açılmadı.</string>
+    <string name="wifi_fast_connect_visible_but_not_joined_resetting">“%1$s” görünüyor ama bağlı değil: Wi-Fi sıfırlanıyor...</string>
+    <string name="wifi_fast_connect_wi_fi_switched">Wi-Fi açıldı</string>
+    <string name="wifi_fast_connect_after_wi_fi_reset">Wi-Fi sıfırlamasından sonra</string>
+    <string name="wifi_fast_connect_connected_wi_fi_after">Wi-Fi\'a bağlandı, %2$s sonrası %1$s s%3$s</string>
+
+    <!-- DefaultLauncherScreen -->
+    <string name="default_launcher_another_launcher_some_original_features">Başka bir launcher ile DUDU\'nun sistem ayarları gibi bazı orijinal özellikler sınırlı olabilir. Her zaman geri dönebilirsiniz.</string>
+    <string name="default_launcher_reset_default_launcher">Varsayılan launcher\'ı sıfırla</string>
+    <string name="default_launcher_done">Tamam</string>
+    <string name="default_launcher_installed_home_apps">Yüklü ana ekran uygulamaları (%1$s)</string>
+    <string name="default_launcher_no_launcher_applications_found">Launcher uygulaması bulunamadı.</string>
+
+    <!-- DuduCoexist -->
+    <string name="dudu_coexist_needs_root_settings_access_keep">DUDU\'yu HOME olarak tutup launcher\'ınızı üstünde göstermek için Root gerekiyor (Ayarlar &gt; Erişim).</string>
+    <string name="dudu_coexist_could_not_write_coexistence_script">Birlikte çalışma betiği yazılamadı: %1$s</string>
+    <string name="dudu_coexist_could_not_start_coexistence_exit">Birlikte çalışma başlatılamadı (çıkış %1$s).</string>
+    <string name="dudu_coexist_could_not_stop_coexistence_exit">Birlikte çalışma durdurulamadı (çıkış %1$s).</string>
+
+    <!-- LauncherViewModel -->
+    <string name="launcher_now_default_launcher">%1$s artık varsayılan launcher.</string>
+    <string name="launcher_command_failed_exit_code">Komut başarısız oldu (çıkış kodu %1$s).</string>
+    <string name="launcher_may_not_survive_sleep_or">Uykudan veya yeniden başlatmadan sonra korunmayabilir, çünkü o bölüm root gerektirir.</string>
+    <string name="launcher_reset_default_launcher_configuration">Varsayılan launcher sıfırlandı.</string>
+
+    <!-- AppNavigation -->
+    <string name="app_navigation_access_required">Erişim gerekli</string>
+
+    <!-- MainScreen -->
+    <string name="main_access_was_lost_set_up">Erişim kayboldu. Buradan yeniden ayarlayın.</string>
+    <string name="main_set_up_access_settings_first">Önce Ayarlar\'da erişimi ayarlayın</string>
+
+    <!-- DeveloperTools -->
+    <string name="developer_tools_tools">Araçlar</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_access">Erişim</string>
+    <string name="settings_how_fyt_plus_plus_runs">FYT++\'ın ünitede shell komutlarını nasıl çalıştırdığı.</string>
+    <string name="settings_appearance">Görünüm</string>
+    <string name="settings_look_this_app">Bu uygulamanın görünüşü.</string>
+    <string name="settings_updates">Güncellemeler</string>
+    <string name="settings_newer_versions_fyt">FYT++\'ın daha yeni sürümleri.</string>
+    <string name="settings_tools_finding_out_what_unit">Ünitenin ne yaptığını öğrenmek için araçlar.</string>
+    <string name="settings_version_available">Sürüm %1$s hazır</string>
+    <string name="settings_command_test_logger_diagnostics_canbox">Komut denemesi, günlükçü, tanılama, canbox ekleri</string>
+
+    <!-- Theme -->
+    <string name="theme_system_default">Sistem varsayılanı</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+
+    <!-- UpdateCard -->
+    <string name="update_card_check_when_i_open_app">Uygulamayı açtığımda denetle</string>
+    <string name="update_card_asks_github_newer_release_never">GitHub\'a daha yeni bir sürüm olup olmadığını sorar. Asla arka planda değil.</string>
+    <string name="update_card_update">%1$s sürümüne güncelle</string>
+    <string name="update_card_check_updates">Güncellemeleri denetle</string>
+    <string name="update_card_youre_up_date">Güncelsiniz</string>
+    <string name="update_card_couldnt_check_updates">Güncellemeler denetlenemedi</string>
+    <string name="update_card_are_you_online">Çevrimiçi misiniz?</string>
+
+    <!-- UpdateDialog -->
+    <string name="update_dialog_downloading_update">Güncelleme indiriliyor</string>
+    <string name="update_dialog_installing_update">Güncelleme yükleniyor</string>
+    <string name="update_dialog_one_more_step">Bir adım daha</string>
+    <string name="update_dialog_update_available">Güncelleme var</string>
+    <string name="update_dialog_fyt_plus_plus_closes_while">FYT++ değiştirilirken kapanır.</string>
+    <string name="update_dialog_android_needs_your_permission_before">FYT++\'ın güncelleme yükleyebilmesi için Android izninizi istiyor. Ayarlardan izin verin, geri dönün ve “Yükle”ye dokunun.</string>
+    <string name="update_dialog_version">Sürüm %1$s → %2$s%3$s</string>
+    <string name="update_dialog_open_settings">Ayarları aç</string>
+    <string name="update_dialog_try_again">Yeniden dene</string>
+    <string name="update_dialog_update_now">Şimdi güncelle</string>
+    <string name="update_dialog_later">Daha sonra</string>
+
+    <!-- UpdateInstaller -->
+    <string name="update_installer_downloaded_file_damaged">İndirilen dosya bozuk</string>
+    <string name="update_installer_installing_update">Güncelleme %1$s yükleniyor</string>
+    <string name="update_installer_installation_took_too_long">Yükleme çok uzun sürdü</string>
+
+    <!-- UpdateReceiver -->
+    <string name="update_androids_installer_could_not_be">Android\'in yükleyicisi açılamadı.</string>
+    <string name="update_updated_version">%1$s sürümüne güncellendi</string>
+    <string name="update_update_doesnt_fit_installed_app">Güncelleme yüklü uygulamaya uymuyor (örneğin farklı imzalanmış bir derleme).</string>
+    <string name="update_there_not_enough_free_storage">Yeterli boş alan yok.</string>
+    <string name="update_system_blocked_installation">Sistem yüklemeyi engelledi.</string>
+
+    <!-- UpdateViewModel -->
+    <string name="update_download_failed_check_your_internet">İndirme başarısız oldu. İnternet bağlantınızı denetleyip yeniden deneyin.</string>
+
+    <!-- AccListenerService -->
+    <string name="acc_listener_service_could_not_stay_running_background">Arka planda çalışmayı sürdüremedi</string>
+    <string name="acc_listener_service_acc_may_be_missed_until">FYT++ açılana kadar ACC ON kaçırılabilir.</string>
+
+    <!-- KeepAliveListener -->
+    <string name="keep_alive_listener_notification_access_granted">Bildirim erişimi verildi</string>
+    <string name="keep_alive_listener_helps_android_keep_fyt_plus">Android\'in FYT++\'ı çalışır tutmasına yardımcı olur. Bildirimler okunmaz.</string>
+
+    <!-- SleepCleanupExemption -->
+    <string name="sleep_cleanup_exemption_sleep_protection_added">Uyku koruması eklendi</string>
+    <string name="sleep_cleanup_exemption_fyt_plus_plus_was_missing">FYT++ yazılımın uyku temizliği muafiyetlerinde eksikti ve eklendi.</string>
+
+    <!-- SleepProtection -->
+    <string name="sleep_protection_notification_listener">Bildirim dinleyicisi</string>
+    <string name="sleep_protection_fyt_plus_plus_stopped_android">FYT++ durdurulur ve Android onu hemen yeniden başlatır. Kendine bildirim erişimi vermek için bir kez erişim gerekir; bildirimler okunmaz.</string>
+    <string name="sleep_protection_keyboard_service">Klavye hizmeti</string>
+    <string name="sleep_protection_cleanup_spares_apps_look_like">Temizlik, klavyeye benzeyen uygulamalara dokunmaz, bu yüzden FYT++ hiç durdurulmaz. Hiçbir şey gerekmez.</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_bootloop_protection">Açılış döngüsü koruması</string>
+    <string name="easy_root_bootloop_needs_root">Bu ünite root yapıldığında kullanılabilir.</string>
+    <string name="easy_root_bootloop_off_title">Açılış döngüsü koruması kapalı</string>
+    <string name="easy_root_bootloop_off_text">Uygulama içi otomatik güncelleyici root\'lu bir üniteyi açılış döngüsüne sokabilir. Koruma henüz etkin değil — dudu\'nun güncelleyicisiyle değil, USB bellekten güncelleyin.</string>
+    <string name="easy_root_bootloop_on_title">Açılış döngüsü koruması etkin</string>
+    <string name="easy_root_bootloop_on_text">Etkin ve çalışıyor. Uygulama içi güncelleyici bir gün açılış döngüsüne yol açarsa bunun yakalanıp otomatik olarak düzeltilme olasılığı yüksektir.</string>
+    <string name="easy_root_bootloop_turn_on">Korumayı aç</string>
+    <string name="easy_root_bootloop_turn_off">Korumayı kapat</string>
+    <string name="easy_root_bootloop_enabling">Açılış döngüsü koruması açılıyor…</string>
+    <string name="easy_root_bootloop_disabling">Açılış döngüsü koruması kapatılıyor…</string>
+    <string name="easy_root_bootloop_reboot_to_start">Koruma ayarlandı. Başlatmak için yeniden başlatın.</string>
+    <string name="easy_root_bootloop_turned_off">Açılış döngüsü koruması kapatıldı.</string>
+    <string name="easy_root_bootloop_no_backup">Ünitede orijinal boot yedeği yok — yedek oluşması için önce yeniden root yapın, sonra bunu açın.</string>
+    <string name="easy_root_bootloop_failed">Koruma açılamadı: %1$s</string>
+    <string name="easy_root_if_wont_boot">Ünite açılmıyorsa</string>
+    <string name="easy_root_recovery_help">Bu ünitede iki açılış yuvası vardır, bu yüzden çoğu açılış döngüsü kendiliğinden düzelir. Şu sırayla deneyin:\n\n• Birkaç kez kapatıp açın (kontak kapalı/açık ya da gücü ~30 s kesin). Birkaç başarısız açılıştan sonra ünite kendiliğinden diğer yuvaya geçer.\n• DUDU logosunda direksiyondaki “ses kıs” tuşunu basılı tutarak Magisk\'i tüm modüller devre dışıyken başlatın — sonra soruna yol açan modülü kaldırın.\n• adb hâlâ yanıt veriyorsa orijinal boot yedeğinizi geri yazmak için yukarıdaki “Orijinal boot\'u geri yükle”yi kullanın.\n• En kesin çözüm: resmi tam yazılımı USB bellekten yükleyin. Tam imaj boot\'un tamamının üzerine yazar, bu yüzden üniteyi her durumdan orijinal hâline döndürür.\n\nAraçta yazılımın olduğu bir USB bellek bulundurun ve kurtarma notunu ünite dışında saklayın — açılış döngüsündeyken uygulama size yardım edemez. Tam bir özet fytroot klasöründedir (RECOVERY.md).</string>
+    <string name="common_unit_km_h">km/sa</string>
+
+    <plurals name="privacy_days_ago">
+        <item quantity="one">%1$s gün önce</item>
+        <item quantity="other">%1$s gün önce</item>
+    </plurals>
+    <plurals name="auto_start_waiting_wi_fi_items_not">
+        <item quantity="one">Wi-Fi bekleniyor: %1$s öğe başlatılmadı</item>
+        <item quantity="other">Wi-Fi bekleniyor: %1$s öğe başlatılmadı</item>
+    </plurals>
+    <plurals name="auto_start_started_items">
+        <item quantity="one">%1$s öğe başlatıldı</item>
+        <item quantity="other">%1$s öğe başlatıldı</item>
+    </plurals>
+    <plurals name="auto_start_restarted_killed_apps">
+        <item quantity="one">Sonlandırılan %1$s uygulama yeniden başlatıldı</item>
+        <item quantity="other">Sonlandırılan %1$s uygulama yeniden başlatıldı</item>
+    </plurals>
+    <plurals name="auto_start_could_not_start_items">
+        <item quantity="one">%1$s öğe başlatılamadı</item>
+        <item quantity="other">%1$s öğe başlatılamadı</item>
+    </plurals>
+    <plurals name="events_events">
+        <item quantity="one">%1$s olay</item>
+        <item quantity="other">%1$s olay</item>
+    </plurals>
+    <plurals name="sound_chip_times">
+        <item quantity="one">" (%1$s kez)"</item>
+        <item quantity="other">" (%1$s kez)"</item>
+    </plurals>
+    <plurals name="wifi_bluetooth_hotspots_2">
+        <item quantity="one">Açık, %1$s erişim noktası</item>
+        <item quantity="other">Açık, %1$s erişim noktası</item>
+    </plurals>
+    <plurals name="wifi_fast_connect_scans">
+        <item quantity="one">%1$s arama</item>
+        <item quantity="other">%1$s arama</item>
+    </plurals>
+</resources>

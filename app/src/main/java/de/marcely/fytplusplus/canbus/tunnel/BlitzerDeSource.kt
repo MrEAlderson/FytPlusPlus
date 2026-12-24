@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.service.notification.StatusBarNotification
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 
 /**
  * Blitzer.de PRO's warnings, read from its warning notification (seen in version 4.6.101, decompiled):
@@ -27,7 +29,7 @@ object BlitzerDeSource : NavigationSource {
 
     override val id = "blitzer_de"
     override val title = "Blitzer.de PRO"
-    override val provides = "Speed cameras and hazards with the camera's limit, from its warning notification."
+    override val provides: String get() = str(R.string.blitzer_de_speed_cameras_hazards_cameras_limit)
 
     override val navigation: NavigationState? get() = null
     override val speedLimit: Pair<Int, Boolean>? get() = null
@@ -90,16 +92,15 @@ object BlitzerDeSource : NavigationSource {
                 false
             }
         }
-        if (!installed) return SourceStatus(SourceState.UNAVAILABLE, "Not installed on the head unit")
+        if (!installed) return SourceStatus(SourceState.UNAVAILABLE, str(R.string.blitzer_de_not_installed_head_unit))
         if (!CanboxNotificationListener.isGranted(context)) {
-            return SourceStatus(SourceState.NEEDS_ACCESS, "Needs the notification access")
+            return SourceStatus(SourceState.NEEDS_ACCESS, str(R.string.common_needs_notification_access))
         }
         speedCamera?.let { return SourceStatus(SourceState.WORKING, describe(it)) }
-        unreadable?.let { return SourceStatus(SourceState.FAILED, "Its warning \"$it\" can't be read") }
+        unreadable?.let { return SourceStatus(SourceState.FAILED, str(R.string.blitzer_de_warning_cant_be_read, it)) }
         return SourceStatus(
             SourceState.READY,
-            "Waiting for a warning. Blitzer.de shows them as notification only in the background, and with its " +
-                "setting for warning notifications on.",
+            str(R.string.blitzer_de_waiting_warning_blitzer_de_shows),
         )
     }
 
@@ -109,8 +110,8 @@ object BlitzerDeSource : NavigationSource {
 
     private fun describe(camera: SpeedCamera) = buildString {
         append(camera.kind.title)
-        camera.limitKmh?.let { append(", $it km/h") }
-        camera.metersAway?.let { append(", in $it m") }
+        camera.limitKmh?.let { append(str(R.string.common_km_h, it)) }
+        camera.metersAway?.let { append(str(R.string.common_m, it)) }
     }
 
     private val SPEED = Regex("""(\d{1,3})\s*km/h""")

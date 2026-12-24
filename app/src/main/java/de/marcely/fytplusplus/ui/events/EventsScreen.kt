@@ -58,12 +58,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.events.AppEvent
 import de.marcely.fytplusplus.events.EventApp
 import de.marcely.fytplusplus.events.EventCategory
@@ -75,18 +78,19 @@ import de.marcely.fytplusplus.ui.components.StatusTone
 import de.marcely.fytplusplus.ui.components.badgeColors
 import de.marcely.fytplusplus.ui.components.color
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
+import de.marcely.fytplusplus.util.str
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
 
 private val EventCategory.label: String
     get() = when (this) {
-        EventCategory.CAR -> "Car"
-        EventCategory.AUTO_START -> "Auto start"
+        EventCategory.CAR -> str(R.string.events_car)
+        EventCategory.AUTO_START -> str(R.string.common_auto_start)
         EventCategory.EXTRA_DIM -> "Extra Dim"
-        EventCategory.SOUND -> "Sound"
+        EventCategory.SOUND -> str(R.string.common_sound)
         EventCategory.WIFI -> "Wi-Fi"
-        EventCategory.SYSTEM -> "System"
+        EventCategory.SYSTEM -> str(R.string.common_system)
     }
 
 private val EventCategory.icon: ImageVector
@@ -134,19 +138,19 @@ fun EventsContent(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Events",
+                        text = stringResource(R.string.common_events),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "What FYT++ did, newest first",
+                        text = stringResource(R.string.events_what_fyt_plus_plus_did),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (events.isNotEmpty()) {
                     IconButton(onClick = { isClearDialogVisible = true }) {
-                        Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear events")
+                        Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.events_clear_events))
                     }
                 }
             }
@@ -181,15 +185,15 @@ fun EventsContent(
                 if (events.isEmpty()) {
                     EmptyState(
                         icon = Icons.Rounded.History,
-                        title = "No events yet",
-                        text = "ACC on/off, started apps, Extra Dim and Wi-Fi actions will show up here."
+                        title = stringResource(R.string.events_no_events_yet),
+                        text = stringResource(R.string.events_acc_off_started_apps_extra)
                     )
                 } else {
                     EmptyState(
                         icon = Icons.Rounded.FilterAltOff,
-                        title = "No matching events",
-                        text = "Try another search or fewer filters.",
-                        action = { TextButton(onClick = resetFilter) { Text("Reset filters") } }
+                        title = stringResource(R.string.events_no_matching_events),
+                        text = stringResource(R.string.events_try_another_search_or_fewer),
+                        action = { TextButton(onClick = resetFilter) { Text(stringResource(R.string.events_reset_filters)) } }
                     )
                 }
             }
@@ -200,17 +204,17 @@ fun EventsContent(
         AlertDialog(
             onDismissRequest = { isClearDialogVisible = false },
             icon = { Icon(Icons.Rounded.DeleteSweep, contentDescription = null) },
-            title = { Text("Clear all events?") },
-            text = { Text("The whole history is deleted. This can't be undone.") },
+            title = { Text(stringResource(R.string.events_clear_all_events)) },
+            text = { Text(stringResource(R.string.events_whole_history_deleted_this_cant)) },
             confirmButton = {
                 TextButton(onClick = {
                     isClearDialogVisible = false
                     resetFilter()
                     onClear()
-                }) { Text("Clear", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.common_clear), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { isClearDialogVisible = false }) { Text("Cancel") }
+                TextButton(onClick = { isClearDialogVisible = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -230,12 +234,12 @@ private fun Filters(
         OutlinedTextField(
             value = filter.query,
             onValueChange = onQueryChange,
-            placeholder = { Text("Search events or apps") },
+            placeholder = { Text(stringResource(R.string.events_search_events_or_apps)) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = if (filter.query.isEmpty()) null else {
                 {
                     IconButton(onClick = { onQueryChange("") }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.events_clear_search))
                     }
                 }
             },
@@ -251,7 +255,7 @@ private fun Filters(
             FilterChip(
                 selected = filter.problemsOnly,
                 onClick = onToggleProblems,
-                label = { Text("Problems") },
+                label = { Text(stringResource(R.string.events_problems)) },
                 leadingIcon = { ChipIcon(Icons.Rounded.WarningAmber) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
@@ -269,7 +273,7 @@ private fun Filters(
                 )
             }
             if (filter.isActive) {
-                TextButton(onClick = onReset) { Text("Reset") }
+                TextButton(onClick = onReset) { Text(stringResource(R.string.common_reset)) }
             }
         }
     }
@@ -292,7 +296,7 @@ private fun DayHeader(day: String, count: Int) {
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = if (count == 1) "1 event" else "$count events",
+                text = pluralStringResource(R.plurals.events_events, count, count),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -338,7 +342,7 @@ private fun EventCard(event: AppEvent, modifier: Modifier = Modifier) {
                     if (event.isProblem) {
                         Icon(
                             Icons.Rounded.WarningAmber,
-                            contentDescription = "Problem",
+                            contentDescription = stringResource(R.string.events_problem),
                             tint = event.level.tone.color(),
                             modifier = Modifier.padding(start = 6.dp).size(16.dp)
                         )
@@ -375,7 +379,7 @@ private fun EventCard(event: AppEvent, modifier: Modifier = Modifier) {
                 )
                 if (event.count > 1) {
                     Text(
-                        text = "since ${formatTime(event.at)}",
+                        text = stringResource(R.string.events_since, formatTime(event.at)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -466,8 +470,8 @@ private fun dayLabel(millis: Long, now: Long): String {
         get(Calendar.YEAR) to get(Calendar.DAY_OF_YEAR)
     }
     return when (dayOf(millis)) {
-        dayOf(now) -> "Today"
-        dayOf(now, -1) -> "Yesterday"
+        dayOf(now) -> str(R.string.common_today)
+        dayOf(now, -1) -> str(R.string.events_yesterday)
         else -> DateFormat.getDateInstance(DateFormat.FULL).format(Date(millis))
     }
 }

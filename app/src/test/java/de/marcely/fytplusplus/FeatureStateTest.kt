@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.marcely.fytplusplus.ui.features.extradim.ExtraDimMode
 import de.marcely.fytplusplus.ui.features.extradim.ExtraDimUiState
 import de.marcely.fytplusplus.ui.features.wifi.WifiBluetoothUiState
@@ -8,7 +9,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
 
+@RunWith(AndroidJUnit4::class) // For the texts.
 class FeatureStateTest {
 
     @Test

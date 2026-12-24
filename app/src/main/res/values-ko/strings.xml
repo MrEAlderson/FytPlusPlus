@@ -1,0 +1,1792 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acc_listener_channel">백그라운드 서비스</string>
+    <string name="acc_listener_title">백그라운드에서 실행 중</string>
+    <string name="assistant_button_label">FYT++ 어시스턴트 버튼</string>
+    <string name="maps_screen_service_label">FYT++ canbox: Google Maps</string>
+    <string name="maps_screen_service_description">차량 계기판을 위해 Google Maps 화면을 읽습니다: 다음 회전, 목적지, 제한 속도 표지판. 다른 앱은 보지 않으며 아무것도 저장하지 않습니다.</string>
+    <string name="canbox_notification_listener_label">Canbox 데이터</string>
+
+    <!-- Used in several places -->
+    <string name="common_needs_notification_access">알림 접근 권한 필요</string>
+    <string name="common_km_h">, %1$s km/h</string>
+    <string name="common_m">, %1$s m 앞</string>
+    <string name="common_caller_number">발신자 번호</string>
+    <string name="common_caller_name">발신자 이름</string>
+    <string name="common_speed_limit">제한 속도</string>
+    <string name="common_language_volume">언어와 음량</string>
+    <string name="common_unused_oem_frames">사용되지 않는 순정 프레임</string>
+    <string name="common_navigation">내비게이션</string>
+    <string name="common_off">꺼짐</string>
+    <string name="common_not_connected">연결되지 않음</string>
+    <string name="common_navigation_notification">내비게이션 알림</string>
+    <string name="common_exit_code">종료 코드 %1$s</string>
+    <string name="common_couldnt_change">변경할 수 없음: %1$s</string>
+    <string name="common_unit_didnt_keep_change">헤드유닛이 변경 사항을 유지하지 않았습니다.</string>
+    <string name="common_usb_mic">USB 마이크</string>
+    <string name="common_stock">순정</string>
+    <string name="common_own_provider">자체 제공자</string>
+    <string name="common_google_only">Google만</string>
+    <string name="common_block">차단</string>
+    <string name="common_applying">적용 중...</string>
+    <string name="common_checking">확인 중...</string>
+    <string name="common_unknown">알 수 없음</string>
+    <string name="common_active">활성</string>
+    <string name="common_not_working">작동하지 않음</string>
+    <string name="common_working">작동 중</string>
+    <string name="common_ready">준비됨</string>
+    <string name="common_just_now">방금</string>
+    <string name="common_connected">연결됨</string>
+    <string name="common_couldnt_connect">연결할 수 없음</string>
+    <string name="common_connecting">연결 중...</string>
+    <string name="common_access_isnt_set_up">접근 권한이 설정되지 않음</string>
+    <string name="common_recommended">권장</string>
+    <string name="common_not_set_up">설정 안 됨</string>
+    <string name="common_not_available">사용할 수 없음</string>
+    <string name="common_simple">단순</string>
+    <string name="common_automatic">자동</string>
+    <string name="common_boot">부팅</string>
+    <string name="common_delete">삭제</string>
+    <string name="common_cancel">취소</string>
+    <string name="common_canbox_logger">Canbox 로거</string>
+    <string name="common_open">열기</string>
+    <string name="common_back">뒤로</string>
+    <string name="common_clear">지우기</string>
+    <string name="common_connecting_2">연결 중</string>
+    <string name="common_one_moment">잠시만 기다려 주세요.</string>
+    <string name="common_head_unit_not_reachable">헤드유닛에 연결할 수 없음</string>
+    <string name="common_unknown_error">알 수 없는 오류</string>
+    <string name="common_failed">실패: %1$s</string>
+    <string name="common_close">닫기</string>
+    <string name="common_settings">설정</string>
+    <string name="common_stop">중지</string>
+    <string name="common_collapse">접기</string>
+    <string name="common_expand">펼치기</string>
+    <string name="common_auto_start">자동 시작</string>
+    <string name="common_sound">사운드</string>
+    <string name="common_system">시스템</string>
+    <string name="common_events">이벤트</string>
+    <string name="common_reset">초기화</string>
+    <string name="common_today">오늘</string>
+    <string name="common_needs_root_access">루트 접근 권한 필요</string>
+    <string name="common_needs_access">접근 권한 필요</string>
+    <string name="common_set_up">설정하기</string>
+    <string name="common_problem_see_details">문제 있음, 세부정보 참고</string>
+    <string name="common_on">켜짐</string>
+    <string name="common_didnt_work">작동하지 않음</string>
+    <string name="common_on_2">켜짐 · %1$s</string>
+    <string name="common_method">방식</string>
+    <string name="common_system_effect">시스템 효과</string>
+    <string name="common_needs_root">루트 필요</string>
+    <string name="common_fine_tuning">세부 조정</string>
+    <string name="common_strength">강도</string>
+    <string name="common_couldnt_change_sound">사운드를 변경할 수 없음</string>
+    <string name="common_this_firmware_may_not_allow">이 펌웨어에서 허용하지 않을 수 있습니다.</string>
+    <string name="common_microphone_not_allowed">마이크가 허용되지 않음</string>
+    <string name="common_what_does">하는 일</string>
+    <string name="common_not_active_yet">아직 활성화되지 않음</string>
+    <string name="common_not_supported">지원되지 않음</string>
+    <string name="common_allow">허용</string>
+    <string name="common_waiting_car">차량을 기다리는 중</string>
+    <string name="common_allow_notification_access">알림 접근 허용</string>
+    <string name="common_radio">라디오</string>
+    <string name="common_choose_allow_all_time">\"항상 허용\"을 선택하세요.</string>
+    <string name="common_allow_location">위치 허용</string>
+    <string name="common_app_settings">앱 설정</string>
+    <string name="common_not_ready">준비되지 않음</string>
+    <string name="common_m_2">%1$s m</string>
+    <string name="common_what_this_does">이 기능이 하는 일</string>
+    <string name="common_saved_downloads">다운로드에 저장됨</string>
+    <string name="common_seconds">%1$s초</string>
+    <string name="common_not_rooted_yet">아직 루팅되지 않음</string>
+    <string name="common_checking_unit">헤드유닛 확인 중</string>
+    <string name="common_basic">기본</string>
+    <string name="common_advanced">고급</string>
+    <string name="common_stopped">중지됨: %1$s.</string>
+    <string name="common_stopped_2">중지됨.</string>
+    <string name="common_trigger">%1$s (계기: %2$s)</string>
+    <string name="common_on_3">켜짐</string>
+    <string name="common_off_2">꺼짐</string>
+    <string name="common_developer">개발자</string>
+    <string name="common_features">기능</string>
+    <string name="common_pick_launcher_use_first">먼저 사용할 런처를 선택하세요.</string>
+    <string name="common_install">설치</string>
+    <string name="common_installed_version">설치된 버전: %1$s</string>
+    <string name="common_update_failed">업데이트 실패</string>
+    <string name="common_update_could_not_be_installed">업데이트를 설치할 수 없습니다.</string>
+
+    <!-- AssistantButtonActivity -->
+    <string name="assistant_button_activity_fyt_plus_plus_could_not">FYT++가 선택한 어시스턴트를 열지 못했습니다.</string>
+
+    <!-- BatteryMonitor -->
+    <string name="battery_monitor_car_battery_low">차량 배터리 부족</string>
+    <string name="battery_monitor_your_limit">%1$s, 설정한 한계 %2$s</string>
+
+    <!-- LowBatteryOverlay -->
+    <string name="low_battery_overlay_car_battery_low">차량 배터리 부족: %1$s</string>
+
+    <!-- BlitzerDeSource -->
+    <string name="blitzer_de_speed_cameras_hazards_cameras_limit">경고 알림에서 가져온 단속 카메라와 위험 요소, 카메라의 제한 속도 포함.</string>
+    <string name="blitzer_de_not_installed_head_unit">헤드유닛에 설치되지 않음</string>
+    <string name="blitzer_de_warning_cant_be_read">경고 \"%1$s\"을(를) 읽을 수 없음</string>
+    <string name="blitzer_de_waiting_warning_blitzer_de_shows">경고를 기다리는 중입니다. Blitzer.de는 백그라운드에 있고 경고 알림 설정이 켜져 있을 때만 알림으로 표시합니다.</string>
+
+    <!-- CanboxExtra -->
+    <string name="canbox_extra_audio_source_frequency">오디오 소스와 주파수</string>
+    <string name="canbox_extra_radio_band_frequency_bluetooth_media">계기판에 라디오 대역과 주파수, 블루투스, 미디어 및 통화 상태를 표시합니다. 미디어 앱은 블루투스 오디오로 표시됩니다.</string>
+    <string name="canbox_extra_radio_preset_number">라디오 프리셋 번호</string>
+    <string name="canbox_extra_station_button_use">사용 중인 방송국 버튼입니다.</string>
+    <string name="canbox_extra_fm_station_name">FM 방송국 이름</string>
+    <string name="canbox_extra_rds_name_station">방송국의 RDS 이름입니다.</string>
+    <string name="canbox_extra_dab_station_name">DAB 방송국 이름</string>
+    <string name="canbox_extra_what_dab_app_reports_as">DAB 앱이 제목으로 알려 주는 내용입니다.</string>
+    <string name="canbox_extra_track_title">곡 제목</string>
+    <string name="canbox_extra_title_what_playing">재생 중인 항목의 제목입니다.</string>
+    <string name="canbox_extra_usb_media_title">USB 미디어 제목</string>
+    <string name="canbox_extra_title_again_id_usb_media">헤드유닛 자체 플레이어가 앞에 있을 때 USB 미디어용 ID로 보내는 같은 제목입니다.</string>
+    <string name="canbox_extra_phone_call_status">통화 상태</string>
+    <string name="canbox_extra_tells_car_bluetooth_call_running">블루투스 통화 중임을 차량에 알립니다.</string>
+    <string name="canbox_extra_number_current_call">현재 통화의 번호입니다.</string>
+    <string name="canbox_extra_contact_name_current_call">현재 통화의 연락처 이름입니다.</string>
+    <string name="canbox_extra_turn_by_turn_arrows">방향 안내 화살표</string>
+    <string name="canbox_extra_distance_next_turn_bar_arrows">다음 회전까지의 거리와 막대, 아래에서 지정한 화살표입니다. Driveby Auto에서, 없으면 내비게이션 앱의 알림에서 가져옵니다.</string>
+    <string name="canbox_extra_distance_time_destination">목적지까지 거리와 시간</string>
+    <string name="canbox_extra_from_driveby_auto_else_navigation">Driveby Auto에서, 없으면 내비게이션 앱의 알림에서 가져옵니다.</string>
+    <string name="canbox_extra_destination_name">목적지 이름</string>
+    <string name="canbox_extra_where_route_goes_as_driveby">Driveby Auto가 알려 주는 경로의 목적지입니다. 없으면 다음 도로 또는 다른 앱이 FYT++에 보낸 목적지입니다.</string>
+    <string name="canbox_extra_limit_maps_sign_from_driveby">Maps 표지판의 제한 속도로, Driveby Auto에서 가져오거나 다른 앱이 FYT++에 보낸 값입니다. Maps 자체 화면에서는 제한 속도 설정이 켜져 있을 때만 표시됩니다.</string>
+    <string name="canbox_extra_speed_cameras">단속 카메라</string>
+    <string name="canbox_extra_camera_warner_app_warns_limit">경고 앱이 알리는 카메라와 그 제한 속도입니다(위의 소스에서). 확인되지 않음: 계기판에 아무것도 표시되지 않을 수 있습니다.</string>
+    <string name="canbox_extra_gps_heading">GPS 방위</string>
+    <string name="canbox_extra_driving_direction_clusters_compass_while">주행 방향입니다. 경로가 표시되지 않을 때 계기판의 나침반과 텔레매틱스 장치에 사용됩니다. 위치 자체는 보내지 않습니다. 계기판이 요구하므로 헤드유닛 식별 정보도 함께 보냅니다.</string>
+    <string name="canbox_extra_cluster_language_systems_or_one">계기판 언어(시스템 언어 또는 직접 선택)와 헤드유닛의 음량 단계입니다.</string>
+    <string name="canbox_extra_head_unit_identity_boot_message">헤드유닛 식별 정보와 부팅 메시지</string>
+    <string name="canbox_extra_unit_type_as_oem_head">순정 헤드유닛이 알리는 장치 종류와 부팅 후 메시지입니다.</string>
+    <string name="canbox_extra_frames_oem_unit_sends_fixed">순정 유닛이 고정된 내용으로 보내는 프레임입니다. 차량에 무언가 빠져 있을 때만 시도하세요.</string>
+    <string name="canbox_extra_network_management">네트워크 관리</string>
+    <string name="canbox_extra_replays_what_oem_unit_says">순정 유닛이 버스에 혼자 있을 때 보내는 내용(\"limp home\")을 재생합니다. 실제 네트워크 관리가 아닙니다. 차량 로그에서는 계기판과 게이트웨이가 헤드유닛 없이 자체 링을 유지합니다. 모듈이 깨어 있을 수 있으니 배터리를 확인하세요.</string>
+    <string name="canbox_extra_audio">오디오</string>
+    <string name="canbox_extra_phone">전화</string>
+    <string name="canbox_extra_car_head_unit">차량과 헤드유닛</string>
+
+    <!-- CanboxTest -->
+    <string name="canbox_test_incoming_ringing">수신, 벨 울림</string>
+    <string name="canbox_test_outgoing_dialing">발신, 전화 거는 중</string>
+    <string name="canbox_test_talking">통화 중</string>
+    <string name="canbox_test_just_hung_up">방금 끊음</string>
+    <string name="canbox_test_audio_view_shows_fm_mhz">오디오 화면에 FM %1$s MHz가 표시됩니다.</string>
+    <string name="canbox_test_audio_view_shows_station_button">오디오 화면에 방송국 버튼 %1$s이(가) 표시됩니다.</string>
+    <string name="canbox_test_audio_view_shows">오디오 화면에 \"%1$s\"이(가) 표시됩니다.</string>
+    <string name="canbox_test_car_treats_this_as_running">차량이 이를 진행 중인 통화로 처리합니다.</string>
+    <string name="canbox_test_phone_view_shows">전화 화면에 %1$s이(가) 표시됩니다.</string>
+    <string name="canbox_test_navigation_view_shows_u_turn">내비게이션 화면에 %1$s m 앞 유턴이 막대와 함께 표시됩니다.</string>
+    <string name="canbox_test_navigation_view_shows_km_min">내비게이션 화면에 남은 거리 %1$s km, 남은 시간 %2$s분이 표시됩니다.</string>
+    <string name="canbox_test_navigation_view_shows">내비게이션 화면에 \"%1$s\"이(가) 표시됩니다.</string>
+    <string name="canbox_test_km_h_sign">%1$s km/h 표지판입니다.</string>
+    <string name="canbox_test_fixed_camera_warning_at_km">%1$s km/h 고정식 카메라 경고입니다(확인되지 않음).</string>
+    <string name="canbox_test_compass_points_degrees_90_east">나침반이 %1$s도를 가리킵니다(90이 동쪽).</string>
+    <string name="canbox_test_cluster_shows_system_language_volume">계기판에 시스템 언어가 표시됩니다. 음량 표시가 나타날 수 있습니다.</string>
+    <string name="canbox_test_no_visible_change_expected">눈에 보이는 변화는 없을 것입니다.</string>
+    <string name="canbox_test_no_visible_change_expected_watch">눈에 보이는 변화는 없을 것입니다. 경고등을 확인하세요.</string>
+    <string name="canbox_test_no_visible_change_expected_car">눈에 보이는 변화는 없을 것입니다. 차량이 더 오래 깨어 있을 수 있습니다.</string>
+
+    <!-- DrivebyNavigation -->
+    <string name="driveby_navigation_everything_android_auto_gets_kind">Android Auto가 받는 모든 정보: 회전 종류, 회전교차로 출구, 거리, 시간, 목적지, 제한 속도. Driveby Auto의 차량 화면에서 Maps가 실행되는 동안.</string>
+    <string name="driveby_navigation_data_cant_be_read_update">데이터를 읽을 수 없음: FYT++를 업데이트할까요?</string>
+    <string name="driveby_navigation_not_installed_or_too_old">설치되지 않았거나 너무 오래됨</string>
+    <string name="driveby_navigation_needs_route_guidance_permission">경로 안내 권한 필요</string>
+    <string name="driveby_navigation_reading_maps_car_screen">차량 화면의 Maps를 읽는 중</string>
+    <string name="driveby_navigation_waiting_maps_car_screen">차량 화면의 Maps를 기다리는 중</string>
+    <string name="driveby_navigation_couldnt_connect">연결할 수 없음: %1$s</string>
+
+    <!-- MapsScreenSource -->
+    <string name="maps_screen_google_maps_screen">Google Maps 화면</string>
+    <string name="maps_screen_kind_turn_destination_name_speed">회전 종류, 목적지 이름, 제한 속도(Maps의 제한 속도 설정이 켜진 경우). Maps가 화면에 있는 동안.</string>
+    <string name="maps_screen_google_maps_isnt_installed">Google Maps가 설치되지 않음</string>
+    <string name="maps_screen_needs_be_allowed_as_accessibility">접근성 서비스로 허용해야 함</string>
+    <string name="maps_screen_reading_maps">Maps를 읽는 중</string>
+    <string name="maps_screen_waiting_maps_be_screen">Maps가 화면에 나타나기를 기다리는 중</string>
+    <string name="maps_screen_reading_maps_failed">Maps 읽기 실패: %1$s</string>
+    <string name="maps_screen_mph">mph</string>
+    <string name="maps_screen_this_maps_versions_screen_cant">이 Maps 버전의 화면을 읽을 수 없음</string>
+
+    <!-- NavigationParser -->
+    <string name="navigation_parser_u_turn_left">왼쪽 유턴</string>
+    <string name="navigation_parser_u_turn_right">오른쪽 유턴</string>
+    <string name="navigation_parser_sharp_left">급좌회전</string>
+    <string name="navigation_parser_sharp_right">급우회전</string>
+    <string name="navigation_parser_slight_left">약간 왼쪽</string>
+    <string name="navigation_parser_slight_right">약간 오른쪽</string>
+    <string name="navigation_parser_roundabout">회전교차로</string>
+    <string name="navigation_parser_left">왼쪽</string>
+    <string name="navigation_parser_right">오른쪽</string>
+    <string name="navigation_parser_straight">직진</string>
+    <string name="navigation_parser_arrival">도착</string>
+    <string name="navigation_parser_arrival_left_road">도착, 도로 왼쪽</string>
+    <string name="navigation_parser_arrival_right_road">도착, 도로 오른쪽</string>
+    <string name="navigation_parser_fork_keep_left">갈림길, 왼쪽 유지</string>
+    <string name="navigation_parser_fork_keep_right">갈림길, 오른쪽 유지</string>
+    <string name="navigation_parser_exit_left">왼쪽 출구</string>
+    <string name="navigation_parser_exit_right">오른쪽 출구</string>
+    <string name="navigation_parser_ferry">페리</string>
+    <string name="navigation_parser_ramp_or_merge">진입로 또는 합류</string>
+    <string name="navigation_parser_fixed_camera">고정식 카메라</string>
+    <string name="navigation_parser_mobile_camera">이동식 카메라</string>
+    <string name="navigation_parser_red_light_camera">신호 위반 카메라</string>
+    <string name="navigation_parser_section_control">구간 단속</string>
+    <string name="navigation_parser_other_warning">기타 경고</string>
+
+    <!-- NavigationSource -->
+    <string name="navigation_couldnt_be_checked">확인할 수 없음</string>
+    <string name="navigation_distance_turn_road_distance_time">회전까지 거리, 도로, 남은 거리와 시간. 화살표는 그림에서 학습합니다. Google Maps, OsmAnd, Waze.</string>
+    <string name="navigation_app">앱</string>
+    <string name="navigation_reading">%1$s 읽는 중</string>
+    <string name="navigation_notification_cant_be_read">%1$s 알림을 읽을 수 없음</string>
+    <string name="navigation_waiting_navigation_app_guide">내비게이션 앱의 안내를 기다리는 중</string>
+
+    <!-- SleepMonitor -->
+    <string name="sleep_monitor_unit_was_restarted_right_after">헤드유닛이 깨어난 직후 다시 시작되었습니다.</string>
+    <string name="sleep_monitor_unit_started_anew_instead_waking">주차 후 헤드유닛이 깨어나지 않고 새로 시작되었습니다.</string>
+    <string name="sleep_monitor_real_sleep_switched_itself_off">실제 절전이 스스로 꺼짐</string>
+
+    <!-- CallDiagnosticsDumper -->
+    <string name="call_diagnostics_dumper_hz">" (%1$s Hz)"</string>
+    <string name="call_diagnostics_dumper_report_could_not_be_finished">보고서를 완료하지 못했습니다.</string>
+
+    <!-- DiagnosticsDumper -->
+    <string name="diagnostics_dumper_no_output_shell_root_access">출력 없음 — 셸 또는 루트 접근 권한이 허용되어 있나요?</string>
+
+    <!-- FytCompatibility -->
+    <string name="fyt_compatibility_device_not_supported">지원되지 않는 기기</string>
+    <string name="fyt_compatibility_this_application_designed_fyt_based">이 앱은 FYT 기반 Android 헤드유닛용으로 만들어졌으며 \"ro.fyt.platform\"이나 \"syu.fyt.platform\" 같은 시스템 속성에 의존합니다.\n\n이 기기에서는 둘 다 발견되지 않아 공식적으로 FYT 헤드유닛으로 인식되지 않습니다. 본인 책임하에 계속할 수 있지만 일부 하드웨어 관련 기능이 제대로 작동하지 않을 수 있습니다.</string>
+    <string name="fyt_compatibility_i_understand">확인했습니다</string>
+
+    <!-- MicMonitor -->
+    <string name="mic_monitor_built_mic">내장 마이크</string>
+    <string name="mic_monitor_wired_headset_mic">유선 헤드셋 마이크</string>
+    <string name="mic_monitor_bluetooth_mic">블루투스 마이크</string>
+    <string name="mic_monitor_other_input">기타 입력</string>
+    <string name="mic_monitor_microphone">마이크</string>
+    <string name="mic_monitor_camcorder">캠코더</string>
+    <string name="mic_monitor_voice_recognition">음성 인식</string>
+    <string name="mic_monitor_call_voice_chat">통화 / 음성 채팅</string>
+    <string name="mic_monitor_raw_microphone">원본 마이크</string>
+    <string name="mic_monitor_performance">공연</string>
+    <string name="mic_monitor_audio">오디오</string>
+
+    <!-- MicTester -->
+    <string name="mic_tester_microphone_couldnt_be_opened_another">마이크를 열 수 없습니다. 다른 앱이 독점 사용 중인가요?</string>
+    <string name="mic_tester_system_refused_route">시스템이 %1$s(으)로의 전환을 거부했습니다.</string>
+    <string name="mic_tester_microphone_refused_start">마이크가 시작되지 않았습니다.</string>
+    <string name="mic_tester_reading_from_microphone_failed">마이크에서 읽지 못했습니다(%1$s).</string>
+    <string name="mic_tester_recording_failed">녹음 실패: %1$s</string>
+
+    <!-- EphemerisStore -->
+    <string name="ephemeris_store_no_connection_bkg">BKG에 연결할 수 없음(%1$s)</string>
+    <string name="ephemeris_store_bkg_has_no_data_right">현재 BKG에 데이터가 없음</string>
+    <string name="ephemeris_store_bkg_sent_something_unexpected">BKG가 예상치 못한 내용을 보냄</string>
+    <string name="ephemeris_store_cant_store">%1$s을(를) 저장할 수 없음</string>
+    <string name="ephemeris_store_too_large">너무 큼</string>
+
+    <!-- StationCatalog -->
+    <string name="station_catalog_europe">유럽</string>
+    <string name="station_catalog_americas">아메리카</string>
+    <string name="station_catalog_africa">아프리카</string>
+    <string name="station_catalog_asia">아시아</string>
+    <string name="station_catalog_oceania">오세아니아</string>
+
+    <!-- PrivacyController -->
+    <string name="privacy_no_free_local_port_provider">제공자가 쓸 빈 로컬 포트가 없음</string>
+    <string name="privacy_exit">종료 %1$s</string>
+    <string name="privacy_redirect_could_not_be_set">리디렉션을 설정할 수 없음(%1$s)</string>
+    <string name="privacy_changing_connectivity_check_needs_magisk">연결 확인을 변경하려면 Magisk, KernelSU 또는 APatch가 필요함</string>
+    <string name="privacy_connectivity_check_could_not_be">연결 확인을 변경할 수 없음</string>
+    <string name="privacy_file_managers_server_could_not">파일 관리자의 서버를 차단할 수 없음(%1$s)</string>
+
+    <!-- PrivacySettings -->
+    <string name="privacy_stock_huawei_plus_google">순정(Huawei + Google)</string>
+
+    <!-- PrivacyVerdict -->
+    <string name="privacy_status_unknown">상태 알 수 없음</string>
+    <string name="privacy_needs_root_access">루트 접근 권한이 필요합니다.</string>
+    <string name="privacy_nothing_change">변경할 것이 없음</string>
+    <string name="privacy_this_unit_has_no_gps">이 헤드유닛에는 GPS 보조 서비스(unicore_service)가 없습니다.</string>
+    <string name="privacy_firmwares_provider_answered_recently">펌웨어의 제공자가 최근에 응답했습니다.</string>
+    <string name="privacy_failed_attempts_recent_log_no">최근 로그에 실패한 시도가 %1$s회 있고 성공은 없습니다. 중국의 제공자가 이 헤드유닛에는 너무 느리게 응답합니다.</string>
+    <string name="privacy_no_recent_attempts_log">로그에 최근 시도가 없습니다.</string>
+    <string name="privacy_uses_rx_networks_china">Rx Networks 사용(중국)</string>
+    <string name="privacy_assistance_service">보조 서비스</string>
+    <string name="privacy_running">실행 중</string>
+    <string name="privacy_not_running">실행 중 아님</string>
+    <string name="privacy_downloads">다운로드</string>
+    <string name="privacy_not_off_yet">아직 꺼지지 않음</string>
+    <string name="privacy_stopped_gps_works_own_first">중지됨. GPS는 스스로 작동하지만 오래 정차한 뒤 첫 위치 확인이 더 걸릴 수 있습니다.</string>
+    <string name="privacy_still_running">아직 실행 중</string>
+    <string name="privacy_nothing_downloaded">아무것도 다운로드하지 않습니다.</string>
+    <string name="privacy_service_still_running">서비스가 아직 실행 중입니다.</string>
+    <string name="privacy_not_running_2">실행 중 아님(%1$s)</string>
+    <string name="privacy_redirect_fyt">FYT++로 리디렉션</string>
+    <string name="privacy_missing">없음</string>
+    <string name="privacy_points_at_port_fyt_plus">포트 %1$s을(를) 가리키지만 FYT++는 %2$s에서 대기 중</string>
+    <string name="privacy_fyt_plus_plus_provider">FYT++ 제공자</string>
+    <string name="privacy_listening_127_0_0_1">대기 중(127.0.0.1:%1$s)</string>
+    <string name="privacy_satellite_data">위성 데이터</string>
+    <string name="privacy_satellites">위성 %1$s개(%2$s)</string>
+    <string name="privacy_from">, 출처: %1$s</string>
+    <string name="privacy_downloaded">, 다운로드: %1$s</string>
+    <string name="privacy_last_update_failed">. 마지막 업데이트 실패: %1$s</string>
+    <string name="privacy_downloading">다운로드 중...</string>
+    <string name="privacy_downloaded_first_request">첫 요청 시 다운로드됨</string>
+    <string name="privacy_requests_from_gps">GPS의 요청</string>
+    <string name="privacy_last_one">마지막: %1$s</string>
+    <string name="privacy_none_yet_gps_asks_when">아직 없습니다. 앱이 위치를 필요로 할 때 GPS가 요청합니다.</string>
+    <string name="privacy_accepted_by_gps_service">GPS 서비스가 수락함</string>
+    <string name="privacy_confirmed_satellites">확인됨: %1$s(위성 %2$s개)</string>
+    <string name="privacy_data_sent_no_confirmation_yet">데이터 전송: %1$s, 아직 확인 없음</string>
+    <string name="privacy_nothing_sent_yet">아직 보낸 것이 없음</string>
+    <string name="privacy_gps_got_satellites">GPS가 위성 %1$s개를 받았습니다(%2$s).</string>
+    <string name="privacy_waiting_confirmation">확인을 기다리는 중</string>
+    <string name="privacy_data_was_sent_gps">데이터를 GPS에 보냈습니다(%1$s).</string>
+    <string name="privacy_waiting_satellite_data">위성 데이터를 기다리는 중</string>
+    <string name="privacy_gps_has_already_asked">GPS가 이미 요청했습니다.</string>
+    <string name="privacy_waiting_gps_ask">GPS의 요청을 기다리는 중입니다.</string>
+    <string name="privacy_asks">요청 대상: %1$s</string>
+    <string name="privacy_only_google_asked">Google에만 요청합니다.</string>
+    <string name="privacy_needs_magisk_kernelsu_or_apatch">Magisk, KernelSU 또는 APatch(resetprop)가 필요합니다.</string>
+    <string name="privacy_not_applied_yet">아직 적용되지 않음</string>
+    <string name="privacy_still_asks">아직 요청 대상: %1$s.</string>
+    <string name="privacy_running_2">실행 중</string>
+    <string name="privacy_not_running_3">실행 중 아님</string>
+    <string name="privacy_open_network">네트워크에 공개됨</string>
+    <string name="privacy_open_when_started">시작되면 공개됨</string>
+    <string name="privacy_server_right_now">현재 서버 상태: %1$s.</string>
+    <string name="privacy_blocked_from_network_server">네트워크에서 차단되었습니다. 서버 상태: %1$s.</string>
+    <string name="privacy_block_rule_missing">차단 규칙이 없습니다.</string>
+    <string name="privacy_worldwide_file">전 세계 파일</string>
+    <string name="privacy_station">관측소 %1$s</string>
+    <string name="privacy_min_ago">%1$s분 전</string>
+    <string name="privacy_h_ago">%1$s시간 전</string>
+
+    <!-- SUExecutor -->
+    <string name="su_root_command_interrupted">루트 명령이 중단됨</string>
+    <string name="su_root_execution_error">루트 실행 오류</string>
+    <string name="su_root_shell_busy">루트 셸이 사용 중임</string>
+    <string name="su_root_access_not_available">루트 접근 권한 없음</string>
+    <string name="su_root_shell_died">루트 셸이 종료됨</string>
+    <string name="su_root_command_timed_out_after">루트 명령이 %1$s ms 후 시간 초과됨</string>
+    <string name="su_shizuku_permission_not_granted">Shizuku 권한이 허용되지 않음</string>
+    <string name="su_shizuku_command_timed_out_after">Shizuku 명령이 %1$s ms 후 시간 초과됨</string>
+    <string name="su_shizuku_execution_failed">Shizuku 실행 실패</string>
+    <string name="su_adb_shell_probe_failed">ADB 셸 테스트 실패</string>
+    <string name="su_adb_authorization_required_ro_adb">ADB 승인이 필요합니다(ro.adb.secure=1). RSA 키 인증은 지원되지 않습니다.</string>
+    <string name="su_unexpected_adb_handshake_reply_0x">예상치 못한 ADB 핸드셰이크 응답 0x%1$s</string>
+    <string name="su_adb_protocol_error">ADB 프로토콜 오류</string>
+    <string name="su_connection_refused">연결 거부됨</string>
+    <string name="su_adb_authorization_required_ro_adb_2">ADB 승인이 필요합니다(ro.adb.secure=1).</string>
+    <string name="su_unexpected_adb_handshake_reply">예상치 못한 ADB 핸드셰이크 응답</string>
+    <string name="su_adb_command_timed_out_after">ADB 명령이 %1$s ms 후 시간 초과됨</string>
+    <string name="su_adb_shell_closed_without_reporting">ADB 셸이 종료 상태를 알리지 않고 닫힘</string>
+    <string name="su_invalid_adb_payload_length">잘못된 ADB 데이터 길이 %1$s</string>
+    <string name="su_no_active_access_mode_selected">활성 접근 방식이 선택되지 않음</string>
+
+    <!-- SoundChipMonitor -->
+    <string name="sound_chip_monitor_sound_chip_works_again">사운드 칩이 다시 작동함</string>
+    <string name="sound_chip_monitor_firmware_set_up_itself">펌웨어가 스스로 설정했습니다.</string>
+    <string name="sound_chip_monitor_doesnt_answer">응답하지 않습니다.</string>
+    <string name="sound_chip_monitor_lost_settings">설정을 잃었습니다.</string>
+    <string name="sound_chip_monitor_sound_chip_stopped_working">사운드 칩이 작동을 멈춤</string>
+    <string name="sound_chip_monitor_sound_chip_cant_be_repaired">사운드 칩을 복구할 수 없음</string>
+    <string name="sound_chip_monitor_repairs_didnt_last_next_try">%1$s회 복구가 유지되지 않았습니다. 다음 시도는 다음번 차량 시동 후입니다.</string>
+    <string name="sound_chip_monitor_sound_chip_repaired">사운드 칩 복구됨</string>
+    <string name="sound_chip_monitor_sound_chip_didnt_come_back">사운드 칩이 돌아오지 않음</string>
+    <string name="sound_chip_monitor_firmware_didnt_set_up_within">펌웨어가 %1$s초 안에 설정하지 않았습니다.</string>
+    <string name="sound_chip_monitor_sound_chip_not_repaired">사운드 칩이 복구되지 않음</string>
+    <string name="sound_chip_monitor_firmware_could_not_be_told">펌웨어에 설정을 지시할 수 없었습니다.</string>
+
+    <!-- SpeedFusionEngine -->
+    <string name="speed_fusion_engine_bridged_gps_gap">GPS 공백을 메움</string>
+    <string name="speed_fusion_engine_m_driven_canbox_speed">canbox 속도로 %1$s m 주행했습니다.</string>
+
+    <!-- AccessScreen -->
+    <string name="access_choose_one">하나를 선택하세요</string>
+    <string name="access_unlocks_every_feature_works_magisk">모든 기능을 사용할 수 있습니다. Magisk, KernelSU 또는 SuperSU로 작동합니다.</string>
+    <string name="access_test_root_access">루트 접근 테스트</string>
+    <string name="access_units_without_root_needs_shizuku">루트가 없는 헤드유닛용입니다. Shizuku 앱이 필요합니다.</string>
+    <string name="access_allow_shizuku">Shizuku에서 허용</string>
+    <string name="access_local_adb">로컬 ADB</string>
+    <string name="access_units_without_root_uses_androids">루트가 없는 헤드유닛용입니다. Android의 무선 디버깅을 사용합니다.</string>
+    <string name="access_ip_address">IP 주소</string>
+    <string name="access_port">포트</string>
+    <string name="access_connect_adb">ADB 연결</string>
+    <string name="access_access_set_up">접근 권한이 설정됨</string>
+    <string name="access_fyt_plus_plus_uses">FYT++가 %1$s을(를) 사용합니다.</string>
+    <string name="access_most_features_need_choose_one">대부분의 기능에 필요합니다. 아래에서 하나를 선택하세요.</string>
+    <string name="access_granted">허용됨</string>
+    <string name="access_denied">거부됨</string>
+    <string name="access_command_execution_test">명령 실행 테스트</string>
+    <string name="access_shell_command">셸 명령</string>
+    <string name="access_e_g_getprop_ro_fyt">예: getprop ro.fyt.platform</string>
+    <string name="access_running">실행 중...</string>
+    <string name="access_run_command">명령 실행</string>
+    <string name="access_exit_code">종료 코드: %1$s</string>
+
+    <!-- AccessViewModel -->
+    <string name="access_connected_adb_at">ADB에 연결됨: %1$s:%2$s</string>
+    <string name="access_failed_connect_adb_at">ADB에 연결 실패: %1$s:%2$s</string>
+
+    <!-- AudioDsp -->
+    <string name="audio_dsp_light">약하게</string>
+    <string name="audio_dsp_takes_edge_off_big_jumps">큰 차이를 부드럽게 합니다. 다이내믹은 대부분 유지됩니다.</string>
+    <string name="audio_dsp_medium">보통</string>
+    <string name="audio_dsp_noticeably_steadier_level_driving">운전 중 눈에 띄게 더 고른 음량.</string>
+    <string name="audio_dsp_strong">강하게</string>
+    <string name="audio_dsp_nearly_constant_level_loud_roads">시끄러운 도로와 음성 콘텐츠를 위한 거의 일정한 음량.</string>
+
+    <!-- DeEsserMethod -->
+    <string name="de_esser_turns_range_down_when_gets">대역이 커지면 낮춥니다. 루트 없이 작동합니다.</string>
+    <string name="de_esser_adaptive">적응형</string>
+    <string name="de_esser_compares_rest_song_so_loud">\"s\" 소리를 곡의 나머지와 비교하므로 큰 소리의 곡에서도 작동합니다.</string>
+    <string name="de_esser_airwindows_de_esser_reacts_how">Airwindows의 디에서입니다. 대역이 아니라 소리의 날카로움에 반응합니다.</string>
+
+    <!-- LevelerMethod -->
+    <string name="leveler_turns_loud_parts_down_lifts">큰 부분을 낮추고 전체를 일정량 올립니다. 루트 없이 작동합니다.</string>
+    <string name="leveler_look_ahead">미리 보기</string>
+    <string name="leveler_catches_peaks_before_they_play">피크가 재생되기 전에 잡아내고, 강한 저음에 속지 않고 음량을 판단합니다.</string>
+
+    <!-- SystemEffect -->
+    <string name="system_effect_could_not_unload_reboot_does">내릴 수 없습니다. 재부팅하면 제거됩니다.</string>
+    <string name="system_effect_root_access_not_available">루트 접근 권한을 사용할 수 없습니다.</string>
+    <string name="system_effect_unit_went_down_while_was">사용 중에 헤드유닛이 꺼져서 비활성화되었습니다.</string>
+    <string name="system_effect_audio_service_kept_restarting_so">오디오 서비스가 계속 다시 시작되어 비활성화되었습니다.</string>
+    <string name="system_effect_not_this_device">이 기기에서는 사용할 수 없음: %1$s.</string>
+    <string name="system_effect_could_not_load">불러올 수 없음: %1$s.</string>
+    <string name="system_effect_loading_took_too_long">불러오는 데 너무 오래 걸렸습니다.</string>
+    <string name="system_effect_root_command_failed">루트 명령 실패: %1$s</string>
+    <string name="system_effect_could_not_attach_effect">효과를 연결할 수 없습니다.</string>
+    <string name="system_effect_tap_method_again_retry">다시 시도하려면 방식을 한 번 더 탭하세요.</string>
+
+    <!-- AppHealth -->
+    <string name="app_health_had_been_closed">닫혀 있었음</string>
+    <string name="app_health_had_been_killed_only_process">종료되었고 프로세스만 되살아났음</string>
+    <string name="app_health_only_background_process_was_running">백그라운드 프로세스만 실행 중이었음</string>
+    <string name="app_health_background_service_or_overlay_had">백그라운드 서비스 또는 오버레이가 중지되어 있었음</string>
+
+    <!-- AutoStartCoordinator -->
+    <string name="auto_start_coordinator_periodic_check">주기적 확인</string>
+    <string name="auto_start_coordinator_settings_change">설정 변경</string>
+    <string name="auto_start_coordinator_app_opened">앱 열기</string>
+    <string name="auto_start_coordinator_update">업데이트</string>
+
+    <!-- AutoStartExecutor -->
+    <string name="auto_start_no_wi_fi_internet_within">%1$s초 동안 인터넷이 되는 Wi-Fi 없음(계기: %2$s)</string>
+    <string name="auto_start_trigger">계기: %1$s</string>
+    <string name="auto_start_restarted_killed_app">종료된 앱을 다시 시작함</string>
+    <string name="auto_start_force_killed_configured_apps">설정된 앱을 강제 종료함</string>
+    <string name="auto_start_started_by_hand_auto_start">자동 시작 탭에서 직접 실행함</string>
+    <string name="auto_start_could_not_be_stopped">중지할 수 없음</string>
+
+    <!-- AutoStartReceiver -->
+    <string name="auto_start_car_switched_off">차량 시동 꺼짐</string>
+    <string name="auto_start_acc_off_received">ACC OFF 수신</string>
+    <string name="auto_start_car_switched">차량 시동 켜짐</string>
+    <string name="auto_start_display_turned_again_no_acc">화면이 다시 켜짐(아직 ACC ON 수신 전)</string>
+    <string name="auto_start_wake_up_detected_by_periodic">주기적 확인으로 깨어남 감지(ACC ON 수신 없음)</string>
+    <string name="auto_start_acc_received">ACC ON 수신</string>
+    <string name="auto_start_head_unit_booted">헤드유닛 부팅됨</string>
+
+    <!-- AutoStartScreen -->
+    <string name="auto_start_add_auto_start_item">자동 시작 항목 추가</string>
+    <string name="auto_start_auto_start_manager">자동 시작 관리</string>
+    <string name="auto_start_configure_apps_activities_services_launch">백그라운드에서 실행할 앱, 액티비티, 서비스를 설정하세요. 일반 부팅과 빠른 부팅을 모두 지원합니다</string>
+    <string name="auto_start_advanced_settings">고급 설정</string>
+    <string name="auto_start_hidden_screen_periodic_checks_testing">숨겨진 화면, 주기적 확인 및 테스트</string>
+    <string name="auto_start_collapse_advanced">고급 설정 접기</string>
+    <string name="auto_start_expand_advanced">고급 설정 펼치기</string>
+    <string name="auto_start_start_apps_hidden_screen_experimental">숨겨진 화면에서 앱 시작(실험적)</string>
+    <string name="auto_start_apps_activities_are_first_started">앱과 액티비티를 먼저 보이지 않는 가상 화면에서 시작하므로 시작 화면이 사용 중인 화면을 가리지 않습니다. 약 %1$s초 후 실제 화면으로 옮기고 이전 앱을 다시 맨 위로 올리며, 이때 잠깐 깜박일 수 있습니다. 루트(Shizuku/ADB로는 작동하지 않을 수 있음)와 추가 화면에서 앱을 허용하는 펌웨어가 필요합니다. 그곳에서 앱을 시작할 수 없으면 일반적으로 실행됩니다.</string>
+    <string name="auto_start_periodic_auto_start_checks">주기적 자동 시작 확인</string>
+    <string name="auto_start_starts_missing_items_again_including">빠진 항목을 다시 시작합니다. 펌웨어가 종료하고 Android가 빈 프로세스로만 되살린 앱도 포함됩니다</string>
+    <string name="auto_start_periodic_interval">확인 간격</string>
+    <string name="auto_start_s">초</string>
+    <string name="auto_start_test_auto_start_force_kill">자동 시작 및 강제 종료 테스트</string>
+    <string name="auto_start_stops_everything_auto_start_list">자동 시작 목록의 모든 항목을 중지하여 다시 시작되는지 테스트합니다.</string>
+    <string name="auto_start_killing_configured_apps">설정된 앱 종료 중...</string>
+    <string name="auto_start_force_kill_configured_apps">설정된 앱 강제 종료</string>
+    <string name="auto_start_nothing_starts_automatically_yet">아직 자동으로 시작되는 항목이 없음</string>
+    <string name="auto_start_tap_plus_add_app_activity">+를 탭하여 앱, 액티비티 또는 서비스를 추가하세요.</string>
+    <string name="auto_start_apps">앱</string>
+    <string name="auto_start_activities">액티비티</string>
+    <string name="auto_start_services">서비스</string>
+    <string name="auto_start_delete_auto_start_item">자동 시작 항목 삭제</string>
+    <string name="auto_start_are_you_sure_you_want">\"%1$s\"을(를) 자동 시작에서 제거할까요?</string>
+    <string name="auto_start_advanced_item_options">고급 항목 옵션</string>
+    <string name="auto_start_delete_item">항목 삭제</string>
+    <string name="auto_start_wi_fi">Wi-Fi 연결 시</string>
+    <string name="auto_start_only_launch_when_wi_fi">Wi-Fi와 인터넷이 연결된 경우에만 실행</string>
+    <string name="auto_start_add_auto_start_item_2">자동 시작 항목 추가</string>
+    <string name="auto_start_1_choose_type">1. 유형 선택</string>
+    <string name="auto_start_system_apps">시스템 앱</string>
+    <string name="auto_start_2_select_application">2. 애플리케이션 선택</string>
+    <string name="auto_start_search_apps">앱 검색...</string>
+    <string name="auto_start_3_select_service">3. 서비스 선택</string>
+    <string name="auto_start_3_select_activity">3. 액티비티 선택</string>
+    <string name="auto_start_change_app">앱 변경</string>
+    <string name="auto_start_app">앱: %1$s</string>
+    <string name="auto_start_no_services_found_package">패키지에 서비스가 없습니다.</string>
+    <string name="auto_start_no_activities_found_package">패키지에 액티비티가 없습니다.</string>
+    <string name="auto_start_summary">요약</string>
+    <string name="auto_start_summary_tap_reconfigure">요약(탭하여 다시 설정)</string>
+    <string name="auto_start_reconfigure">다시 설정</string>
+    <string name="auto_start_type">유형: %1$s</string>
+    <string name="auto_start_component">구성 요소: %1$s</string>
+    <string name="auto_start_selected_app">선택한 앱</string>
+    <string name="auto_start_change">변경</string>
+    <string name="auto_start_add">추가</string>
+    <string name="auto_start_force_kill_results">강제 종료 결과</string>
+    <string name="auto_start_auto_start_apps_kill_operation">자동 시작 앱 종료 작업 요약</string>
+    <string name="auto_start_nothing_stop">중지할 항목 없음</string>
+    <string name="auto_start_no_auto_start_items_are">설정된 자동 시작 항목이 없습니다.</string>
+    <string name="auto_start_stopped_already_not_running">중지됨: %1$s. 이미 실행 중 아님: %2$s.</string>
+    <string name="auto_start_couldnt_be_stopped">" 중지할 수 없음: %1$s."</string>
+    <string name="auto_start_killed_apps">종료된 앱(%1$s)</string>
+    <string name="auto_start_killed">종료됨</string>
+    <string name="auto_start_failed">실패</string>
+    <string name="auto_start_already_not_running">이미 실행 중 아님(%1$s)</string>
+    <string name="auto_start_not_running">실행 중 아님</string>
+    <string name="auto_start_app_2">앱</string>
+    <string name="auto_start_activity">액티비티</string>
+    <string name="auto_start_service">서비스</string>
+
+    <!-- CanbusLoggerCard -->
+    <string name="canbus_logger_card_shows_data_canbox_sends_head">canbox가 헤드유닛으로 보내는 데이터를 원본 또는 해독된 형태로 표시합니다(Raise 현대/기아 프로토콜). 읽기 전용이며 루트가 필요 없습니다.</string>
+
+    <!-- CanbusLoggerScreen -->
+    <string name="canbus_logger_retry">다시 시도</string>
+    <string name="canbus_logger_known_commands">알려진 명령</string>
+    <string name="canbus_logger_info">정보</string>
+    <string name="canbus_logger_continue">계속</string>
+    <string name="canbus_logger_pause">일시정지</string>
+    <string name="canbus_logger_save">저장</string>
+    <string name="canbus_logger_readable">읽기 쉽게</string>
+    <string name="canbus_logger_raw">원본</string>
+    <string name="canbus_logger_raw_sniffer">원본 스니퍼</string>
+    <string name="canbus_logger_only_changes">변경 사항만</string>
+    <string name="canbus_logger_keep_logging_background">백그라운드에서 계속 기록</string>
+    <string name="canbus_logger_decoder">디코더: %1$s</string>
+    <string name="canbus_logger_written_newest_files">%1$s에 기록됨(최신 파일 %2$s개)</string>
+    <string name="canbus_logger_paused_new_frames_are_not">일시정지됨: 새 프레임이 기록되지 않음</string>
+    <string name="canbus_logger_skipped">" (%1$s개 건너뜀)"</string>
+    <string name="canbus_logger_waiting_canbox">canbox를 기다리는 중</string>
+    <string name="canbus_logger_switch_ignition_press_steering_wheel">시동을 켜거나 핸들 버튼을 누르거나 문을 여세요.</string>
+    <string name="canbus_logger_head_units_service_didnt_accept">헤드유닛의 서비스가 연결을 수락하지 않았습니다.</string>
+    <string name="canbus_logger_sniffer_no_answer_from_patched">스니퍼: 패치된 canbox의 응답 없음(터널 펌웨어와 canbus 프로토콜 362 필요)</string>
+    <string name="canbus_logger_sniffer_canbox_firmware_too_old">스니퍼: canbox 펌웨어가 너무 오래됨(버전 %1$s), 최신 파일을 플래시하세요</string>
+    <string name="canbus_logger_sniffer_switching">스니퍼: 켜는 중…</string>
+    <string name="canbus_logger_sniffer_car_frames_passed_left">스니퍼 켜짐: 차량 프레임 %1$s개 전달, %2$s개 생략(링크 사용 중)</string>
+    <string name="canbus_logger_connecting">연결 중…</string>
+    <string name="canbus_logger_disconnected">연결 끊김</string>
+    <string name="canbus_logger_canbus_id_protocol">" · canbus ID %1$s(프로토콜 %2$s)"</string>
+    <string name="canbus_logger_frames">%1$s%2$s · 프레임 %3$s개</string>
+    <string name="canbus_logger_about_canbox_logger">canbox 로거 정보</string>
+    <string name="canbus_logger_shows_what_canbox_sends_head">canbox가 헤드유닛으로 보내는 내용을 표시합니다. MCU를 통해 연결된 모든 canbox, 즉 모든 Raise 현대/기아 canbus ID에서 작동합니다. 이것은 원본 CAN 프레임이 아닙니다. canbox는 차량의 CAN 버스를 자체 시리얼 프로토콜로 변환하며, 원본 스니퍼가 켜져 있지 않으면 펌웨어가 아는 내용만 알립니다.</string>
+    <string name="canbus_logger_raw_sniffer_canbox_fyts_tunnel">원본 스니퍼: FYT++의 터널 펌웨어(canbus 프로토콜 362)를 사용하는 canbox는 차량에서 받은 CAN 프레임도 전달하며, \"Car bus 0x…\"로 표시됩니다. 초당 최대 200개를 헤드유닛과의 링크에 여유가 있을 때만 보내므로 버스가 바쁘면 일부가 생략되고 그 수가 표시됩니다. \"변경 사항만\"은 같은 ID나 명령의 마지막 프레임과 데이터가 같은 프레임을 생략하지만, 버스가 계속 보내는 내용을 볼 수 있도록 %1$s초마다 하나를 반복합니다(이때 canbox는 모든 프레임을 전달하고 이 앱이 걸러냅니다). 알려진 ID의 프레임은 속도, 외부 온도, 엔진 등과 같이 설명이 붙습니다.</string>
+    <string name="canbus_logger_logger_records_while_this_screen">로거는 이 화면이 열려 있는 동안 기록합니다. \"백그라운드에서 계속 기록\"을 켜면 닫은 뒤에도 계속되며, 중지할 수 있는 알림이 표시됩니다. 화면에는 마지막 %1$s개 항목이 남고(\"저장\"이 이를 기록함) 모든 내용은 동시에 파일에도 기록됩니다. 최대 %3$s MB의 파일 %2$s개가 보관되고 가장 오래된 것은 삭제됩니다. \"Sent by FYT++\" 항목은 앱이 canbox에 전달한 내용입니다.</string>
+    <string name="canbus_logger_path_car_can_canbox_mcu">경로: 차량 CAN → canbox → MCU → com.syu.ms. FYT++는 com.syu.ms(서비스 com.syu.ms.toolkit, canbus 모듈 7, 업데이트 1019)에 등록하고, 그러면 모든 프레임이 전달됩니다. 루트가 필요 없습니다. 첫 등록 후 com.syu.ms는 다시 시작될 때까지 계속 전달합니다.</string>
+    <string name="canbus_logger_decoding_depends_canbus_id_selected">해독은 헤드유닛에서 선택한 canbus ID에 따라 달라집니다(하위 16비트가 프로토콜). 프로토콜 447(Sonata 9 E 등)과 362(Tucson, Sportage, Sorento 등)에는 자체 규칙이 있습니다. 다른 프로토콜은 447 규칙으로 해독하고 모든 필드를 미확인으로 표시합니다. 해당 canbox 펌웨어가 같은 명령 번호를 다르게 사용할 수 있기 때문입니다.</string>
+    <string name="canbus_logger_raw_bytes_are_len_cmd">원본 바이트는 [len, cmd, data…]입니다. len은 회선상의 프레임 길이(데이터 + 4)이며 헤더와 체크섬은 MCU가 이미 제거했습니다. 읽기 쉬운 보기에서 d0, d1, …은 데이터 바이트입니다.</string>
+    <string name="canbus_logger_only_frames_from_canbox_are">canbox에서 온 프레임만 보입니다. 헤드유닛이 canbox로 보내는 내용(시계, 설정, 오디오 소스, …)은 표시되지 않습니다. 그 방향은 \"알려진 명령\"을 참고하세요.</string>
+    <string name="canbus_logger_readable_view_red_cards_are">읽기 쉬운 보기: 빨간 카드는 순정 펌웨어가 처리하지 않는 명령입니다. ? 표시가 있는 줄은 추측이거나 알 수 없는 것이며(순정 UI에 이름 없음), 디코더가 사용하지 않은 데이터 바이트는 알 수 없음으로 나열됩니다. 의미는 디컴파일한 com.syu.ms와 com.syu.canbus에서 가져왔습니다.</string>
+    <string name="canbus_logger_save_writes_entries_screen_as">\"저장\"은 화면의 항목을 원본과 해독된 텍스트로 기록하며, 로거가 받은 모든 프레임의 개수를 포함합니다.</string>
+    <string name="canbus_logger_protocol">" (프로토콜 %1$s)"</string>
+    <string name="canbus_logger_canbox_hu">Canbox → 헤드유닛</string>
+    <string name="canbus_logger_hu_canbox">헤드유닛 → canbox</string>
+    <string name="canbus_logger_no_own_list_this_protocol">이 프로토콜의 자체 목록이 없어 프로토콜 447 목록을 표시합니다.</string>
+    <string name="canbus_logger_sent_by_com_syu_ms">프로토콜 447에서 com.syu.ms가 보냅니다(362도 거의 같음). 로그에는 표시되지 않습니다.</string>
+    <string name="canbus_logger_reported_0x52_id_value_written">0x52 [id, value]로 보고되고 0x83 [id, value]로 기록됩니다. ? 표시 항목은 순정 UI에 이름이 없습니다.</string>
+
+    <!-- CanbusLoggerService -->
+    <string name="canbus_logger_service_canbox_logger_recording">Canbox 로거가 기록 중</string>
+    <string name="canbus_logger_service_open_logger_see_or_save">프레임을 보거나 저장하려면 로거를 여세요.</string>
+
+    <!-- CanbusLoggerViewModel -->
+    <string name="canbus_logger_could_not_open_file">파일을 열 수 없음</string>
+    <string name="canbus_logger_saved_frames">프레임 %1$s개 저장됨</string>
+    <string name="canbus_logger_saved_frames_2">프레임 %1$s개를 %2$s에 저장함</string>
+    <string name="canbus_logger_saving_failed">저장 실패: %1$s</string>
+
+    <!-- Components -->
+    <string name="components_how_works">작동 방식</string>
+    <string name="components_activity_log">활동 로그</string>
+    <string name="components_refresh_log">로그 새로고침</string>
+
+    <!-- Notices -->
+    <string name="notices_dismiss">닫기</string>
+    <string name="notices_system_service_doesnt_answer_this">시스템 서비스가 응답하지 않습니다. FYT 헤드유닛에서만 작동합니다.</string>
+    <string name="notices_open_vector_lsposed_manager_enable">Vector(LSPosed) 관리자를 열고 %1$s에 대해 FYT++를 활성화하세요.</string>
+    <string name="notices_open_vector_lsposed_manager_enable_2">Vector(LSPosed) 관리자를 열고 FYT++를 활성화하세요.</string>
+    <string name="notices_restart_head_unit_this_also">헤드유닛을 다시 시작하세요. FYT++를 업데이트할 때마다 필요합니다.</string>
+
+    <!-- EventsScreen -->
+    <string name="events_car">차량</string>
+    <string name="events_what_fyt_plus_plus_did">FYT++가 한 일, 최신순</string>
+    <string name="events_clear_events">이벤트 지우기</string>
+    <string name="events_no_events_yet">아직 이벤트가 없음</string>
+    <string name="events_acc_off_started_apps_extra">ACC 켜짐/꺼짐, 시작된 앱, Extra Dim 및 Wi-Fi 동작이 여기에 표시됩니다.</string>
+    <string name="events_no_matching_events">일치하는 이벤트 없음</string>
+    <string name="events_try_another_search_or_fewer">다른 검색어를 쓰거나 필터를 줄여 보세요.</string>
+    <string name="events_reset_filters">필터 초기화</string>
+    <string name="events_clear_all_events">모든 이벤트를 지울까요?</string>
+    <string name="events_whole_history_deleted_this_cant">전체 기록이 삭제됩니다. 되돌릴 수 없습니다.</string>
+    <string name="events_search_events_or_apps">이벤트 또는 앱 검색</string>
+    <string name="events_clear_search">검색어 지우기</string>
+    <string name="events_problems">문제</string>
+    <string name="events_problem">문제</string>
+    <string name="events_since">%1$s부터</string>
+    <string name="events_yesterday">어제</string>
+
+    <!-- AccessNotice -->
+    <string name="access_notice_set_up_root_once_use">사용하려면 루트를 한 번 설정하세요.</string>
+    <string name="access_notice_set_up_root_shizuku_or">사용하려면 Root, Shizuku 또는 ADB를 한 번 설정하세요.</string>
+    <string name="access_notice_set_up_settings_access">설정 &gt; 접근 권한에서 설정하세요.</string>
+
+    <!-- AndroidAutoFeature -->
+    <string name="android_auto_android_auto_popup_fix">Android Auto 팝업 해결</string>
+    <string name="android_auto_stops_phones_stuck_connecting_android">휴대전화에 멈춰 있는 \"Android Auto에 연결 중\" 알림을 없앱니다.</string>
+    <string name="android_auto_capture_only">켜짐, 기록만</string>
+    <string name="android_auto_capture_only_dont_respond">기록만(응답 안 함)</string>
+    <string name="android_auto_diagnosis_only_logs_what_phone">진단용: 휴대전화가 보내는 내용만 기록합니다.</string>
+    <string name="android_auto_bluetooth_module_advertises_wireless_android">블루투스 모듈이 무선 Android Auto를 스스로 알리기 때문에 휴대전화가 계속 연결을 시도합니다. 이 기능은 휴대전화의 시도에 \"아니요\"로 응답하여 재연결 없이 멈추게 합니다.\n\n기록만 하려면 이 기능을 켠 상태로 휴대전화를 한 번 연결한 뒤 활동 로그를 읽으세요. 거부를 조정할 수 있도록 정확한 메시지가 표시됩니다. 이때도 CarLink는 정지됩니다.</string>
+    <string name="android_auto_limitations">제한 사항</string>
+    <string name="android_auto_carlink_frozen_while_this_so">• 켜져 있는 동안 CarLink가 정지되므로 유선 Android Auto도 작동하지 않습니다. 끄면 CarLink가 완전히 복원됩니다.\n• 휴대전화가 잠시 더 재시도할 수 있습니다.\n• 블루투스 장치를 열고 CarLink를 정지하려면 루트가 필요합니다.\n• 절전과 재부팅 후에도 유지됩니다. 펌웨어에는 아무것도 기록하지 않습니다.</string>
+    <string name="android_auto_no_activity_yet_turn_this">아직 활동이 없습니다. 휴대전화가 연결된 상태에서 켜세요. 모듈이 보내는 내용과 FYT++의 응답이 여기에 표시됩니다.</string>
+
+    <!-- AndroidAutoReject -->
+    <string name="android_auto_reject_needs_root_settings_access_open">%1$s을(를) 열고 CarLink를 정지하려면 Root(설정 &gt; 접근 권한)가 필요합니다.</string>
+    <string name="android_auto_reject_could_not_write_responder_script">응답 스크립트를 쓸 수 없음: %1$s</string>
+    <string name="android_auto_reject_could_not_start_responder_exit">응답 스크립트를 시작할 수 없습니다(종료 %1$s).</string>
+    <string name="android_auto_reject_could_not_stop_responder_exit">응답 스크립트를 중지할 수 없습니다(종료 %1$s).</string>
+
+    <!-- AndroidAutoViewModel -->
+    <string name="android_auto_active_root_access_required_android">Android Auto 응답 스크립트에는 활성 루트 접근 권한이 필요합니다.</string>
+
+    <!-- AssistantDetails -->
+    <string name="assistant_no_assistant_chosen">선택한 어시스턴트 없음</string>
+    <string name="assistant_choose_assistant">어시스턴트 선택</string>
+    <string name="assistant_has_no_overlay_so_opens">%1$s에는 오버레이가 없어 전체 화면으로 열립니다.</string>
+    <string name="assistant_overlay_not_ready_yet">오버레이가 아직 준비되지 않음</string>
+    <string name="assistant_make_androids_digital_assistant_access">%1$s을(를) Android의 디지털 어시스턴트로 설정하세요. 접근 권한이 설정되어 있으면 FYT++가 대신 해 줍니다.</string>
+    <string name="assistant_open_assistant_settings">어시스턴트 설정 열기</string>
+    <string name="assistant_hide_screen_flash">화면 번쩍임 숨기기</string>
+    <string name="assistant_no_flash_around_edges_return">가장자리가 번쩍이지 않습니다. 대신 어시스턴트가 화면 내용에 관한 질문에 답할 수 없습니다. 접근 권한이 필요합니다.</string>
+    <string name="assistant_assistant_button_set_up">어시스턴트 버튼이 설정됨</string>
+    <string name="assistant_one_step_left">한 단계 남음</string>
+    <string name="assistant_access_set_up_fyt_plus">접근 권한이 설정되어 있으면 FYT++가 대신 해 줍니다.</string>
+    <string name="assistant_tap_test_below">아래의 \"시험하기\"를 탭하세요.</string>
+    <string name="assistant_choose_fyt_plus_plus_assistant">\"FYT++ 어시스턴트 버튼\"을 선택한 다음 \"항상\"을 선택하세요.</string>
+    <string name="assistant_another_app_has_button">다른 앱이 버튼을 사용 중</string>
+    <string name="assistant_open_apps_info_clear_defaults">해당 앱의 정보를 열고 \"기본적으로 열기\"에서 기본값을 지우세요.</string>
+    <string name="assistant_come_back_tap_test">돌아와서 \"시험하기\"를 탭하세요.</string>
+    <string name="assistant_open_app_info">앱 정보 열기</string>
+    <string name="assistant_test">시험하기</string>
+    <string name="assistant_no_assistant_app_installed">설치된 어시스턴트 앱이 없습니다.</string>
+    <string name="assistant_overlay">오버레이</string>
+    <string name="assistant_full_screen">전체 화면</string>
+
+    <!-- AssistantFeature -->
+    <string name="assistant_assistant_button_fix">어시스턴트 버튼 해결</string>
+    <string name="assistant_when_assistant_button_always_asks">어시스턴트 버튼이 매번 어떤 앱을 쓸지 묻거나 어시스턴트를 제대로 열지 못할 때 사용합니다.</string>
+    <string name="assistant_choose_assistant_2">어시스턴트를 선택하세요</string>
+    <string name="assistant_on">켜짐, %1$s</string>
+    <string name="assistant_setup_not_finished">설정이 완료되지 않음</string>
+
+    <!-- DeEsserFeature -->
+    <string name="de_esser_de_esser">디에서</string>
+    <string name="de_esser_softens_harsh_sounds_your_music">음악의 거친 \"s\" 소리를 부드럽게 합니다.</string>
+    <string name="de_esser_doesnt_reach_optical_output">광 출력에는 적용되지 않음</string>
+    <string name="de_esser_full_bypass_change_set_dudus">완전 바이패스 상태입니다. 바꾸려면 DUDU의 \"SPDIF Pass-through\"를 음향 효과를 끈 채 DSP를 거치는 모드로 설정하세요.</string>
+    <string name="de_esser_switch_de_esser_hear">들으려면 디에서를 켜세요.</string>
+    <string name="de_esser_hear_only_whats_removed">제거되는 소리만 듣기</string>
+    <string name="de_esser_testing_switches_off_when_you">테스트용입니다. 이 화면을 나가면 꺼집니다.</string>
+    <string name="de_esser_adaptive_leveler">적응형 레벨러</string>
+    <string name="de_esser_higher_catches_more">높을수록 더 많이 잡아냅니다.</string>
+    <string name="de_esser_higher_catches_more_but_also">높을수록 더 많이 잡아내지만 비트도 무뎌집니다.</string>
+    <string name="de_esser_largest_cut">최대 감쇠</string>
+    <string name="de_esser_most_ever_takes_away">이보다 많이 줄이지 않습니다.</string>
+    <string name="de_esser_intensity">민감도</string>
+    <string name="de_esser_how_readily_reacts">얼마나 쉽게 반응하는지입니다.</string>
+    <string name="de_esser_sharpness">날카로움</string>
+    <string name="de_esser_how_picky_about_what_counts">무엇을 \"s\"로 볼지 얼마나 까다롭게 판단하는지입니다.</string>
+    <string name="de_esser_depth">깊이</string>
+    <string name="de_esser_lower_cuts_more">낮을수록 더 많이 줄입니다.</string>
+    <string name="de_esser_filter">필터</string>
+    <string name="de_esser_lower_cuts_deeper_into_sound">낮을수록 소리에 더 깊이 작용합니다. 이것부터 시도해 보세요.</string>
+    <string name="de_esser_no_method_removes_every_without">\n\n모든 \"s\" 소리를 흔적 없이 없애는 방식은 없습니다. 하이햇과 다른 날카로운 소리도 함께 줄어듭니다. 디에서를 껐다 켜며 비교해 보세요.</string>
+    <string name="de_esser_this_method_runs_as_effect">\n\n이 방식은 헤드유닛의 오디오 서비스 안에서 FYT++의 자체 효과로 실행됩니다. 재부팅하면 제거되고 이후 앱이 다시 불러옵니다. 앱을 제거하거나 오디오 서비스가 비정상 종료되기 시작해도 제거됩니다.</string>
+    <string name="de_esser_androids_own_compressor_working_your">Android 자체 컴프레서로, 설정한 대역에서만 작동합니다. 고정된 레벨 이상에서 작동하므로 소리가 아주 크거나 작은 곡은 다르게 처리됩니다.</string>
+    <string name="de_esser_cuts_when_your_range_gets">설정한 대역이 최근 몇 초보다 훨씬 강해지면 줄입니다. 소리가 약 20 ms 지연됩니다.</string>
+    <string name="de_esser_debess_by_chris_johnson_airwindows">Chris Johnson의 DeBess입니다(Airwindows, MIT 라이선스). 파형이 얼마나 급격히 바뀌는지를 봅니다. 지연도 대역도 없으며, 음량이 다르면 다르게 반응합니다.</string>
+    <string name="de_esser_where">\"s\" 소리의 위치</string>
+
+    <!-- LevelerFeature -->
+    <string name="leveler_adaptive_leveler">적응형 레벨러</string>
+    <string name="leveler_evens_out_loud_quiet_passages">큰 부분과 작은 부분을 고르게 하여 시끄러운 차 안에서도 모두 들리게 합니다.</string>
+    <string name="leveler_switch_leveler_hear">들으려면 레벨러를 켜세요.</string>
+    <string name="leveler_evening_out">고르게 하기</string>
+    <string name="leveler_how_close_loud_quiet_songs">큰 곡과 작은 곡을 얼마나 가깝게 맞출지입니다.</string>
+    <string name="leveler_loudness">음량 크기</string>
+    <string name="leveler_how_loud_should_end_up">최종적으로 얼마나 크게 할지입니다. 0에 가까울수록 큽니다.</string>
+    <string name="leveler_largest_boost">최대 증폭</string>
+    <string name="leveler_most_quiet_passage_ever_turned">작은 부분을 이보다 많이 올리지 않습니다.</string>
+    <string name="leveler_reaction_time">반응 시간</string>
+    <string name="leveler_s">" 초"</string>
+    <string name="leveler_longer_keeps_swings_within_song">길수록 곡 안의 강약이 유지됩니다.</string>
+    <string name="leveler_shapes_head_units_speakers_optical">\n\n헤드유닛의 스피커에 적용됩니다(완전 바이패스가 아니면 광 출력에도 적용).</string>
+    <string name="leveler_car_cabin_has_high_changing">차 안은 배경 소음이 크고 계속 변하므로 작은 부분은 묻히고 큰 부분은 튀어나옵니다. 이 기능은 큰 부분을 낮추고 전체를 일정량 올려 작은 부분이 들리게 합니다. 다이내믹이 매우 큰 녹음의 짧은 피크는 여전히 클리핑될 수 있습니다.</string>
+    <string name="leveler_follows_loudness_over_last_moments">최근 순간의 음량 크기를 따라가며 목표 쪽으로 음량을 옮깁니다. 강한 비트에 출렁이지 않도록 저음을 낮춰 판단합니다. 리미터가 피크를 5 ms 먼저 보므로 클리핑되지 않습니다. 무음은 올리지 않습니다.\n\n헤드유닛의 오디오 서비스 안에서 FYT++의 자체 효과로 실행되며 디에서와 공유합니다. 재부팅하면 제거되고 이후 앱이 다시 불러옵니다.</string>
+
+    <!-- LoudnessFeature -->
+    <string name="loudness_loudness_compensation">라우드니스 보정</string>
+    <string name="loudness_keeps_bass_treble_full_at">귀가 저음과 고음을 놓치는 낮은 음량에서도 풍부하게 유지합니다.</string>
+    <string name="loudness_on">켜짐 · %1$s%%</string>
+    <string name="loudness_amount">정도</string>
+    <string name="loudness_normal_volume">평소 음량</string>
+    <string name="loudness_bass_treble_are_lifted_below">이보다 낮으면 저음과 고음을 올립니다. 음악이 풍부하게 들리는 음량으로 맞추고 버튼을 누르세요.</string>
+    <string name="loudness_volume_now">\n현재 음량: %1$s%%</string>
+    <string name="loudness_this_volume_sounds_full">이 음량이 풍부하게 들림</string>
+    <string name="loudness_human_hearing_loses_bass_lesser">소리가 작아지면 사람의 귀는 저음과 (그보다 덜하게) 고음을 놓칩니다. 이 기능은 둘 다 올리며, 음량이 평소보다 낮을수록 더 많이 올립니다. 올릴 때 왜곡되지 않도록 나머지를 모두 낮추는 방식이라, 작동 중에는 전체 레벨이 조금 떨어집니다.\n\n헤드유닛 앰프에서 읽은 물리 노브의 음량을 따르며, 사용할 수 없으면 Android의 미디어 음량을 따릅니다.</string>
+    <string name="loudness_off_no_compensation">꺼짐 — 보정 없음.</string>
+    <string name="loudness_light_subtle_lift_at_low">약하게 — 낮은 음량에서 살짝 올림.</string>
+    <string name="loudness_medium_noticeably_fuller_when_listening">보통 — 작게 들을 때 눈에 띄게 풍부함.</string>
+    <string name="loudness_strong_maximum_low_volume_bass">강하게 — 낮은 음량에서 저음/고음을 최대로 올림.</string>
+
+    <!-- SibilanceSpectrum -->
+    <string name="sibilance_spectrum_spectrum_open_as_overlay">스펙트럼이 오버레이로 열려 있습니다.</string>
+    <string name="sibilance_spectrum_close_overlay">오버레이 닫기</string>
+    <string name="sibilance_spectrum_see_where_sounds_your_music">음악의 \"s\" 소리가 어디에 있는지 확인하세요. Android가 마이크 권한을 묻지만 헤드유닛이 재생하는 소리만 읽습니다. 아무것도 녹음하지 않습니다.</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_androids">Android의 앱 설정에서 FYT++에 허용하세요.</string>
+    <string name="sibilance_spectrum_show_live_spectrum">실시간 스펙트럼 표시</string>
+    <string name="sibilance_spectrum_hide_spectrum">스펙트럼 숨기기</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_display">FYT++가 다른 앱 위에 표시되도록 허용한 뒤 돌아와서 다시 탭하세요.</string>
+    <string name="sibilance_spectrum_this_firmware_has_no_setting">이 펌웨어에는 앱을 다른 앱 위에 표시하는 설정이 없습니다.</string>
+    <string name="sibilance_spectrum_couldnt_open_overlay">오버레이를 열 수 없습니다.</string>
+    <string name="sibilance_spectrum_show_as_overlay">오버레이로 표시</string>
+    <string name="sibilance_spectrum_overlay_not_shown">오버레이가 표시되지 않음</string>
+    <string name="sibilance_spectrum_cant_show_spectrum">스펙트럼을 표시할 수 없음</string>
+    <string name="sibilance_spectrum_this_firmware_doesnt_let_apps">이 펌웨어는 앱이 오디오 출력을 읽지 못하게 합니다.</string>
+    <string name="sibilance_spectrum_play_some_music">음악을 재생하세요</string>
+    <string name="sibilance_spectrum_loudest_treble_below_your_range">가장 큰 고음 · 설정 대역보다 낮음</string>
+    <string name="sibilance_spectrum_loudest_treble_above_your_range">가장 큰 고음 · 설정 대역보다 높음</string>
+    <string name="sibilance_spectrum_loudest_treble_your_range">가장 큰 고음 · 설정 대역 안</string>
+    <string name="sibilance_spectrum_spectrum_treble_playing">재생 중인 고음의 스펙트럼</string>
+
+    <!-- SpectrumOverlay -->
+    <string name="spectrum_overlay_drag_move">끌어서 이동</string>
+    <string name="spectrum_overlay_close_overlay">오버레이 닫기</string>
+
+    <!-- SpeedVolumeFeature -->
+    <string name="speed_volume_speed_adaptive_volume">속도 연동 음량</string>
+    <string name="speed_volume_turns_volume_up_as_you">빨리 달리면 음량을 올리고 느려지면 다시 내립니다.</string>
+    <string name="speed_volume_up_plus_at_km_h">켜짐 · %2$s km/h에서 최대 +%1$s</string>
+    <string name="speed_volume_speed_source">속도 소스</string>
+    <string name="speed_volume_using_gps_instead">대신 GPS 사용 중</string>
+    <string name="speed_volume_speed_your_canbox_reports_doesnt">canbox가 알리는 속도가 GPS와 맞지 않습니다.</string>
+    <string name="speed_volume_enhanced_smoothness">향상된 부드러움</string>
+    <string name="speed_volume_glides_between_volume_steps_instead">음량 단계 사이를 건너뛰지 않고 부드럽게 이동합니다.</string>
+    <string name="speed_volume_drag_ends_set_where_starts">양 끝을 끌어 시작 지점과 추가할 양을 정하세요. 가운데를 끌면 증가 방식이 바뀝니다(현재: %1$s).</string>
+    <string name="speed_volume_km_h_from_plus_volume">%1$s km/h(소스: %2$s) · 음량 +%3$s</string>
+    <string name="speed_volume_no_speed_from_your_canbox">아직 canbox의 속도가 없습니다. 아무것도 추가하지 않습니다.</string>
+    <string name="speed_volume_waiting_speed_gps_needs_moment">속도를 기다리는 중입니다. GPS는 야외에서 잠시 시간이 필요합니다.</string>
+    <string name="speed_volume_reset_curve">곡선 초기화</string>
+    <string name="speed_volume_head_units_own_speed_compensation">이 기능이 켜져 있는 동안 헤드유닛 자체의 속도 보정은 일시정지되어 서로 더해지지 않습니다.</string>
+    <string name="speed_volume_road_wind_noise_grow_speed">노면 소음과 바람 소리는 속도와 함께 커지므로 헤드유닛의 실제 음량을 단계적으로 올립니다. 앱, 라디오, 블루투스 등 모든 소스에서 작동합니다.\n\n언제든지 노브를 돌리세요. 바꾼 음량은 유지되고, 속도는 거기에 더하거나 자신이 더한 단계만 되돌립니다. 음소거 중에는 아무것도 바뀌지 않습니다.</string>
+    <string name="speed_volume_cars_speed_reacts_faster_than">차량 속도는 GPS보다 빨리 반응하고 터널에서도 작동하지만 모든 canbox가 알려 주지는 않습니다. \"자동\"은 차량 속도가 있고 GPS와 맞을 때 사용합니다.</string>
+    <string name="speed_volume_adds_volume_inside_head_units">헤드유닛의 사운드 드라이버 안에서 들리지 않을 만큼 작은 단계로 음량을 더합니다. 음량 숫자는 설정한 그대로 유지됩니다.\n\nAK7739 사운드 칩과, Vector(LSPosed) 관리자에서 com.syu.ms에 대해 활성화된 FYT++가 필요합니다. 없으면 음량이 한 단계씩 바뀝니다.</string>
+    <string name="speed_volume_loudness_compensation">라우드니스 보정과 함께</string>
+    <string name="speed_volume_bass_treble_lift_follows_volume">저음과 고음 보정은 속도 때문에 추가된 단계가 아니라 직접 선택한 음량을 따릅니다.</string>
+    <string name="speed_volume_connecting_sound_driver_whole_steps">사운드 드라이버에 연결 중입니다. 그때까지는 한 단계씩 바뀝니다.</string>
+    <string name="speed_volume_until_then_volume_changes_whole">그때까지 음량은 한 단계씩 바뀝니다.</string>
+    <string name="speed_volume_this_firmware_or_sound_chip">이 펌웨어 또는 사운드 칩에서는 할 수 없습니다. 음량은 한 단계씩 바뀝니다.</string>
+    <string name="speed_volume_ready_starts_next_time_volume">준비되었습니다. 다음에 음량이 바뀔 때 시작합니다.</string>
+    <string name="speed_volume_active">활성화됨.</string>
+    <string name="speed_volume_car">차량</string>
+    <string name="speed_volume_rises_early">초반에 빠르게 증가</string>
+    <string name="speed_volume_rises_late">후반에 빠르게 증가</string>
+    <string name="speed_volume_rises_evenly">고르게 증가</string>
+
+    <!-- SystemEffectControls -->
+    <string name="system_effect_use">\"%1$s\"을(를) 사용할까요?</string>
+    <string name="system_effect_fyt_plus_plus_loads_own">FYT++가 자체 효과를 헤드유닛의 오디오 시스템에 불러옵니다.\n\n• 불러오는 동안 몇 초간 소리가 끊깁니다.\n• 효과에 오류가 있으면 모든 소리가 멈추거나, 최악의 경우 헤드유닛이 다시 시작될 수 있습니다.\n• 재부팅하면 항상 제거됩니다.\n\n내비게이션이나 통화 중에는 켜지 마세요.</string>
+    <string name="system_effect_use_2">사용</string>
+    <string name="system_effect_using_simple_now">지금은 \"단순\" 방식 사용 중</string>
+    <string name="system_effect_loading_audio_restarts_few_seconds">불러오는 중, 몇 초간 오디오가 다시 시작됩니다…</string>
+    <string name="system_effect_running">실행 중.</string>
+    <string name="system_effect_unload_system_effect">시스템 효과 내리기</string>
+    <string name="system_effect_unloading_audio_restarting">내리는 중, 오디오가 다시 시작됩니다…</string>
+    <string name="system_effect_restarts_audio_goes_back_simple">오디오를 다시 시작합니다. \"%1$s\"도 \"단순\" 방식으로 돌아갑니다.</string>
+
+    <!-- BatteryHistoryCharts -->
+    <string name="battery_history_charts_lowest_highest_voltage_each_day">날짜별 최저~최고 전압입니다. 자세히 보려면 날짜를 탭하세요.</string>
+    <string name="battery_history_charts_battery_voltage_by_day">날짜별 배터리 전압. %1$s</string>
+    <string name="battery_history_charts_at">%1$s, %2$s</string>
+    <string name="battery_history_charts_lowest_at">최저: %1$s, %2$s</string>
+    <string name="battery_history_charts_battery_voltage_over_day">하루 동안의 배터리 전압, %1$s</string>
+    <string name="battery_history_charts_nothing_noted">기록 없음</string>
+    <string name="battery_history_charts_to">%1$s~%2$s</string>
+
+    <!-- LowBatteryFeature -->
+    <string name="low_battery_low_battery_warning">배터리 부족 경고</string>
+    <string name="low_battery_warns_you_when_car_battery">차량 배터리가 약해지면 시동이 걸리지 않게 되기 전에 경고합니다.</string>
+    <string name="low_battery_low">%1$s, 낮음</string>
+    <string name="low_battery_voltage_not_available">전압을 사용할 수 없음</string>
+    <string name="low_battery_reading_voltage">전압 읽는 중...</string>
+    <string name="low_battery_this_head_unit_doesnt_report">이 헤드유닛은 전압을 알려 주지 않아 경고할 수 없습니다.</string>
+    <string name="low_battery_only_when_car_running">차량 시동이 걸려 있을 때만</string>
+    <string name="low_battery_no_warning_while_engine_off">엔진이 꺼져 있으면 경고하지 않습니다.</string>
+    <string name="low_battery_last_7_days">최근 7일</string>
+    <string name="low_battery_keep_history">기록 보관</string>
+    <string name="low_battery_notes_voltage_every_5_minutes">차량이 켜져 있는 동안 5분마다 전압을 기록합니다.</string>
+    <string name="low_battery_only_while_low_battery_warning">배터리 부족 경고가 켜져 있을 때만.</string>
+    <string name="low_battery_nothing_noted_yet_first_entry">아직 기록이 없습니다. 첫 기록은 시작 후 약 1분 뒤에 나타납니다.</string>
+    <string name="low_battery_when_warns">경고 시점</string>
+    <string name="low_battery_if_voltage_stays_below_your">전압이 30초 동안 한계보다 낮으면 화면에 무엇이 있든 그 위에 경고가 표시됩니다. 빨라도 시작 후 1분 뒤이며 주행당 한 번입니다. 시동 모터로 인한 것처럼 짧은 강하는 세지 않습니다.\n\n경고를 밀어서 없애거나 운전석 쪽에 있는 OK를 탭하세요.</string>
+    <string name="low_battery_what_normal">정상 범위</string>
+    <string name="low_battery_engine_off_about_12_7">• 엔진 꺼짐: 가득 찼을 때 약 12.7 V, 거의 비었을 때 11.8 V.\n• 엔진 켜짐: 보통 13.5~14.5 V. 주행 중에도 계속 낮으면 발전기가 문제일 수 있습니다.\n• 헤드유닛은 실제 배터리보다 0.1~0.3 V 낮게 표시하는 경우가 많습니다. 차이가 더 크면 여기 표시되는 값에 맞는 한계를 선택하세요.</string>
+    <string name="low_battery_you_arent_warned_engine_off">엔진이 꺼져 있을 때, 예를 들어 음악을 들을 때는 경고하지 않습니다. canbox가 엔진 회전수를 알려 주지 않으면 차량이 움직이는 동안에만 시동이 걸린 것으로 봅니다.</string>
+    <string name="low_battery_does_use_battery">배터리를 소모하나요?</string>
+    <string name="low_battery_no_while_car_off_nothing">아니요. 차량이 꺼져 있는 동안에는 아무것도 측정하지 않고 헤드유닛을 깨우지도 않습니다.</string>
+    <string name="low_battery_below_your_limit">설정한 한계 %1$s보다 낮습니다.</string>
+    <string name="low_battery_battery_being_charged">배터리가 충전 중입니다.</string>
+    <string name="low_battery_above_your_limit">설정한 한계 %1$s보다 높습니다.</string>
+    <string name="low_battery_allow_display_over_other_apps">다른 앱 위에 표시 허용</string>
+    <string name="low_battery_this_firmware_has_no_setting">이 펌웨어에는 해당 설정이 없습니다. 설정에서 접근 권한을 설정하면 FYT++가 직접 허용할 수 있습니다.</string>
+    <string name="low_battery_until_then_warning_only_short">그때까지 경고는 짧은 메시지로만 표시됩니다.</string>
+    <string name="low_battery_warn_below">경고 기준</string>
+    <string name="low_battery_show_test_warning">테스트 경고 표시</string>
+    <string name="low_battery_reset">%1$s(으)로 초기화</string>
+
+    <!-- CanboxFeature -->
+    <string name="canbox_canbox_extras_raise_hyundai_i30">Canbox 추가 기능(Raise, Hyundai i30 PD)</string>
+    <string name="canbox_sends_car_what_your_original">순정 헤드유닛이 보내던 것 중 canbox가 빠뜨리는 것을 차량에 보냅니다. 패치된 canbox 펌웨어가 필요합니다.</string>
+    <string name="canbox_of_on">%2$s개 중 %1$s개 켜짐</string>
+    <string name="canbox_wrong_car_profile">잘못된 차량 프로필</string>
+    <string name="canbox_canbox_doesnt_answer">canbox가 응답하지 않음</string>
+    <string name="canbox_canbox_firmware_outdated">canbox 펌웨어가 오래됨</string>
+    <string name="canbox_only_raise_canbox_hyundai_i30">Hyundai i30 PD의 Raise canbox 전용</string>
+    <string name="canbox_any_other_car_or_canbox">다른 차량이나 canbox라면 여기의 모든 항목을 꺼 두세요. 아무 효과가 없거나 계기판에 혼란을 줄 수 있습니다.</string>
+    <string name="canbox_connection_check_tests">연결 확인 및 테스트</string>
+    <string name="canbox_titles_navigation_need_only_media">제목과 내비게이션에 필요합니다. 미디어 앱과 내비게이션 앱만 읽습니다.</string>
+    <string name="canbox_count_distance_down_when_update">업데이트가 늦으면 거리를 계속 줄이기</string>
+    <string name="canbox_uses_cars_speed_when_navigation">내비게이션 앱이 1.5초보다 오래 걸리면 최대 3초 동안 차량 속도를 사용합니다.</string>
+    <string name="canbox_round_distance_turn">회전까지의 거리 반올림</string>
+    <string name="canbox_steps_100_m_above_1">1 km 초과는 100 m, 300 m 초과는 50 m, 그 외에는 10 m 단위.</string>
+    <string name="canbox_car_bus">차량 버스</string>
+    <string name="canbox_pause_when_car_goes_sleep">차량이 절전에 들어가면 일시정지</string>
+    <string name="canbox_stops_sending_so_canbox_doesnt">canbox가 차량을 깨어 있게 하지 않도록 전송을 멈춥니다. 문제가 생기면 선택을 해제하세요.</string>
+    <string name="canbox_how_start">시작 방법</string>
+    <string name="canbox_this_has_been_tested_only">이 기능은 에뮬레이터에서만, Hyundai i30 PD의 Raise canbox로만 테스트되었습니다. 차량을 주차한 상태에서 한 번에 한 항목씩 시도하세요.\n\n패치된 canbox 펌웨어와 Sorento 2018 같은 프로토콜 362의 Raise 현대/기아 프로필이 필요합니다.</string>
+    <string name="canbox_what_box_does">각 항목이 하는 일</string>
+    <string name="canbox_each_one_sends_one_thing">각 항목은 순정 헤드유닛이 차량 버스에 올리던 것 하나를 canbox 자체 버전 대신 보냅니다. 선택을 해제하거나 FYT++가 멈추고 몇 초 지나면 canbox는 이전처럼 작동합니다.</string>
+    <string name="canbox_where_data_comes_from">데이터의 출처</string>
+    <string name="canbox_titles_music_radio_video_apps">• 제목: 음악, 라디오, 동영상 앱. 블루투스 음악은 헤드유닛에서 가져옵니다.\n• 내비게이션: Maps가 Driveby Auto의 차량 화면에서 실행 중이면 Driveby Auto, 아니면 Google Maps 자체 화면과 Google Maps 또는 OsmAnd의 알림. Waze는 표시하는 정보가 너무 적어 믿을 수 없습니다.\n• 단속 카메라: 헤드유닛의 Blitzer.de PRO. Android Auto를 통한 경고는 그림일 뿐입니다.</string>
+    <string name="canbox_other_apps">다른 앱용</string>
+    <string name="canbox_speed_limit_broadcast_de_marcely">• 제한 속도: broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh 또는 mph.\n• 목적지: broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text.</string>
+    <string name="canbox_system_language">시스템 언어</string>
+    <string name="canbox_unconfirmed">%1$s(확인되지 않음)</string>
+    <string name="canbox_cluster_language">계기판 언어</string>
+    <string name="canbox_languages_cluster_isnt_known_have">계기판에 있는지 알 수 없는 언어는 영어로 보냅니다.</string>
+    <string name="canbox_unconfirmed_cluster_may_show_another">확인되지 않음: 계기판이 다른 언어를 표시할 수 있습니다.</string>
+    <string name="canbox_ids">ID %1$s개</string>
+    <string name="canbox_canbox_answers">canbox가 응답합니다.</string>
+    <string name="canbox_canbox_connected_but_car_asleep">canbox는 연결되었지만 차량이 절전 중이거나 곧 절전에 들어갑니다.</string>
+    <string name="canbox_pick_raise_hyundai_kia_profile">헤드유닛 설정에서 Sorento 2018 같은 프로토콜 362의 Raise 현대/기아 프로필을 선택하세요.</string>
+    <string name="canbox_flash_current_file_patched_firmware">패치된 펌웨어의 최신 파일을 플래시하세요.</string>
+    <string name="canbox_canbox_doesnt_answer_2">canbox가 응답하지 않음</string>
+    <string name="canbox_needs_patched_firmware_nothing_else">패치된 펌웨어가 필요합니다. 응답할 때까지 다른 것은 보내지 않습니다.</string>
+    <string name="canbox_navigation_speed_cameras_come_from">내비게이션과 단속 카메라 정보는 여기에서 옵니다. 안내 중인 첫 번째 소스를 사용합니다.</string>
+    <string name="canbox_allow">%1$s 허용</string>
+    <string name="canbox_which_sources_audio_view_may">오디오 화면에 표시할 수 있는 소스입니다. 앱은 무언가를 재생한 뒤 여기에 나타납니다.</string>
+    <string name="canbox_head_units_own_fm_am">헤드유닛 자체 FM 및 AM 라디오입니다.</string>
+    <string name="canbox_bluetooth_audio">블루투스 오디오</string>
+    <string name="canbox_music_from_phone_over_bluetooth">블루투스로 재생하는 휴대전화 음악입니다.</string>
+    <string name="canbox_allow_location_heading">방위를 위해 위치 허용</string>
+
+    <!-- CanboxTestScreen -->
+    <string name="canbox_test_canbox_connection_tests">Canbox 연결 및 테스트</string>
+    <string name="canbox_test_connection">연결</string>
+    <string name="canbox_test_simulated_head_unit">모의 헤드유닛</string>
+    <string name="canbox_test_arrow_codes">화살표 코드</string>
+    <string name="canbox_test_what_head_unit_reports">헤드유닛이 알리는 내용</string>
+    <string name="canbox_test_custom_frames">사용자 지정 프레임</string>
+    <string name="canbox_test_frames_given_canbox">canbox에 전달한 프레임</string>
+    <string name="canbox_test_1_head_unit_service">1. 헤드유닛 서비스</string>
+    <string name="canbox_test_not_reachable">연결할 수 없음</string>
+    <string name="canbox_test_connected">연결됨</string>
+    <string name="canbox_test_waiting">대기 중</string>
+    <string name="canbox_test_2_car_profile_protocol">2. 차량 프로필(프로토콜 %1$s)</string>
+    <string name="canbox_test_car_protocol">차량 %1$s, 프로토콜 %2$s</string>
+    <string name="canbox_test_3_patched_firmware_answers">3. 패치된 펌웨어 응답</string>
+    <string name="canbox_test_no_answer">응답 없음</string>
+    <string name="canbox_test_version_flash_current_file">버전 %1$s: 최신 파일을 플래시하세요</string>
+    <string name="canbox_test_version_ago">버전 %1$s, %2$s초 전</string>
+    <string name="canbox_test_4_car_bus">4. 차량 버스</string>
+    <string name="canbox_test_ready">준비됨</string>
+    <string name="canbox_test_asleep">절전 중</string>
+    <string name="canbox_test_kbit">%1$s kbit/s, %2$s</string>
+    <string name="canbox_test_5_commands_arriving">5. 도착하는 명령</string>
+    <string name="canbox_test_of">%2$s 중 %1$s</string>
+    <string name="canbox_test_6_frames_car_bus">6. 차량 버스의 프레임</string>
+    <string name="canbox_test_sent_failed">%1$s개 전송, %2$s개 실패</string>
+    <string name="canbox_test_7_frames_box_repeats_now">7. 지금 canbox가 반복하는 프레임</string>
+    <string name="canbox_test_none">없음</string>
+    <string name="canbox_test_counters_are_boxs_own_since">카운터는 전원이 들어온 이후 canbox 자체의 값입니다. 이 확인을 위해 선택해야 할 항목은 없습니다.</string>
+    <string name="canbox_test_audio_source">오디오 소스</string>
+    <string name="canbox_test_audio_titles">오디오 제목</string>
+    <string name="canbox_test_phone_call">전화 통화</string>
+    <string name="canbox_test_turn_arrows">방향 화살표</string>
+    <string name="canbox_test_trip_destination">주행 정보와 목적지</string>
+    <string name="canbox_test_speed_limit_cameras">제한 속도와 카메라</string>
+    <string name="canbox_test_compass_heading">나침반 방위</string>
+    <string name="canbox_test_head_unit_identity">헤드유닛 식별 정보</string>
+    <string name="canbox_test_network_management_replay">네트워크 관리 재생</string>
+    <string name="canbox_test_each_switch_keeps_frames_group">각 스위치는 실제 헤드유닛처럼 해당 그룹의 프레임을 차량 버스에 유지하며 아래 옵션을 따릅니다. 차량을 주차한 상태에서 테스트하세요.</string>
+    <string name="canbox_test_steps_1_4_above_have">먼저 위의 1~4단계가 작동해야 합니다.</string>
+    <string name="canbox_test_also_sends_oem_unit_sends">함께 전송: %1$s(순정 유닛이 함께 보냅니다).</string>
+    <string name="canbox_test_lab_tries_turn_frames_other">이 실험실은 회전 프레임의 다른 필드(옆길, 단위, 소수점), 벤치 기록에 없던 프레임, Android Auto, CarPlay 및 단계별 안내 텍스트 채널, 통화 상태를 시험합니다.</string>
+    <string name="canbox_test_open_turn_by_turn_lab">방향 안내 실험실 열기</string>
+    <string name="canbox_test_fm_10_khz">FM (10 kHz)</string>
+    <string name="canbox_test_am_khz">AM (kHz)</string>
+    <string name="canbox_test_station_button">방송국 버튼</string>
+    <string name="canbox_test_station_name_fm">방송국 이름(FM)</string>
+    <string name="canbox_test_title_dab_bluetooth_usb">제목(DAB, 블루투스, USB)</string>
+    <string name="canbox_test_which_one_shows_follows_source">어느 것이 표시될지는 \"오디오 소스\"에서 선택한 소스에 따릅니다.</string>
+    <string name="canbox_test_metres_turn">회전까지 미터</string>
+    <string name="canbox_test_road_destination">도로(목적지)</string>
+    <string name="canbox_test_metres_left">남은 미터</string>
+    <string name="canbox_test_minutes_left">남은 분</string>
+    <string name="canbox_test_heading_deg">방위: %1$s도</string>
+    <string name="canbox_test_volume_35">음량: 35 중 %1$s</string>
+    <string name="canbox_test_by_hand">직접 입력</string>
+    <string name="canbox_test_text_utf_16_set_by">텍스트, UTF-16(해당 옵션으로 설정)</string>
+    <string name="canbox_test_display_type_0d_shows_arrows">표시 유형 0D는 화살표를 표시합니다(방향 0 직진, 3-15 오른쪽, 1B-2D 왼쪽, 22.5도 단위, 18 없음). 다른 유형: 19 갈림길, 20/21 회전교차로, 2B-2E 고속도로, 40+ 고속도로 보기(CanboxFrames 참고). 유형 11-14, 17, 18은 교차로를 표시합니다: 방향 0-2 직진, 0C-0E 오른쪽 진입, 24-26 왼쪽 진입. 옆길과 다른 필드는 방향 안내 실험실을 참고하세요.</string>
+    <string name="canbox_test_direction_code_each_maneuver_sends">각 기동이 보내는 방향 코드입니다(0x115의 바이트 3, 표시 유형 0D). 우회전은 22.5도마다 3(3~15), 좌회전은 2D에서 1B까지 내려가고, 0은 직진, 18은 화살표 없음입니다. 다른 값은 저장되지 않습니다. 회전교차로, 갈림길, 도착은 자체 표시 유형을 선택합니다.</string>
+    <string name="canbox_test_code">코드</string>
+    <string name="canbox_test_play_something_tune_radio_or">무언가 재생하거나 라디오를 맞추거나 전화를 걸어 여기에 나타나는지 확인하세요.</string>
+    <string name="canbox_test_media_titles_navigation_cant_be">이것이 없으면 미디어 제목과 내비게이션을 읽을 수 없습니다.</string>
+    <string name="canbox_test_active_app_fyt_id">활성 앱(FYT ID)</string>
+    <string name="canbox_test_media_app">미디어 앱</string>
+    <string name="canbox_test_nothing_playing">재생 중인 항목 없음</string>
+    <string name="canbox_test_media_title">미디어 제목</string>
+    <string name="canbox_test_bluetooth_music_title">블루투스 음악 제목</string>
+    <string name="canbox_test_phone_state">전화 상태</string>
+    <string name="canbox_test_caller">발신자</string>
+    <string name="canbox_test_volume">음량</string>
+    <string name="canbox_test_heading">방위</string>
+    <string name="canbox_test_deg">%1$s도</string>
+    <string name="canbox_test_speed_limit_from_another_app">다른 앱에서 받은 제한 속도</string>
+    <string name="canbox_test_disconnected">연결 끊김</string>
+    <string name="canbox_test_linking">연결 중</string>
+    <string name="canbox_test_dialing">거는 중</string>
+    <string name="canbox_test_ringing">벨 울림</string>
+    <string name="canbox_test_talking_2">통화 중</string>
+    <string name="canbox_test_pairing">페어링 중</string>
+    <string name="canbox_test_what_car_given_from_all">모두 합쳐서 차량에 전달되는 내용:</string>
+    <string name="canbox_test_turn">회전까지</string>
+    <string name="canbox_test_maneuver">기동</string>
+    <string name="canbox_test_road">도로</string>
+    <string name="canbox_test_left">남음</string>
+    <string name="canbox_test_m_min">%1$s m, %2$s분</string>
+    <string name="canbox_test_destination">목적지</string>
+    <string name="canbox_test_speed_camera">단속 카메라</string>
+    <string name="canbox_test_no_notification_seen_yet_start">아직 확인된 알림이 없습니다. Google Maps(패치된 버전 포함) 또는 OsmAnd에서 안내를 시작하세요.</string>
+    <string name="canbox_test_app">앱</string>
+    <string name="canbox_test_title">제목</string>
+    <string name="canbox_test_text">텍스트</string>
+    <string name="canbox_test_header">머리글</string>
+    <string name="canbox_test_guidance_has_ended_or_no">안내가 끝났거나 거리를 읽을 수 없었습니다.</string>
+    <string name="canbox_test_read_next_turn">읽음: 다음 회전까지</string>
+    <string name="canbox_test_read_maneuver">읽음: 기동</string>
+    <string name="canbox_test_read_road">읽음: 도로</string>
+    <string name="canbox_test_read_left">읽음: 남음</string>
+    <string name="canbox_test_arrow_pictures_are_learned_from">화살표 그림은 텍스트에 기동 이름이 있는 단계에서 학습합니다. 이 그림이 없거나 틀리면 의미를 선택하세요.</string>
+    <string name="canbox_test_arrow_picture">화살표 그림</string>
+    <string name="canbox_test_nothing_being_sent_nothing_ticked">전송 중인 것이 없습니다. 선택했거나 테스트 중인 항목이 없습니다.</string>
+    <string name="canbox_test_add_your_own_can_frames">임의의 ID(0x000~0x7FF)와 8바이트로 자신만의 CAN 프레임을 추가하세요. 켜져 있으면 canbox 기능이나 이 화면이 실행되는 동안 200 ms마다 전송됩니다. canbox에 슬롯이 있는 ID(프레임 목록 참고)는 그 슬롯이 보내는 내용을 대체합니다. 다른 ID는 한 번에 최대 %1$s개까지 보낼 수 있습니다. 최신 canbox 펌웨어가 필요합니다.</string>
+    <string name="canbox_test_no_custom_frames_added_yet">아직 추가한 사용자 지정 프레임이 없습니다.</string>
+    <string name="canbox_test_id_above_0x7ff">" (0x7FF보다 큰 ID)"</string>
+    <string name="canbox_test_more_than_custom_ids_not">" (사용자 지정 ID가 %1$s개 넘게 켜짐: 전송 안 됨)"</string>
+    <string name="canbox_test_replaces_boxs_slot">" (canbox 슬롯을 대체함)"</string>
+    <string name="canbox_test_your_data">내 데이터</string>
+    <string name="canbox_test_add_custom_frame">사용자 지정 프레임 추가</string>
+
+    <!-- CanboxUpdateFeature -->
+    <string name="canbox_update_canbox_update_retry_experimental">Canbox 업데이트 재시도(실험적)</string>
+    <string name="canbox_update_when_canbox_update_keeps_failing">canbox 업데이트가 계속 실패할 때 사용합니다. com.syu.ms에 대해 Vector 모듈이 활성화되어 있어야 합니다.</string>
+    <string name="canbox_update_keep_asking_canbox">canbox에 계속 요청하기</string>
+    <string name="canbox_update_no_repeated_resets_during_canbox">canbox 업데이트 중 반복 리셋을 하지 않고, 실패 후 자동으로 다시 시작하지 않습니다.</string>
+    <string name="canbox_update_firmwares_canbus_update_screen_resets">펌웨어의 \"CANBUS UPDATE\" 화면은 몇 초마다 canbox를 리셋합니다. 이 기능을 켜면 대신 canbox에 업그레이드 모드로 들어가라고 계속 요청합니다.\n\n• 업데이트가 계속 실패하는 경우가 아니면 꺼 두세요.\n• 변경 사항은 다음 업데이트 시도부터 적용됩니다.\n• FYT++를 업데이트한 뒤에는 헤드유닛을 다시 시작하세요.\n• 펌웨어 26.1113D에서만 테스트되었습니다. 다른 버전에서는 비활성 상태로 유지됩니다.</string>
+
+    <!-- DeepSleepFeature -->
+    <string name="deep_sleep_real_sleep_experimental">실제 절전(실험적)</string>
+    <string name="deep_sleep_saves_car_battery_lets_head">차량 배터리를 아낍니다. 주차 중에 헤드유닛이 실제로 절전에 들어가게 합니다.</string>
+    <string name="deep_sleep_on">켜짐: %1$s</string>
+    <string name="deep_sleep_off">꺼짐: %1$s</string>
+    <string name="deep_sleep_checking_this_unit">이 헤드유닛 확인 중</string>
+    <string name="deep_sleep_let_unit_really_sleep">헤드유닛을 실제로 절전시키기</string>
+    <string name="deep_sleep_starts_one_minute_after_unit">헤드유닛이 절전에 들어가고 1분 뒤에 시작되며 화면이 켜지면 끝납니다.</string>
+    <string name="deep_sleep_asleep_while_parked">주차 중 절전</string>
+    <string name="deep_sleep_without_real_sleep">실제 절전 없이</string>
+    <string name="deep_sleep_real_sleep">실제 절전 사용</string>
+    <string name="deep_sleep_since_last_start_ago_processor">마지막 시작(%1$s 전) 이후 프로세서가 총 %2$s 동안 절전했습니다.</string>
+    <string name="deep_sleep_recently_parked">최근 주차</string>
+    <string name="deep_sleep_nothing_measured_yet_every_time">아직 측정된 것이 없습니다. 헤드유닛이 10분 이상 꺼져 있을 때마다 여기에 표시됩니다.</string>
+    <string name="deep_sleep_why_units_stay_awake">헤드유닛이 깨어 있는 이유</string>
+    <string name="deep_sleep_when_you_switch_car_off">차량을 끄면 화면, Wi-Fi, 블루투스, GPS가 꺼집니다. 하지만 펌웨어의 주 서비스(com.syu.ms)가 약 3일 뒤 전원이 끊길 때까지 프로세서를 깨워 둡니다.</string>
+    <string name="deep_sleep_releases_exactly_lock_while_unit">주차 중에 바로 그 잠금을 해제합니다. 영구적으로 바뀌는 것은 없으며, 끄면 펌웨어는 이전처럼 작동합니다. Vector(LSPosed) 관리자에서 com.syu.ms에 대해 FYT++가 활성화되어 있어야 합니다.</string>
+    <string name="deep_sleep_percentages">백분율</string>
+    <string name="deep_sleep_they_are_measured_show_how">측정된 값이며, 헤드유닛의 소비 전류가 아니라 프로세서가 얼마나 오래 절전했는지를 보여 줍니다.</string>
+    <string name="deep_sleep_if_doesnt_wake_up">깨어나지 않는 경우</string>
+    <string name="deep_sleep_if_unit_has_start_anew">주차 후 하루 안에 헤드유닛이 새로 시작해야 하면 실제 절전이 스스로 꺼집니다. 약 3일 뒤의 완전한 시작은 정상이며 이 방법으로 피할 수 없습니다.</string>
+    <string name="deep_sleep_switch_real_sleep">실제 절전을 켤까요?</string>
+    <string name="deep_sleep_this_new_depends_hardware_waking">이 기능은 새로운 것이며 하드웨어가 제대로 깨어나는지에 달려 있습니다. 먼저 집에서 시험해 보세요. 차량을 15분간 껐다가 다시 켜세요.\n\n화면이 계속 검으면 리셋 버튼으로 헤드유닛을 다시 시작하세요. 그러면 실제 절전이 스스로 꺼집니다.</string>
+    <string name="deep_sleep_switch">켜기</string>
+    <string name="deep_sleep_has_been_held_now">" 현재 %1$s 동안 유지되고 있습니다."</string>
+    <string name="deep_sleep_this_unit_has_problem">이 헤드유닛에 문제가 있음</string>
+    <string name="deep_sleep_this_unit_has_problem_2">이 헤드유닛에 문제가 있음</string>
+    <string name="deep_sleep_firmware_keeps_processor_awake_also">펌웨어가 주차 중에도 프로세서를 깨워 둡니다.%1$s</string>
+    <string name="deep_sleep_stays_awake_while_parked">주차 중에 깨어 있음</string>
+    <string name="deep_sleep_stays_awake_while_parked_2">주차 중에 깨어 있음</string>
+    <string name="deep_sleep_because_firmware_keeps_awake">%1$s. 펌웨어가 깨워 두기 때문입니다.%2$s</string>
+    <string name="deep_sleep_something_else_keeps_awake">다른 것이 깨워 두고 있음</string>
+    <string name="deep_sleep_something_else_keeps_awake_2">다른 것이 깨워 두고 있음</string>
+    <string name="deep_sleep_firmwares_lock_isnt_reason_so">%1$s. 펌웨어의 잠금이 원인이 아니므로 실제 절전은 도움이 되지 않습니다.</string>
+    <string name="deep_sleep_not_needed">필요 없음</string>
+    <string name="deep_sleep_you_dont_need_this">이 기능이 필요 없음</string>
+    <string name="deep_sleep_this_unit_sleeps_by_itself">이 헤드유닛은 스스로 절전합니다. %1$s.</string>
+    <string name="deep_sleep_firmware_doesnt_hold_lock_keeps">다른 헤드유닛을 깨워 두는 잠금을 이 펌웨어는 유지하지 않습니다.</string>
+    <string name="deep_sleep_couldnt_check">확인할 수 없음</string>
+    <string name="deep_sleep_couldnt_check_this_unit">이 헤드유닛을 확인할 수 없음</string>
+    <string name="deep_sleep_fyt_plus_plus_needs_root">무엇이 프로세서를 깨워 두는지 보려면 FYT++에 루트 접근 권한이 필요합니다.</string>
+    <string name="deep_sleep_switched_off_safety">안전을 위해 꺼짐</string>
+    <string name="deep_sleep_switched_off_safety_2">안전을 위해 꺼짐</string>
+    <string name="deep_sleep_unit_started_anew_instead_waking">헤드유닛이 깨어나지 않고 새로 시작되었습니다. 다시 시도할 수 있지만 두 번 발생하면 꺼 두세요.</string>
+    <string name="deep_sleep_not_active_yet">아직 활성화되지 않음</string>
+    <string name="deep_sleep_part_fyt_plus_plus_runs">FYT++의 일부는 펌웨어 안에서 실행되며 한 번 설정해야 합니다:</string>
+    <string name="deep_sleep_not_supported">지원되지 않음</string>
+    <string name="deep_sleep_this_firmware_works_differently_so">이 펌웨어는 다르게 작동하므로 여기서 할 일이 없습니다. 다시 꺼도 됩니다.</string>
+    <string name="deep_sleep_park_once_see_result">결과를 보려면 한 번 주차하세요</string>
+    <string name="deep_sleep_ready_park_once">준비됨: 한 번 주차하세요</string>
+    <string name="deep_sleep_switch_car_off_15_minutes">차량을 15분 이상 꺼 두세요. 이후 결과가 여기에 표시됩니다.</string>
+    <string name="deep_sleep_works">작동함</string>
+    <string name="deep_sleep_works_2">작동함</string>
+    <string name="deep_sleep_without_real_sleep_was">" 실제 절전 없이는 %1$s였습니다."</string>
+    <string name="deep_sleep_helps_little">조금 도움이 됨</string>
+    <string name="deep_sleep_helps_little_2">조금 도움이 됨</string>
+    <string name="deep_sleep_something_else_wakes_up_at">%1$s. 가끔 다른 것이 깨웁니다.</string>
+    <string name="deep_sleep_doesnt_help_yet">아직 도움이 되지 않음</string>
+    <string name="deep_sleep_doesnt_help_yet_2">아직 도움이 되지 않음</string>
+    <string name="deep_sleep_something_else_kept_processor_awake">다른 것이 프로세서를 깨워 두었습니다. %1$s.</string>
+    <string name="deep_sleep_had_no_effect_last_time">지난번에는 효과가 없었음</string>
+    <string name="deep_sleep_no_effect_last_time">지난번에는 효과가 없었음</string>
+    <string name="deep_sleep_normal_if_only_display_was">차량이 켜진 채 화면만 꺼져 있었다면 정상입니다.</string>
+    <string name="deep_sleep_last_time_was_parked_slept">지난번에 %1$s 동안 주차했고 그중 %2$s를 절전했습니다</string>
+    <string name="deep_sleep_also_held">" 함께 유지된 것: %1$s."</string>
+    <string name="deep_sleep_not_measured_yet">아직 측정되지 않음</string>
+    <string name="deep_sleep_asleep_parked">%2$s 주차 중 %1$s 절전</string>
+    <string name="deep_sleep_full_start_after">%1$s 후 완전히 시작됨</string>
+    <string name="deep_sleep_normal_after_about_3_days">약 3일 뒤에는 정상</string>
+    <string name="deep_sleep_lost_power_or_didnt_wake">전원이 끊겼거나 깨어나지 않음</string>
+    <string name="deep_sleep_earlier_than_usual_3_days">평소의 3일보다 이름</string>
+    <string name="deep_sleep_slept">%2$s 중 %1$s 절전</string>
+    <string name="deep_sleep_d_h">%1$s일 %2$s시간</string>
+    <string name="deep_sleep_d">%1$s일</string>
+    <string name="deep_sleep_h_min">%1$s시간 %2$s분</string>
+    <string name="deep_sleep_h">%1$s시간</string>
+    <string name="deep_sleep_min">%1$s분</string>
+
+    <!-- CallDiagnosticsFeature -->
+    <string name="call_diagnostics_call_diagnostics">통화 진단</string>
+    <string name="call_diagnostics_records_what_audio_system_does">큰 목소리나 웃음소리가 왜 거칠게 들리는지 알아내기 위해 통화 중 오디오 시스템의 동작을 기록합니다. 다운로드에 저장됩니다.</string>
+    <string name="call_diagnostics_recording">기록 중, %2$s초 중 %1$s초</string>
+    <string name="call_diagnostics_finishing_report">보고서 마무리 중…</string>
+    <string name="call_diagnostics_recording_failed">기록 실패</string>
+    <string name="call_diagnostics_record_during_call">통화 중에 기록</string>
+    <string name="call_diagnostics_start_call">전화를 거세요.</string>
+    <string name="call_diagnostics_press_record">\"기록\"을 누르세요.</string>
+    <string name="call_diagnostics_talk_until_other_side_gets">상대방이 크게 말하거나 웃을 때까지 통화하세요. 소리가 이상해지는 순간 \"표시\"를 누르세요.</string>
+    <string name="call_diagnostics_length">길이</string>
+    <string name="call_diagnostics_mark_now">지금 표시 (%1$s)</string>
+    <string name="call_diagnostics_record">기록</string>
+    <string name="call_diagnostics_collecting_log_masking_numbers">로그 수집 및 번호 가리는 중…</string>
+    <string name="call_diagnostics_recording_2">기록 중: %2$s초 중 %1$s초.</string>
+    <string name="call_diagnostics_samples">샘플</string>
+    <string name="call_diagnostics_looks_at_audio_state_every">3초마다 오디오 상태를 확인하고, 시작할 때, 표시할 때마다, 끝날 때는 전체를 확인합니다. 매번 Android의 오디오 모드(MODE_IN_CALL 또는 MODE_IN_COMMUNICATION이면 Android가 통화를 처리함), 블루투스 SCO 상태, 통화 스트림의 음량, 실행 중인 모든 ALSA 스트림과 샘플링 속도(8000 Hz는 협대역 CVSD, 16000 Hz는 mSBC), 헤드유닛의 사운드 속성(persist.btmic.gain, dsp gains, sys.lsec.*)을 봅니다. 전체 스냅샷에는 AudioFlinger 스레드, 트랙, 효과, 오디오 정책, 믹서 컨트롤, 블루투스 및 Telecom의 오디오 줄이 추가됩니다. 끝에는 시작 이후의 로그가 헤드유닛 자체 사운드 모듈(음량 쓰기, 마이크 및 기준 게인, 소음 감소 설정)과 함께 추가됩니다.\n\n샘플 목록은 두 가지를 빠르게 보여 줍니다. 통화 중에 실행되는 ALSA 스트림이 없으면 블루투스 모듈이 DSP에 직접 전달하고 Android는 음성을 보지 못하므로 어떤 Android 오디오 효과로도 조정할 수 없습니다. 8000 또는 16000 Hz로 실행되는 스트림이 있으면 Android가 처리하는 것입니다.\n\n블루투스, Telecom, 로그 부분의 전화번호(7자리 이상)와 모든 블루투스 주소는 가려지며, 블루투스와 Telecom 덤프는 오디오 줄만 남겨 연락처 이름이 포함되지 않습니다. 파일의 나머지는 모두 기기와 오디오 상태입니다. 셸 또는 루트 접근 방식(\"접근 권한\"에서 설정)이 필요합니다. 루트는 평소 권한으로 잠겨 있는 ALSA 매개변수도 읽습니다.</string>
+
+    <!-- CallDiagnosticsViewModel -->
+    <string name="call_diagnostics_nothing_could_be_written_shell">아무것도 쓸 수 없었습니다. 셸 또는 루트 접근 방식이 허용되어 있나요?</string>
+
+    <!-- DiagnosticsFeature -->
+    <string name="diagnostics_generic_diagnostics">일반 진단</string>
+    <string name="diagnostics_one_off_snapshot_audio_pipeline">오디오 경로(AudioFlinger, ALSA, 속성)와 시스템 정보를 한 번 캡처하여 다운로드에 저장합니다. 통화 문제에는 대신 \"통화 진단\"을 사용하세요.</string>
+    <string name="diagnostics_collecting">수집 중…</string>
+    <string name="diagnostics_export_failed">내보내기 실패</string>
+    <string name="diagnostics_save_audio_system_info">오디오 및 시스템 정보 저장</string>
+    <string name="diagnostics_export_downloads">다운로드로 내보내기</string>
+    <string name="diagnostics_running_dumpsys_reading_proc_asound">dumpsys 실행 및 /proc/asound 읽는 중…</string>
+    <string name="diagnostics_no_sample_rate_lines_found">샘플링 속도 줄이 없습니다.</string>
+    <string name="diagnostics_collects_everything_needed_reason_about">노트북을 연결하지 않고 오디오 경로를 파악하는 데 필요한 모든 것을 수집합니다. `dumpsys media.audio_flinger`(실행 중인 주 믹서 스레드의 샘플링 속도와 형식 — 출력이 96 kHz/32비트인지 48 kHz인지 증명하는 부분), `dumpsys media.audio_policy`, 모든 ALSA `hw_params`, `/proc/asound/cards` + `pcm`, 오디오 `getprop` 값입니다. 위의 요약은 빠르게 볼 수 있도록 샘플링 속도/형식 줄을 뽑아낸 것이고 전체 보고서는 파일에 있습니다.\n\n/sdcard/Download/fytplusplus-diag-&lt;timestamp&gt;.txt에 기록되며, 헤드유닛의 파일 관리자에서 열거나 adb/USB로 가져올 수 있습니다. 일반 앱에는 없는 DUMP 권한이 dumpsys에 필요하므로 셸 또는 루트 접근 방식(\"접근 권한\"에서 설정)이 필요합니다. 루트는 평소 권한으로 잠겨 있는 hw_params도 읽을 수 있습니다.</string>
+
+    <!-- EasyRoot -->
+    <string name="easy_root_developer_adb_reachable">개발자 adb 연결 가능</string>
+    <string name="easy_root_no_answer_127_0_0">127.0.0.1:5555에서 응답 없음</string>
+    <string name="easy_root_cant_reach_units_adb_open">헤드유닛의 adb에 연결할 수 없습니다. Android 개발자 설정(PIN 7870)을 열고 맨 위의 첫 번째 옵션(host/USB 디버깅 관련)을 켠 뒤 확인을 다시 실행하세요.</string>
+    <string name="easy_root_fyt_head_unit">FYT 헤드유닛</string>
+    <string name="easy_root_secure_boot_relaxed">Secure boot 완화됨</string>
+    <string name="easy_root_adb_root_allowed">adb root 허용됨</string>
+    <string name="easy_root_unsigned_adb_allowed">서명되지 않은 adb 허용됨</string>
+    <string name="easy_root_boot_partition_found">부트 파티션 발견됨</string>
+    <string name="easy_root_magisk_already_installed">Magisk가 이미 설치됨</string>
+    <string name="easy_root_this_doesnt_look_like_fyt">FYT 헤드유닛이 아닌 것 같습니다(/odm/app/fyt.prop 없음). Easy Root는 FYT 헤드유닛만 지원합니다.</string>
+    <string name="easy_root_secure_boot_ro_secure_boot">Secure boot가 켜져 있습니다(ro.secure_boot.state=%1$s). 패치된 부트가 거부되므로 이 헤드유닛에서는 루팅이 차단됩니다.</string>
+    <string name="easy_root_unit_isnt_debuggable_ro_debuggable">이 헤드유닛은 디버그할 수 없어(ro.debuggable=%1$s) adb가 루트가 될 수 없습니다. 루팅이 차단됩니다.</string>
+    <string name="easy_root_adb_requires_signed_keys_here">여기서는 adb에 서명된 키가 필요하며(ro.adb.secure=1) 이는 지원되지 않습니다. 루팅이 차단됩니다.</string>
+    <string name="easy_root_couldnt_find_boot_partition_at">%1$s에서 부트 파티션을 찾을 수 없습니다. 안전을 위해 루팅이 차단됩니다.</string>
+    <string name="easy_root_this_unit_already_rooted_nothing">이 헤드유닛은 이미 루팅되어 있습니다 — 할 일이 없습니다.</string>
+    <string name="easy_root_this_unit_cant_be_rooted">이 헤드유닛은 루팅할 수 없습니다.</string>
+    <string name="easy_root_no_boot_partition">부트 파티션이 없습니다.</string>
+    <string name="easy_root_downloading_magisk">Magisk 다운로드 중</string>
+    <string name="easy_root_couldnt_get_magisk_connect_unit">Magisk를 받을 수 없음: %1$s. 헤드유닛을 인터넷에 연결하고 다시 시도하세요. 변경된 것은 없습니다.</string>
+    <string name="easy_root_switching_adb_root">adb를 루트로 전환 중</string>
+    <string name="easy_root_couldnt_get_root_shell_over">adb로 루트 셸을 얻을 수 없습니다. 변경된 것은 없습니다.</string>
+    <string name="easy_root_reading_current_boot_image">현재 부트 이미지 읽는 중</string>
+    <string name="easy_root_couldnt_read_boot_partition_nothing">부트 파티션을 읽을 수 없습니다. 변경된 것은 없습니다.</string>
+    <string name="easy_root_backing_up_stock_boot_image">순정 부트 이미지 백업 중</string>
+    <string name="easy_root_couldnt_make_backup_stock_boot">순정 부트를 백업할 수 없습니다. 변경된 것은 없습니다.</string>
+    <string name="easy_root_preparing_magisk">Magisk 준비 중</string>
+    <string name="easy_root_couldnt_unpack_magisk_nothing_was">Magisk의 압축을 풀 수 없음: %1$s. 플래시된 것은 없습니다.</string>
+    <string name="easy_root_couldnt_stage_magisk_unit_nothing">헤드유닛에 Magisk를 배치할 수 없습니다. 플래시된 것은 없습니다.</string>
+    <string name="easy_root_patching_boot_image">부트 이미지 패치 중</string>
+    <string name="easy_root_patching_failed_so_nothing_was">패치에 실패하여 아무것도 플래시하지 않았습니다. 순정 백업은 안전합니다.</string>
+    <string name="easy_root_writing_patched_boot_image">패치된 부트 이미지 쓰는 중</string>
+    <string name="easy_root_writing_boot_image_failed_use">부트 이미지 쓰기 실패: %1$s. \"순정 부트 복원\"으로 백업을 되돌린 뒤 다시 시도하세요.</string>
+    <string name="easy_root_installing_magisk_app">Magisk 앱 설치 중</string>
+    <string name="easy_root_no_stock_boot_backup_was">헤드유닛에서 순정 부트 백업을 찾을 수 없습니다.</string>
+    <string name="easy_root_backup_doesnt_look_like_boot">백업이 부트 이미지처럼 보이지 않아 쓰지 않았습니다.</string>
+    <string name="easy_root_restoring_stock_boot_image">순정 부트 이미지 복원 중</string>
+    <string name="easy_root_restore_failed">복원 실패: %1$s</string>
+    <string name="easy_root_download_wasnt_signed_by_magisk">다운로드한 파일이 Magisk로 서명되지 않음</string>
+    <string name="easy_root_couldnt_store_download">다운로드한 파일을 저장할 수 없음</string>
+    <string name="easy_root_server_answered">서버 응답 %1$s</string>
+    <string name="easy_root_download_answered">다운로드 응답 %1$s</string>
+    <string name="easy_root_download_was_too_small">다운로드한 파일이 너무 작음</string>
+    <string name="easy_root_refusing_non_https_link">HTTPS가 아닌 링크를 거부함</string>
+    <string name="easy_root_redirect_had_no_target">리디렉션에 대상이 없음</string>
+    <string name="easy_root_too_many_redirects">리디렉션이 너무 많음</string>
+    <string name="easy_root_missing">%1$s 없음</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_roots_this_fyt_head_unit">PC 없이 Magisk로 이 FYT 헤드유닛을 루팅합니다. 헤드유닛 자체의 부트 이미지를 패치하고, 먼저 순정 이미지를 백업하며, 확실하지 않은 헤드유닛은 절대 건드리지 않습니다.</string>
+    <string name="easy_root_rooted">루팅됨</string>
+    <string name="easy_root_not_rooted">루팅되지 않음</string>
+    <string name="easy_root_open_check">열어서 확인</string>
+    <string name="easy_root_how_works_easy_root_downloads">작동 방식: Easy Root는 공식 Magisk 앱을 다운로드하고(그래서 오래된 내장 버전이 아니라 항상 최신 버전입니다) 정말 Magisk가 서명했는지 확인한 다음, 헤드유닛에 이미 있는 부트 이미지를 읽어 Magisk가 바로 그 이미지를 패치하게 하고 같은 슬롯에 다시 씁니다. 패치가 사용자의 펌웨어로 만들어지므로 루팅 부트루프를 일으키는 \"잘못된 버전\"일 수 없습니다. 처음에는 인터넷이 필요하며, 확인된 다운로드 파일은 나중을 위해 보관됩니다.\n\n보호하는 것: 무엇이든 쓰기 전에 순정 부트 이미지를 헤드유닛과 내부 저장소(/sdcard/FytPlusPlus)에 저장하고, 그 백업에 실패하면 플래시를 거부합니다. 패치된 이미지가 실제 부트 이미지인지 먼저 확인합니다. 활성 슬롯만 변경되고 다른 슬롯은 순정 부트를 유지합니다.\n\n부팅이 멈추면: DUDU 로고가 나타나는 바로 그 순간 핸들의 \"음량 낮추기\"를 길게 눌러 Magisk의 안전 모드로 들어가거나, 여기로 돌아와 \"순정 부트 복원\"을 사용하세요.\n\n루팅 후: 업데이트는 앱 내 업데이트가 아니라 USB 메모리로 설치하세요 — 앱 내 업데이트는 루팅된 헤드유닛을 부트루프에 빠뜨릴 수 있습니다. 펌웨어를 업데이트할 때마다 다시 루팅해야 합니다.</string>
+    <string name="easy_root_what_does_safety_net">하는 일과 안전장치</string>
+    <string name="easy_root_this_head_unit_rooted">이 헤드유닛은 루팅되어 있음</string>
+    <string name="easy_root_run_safety_check_then_install">안전 확인을 실행한 다음 Magisk를 설치하세요. 무엇이든 쓰기 전에 백업합니다.</string>
+    <string name="easy_root_checking">확인 중…</string>
+    <string name="easy_root_root_status_unknown">루트 상태 알 수 없음</string>
+    <string name="easy_root_reading_unit">헤드유닛을 읽는 중입니다.</string>
+    <string name="easy_root_couldnt_reach_units_adb_yet">아직 헤드유닛의 adb에 연결할 수 없습니다. 아래의 확인을 실행하세요.</string>
+    <string name="easy_root_1_can_this_unit_be">1. 이 헤드유닛을 루팅할 수 있나요?</string>
+    <string name="easy_root_safety_check_only_reads_unit">안전 확인입니다. 헤드유닛을 읽기만 하고 아무것도 변경하지 않습니다.</string>
+    <string name="easy_root_run_check">확인 실행</string>
+    <string name="easy_root_check_again">다시 확인</string>
+    <string name="easy_root_ready_root">루팅 준비 완료</string>
+    <string name="easy_root_every_check_passed">모든 확인을 통과했습니다.</string>
+    <string name="easy_root_2_install_magisk">2. Magisk 설치</string>
+    <string name="easy_root_almost_done_reboot_finish">거의 완료 — 재부팅하여 마치세요</string>
+    <string name="easy_root_reboot_now">지금 재부팅</string>
+    <string name="easy_root_root_this_head_unit_now">지금 이 헤드유닛을 루팅할까요?</string>
+    <string name="easy_root_this_takes_minute_or_two">1~2분 정도 걸리며 Magisk를 받으려면 온라인 상태여야 합니다. 진행 중에는 차량을 끄지 마세요.</string>
+    <string name="easy_root_download_verify_official_magisk_app">공식 Magisk 앱을 다운로드하고 확인합니다.</string>
+    <string name="easy_root_back_up_your_current_stock">현재(순정) 부트 이미지를 헤드유닛에 백업합니다.</string>
+    <string name="easy_root_patch_image_magisk_write_back">그 이미지를 Magisk로 패치하고 다시 씁니다.</string>
+    <string name="easy_root_install_magisk_app_then_you">Magisk 앱을 설치한 다음 직접 재부팅합니다.</string>
+    <string name="easy_root_yes_root">예, 루팅합니다</string>
+    <string name="easy_root_run_check_above_first">먼저 위의 확인을 실행하세요.</string>
+    <string name="easy_root_clear_check_above_before_you">루팅하려면 먼저 위의 확인을 통과해야 합니다.</string>
+    <string name="easy_root_root_device">기기 루팅</string>
+    <string name="easy_root_didnt_work">작동하지 않음</string>
+    <string name="easy_root_undo">되돌리기</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">부팅에 실패할 경우 되돌릴 수 있도록 순정 부트 백업이 헤드유닛에 저장되어 있습니다.</string>
+    <string name="easy_root_restore_stock_boot_image">순정 부트 이미지를 복원할까요?</string>
+    <string name="easy_root_this_writes_your_backed_up">백업한 순정 부트를 다시 쓰고 재부팅 후 Magisk를 제거합니다.</string>
+    <string name="easy_root_yes_restore">예, 복원합니다</string>
+    <string name="easy_root_restore_stock_boot">순정 부트 복원</string>
+    <string name="easy_root_details">세부정보</string>
+
+    <!-- EasyRootViewModel -->
+    <string name="easy_root_starting">시작 중</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk가 플래시되었습니다. 재부팅하여 마치세요.</string>
+    <string name="easy_root_install_magisk_app_by_hand">" 이후 Magisk 앱을 직접 설치하세요."</string>
+    <string name="easy_root_didnt_work_2">작동하지 않았습니다.</string>
+    <string name="easy_root_rebooting">재부팅 중</string>
+    <string name="easy_root_restoring">복원 중</string>
+    <string name="easy_root_stock_boot_restored_reboot_finish">순정 부트가 복원되었습니다. 재부팅하여 마치세요.</string>
+    <string name="easy_root_restore_failed_2">복원에 실패했습니다.</string>
+
+    <!-- ExtraDimFeature -->
+    <string name="extra_dim_extra_dim_fix">Extra Dim 해결</string>
+    <string name="extra_dim_when_extra_dim_says_while">Extra Dim이 켜짐인데 화면이 밝거나, 꺼짐인데 계속 어두울 때 사용합니다.</string>
+    <string name="extra_dim_this_unit_doesnt_have_extra">이 헤드유닛에는 Extra Dim이 없습니다.</string>
+    <string name="extra_dim_re_apply_now">지금 다시 적용</string>
+    <string name="extra_dim_androids_default_extra_dim_kept">Android 기본값입니다. Extra Dim이 재부팅 후에도 유지되고 아무것도 수정하지 않습니다.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept">재부팅 후 Extra Dim이 더 이상 켜진 채로 남지 않습니다. 시스템 설정 하나만 바꾸며 백그라운드에서 아무것도 실행하지 않습니다. 화면 자체가 어두움 효과를 잃는 절전 후에는 도움이 되지 않습니다.</string>
+    <string name="extra_dim_like_basic_fyt_plus_plus">\"기본\"과 같고, ACC ON 또는 부팅할 때마다 4초 뒤에 FYT++가 현재 상태를 화면에 보냅니다. 절전 후 불일치를 해결하며, 시간대에 따라 Extra Dim을 전환하는 앱과도 작동합니다.</string>
+    <string name="extra_dim_androids_default_nothing_corrected">Android 기본값이며 아무것도 수정하지 않습니다.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept_2">재부팅 후 Extra Dim이 더 이상 켜진 채로 남지 않습니다.</string>
+    <string name="extra_dim_basic_re_applied_after_every">\"기본\"에 더해 ACC ON 또는 부팅할 때마다 다시 적용합니다.</string>
+
+    <!-- ExtraDimResync -->
+    <string name="extra_dim_resync_wake_up">깨어남</string>
+    <string name="extra_dim_resync_manual_re_apply">직접 다시 적용</string>
+    <string name="extra_dim_resync_re_applying_extra_dim">Extra Dim 다시 적용 중(%1$s)...</string>
+    <string name="extra_dim_resync_extra_dim_re_applied">Extra Dim 다시 적용됨</string>
+    <string name="extra_dim_resync_extra_dim_left_as">Extra Dim을 그대로 둠</string>
+    <string name="extra_dim_resync_extra_dim_not_re_applied">Extra Dim이 다시 적용되지 않음</string>
+    <string name="extra_dim_resync_skipped_display_did_not_come">건너뜀: 화면이 켜지지 않았습니다.</string>
+    <string name="extra_dim_resync_skipped_car_was_switched_off">건너뜀: 차량이 꺼졌습니다.</string>
+    <string name="extra_dim_resync_not_re_applied_fyt_plus">다시 적용되지 않음: FYT++에 셸 접근 권한(설정 &gt; 접근 권한의 Root, Shizuku 또는 ADB)이 필요합니다.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim">Extra Dim 설정을 읽을 수 없습니다.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim_2">Extra Dim 강도를 읽을 수 없습니다.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dims">Extra Dim 상태를 읽을 수 없습니다(dumpsys color_display).</string>
+    <string name="extra_dim_resync_extra_dim_not_available_this">이 기기에서는 Extra Dim을 사용할 수 없습니다.</string>
+    <string name="extra_dim_resync_extra_dim_off_as_was">차량을 껐을 때처럼 Extra Dim이 꺼져 있어 다시 적용할 것이 없습니다.</string>
+    <string name="extra_dim_resync_after">" (%2$s 후 %1$s초)"</string>
+    <string name="extra_dim_resync_extra_dim_was_changed_by">그 사이 다른 앱이 Extra Dim을 변경했습니다. FYT++는 그 앱의 값을 그대로 두었습니다.</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_but">Extra Dim을 다시 보냈지만 Android가 %1$s초 안에 받아들이지 않았습니다.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_android">Extra Dim 다시 적용됨(%1$s, Android가 마지막 변경을 놓쳤음)</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_intensity">Extra Dim 다시 적용됨(켜짐, 강도 %1$s)</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_off">Extra Dim을 다시 보냈지만(꺼짐) Android가 %1$s초 안에 받아들이지 않았습니다.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_off">Extra Dim 다시 적용됨(꺼짐)</string>
+
+    <!-- ExtraDimViewModel -->
+    <string name="extra_dim_active_shell_access_root_shizuku">변경하려면 활성 셸 접근 권한(Root, Shizuku 또는 ADB)이 필요합니다.</string>
+    <string name="extra_dim_could_not_change_extra_dim">Extra Dim 설정을 변경할 수 없습니다(종료 코드 %1$s).</string>
+
+    <!-- Feature -->
+    <string name="feature_stability">안정성</string>
+
+    <!-- FeaturesScreen -->
+    <string name="features_most_features_need">대부분의 기능에 필요합니다.</string>
+
+    <!-- KeepAliveFeature -->
+    <string name="keep_alive_keep_alive_during_sleep">절전 중 계속 유지</string>
+    <string name="keep_alive_keeps_fyt_plus_plus_working">차량을 끈 뒤에도 FYT++가 계속 작동하게 합니다.</string>
+    <string name="keep_alive_reading_firmware_state">펌웨어 상태 읽는 중...</string>
+    <string name="keep_alive_not_needed_this_firmware">이 펌웨어에서는 필요 없음</string>
+    <string name="keep_alive_state_unknown">상태 알 수 없음</string>
+    <string name="keep_alive_entry_missing">항목이 없음</string>
+    <string name="keep_alive_default">기본값</string>
+    <string name="keep_alive_notification_access_missing">알림 접근 권한이 없음</string>
+    <string name="keep_alive_keyboard_service_protects_fyt_plus">그때까지 키보드 서비스가 FYT++를 보호합니다.</string>
+    <string name="keep_alive_fyt_plus_plus_adds_by">루트 접근 권한이 활성화되어 있는 동안 FYT++가 스스로 추가합니다.</string>
+    <string name="keep_alive_when_car_switched_off_firmware">차량을 끄면 펌웨어가 실행 중인 앱을 강제 종료하며, 중지된 FYT++는 ACC ON을 놓칩니다. 위의 선택은 FYT++가 이를 넘기는 방법입니다.\n\nFYT++는 항상 펌웨어의 절전 정리 예외 목록(%1$s)에 자신을 추가하며, 여기에는 루트가 필요합니다. 확인한 DUDU7 펌웨어에서는 강제 종료가 이 목록을 참고하지 않습니다.</string>
+    <string name="keep_alive_this_firmware_has_no_sleep">이 펌웨어에는 절전 정리 목록이 없어 예외가 필요 없습니다.</string>
+    <string name="keep_alive_current_state_could_not_be">현재 상태를 읽을 수 없습니다(%1$s의 형식이 예상과 다름).</string>
+    <string name="keep_alive_current_state_unknown_grant_access">현재 상태를 알 수 없습니다. 읽으려면 설정 &gt; 접근 권한에서 권한을 허용하세요.</string>
+    <string name="keep_alive_yes">예</string>
+    <string name="keep_alive_no">아니요</string>
+    <string name="keep_alive_firmware_sleep_cleanup_fyt_plus">펌웨어 절전 정리: %1$s\nFYT++ 예외: %2$s</string>
+
+    <!-- DuduCoexistSection -->
+    <string name="dudu_coexist_keep_dudu_usable_experimental">DUDU 계속 사용(실험적)</string>
+    <string name="dudu_coexist_dudu_stays_system_home_your">DUDU는 시스템 홈으로 유지되고 사용자의 런처가 그 위에 표시됩니다.</string>
+    <string name="dudu_coexist_shown_top">위에 표시됨: %1$s</string>
+    <string name="dudu_coexist_choose_launcher_show_above_first">먼저 위에서 표시할 런처를 선택하세요.</string>
+    <string name="dudu_coexist_about_dudu_coexistence">DUDU와 함께 쓰기 정보</string>
+    <string name="dudu_coexist_when_another_launcher_replaces_dudu">다른 런처가 DUDU를 대체하면 DUDU의 설정이 하얗게 변하고 시스템 정보가 비어 있게 됩니다. 이 기능은 DUDU를 시스템 홈으로 유지하여 계속 작동하게 하고 사용자의 런처를 위에 표시합니다.\n\n• 먼저 위에서 런처를 선택하세요.\n• HOME을 누르면 런처가 돌아오기 전에 DUDU가 잠깐 보일 수 있습니다.\n• DUDU 자체 설정과 시스템 정보는 계속 사용할 수 있습니다.\n• 루트가 필요합니다. 절전과 재부팅 후에도 유지됩니다.\n• 위의 \"기본 런처 초기화\"로 되돌립니다.</string>
+    <string name="dudu_coexist_no_activity_yet_turn_keep">아직 활동이 없습니다. DUDU를 HOME으로 유지하고 런처를 위에 표시하려면 \"DUDU 계속 사용\"을 켜세요. 백그라운드 프로세스가 하는 일이 여기에 표시됩니다.</string>
+
+    <!-- DuduCoexistViewModel -->
+    <string name="dudu_coexist_active_root_access_required_dudu">DUDU와 함께 쓰려면 활성 루트 접근 권한이 필요합니다.</string>
+
+    <!-- DuduSettingsSection -->
+    <string name="dudu_settings_dudu_settings_app">DUDU 설정 앱</string>
+    <string name="dudu_settings_opens_dudus_settings_from_any">어떤 런처에서든 DUDU의 설정을 엽니다.</string>
+    <string name="dudu_settings_update">업데이트</string>
+    <string name="dudu_settings_uninstall">제거</string>
+    <string name="dudu_settings_about_dudu_settings_app">DUDU 설정 앱 정보</string>
+    <string name="dudu_settings_installs_dudu_settings_which_shows">\"DUDU Settings\"를 설치합니다. 앱 목록에 나타나며 런처의 홈 화면에 둘 수 있습니다. DUDU의 설정을 바로 엽니다(DUDU가 없는 헤드유닛에서는 FYT의 설정).\n\nDUDU의 설정이 온통 하얗거나 시스템 정보가 없으면 위의 \"DUDU 계속 사용\"을 켜세요.</string>
+
+    <!-- DuduSettingsViewModel -->
+    <string name="dudu_settings_could_not_install">설치할 수 없음</string>
+    <string name="dudu_settings_could_not_uninstall">제거할 수 없음</string>
+    <string name="dudu_settings_could_not_open">열 수 없음: %1$s</string>
+
+    <!-- LauncherFeature -->
+    <string name="launcher_default_launcher">기본 런처</string>
+    <string name="launcher_choose_which_home_app_head">헤드유닛이 시작할 홈 앱을 선택하세요.</string>
+    <string name="launcher_firmware_default">펌웨어 기본값</string>
+
+    <!-- MicFeature -->
+    <string name="mic_microphone">마이크</string>
+    <string name="mic_see_which_app_uses_microphone">어떤 앱이 마이크를 쓰는지 확인하고, 어느 마이크가 목소리를 잡는지 테스트하고, USB 마이크를 켜세요.</string>
+    <string name="mic_which_mic">사용할 마이크</string>
+    <string name="mic_internal">내부</string>
+    <string name="mic_mic_built_into_unit">헤드유닛에 내장된 마이크</string>
+    <string name="mic_external">외부</string>
+    <string name="mic_mic_plugged_into_unit">헤드유닛에 연결된 마이크</string>
+    <string name="mic_mic_cant_be_switched_here">여기서는 마이크를 전환할 수 없습니다.</string>
+    <string name="mic_current_mic_unknown">현재 마이크 알 수 없음</string>
+    <string name="mic_if_switching_does_nothing_this">전환해도 변화가 없으면 이 모델에는 전환 가능한 마이크가 없는 것입니다.</string>
+    <string name="mic_this_unit_records_both_mics">이 헤드유닛은 두 마이크를 모두 녹음함</string>
+    <string name="mic_switch_may_change_nothing_test">스위치가 아무것도 바꾸지 않을 수 있습니다. 두 위치에서 모두 테스트하여 비교하세요.</string>
+    <string name="mic_not_every_unit_reacts_this">모든 헤드유닛이 이 스위치에 반응하는 것은 아닙니다. 아래에서 두 위치를 모두 테스트하여 비교하세요.</string>
+    <string name="mic_support_usb_mics">USB 마이크 지원</string>
+    <string name="mic_fyt_firmware_ignores_usb_sound">이 기능이 켜져 있지 않으면 FYT 펌웨어는 USB 사운드 장치를 무시합니다.</string>
+    <string name="mic_reading_current_setting">현재 설정 읽는 중...</string>
+    <string name="mic_usb_mic_connected_android_prefers">USB 마이크가 연결되어 있습니다. Android는 내장 마이크보다 이를 우선합니다.</string>
+    <string name="mic_no_usb_mic_detected_yet">아직 감지된 USB 마이크가 없습니다.</string>
+    <string name="mic_test">테스트</string>
+    <string name="mic_internal_external">내부와 외부</string>
+    <string name="mic_head_unit_has_internal_mic">헤드유닛에는 내부 마이크와 뒷면의 외부 마이크 입력이 있습니다. 이 스위치는 순정 설정의 \"Back MIC switch\"와 같습니다. 일부 헤드유닛은 변경을 확인하지만 항상 둘 다 녹음합니다.</string>
+    <string name="mic_which_bar_which_mic">어느 막대가 어느 마이크인지</string>
+    <string name="mic_record_tap_one_mics_finger">녹음을 시작하고 손가락으로 마이크 하나를 두드리세요. 해당 막대가 튑니다.</string>
+    <string name="mic_why_app_hears_nothing">앱에 소리가 들리지 않는 이유</string>
+    <string name="mic_android_lets_only_one_app">Android는 한 번에 한 앱만 실제로 녹음하게 하고 나머지 앱은 무음을 받습니다. 보통 항상 듣고 있는 음성 어시스턴트가 원인입니다. \"지금 녹음 중\"에서 어떤 앱이 마이크를 쓰는지 볼 수 있습니다.\n\n앱 이름을 표시하려면 접근 권한이 필요합니다(설정 &gt; 접근 권한).</string>
+    <string name="mic_app">어떤 앱</string>
+    <string name="mic_another_app">다른 앱</string>
+    <string name="mic_blocked">차단됨</string>
+    <string name="mic_hears_silence_because_has_mic">무음을 받는 앱: %1$s. 마이크 사용 중: %2$s.</string>
+    <string name="mic_app_2">어떤 앱</string>
+    <string name="mic_use">사용 중: %1$s</string>
+    <string name="mic_recording_from">녹음 입력: %1$s.</string>
+    <string name="mic_free">비어 있음</string>
+    <string name="mic_apps_will_record_from">앱이 녹음할 입력: %1$s.</string>
+    <string name="mic_units_two_mics_at_once">헤드유닛의 두 마이크 동시에</string>
+    <string name="mic_units_mic_set_external">헤드유닛 마이크(외부로 설정)</string>
+    <string name="mic_units_mic_set_internal">헤드유닛 마이크(내부로 설정)</string>
+    <string name="mic_units_mic">헤드유닛 마이크</string>
+    <string name="mic_wired_headset_mic">유선 헤드셋 마이크</string>
+    <string name="mic_usb_mic">USB 마이크</string>
+    <string name="mic_bluetooth_mic">블루투스 마이크</string>
+    <string name="mic_other_input">다른 입력</string>
+    <string name="mic_and">" 및 "</string>
+    <string name="mic_recording_now">지금 녹음 중</string>
+    <string name="mic_grant_shell_access_settings_access">앱 이름을 보려면 설정 &gt; 접근 권한에서 셸 접근을 허용하세요.</string>
+    <string name="mic_unknown_app">알 수 없는 앱</string>
+    <string name="mic_silenced">무음 처리됨</string>
+    <string name="mic_has_mic">마이크 사용 중</string>
+    <string name="mic_listen">들을 대상</string>
+    <string name="mic_what_apps_get">앱이 받는 소리</string>
+    <string name="mic_listening">듣는 중...</string>
+    <string name="mic_record_4">4초 녹음</string>
+    <string name="mic_say_something">무언가 말하세요.</string>
+    <string name="mic_records_what_you_say_shows">말하는 내용을 녹음하고 어느 마이크가 잡는지 보여 줍니다.</string>
+    <string name="mic_allow_fyt_plus_plus_run">테스트를 실행하려면 FYT++에 허용하세요.</string>
+    <string name="mic_couldnt_play_back">재생할 수 없음</string>
+    <string name="mic_try_again_moment">잠시 후 다시 시도하세요.</string>
+    <string name="mic_mic">마이크 %1$s</string>
+    <string name="mic_mic_2">마이크</string>
+    <string name="mic_heard_you_loudest_point_db">목소리가 들렸습니다. 가장 큰 지점 %1$s dB.</string>
+    <string name="mic_only_very_quiet_sound_db">아주 작은 소리만 들렸습니다(%1$s dB). 더 크게 말하거나 가까이 가세요.</string>
+    <string name="mic_heard_nothing_db_not_connected">아무것도 들리지 않았습니다(%1$s dB). 연결되지 않았거나 이 헤드유닛에서 쓰지 않습니다.</string>
+    <string name="mic_play_back">재생</string>
+    <string name="mic_test_failed">테스트 실패</string>
+    <string name="mic_another_app_2">다른 앱</string>
+    <string name="mic_has_mic_so_test_only">%1$s이(가) 마이크를 사용 중이라 테스트는 무음만 받았습니다.</string>
+
+    <!-- MicViewModel -->
+    <string name="mic_head_unit_cant_be_reached">헤드유닛에 연결할 수 없습니다.</string>
+    <string name="mic_head_unit_didnt_confirm_change">헤드유닛이 변경을 확인하지 않았습니다. 이 모델에는 전환 가능한 마이크가 없을 수 있습니다.</string>
+    <string name="mic_unplug_replug_usb_mic_if">켜짐. USB 마이크를 뺐다가 다시 꽂으세요. 그래도 나타나지 않으면 헤드유닛을 다시 시작하세요.</string>
+    <string name="mic_off_usb_mics_are_ignored">꺼짐. 다음에 다시 꽂거나 다시 시작한 뒤에는 USB 마이크가 다시 무시됩니다.</string>
+
+    <!-- PrivacyFeature -->
+    <string name="privacy_privacy">개인정보 보호</string>
+    <string name="privacy_what_unit_sends_out_opens">헤드유닛이 스스로 보내고 여는 것: GPS 보조, 인터넷 확인, 파일 공유.</string>
+    <string name="privacy_reading_status">상태 읽는 중...</string>
+    <string name="privacy_full">전체</string>
+    <string name="privacy_partly">일부</string>
+    <string name="privacy_gps_assistance_gnss">GPS 보조(A-GNSS)</string>
+    <string name="privacy_asks_server_china_often_fails">중국의 서버에 요청합니다. 다른 나라에서는 자주 실패합니다</string>
+    <string name="privacy_gps_may_be_slow_start">시작할 때 GPS가 느릴 수 있음</string>
+    <string name="privacy_public_station_near_you">가까운 공공 관측소</string>
+    <string name="privacy_check_update_now">지금 확인하고 업데이트</string>
+    <string name="privacy_check_now">지금 확인</string>
+    <string name="privacy_internet_check">인터넷 확인</string>
+    <string name="privacy_huawei_google">Huawei와 Google</string>
+    <string name="privacy_like_most_phones">대부분의 휴대전화와 같음</string>
+    <string name="privacy_change_applies_from_next_time">변경 사항은 다음에 네트워크가 연결될 때부터 적용됩니다.</string>
+    <string name="privacy_file_manager_sharing">파일 관리자 공유</string>
+    <string name="privacy_anyone_same_wi_fi_no">같은 Wi-Fi의 누구나, 비밀번호 없이</string>
+    <string name="privacy_only_this_unit">이 헤드유닛만</string>
+    <string name="privacy_couldnt_apply_everything">모두 적용하지 못함</string>
+    <string name="privacy_applied_at_every_boot_by">부팅할 때마다 FYT++가 시작되기 전에 루트 관리자가 적용합니다.</string>
+    <string name="privacy_not_yet_saved_next_boot">다음 부팅용으로 아직 저장되지 않았습니다. \"지금 확인\"을 탭하세요.</string>
+    <string name="privacy_applied_again_whenever_fyt_plus">FYT++가 시작될 때마다 다시 적용합니다(루트 관리자에 부팅 스크립트가 없음).</string>
+    <string name="privacy_gps_assistance">GPS 보조</string>
+    <string name="privacy_find_position_gps_chip_needs">위치를 찾으려면 GPS 칩에 각 위성의 궤도가 필요합니다. 위성에서 직접 읽으면 하나당 30초 이상 걸리므로 헤드유닛은 서버에서 받습니다.\n\n펌웨어는 중국의 Rx Networks에 요청하지만 약 0.3초 걸리는 응답을 0.1초만 기다립니다. 그래서 응답을 받지 못하고 매초 다시 요청합니다.</string>
+    <string name="privacy_firewall_rule_sends_these_requests">방화벽 규칙이 이 요청을 대신 헤드유닛의 FYT++로 보냅니다. FYT++는 공공 관측소가 최근 한 시간 동안 받은 궤도로 즉시 응답합니다. 이 데이터는 독일 연방 지도측지청(BKG)이 공개합니다.\n\n관측소가 가까울 필요는 없습니다. 같은 지역의 관측소는 같은 위성을 봅니다. 헤드유닛이나 위치에 관한 정보는 보내지 않습니다. FYT++가 실행 중이 아니면 GPS는 보조 없이 작동합니다.</string>
+    <string name="privacy_android_asks_server_whether_network">Android는 네트워크에 실제로 인터넷이 있는지 서버에 묻습니다. 이 펌웨어는 Google 서버에 Huawei 서버를 추가합니다. \"Google만\"을 선택하면 제거됩니다.</string>
+    <string name="privacy_dudu_file_manager_can_share">DUDU 파일 관리자는 Wi-Fi로 헤드유닛의 파일을 공유할 수 있습니다(포트 4571). 그러면 같은 네트워크의 누구나 비밀번호 없이 파일을 다운로드, 업로드, 삭제할 수 있습니다. \"차단\"은 헤드유닛 외부의 모든 연결을 거부합니다.</string>
+    <string name="privacy_going_back">되돌리기</string>
+    <string name="privacy_stock_undoes_every_change">\"순정\"을 선택하면 모든 변경이 취소됩니다.</string>
+    <string name="privacy_automatic">%1$s %2$s(자동)</string>
+    <string name="privacy_worldwide">전 세계</string>
+    <string name="privacy_stations">관측소 위치</string>
+    <string name="privacy_choose">선택</string>
+    <string name="privacy_where_unit">헤드유닛의 위치: %1$s %2$s</string>
+    <string name="privacy_other">기타</string>
+    <string name="privacy_all_stations_merged_up_1">모든 관측소를 합친 것입니다. 시간당 최대 1.5 MB이므로 맞는 국가가 없을 때만 사용하세요.</string>
+
+    <!-- SoundChipFeature -->
+    <string name="sound_chip_dead_sound_fix">소리 사라짐 해결</string>
+    <string name="sound_chip_brings_sound_back_by_itself">시동을 건 뒤처럼 소리가 사라지면 스스로 되살립니다.</string>
+    <string name="sound_chip_sound_chip_works">사운드 칩 작동 중</string>
+    <string name="sound_chip_sound_chip_stopped">사운드 칩 멈춤</string>
+    <string name="sound_chip_bringing_sound_back">소리를 되살리는 중...</string>
+    <string name="sound_chip_cant_read_sound_chip">사운드 칩을 읽을 수 없음</string>
+    <string name="sound_chip_not_seen_working_yet">아직 작동을 확인하지 못함</string>
+    <string name="sound_chip_answer">응답: %1$s</string>
+    <string name="sound_chip_recent">최근</string>
+    <string name="sound_chip_nothing_happened_so_far">지금까지 아무 일도 없었습니다.</string>
+    <string name="sound_chip_nothing_recorded_while_this_off">꺼져 있는 동안에는 아무것도 기록하지 않습니다.</string>
+    <string name="sound_chip_why_sound_disappears">소리가 사라지는 이유</string>
+    <string name="sound_chip_everything_you_hear_passes_one">들리는 모든 소리는 헤드유닛의 칩 하나를 거칩니다. 보통 시동을 걸 때처럼 전원이 잠깐 떨어지면 이 칩이 설정을 잃을 수 있습니다. 펌웨어가 알아채지 못해 다음에 다시 시작할 때까지 소리가 나지 않습니다.</string>
+    <string name="sound_chip_fyt_plus_plus_looks_at">FYT++는 차량이 켜져 있는 동안 3초마다 칩을 확인합니다. 설정이 4초 넘게 없으면 펌웨어에 칩을 다시 설정하라고 지시합니다. 약 10초 뒤 이전 음량과 사운드 설정 그대로 소리가 돌아옵니다.</string>
+    <string name="sound_chip_limits">한계</string>
+    <string name="sound_chip_only_units_ak7739_sound_chip">• AK7739 사운드 칩이 있는 헤드유닛 전용입니다.\n• 먼저 칩이 작동하는 것을 한 번 확인해야 하며, 펌웨어 업데이트 후에는 다시 확인해야 합니다.\n• 10분 안에 3번 복구하면 다음번 차량 시동까지 멈춥니다.\n• 앰프만 광 신호를 잃은 경우는 알아챌 수 없습니다.\n• FYT++는 칩을 읽기만 하며 직접 변경하지 않습니다.</string>
+    <string name="sound_chip_checking_sound_chip">사운드 칩 확인 중</string>
+    <string name="sound_chip_sound_chip_works_2">사운드 칩이 작동함</string>
+    <string name="sound_chip_was_repaired_sound_back_few">복구되었습니다. 몇 초 뒤 소리가 돌아옵니다.</string>
+    <string name="sound_chip_has_all_settings">모든 설정이 있습니다.</string>
+    <string name="sound_chip_something_off">무언가 이상함</string>
+    <string name="sound_chip_making_sure_before_doing_anything">조치하기 전에 확인하는 중입니다.</string>
+    <string name="sound_chip_sound_chip_stopped_2">사운드 칩이 멈춤</string>
+    <string name="sound_chip_there_no_sound_now_switch">지금 소리가 나지 않습니다. 되살리려면 이 기능을 켜세요.</string>
+    <string name="sound_chip_repairing_didnt_last_restart_head">복구가 유지되지 않았습니다. 소리를 되찾으려면 헤드유닛을 다시 시작하세요.</string>
+    <string name="sound_chip_repaired_moment">곧 복구됩니다.</string>
+    <string name="sound_chip_bringing_sound_back_2">소리를 되살리는 중</string>
+    <string name="sound_chip_this_takes_about_10_seconds">약 10초 걸립니다.</string>
+    <string name="sound_chip_waiting">대기 중</string>
+    <string name="sound_chip_chip_only_checked_while_car">칩은 차량과 화면이 켜져 있을 때만 확인합니다.</string>
+    <string name="sound_chip_keeps_trying_check_root_access">계속 시도하고 있습니다. 루트 접근 권한이 아직 허용되어 있는지 확인하세요.</string>
+    <string name="sound_chip_if_there_no_sound_restart">소리가 나지 않으면 헤드유닛을 한 번 다시 시작하세요. 소리가 나면 이 펌웨어는 다른 설정을 쓰므로 감시할 수 없습니다.</string>
+    <string name="sound_chip_this_unit_doesnt_have_ak7739">이 헤드유닛에는 AK7739 사운드 칩이 없습니다.</string>
+    <string name="sound_chip_ago">%1$s초 전</string>
+    <string name="sound_chip_optical_output_khz">광 출력 %1$s kHz</string>
+    <string name="sound_chip_checked">확인: %1$s</string>
+
+    <!-- SpeedFusionFeature -->
+    <string name="speed_fusion_tunnel_positioning">터널 위치 추정</string>
+    <string name="speed_fusion_keeps_your_position_moving_every">GPS가 끊기면 차량 속도를 이용해 모든 내비게이션 앱에서 위치를 계속 이동시킵니다.</string>
+    <string name="speed_fusion_needs_setup">설정 필요</string>
+    <string name="speed_fusion_canbox_has_no_speed">canbox에 속도 정보 없음</string>
+    <string name="speed_fusion_waiting_speed">속도를 기다리는 중</string>
+    <string name="speed_fusion_canbox_speed_inaccurate">canbox 속도가 부정확함</string>
+    <string name="speed_fusion_bridging_gps_gap">GPS 공백을 메우는 중</string>
+    <string name="speed_fusion_blending_into_gps">GPS에 혼합 중</string>
+    <string name="speed_fusion_basic_mode_vector_module_off">기본 모드(Vector 모듈 꺼짐)</string>
+    <string name="speed_fusion_check_speed_first">먼저 속도를 확인하세요</string>
+    <string name="speed_fusion_compare_dial_gps_mark_your">눈금판을 GPS 표시 및 속도계와 비교하세요. 속도가 틀리면 위치가 더 나빠집니다.</string>
+    <string name="speed_fusion_how_much_helps">얼마나 도움이 되는지</string>
+    <string name="speed_fusion_real_gps_gaps">실제 GPS 공백</string>
+    <string name="speed_fusion_none_bridged_yet_switch_this">아직 메운 공백이 없습니다. 켜고 터널을 지나 보세요.</string>
+    <string name="speed_fusion_test_runs_30_each_while">시험 실행(각 30초, GPS 작동 중)</string>
+    <string name="speed_fusion_keep_this_page_open_while">주행 중에 이 페이지를 열어 두세요. 다른 앱에는 아무 변화가 없습니다.</string>
+    <string name="speed_fusion_reset_statistics">통계 초기화</string>
+    <string name="speed_fusion_basic_mode">기본 모드</string>
+    <string name="speed_fusion_while_gps_works_nothing_touched">GPS가 작동하는 동안에는 아무것도 건드리지 않습니다. 주행 중 GPS가 끊기면 FYT++가 차량 속도로 마지막 위치를 이동시켜 모든 앱에 전달합니다.\n\n그동안에는 GPS 수신기를 들을 수 없습니다. 그래서 GPS가 돌아왔는지 보기 위해 처음에는 15초 후, 이후에는 20초마다 %1$s 동안 물러납니다. 이 확인 중에는 위치가 멈춥니다.\n\n앱이 이것을 \"모의 위치\"로 알아챌 수 있으며 일부 앱은 거부합니다.</string>
+    <string name="speed_fusion_advanced_mode">고급 모드</string>
+    <string name="speed_fusion_fyt_plus_plus_works_inside">FYT++가 Vector 모듈을 통해 Android의 위치 서비스 안에서 작동하며 GPS는 계속 실행됩니다. GPS가 돌아오는 순간 공백이 끝나고, 다리 아래의 짧은 공백도 메우며, 차량 속도로 GPS를 안정시킵니다.\n\n앱에는 일반 GPS로 보입니다. FYT++가 멈추면 GPS는 3초 안에 원래대로 이어집니다.</string>
+    <string name="speed_fusion_turns">회전</string>
+    <string name="speed_fusion_has">확인됨</string>
+    <string name="speed_fusion_not_yet">아직 아님</string>
+    <string name="speed_fusion_they_are_followed_only_once">헤드유닛의 자이로스코프가 GPS와 일치함이 입증된 뒤에만 회전을 따라갑니다(%1$s). 그때까지 공백은 직진으로 간주합니다. 5분이 지나면 메우기를 멈춥니다.</string>
+    <string name="speed_fusion_good_know">알아 두면 좋은 점</string>
+    <string name="speed_fusion_works_every_canbox_whose_profile">• 프로필이 차량 속도를 알리는 모든 canbox에서 작동하며, 많은 canbox가 그렇습니다.\n• 자체 터널 추정 기능이 있는 내비게이션 앱은 이득이 적을 수 있습니다.\n• 통계의 \"없이\"는 공백 전 마지막 GPS 위치로, 지도가 멈춰 있었을 지점입니다.</string>
+    <string name="speed_fusion_blends_speed_into_androids_own">속도를 Android 자체 GPS에 혼합합니다. 루트와 Vector 모듈이 필요합니다.</string>
+    <string name="speed_fusion_bridging_gps_gap_2">GPS 공백을 메우는 중입니다.</string>
+    <string name="speed_fusion_steadying_gps_cars_speed">차량 속도로 GPS를 안정시키는 중입니다.</string>
+    <string name="speed_fusion_gps_passes_unchanged_until_you">주행을 시작하고 자이로스코프가 GPS와 일치할 때까지 GPS는 그대로 전달됩니다.</string>
+    <string name="speed_fusion_until_then_basic_mode_used">그때까지 기본 모드를 사용합니다.</string>
+    <string name="speed_fusion_time_find_gps_again">GPS를 다시 찾는 시간: %1$s</string>
+    <string name="speed_fusion_raise_if_your_position_lags">터널을 나온 뒤 위치가 뒤처지면 늘리세요. 터널 안에서 위치가 너무 오래 멈추면 줄이세요.</string>
+    <string name="speed_fusion_1f_seconds">%.1f초</string>
+    <string name="speed_fusion_no_correction_needed">보정 불필요</string>
+    <string name="speed_fusion_corrected_by">%1$s%2$s %% 보정됨</string>
+    <string name="speed_fusion_still_comparing_gps">아직 GPS와 비교 중</string>
+    <string name="speed_fusion_drive_faster_than_30_km">1분 동안 30 km/h보다 빠르게 주행하세요.</string>
+    <string name="speed_fusion_accurate">정확함</string>
+    <string name="speed_fusion_within_km_h_gps">GPS와의 차이 %1$s km/h 이내, %2$s.</string>
+    <string name="speed_fusion_too_inaccurate">너무 부정확함</string>
+    <string name="speed_fusion_km_h_off_gps_even">보정 후에도 GPS와 %1$s km/h 차이가 납니다. 나아질 때까지 사용하지 않습니다.</string>
+    <string name="speed_fusion_average_off_without">평균 %2$s × %1$s회: 오차 %3$s, 없이 %4$s.</string>
+    <string name="speed_fusion_1f_km">%.1f km</string>
+    <string name="speed_fusion_id">" (ID %1$s)"</string>
+    <string name="speed_fusion_waiting_head_unit">헤드유닛을 기다리는 중</string>
+    <string name="speed_fusion_hasnt_reported_canbox_profile_yet">아직 canbox 프로필을 알리지 않았습니다.</string>
+    <string name="speed_fusion_no_speed_from_your_canbox">canbox에서 속도가 오지 않음</string>
+    <string name="speed_fusion_gps_saw_you_driving_but">GPS로는 주행이 확인되었지만 canbox가 속도를 보내지 않았습니다. 이 기능은 비활성 상태로 유지됩니다.</string>
+    <string name="speed_fusion_canbox_profile">Canbox 프로필%1$s</string>
+    <string name="speed_fusion_drive_off_check">주행하여 확인하세요</string>
+    <string name="speed_fusion_this_becomes_active_once_your">canbox%1$s가 속도를 알리면 활성화됩니다. 끝내 알리지 않는 canbox도 있습니다.</string>
+    <string name="speed_fusion_your_canbox_reports_speed">canbox가 속도를 알림</string>
+    <string name="speed_fusion_tunnel_positioning_can_use">터널 위치 추정에 사용할 수 있습니다%1$s.</string>
+    <string name="speed_fusion_setup_needed">설정 필요</string>
+    <string name="speed_fusion_fyt_plus_plus_can_allow">FYT++가 필요한 모든 것을 직접 허용할 수 있습니다.</string>
+    <string name="speed_fusion_set_up_me">대신 설정하기</string>
+    <string name="speed_fusion_choose_mock_location_app">모의 위치 앱을 선택하세요</string>
+    <string name="speed_fusion_pick_fyt_plus_plus_developer">개발자 옵션에서 FYT++를 선택하세요.</string>
+    <string name="speed_fusion_developer_options">개발자 옵션</string>
+
+    <!-- Speedometer -->
+    <string name="speedometer_km_h_from_canbox">canbox의 km/h</string>
+    <string name="speedometer_gps_km_h">GPS %1$s km/h</string>
+    <string name="speedometer_no_gps">GPS 없음</string>
+
+    <!-- WifiLab -->
+    <string name="wifi_lab_another_measurement_running">다른 측정이 실행 중입니다.</string>
+    <string name="wifi_lab_fast_connect_searching_right_now">빠른 연결이 지금 검색 중입니다. 잠시 후 다시 시도하세요.</string>
+    <string name="wifi_lab_car_off">차량이 꺼져 있습니다.</string>
+    <string name="wifi_lab_pick_hotspot_first">먼저 핫스팟을 선택하세요.</string>
+
+    <!-- WifiLabFeature -->
+    <string name="wifi_lab_wi_fi_lab">Wi-Fi 실험실</string>
+    <string name="wifi_lab_measures_how_fast_this_unit">이 헤드유닛이 핫스팟을 얼마나 빨리 찾고 연결하는지 측정하여 수치를 다운로드에 저장합니다. 영구적으로 바뀌는 것은 없습니다.</string>
+    <string name="wifi_lab_results_ready">결과 준비됨</string>
+    <string name="wifi_lab_benchmark_scans_connects">검색 및 연결 측정</string>
+    <string name="wifi_lab_nothing_here_permanent">여기의 어떤 것도 영구적이지 않음</string>
+    <string name="wifi_lab_steps_1_2_only_read">1, 2단계는 읽고 검색하기만 합니다. 3단계는 Wi-Fi를 껐다 켜며, 먼저 묻고 항상 다시 켭니다.</string>
+    <string name="wifi_lab_hotspot">핫스팟</string>
+    <string name="wifi_lab_no_hotspot_yet">아직 핫스팟이 없음</string>
+    <string name="wifi_lab_add_one_under_features_wi">먼저 기능 &gt; 블루투스 연동 Wi-Fi에서 추가하세요.</string>
+    <string name="wifi_lab_turn_hotspot_at_phone_before">2, 3단계 전에 휴대전화에서 핫스팟을 켜세요.</string>
+    <string name="wifi_lab_1_what_can_this_unit">1. 이 헤드유닛이 할 수 있는 일</string>
+    <string name="wifi_lab_looks_tools_iw_wpa_cli">도구(iw, wpa_cli), cmd wifi 명령, Wi-Fi 설정을 찾습니다. 읽기만 합니다.</string>
+    <string name="wifi_lab_run_checks">확인 실행</string>
+    <string name="wifi_lab_2_scan_speed">2. 검색 속도</string>
+    <string name="wifi_lab_how_long_one_full_scan">전체 검색 한 번에 걸리는 시간과 핫스팟이 포함되는지 여부입니다. 횟수:</string>
+    <string name="wifi_lab_also_try_one_channel_scan">단일 채널 검색도 시도(iw)</string>
+    <string name="wifi_lab_experimental_only_if_checks_found">실험적입니다. 확인에서 iw가 발견된 경우에만. 오류만 돌아올 수도 있습니다.</string>
+    <string name="wifi_lab_measure_scans">검색 측정</string>
+    <string name="wifi_lab_3_connect_speed">3. 연결 속도</string>
+    <string name="wifi_lab_switches_wi_fi_off_then">Wi-Fi를 껐다가 켜고 핫스팟에 연결될 때까지의 시간을 잽니다. 한 번은 Android 자체 검색만으로(STOCK), 한 번은 FYT++의 검색으로(DRIVEN). 모드별 횟수:</string>
+    <string name="wifi_lab_switch_wi_fi_off_times">Wi-Fi를 %1$s번 껐다 켤까요?</string>
+    <string name="wifi_lab_this_takes_about_minutes_your">약 %1$s분 걸립니다. 매번 핫스팟 연결이 끊깁니다.</string>
+    <string name="wifi_lab_yes_run">예, 실행합니다</string>
+    <string name="wifi_lab_no">아니요</string>
+    <string name="wifi_lab_measure_connects">연결 측정</string>
+    <string name="wifi_lab_progress">진행 상황</string>
+    <string name="wifi_lab_stop_wi_fi_restored">중지(Wi-Fi 복원)</string>
+    <string name="wifi_lab_results">결과</string>
+    <string name="wifi_lab_save_downloads">다운로드에 저장</string>
+    <string name="wifi_lab_couldnt_save">저장할 수 없음</string>
+    <string name="wifi_lab_preview">미리보기</string>
+    <string name="wifi_lab_why_these_numbers_connect_phones">이 수치의 이유: 연결은 휴대전화의 핫스팟이 켜지고, 검색이 이를 잡아내고, 연결 절차와 DHCP가 이어지는 과정입니다. 2단계는 그 검색에 걸리는 시간(줄일 수 있는 부분)과 핫스팟의 신호 세기 및 대역을 보여 줍니다. 3단계는 깨끗한 Wi-Fi 시작 상태에서 Android만의 동작과 FYT++의 촘촘한 검색을 비교하며, 현재 방식에 대한 가장 좋은 시험입니다.\n\n건드리는 것: 빠른 연결이 이미 사용하는 `cmd wifi start-scan`과 `cmd wifi set-wifi-enabled`뿐입니다. 모든 명령에 시간 제한이 있고 차량이 꺼지면 스스로 멈춥니다. 실행 중에는 블루투스로 시작되는 빠른 연결이 비켜섭니다. 보고서에는 시간과 기기 정보가 담기며, 하드웨어 주소는 가려지고 다른 네트워크의 이름은 기록하지 않습니다.</string>
+
+    <!-- WifiLabViewModel -->
+    <string name="wifi_lab_measuring_scans">검색 측정</string>
+    <string name="wifi_lab_measuring_connects">연결 측정</string>
+    <string name="wifi_lab_done">%1$s: 완료.</string>
+    <string name="wifi_lab_stopped">%1$s: 중지됨.</string>
+    <string name="wifi_lab_failed">%1$s 실패: %2$s</string>
+    <string name="wifi_lab_nothing_measured_yet">아직 측정된 것이 없습니다.</string>
+    <string name="wifi_lab_could_not_save">저장할 수 없습니다.</string>
+    <string name="wifi_lab_copy_failed">복사 실패</string>
+
+    <!-- WifiBluetoothFeature -->
+    <string name="wifi_bluetooth_wi_fi_bluetooth">블루투스 연동 Wi-Fi</string>
+    <string name="wifi_bluetooth_connects_your_hotspot_as_soon">휴대전화가 블루투스로 연결되는 즉시 핫스팟에 연결합니다.</string>
+    <string name="wifi_bluetooth_add_hotspot">핫스팟을 추가하세요</string>
+    <string name="wifi_bluetooth_works_better_access">접근 권한이 있으면 더 잘 작동함</string>
+    <string name="wifi_bluetooth_without_fyt_plus_plus_cant">없으면 FYT++가 Wi-Fi를 켤 수 없고 핫스팟을 늦게 찾습니다. 설정 &gt; 접근 권한에서 설정하세요.</string>
+    <string name="wifi_bluetooth_connect_now">지금 연결</string>
+    <string name="wifi_bluetooth_switches_wi_fi_connects_one">Wi-Fi를 켜고 등록한 핫스팟 중 하나에 연결합니다. ACC ON 후 재연결도 빨라집니다.\n\nAndroid의 Wi-Fi 설정에 저장되도록 각 핫스팟에 한 번씩 직접 연결하세요.\n\nAndroid만으로는 20~160초마다 네트워크를 찾습니다. 접근 권한이 있으면 FYT++는 이를 기다릴 필요가 없습니다. 실패한 뒤 Android가 보이는 핫스팟을 계속 무시하면 FYT++가 Wi-Fi를 한 번 재설정합니다.</string>
+    <string name="wifi_bluetooth_hotspots">핫스팟</string>
+    <string name="wifi_bluetooth_no_hotspots_added_yet">아직 추가한 핫스팟이 없습니다.</string>
+    <string name="wifi_bluetooth_remove">%1$s 제거</string>
+    <string name="wifi_bluetooth_wi_fi_ssid">Wi-Fi SSID</string>
+    <string name="wifi_bluetooth_e_g_myhotspot">예: MyHotspot</string>
+    <string name="wifi_bluetooth_add_ssid">SSID 추가</string>
+    <string name="wifi_bluetooth_add_current_network">현재 네트워크 \"%1$s\" 추가</string>
+    <string name="wifi_bluetooth_wi_fi_connected_reading_name">Wi-Fi가 연결되어 있습니다. 이름을 읽으려면 접근 권한이 필요합니다(설정 &gt; 접근 권한).</string>
+
+    <!-- WifiFastConnect -->
+    <string name="wifi_fast_connect_bluetooth_event">블루투스 이벤트</string>
+    <string name="wifi_fast_connect_wake_up_acc_boot">깨어남(ACC ON / 부팅)</string>
+    <string name="wifi_fast_connect_manual_start">직접 시작</string>
+    <string name="wifi_fast_connect_or">" 또는 "</string>
+    <string name="wifi_fast_connect_looking">%1$s 찾는 중(%2$s)...</string>
+    <string name="wifi_fast_connect_stopped_car_was_switched_off">중지됨: 차량이 꺼졌습니다.</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_connected">블루투스 연동 Wi-Fi: 연결됨</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_not_connected">블루투스 연동 Wi-Fi: 연결되지 않음</string>
+    <string name="wifi_fast_connect_already_connected_wi_fi">이미 Wi-Fi에 연결되어 있습니다.</string>
+    <string name="wifi_fast_connect_not_saved_androids_wi_fi">%1$s이(가) Android의 Wi-Fi 설정에 저장되어 있지 않아 Android가 자동으로 연결할 수 없습니다. 비밀번호를 입력해 한 번 직접 연결하세요. 이후에는 FYT++가 모든 연결을 빠르게 합니다.</string>
+    <string name="wifi_fast_connect_stopped_wi_fi_was_switched">중지됨: Wi-Fi가 꺼졌습니다.</string>
+    <string name="wifi_fast_connect_searching_scan">%1$s 검색 중(검색 %2$s회)...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_come">재설정 후 Wi-Fi가 돌아오지 않았습니다.</string>
+    <string name="wifi_fast_connect_even_after_wi_fi_reset">, Wi-Fi 재설정 후에도 마찬가지입니다</string>
+    <string name="wifi_fast_connect_wi_fi_reset_skipped_last">" (Wi-Fi 재설정 건너뜀: 마지막 재설정이 10분 이내였음)"</string>
+    <string name="wifi_fast_connect_was_visible_but_android_did">\"%1$s\"이(가) 보였지만 Android가 연결하지 않았습니다%2$s. 비밀번호와 Android의 Wi-Fi 설정에서 이 네트워크의 자동 연결이 켜져 있는지 확인하세요.</string>
+    <string name="wifi_fast_connect_was_not_found_scans_hotspot">%1$s을(를) 찾을 수 없습니다(%3$s초 동안 %2$s회 검색). 핫스팟이 켜져 있나요? 헤드유닛은 5 GHz보다 2.4 GHz 핫스팟을 더 빠르고 안정적으로 찾습니다.</string>
+    <string name="wifi_fast_connect_waiting_android_join">Android가 %1$s에 연결하기를 기다리는 중...</string>
+    <string name="wifi_fast_connect_not_connected_yet_without_shell">아직 연결되지 않았습니다. 셸 접근 권한이 없으면 FYT++는 Android 검색을 한 번만 요청할 수 있고 Android가 이를 제한합니다(이번 요청: %1$s). 빠른 연결을 위해 설정 &gt; 접근 권한에서 Root, Shizuku 또는 ADB를 허용하세요.</string>
+    <string name="wifi_fast_connect_wi_fi_off_after_wake">깨어난 뒤 Wi-Fi가 꺼져 있습니다. 휴대전화가 블루투스로 연결되면 FYT++가 켭니다.</string>
+    <string name="wifi_fast_connect_wi_fi_off_airplane_mode">Wi-Fi가 꺼져 있고 비행기 모드가 켜져 있습니다(절전 중 펌웨어가 사용함). 이를 바꾸지 않습니다.</string>
+    <string name="wifi_fast_connect_wi_fi_off_fyt_plus">Wi-Fi가 꺼져 있고 FYT++에 이를 켤 셸 접근 권한이 없습니다. 설정 &gt; 접근 권한에서 Root, Shizuku 또는 ADB를 허용하세요.</string>
+    <string name="wifi_fast_connect_switching_wi_fi">Wi-Fi 켜는 중...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_switch">Wi-Fi가 %1$s초 안에 켜지지 않았습니다.</string>
+    <string name="wifi_fast_connect_visible_but_not_joined_resetting">\"%1$s\"이(가) 보이지만 연결되지 않음: Wi-Fi 재설정 중...</string>
+    <string name="wifi_fast_connect_wi_fi_switched">Wi-Fi 켬</string>
+    <string name="wifi_fast_connect_after_wi_fi_reset">Wi-Fi 재설정 후</string>
+    <string name="wifi_fast_connect_connected_wi_fi_after">%2$s 후 %1$s초 만에 Wi-Fi에 연결됨%3$s</string>
+
+    <!-- DefaultLauncherScreen -->
+    <string name="default_launcher_another_launcher_some_original_features">다른 런처를 쓰면 DUDU의 시스템 설정 같은 일부 원래 기능이 제한될 수 있습니다. 언제든지 되돌릴 수 있습니다.</string>
+    <string name="default_launcher_reset_default_launcher">기본 런처 초기화</string>
+    <string name="default_launcher_done">완료</string>
+    <string name="default_launcher_installed_home_apps">설치된 홈 앱(%1$s)</string>
+    <string name="default_launcher_no_launcher_applications_found">런처 앱이 없습니다.</string>
+
+    <!-- DuduCoexist -->
+    <string name="dudu_coexist_needs_root_settings_access_keep">DUDU를 HOME으로 유지하고 런처를 위에 표시하려면 Root(설정 &gt; 접근 권한)가 필요합니다.</string>
+    <string name="dudu_coexist_could_not_write_coexistence_script">함께 쓰기 스크립트를 쓸 수 없음: %1$s</string>
+    <string name="dudu_coexist_could_not_start_coexistence_exit">함께 쓰기를 시작할 수 없습니다(종료 %1$s).</string>
+    <string name="dudu_coexist_could_not_stop_coexistence_exit">함께 쓰기를 중지할 수 없습니다(종료 %1$s).</string>
+
+    <!-- LauncherViewModel -->
+    <string name="launcher_now_default_launcher">이제 %1$s이(가) 기본 런처입니다.</string>
+    <string name="launcher_command_failed_exit_code">명령이 실패했습니다(종료 코드 %1$s).</string>
+    <string name="launcher_may_not_survive_sleep_or">그 부분에는 루트가 필요하므로 절전이나 다시 시작 후 유지되지 않을 수 있습니다.</string>
+    <string name="launcher_reset_default_launcher_configuration">기본 런처 설정을 초기화했습니다.</string>
+
+    <!-- AppNavigation -->
+    <string name="app_navigation_access_required">접근 권한 필요</string>
+
+    <!-- MainScreen -->
+    <string name="main_access_was_lost_set_up">접근 권한이 사라졌습니다. 여기서 다시 설정하세요.</string>
+    <string name="main_set_up_access_settings_first">먼저 설정에서 접근 권한을 설정하세요</string>
+
+    <!-- DeveloperTools -->
+    <string name="developer_tools_tools">도구</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_access">접근 권한</string>
+    <string name="settings_how_fyt_plus_plus_runs">FYT++가 헤드유닛에서 셸 명령을 실행하는 방법입니다.</string>
+    <string name="settings_appearance">모양</string>
+    <string name="settings_look_this_app">이 앱의 모양입니다.</string>
+    <string name="settings_updates">업데이트</string>
+    <string name="settings_newer_versions_fyt">FYT++의 새 버전입니다.</string>
+    <string name="settings_tools_finding_out_what_unit">헤드유닛의 동작을 알아보는 도구입니다.</string>
+    <string name="settings_version_available">버전 %1$s 사용 가능</string>
+    <string name="settings_command_test_logger_diagnostics_canbox">명령 테스트, 로거, 진단, canbox 추가 기능</string>
+
+    <!-- Theme -->
+    <string name="theme_system_default">시스템 기본값</string>
+    <string name="theme_light">밝게</string>
+    <string name="theme_dark">어둡게</string>
+
+    <!-- UpdateCard -->
+    <string name="update_card_check_when_i_open_app">앱을 열 때 확인</string>
+    <string name="update_card_asks_github_newer_release_never">GitHub에 새 버전이 있는지 묻습니다. 백그라운드에서는 절대 하지 않습니다.</string>
+    <string name="update_card_update">%1$s(으)로 업데이트</string>
+    <string name="update_card_check_updates">업데이트 확인</string>
+    <string name="update_card_youre_up_date">최신 버전입니다</string>
+    <string name="update_card_couldnt_check_updates">업데이트를 확인할 수 없음</string>
+    <string name="update_card_are_you_online">온라인 상태인가요?</string>
+
+    <!-- UpdateDialog -->
+    <string name="update_dialog_downloading_update">업데이트 다운로드 중</string>
+    <string name="update_dialog_installing_update">업데이트 설치 중</string>
+    <string name="update_dialog_one_more_step">한 단계 더</string>
+    <string name="update_dialog_update_available">업데이트 있음</string>
+    <string name="update_dialog_fyt_plus_plus_closes_while">교체되는 동안 FYT++가 닫힙니다.</string>
+    <string name="update_dialog_android_needs_your_permission_before">FYT++가 업데이트를 설치하려면 Android에서 권한을 허용해야 합니다. 설정에서 허용하고 돌아와 \"설치\"를 탭하세요.</string>
+    <string name="update_dialog_version">버전 %1$s → %2$s%3$s</string>
+    <string name="update_dialog_open_settings">설정 열기</string>
+    <string name="update_dialog_try_again">다시 시도</string>
+    <string name="update_dialog_update_now">지금 업데이트</string>
+    <string name="update_dialog_later">나중에</string>
+
+    <!-- UpdateInstaller -->
+    <string name="update_installer_downloaded_file_damaged">다운로드한 파일이 손상됨</string>
+    <string name="update_installer_installing_update">업데이트 %1$s 설치 중</string>
+    <string name="update_installer_installation_took_too_long">설치가 너무 오래 걸림</string>
+
+    <!-- UpdateReceiver -->
+    <string name="update_androids_installer_could_not_be">Android의 설치 프로그램을 열 수 없습니다.</string>
+    <string name="update_updated_version">버전 %1$s(으)로 업데이트됨</string>
+    <string name="update_update_doesnt_fit_installed_app">업데이트가 설치된 앱과 맞지 않습니다(예: 서명이 다른 빌드).</string>
+    <string name="update_there_not_enough_free_storage">여유 저장 공간이 부족합니다.</string>
+    <string name="update_system_blocked_installation">시스템이 설치를 차단했습니다.</string>
+
+    <!-- UpdateViewModel -->
+    <string name="update_download_failed_check_your_internet">다운로드에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요.</string>
+
+    <!-- AccListenerService -->
+    <string name="acc_listener_service_could_not_stay_running_background">백그라운드에서 계속 실행할 수 없음</string>
+    <string name="acc_listener_service_acc_may_be_missed_until">FYT++를 열 때까지 ACC ON을 놓칠 수 있습니다.</string>
+
+    <!-- KeepAliveListener -->
+    <string name="keep_alive_listener_notification_access_granted">알림 접근 권한 허용됨</string>
+    <string name="keep_alive_listener_helps_android_keep_fyt_plus">Android가 FYT++를 계속 실행하도록 돕습니다. 알림은 읽지 않습니다.</string>
+
+    <!-- SleepCleanupExemption -->
+    <string name="sleep_cleanup_exemption_sleep_protection_added">절전 보호 추가됨</string>
+    <string name="sleep_cleanup_exemption_fyt_plus_plus_was_missing">펌웨어의 절전 정리 예외에 FYT++가 없어서 추가했습니다.</string>
+
+    <!-- SleepProtection -->
+    <string name="sleep_protection_notification_listener">알림 리스너</string>
+    <string name="sleep_protection_fyt_plus_plus_stopped_android">FYT++가 중지되면 Android가 바로 다시 시작합니다. 스스로 알림 접근 권한을 부여하려면 접근 권한이 한 번 필요하며, 알림은 읽지 않습니다.</string>
+    <string name="sleep_protection_keyboard_service">키보드 서비스</string>
+    <string name="sleep_protection_cleanup_spares_apps_look_like">정리 작업이 키보드처럼 보이는 앱은 건드리지 않으므로 FYT++가 중지되지 않습니다. 필요한 것이 없습니다.</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_bootloop_protection">부트루프 보호</string>
+    <string name="easy_root_bootloop_needs_root">이 헤드유닛을 루팅하면 사용할 수 있습니다.</string>
+    <string name="easy_root_bootloop_off_title">부트루프 보호가 꺼져 있음</string>
+    <string name="easy_root_bootloop_off_text">앱 내 자동 업데이트는 루팅된 헤드유닛을 부트루프에 빠뜨릴 수 있습니다. 아직 보호가 활성화되지 않았습니다 — dudu의 업데이트가 아니라 USB 메모리로 업데이트하세요.</string>
+    <string name="easy_root_bootloop_on_title">부트루프 보호가 활성화됨</string>
+    <string name="easy_root_bootloop_on_text">활성화되어 작동 중입니다. 앱 내 업데이트가 부트루프를 일으키더라도 감지되어 자동으로 복구될 가능성이 높습니다.</string>
+    <string name="easy_root_bootloop_turn_on">보호 켜기</string>
+    <string name="easy_root_bootloop_turn_off">보호 끄기</string>
+    <string name="easy_root_bootloop_enabling">부트루프 보호를 켜는 중…</string>
+    <string name="easy_root_bootloop_disabling">부트루프 보호를 끄는 중…</string>
+    <string name="easy_root_bootloop_reboot_to_start">보호가 설정되었습니다. 재부팅하면 시작됩니다.</string>
+    <string name="easy_root_bootloop_turned_off">부트루프 보호가 꺼졌습니다.</string>
+    <string name="easy_root_bootloop_no_backup">헤드유닛에 순정 부트 백업이 없습니다 — 먼저 다시 루팅하여 백업을 만든 다음 이 기능을 켜세요.</string>
+    <string name="easy_root_bootloop_failed">보호를 켤 수 없음: %1$s</string>
+    <string name="easy_root_if_wont_boot">헤드유닛이 부팅되지 않을 때</string>
+    <string name="easy_root_recovery_help">이 헤드유닛에는 부트 슬롯이 두 개 있어 대부분의 부트루프는 저절로 해결됩니다. 다음 순서로 시도하세요:\n\n• 전원을 몇 번 껐다 켜세요(시동 끄기/켜기 또는 ~30초간 전원 분리). 부팅에 여러 번 실패하면 헤드유닛이 스스로 다른 슬롯으로 넘어갑니다.\n• DUDU 로고가 보일 때 핸들의 음량 낮추기를 길게 눌러 모든 모듈이 비활성화된 상태로 Magisk를 시작하세요 — 그런 다음 원인이 된 모듈을 제거하세요.\n• adb가 아직 응답하면 위의 \"순정 부트 복원\"으로 순정 부트 백업을 다시 쓰세요.\n• 가장 확실한 방법: USB 메모리로 공식 전체 펌웨어를 플래시하세요. 전체 이미지는 부트를 완전히 덮어쓰므로 어떤 상태에서든 헤드유닛을 순정으로 되살립니다.\n\n차 안에 펌웨어 USB 메모리를 두고, 복구 메모는 헤드유닛이 아닌 곳에 보관하세요 — 부트루프 중에는 앱이 도울 수 없습니다. 전체 요약은 fytroot 폴더(RECOVERY.md)에 있습니다.</string>
+    <string name="common_unit_km_h">km/h</string>
+
+    <plurals name="privacy_days_ago">
+        <item quantity="other">%1$s일 전</item>
+    </plurals>
+    <plurals name="auto_start_waiting_wi_fi_items_not">
+        <item quantity="other">Wi-Fi 대기 중: 시작되지 않은 항목 %1$s개</item>
+    </plurals>
+    <plurals name="auto_start_started_items">
+        <item quantity="other">항목 %1$s개 시작함</item>
+    </plurals>
+    <plurals name="auto_start_restarted_killed_apps">
+        <item quantity="other">종료된 앱 %1$s개를 다시 시작함</item>
+    </plurals>
+    <plurals name="auto_start_could_not_start_items">
+        <item quantity="other">항목 %1$s개를 시작할 수 없음</item>
+    </plurals>
+    <plurals name="events_events">
+        <item quantity="other">이벤트 %1$s개</item>
+    </plurals>
+    <plurals name="sound_chip_times">
+        <item quantity="other">" (%1$s회)"</item>
+    </plurals>
+    <plurals name="wifi_bluetooth_hotspots_2">
+        <item quantity="other">켜짐, 핫스팟 %1$s개</item>
+    </plurals>
+    <plurals name="wifi_fast_connect_scans">
+        <item quantity="other">검색 %1$s회</item>
+    </plurals>
+</resources>

@@ -33,10 +33,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.NoticeCard
 import de.marcely.fytplusplus.ui.components.StatusTone
@@ -59,8 +61,7 @@ fun DefaultLauncherContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Note(
-            "With another launcher, some original features may be limited, such as DUDU's system settings. " +
-                "You can always go back."
+            stringResource(R.string.default_launcher_another_launcher_some_original_features)
         )
 
         // Reset Button
@@ -79,7 +80,7 @@ fun DefaultLauncherContent(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Reset default launcher")
+                    Text(text = stringResource(R.string.default_launcher_reset_default_launcher))
                 }
             }
         }
@@ -89,7 +90,7 @@ fun DefaultLauncherContent(
             uiState.actionMessage?.let { msg ->
                 val isError = uiState.lastCommandResult?.isSuccess == false
                 NoticeCard(
-                    title = if (isError) "That didn't work" else "Done",
+                    title = if (isError) stringResource(R.string.common_didnt_work) else stringResource(R.string.default_launcher_done),
                     text = listOfNotNull(msg, uiState.actionWarning).joinToString(" "),
                     tone = when {
                         isError -> StatusTone.ERROR
@@ -107,7 +108,7 @@ fun DefaultLauncherContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Installed home apps (${uiState.launchers.size})",
+                text = stringResource(R.string.default_launcher_installed_home_apps, uiState.launchers.size),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -139,7 +140,7 @@ fun DefaultLauncherContent(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "No launcher applications found.",
+                        text = stringResource(R.string.default_launcher_no_launcher_applications_found),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

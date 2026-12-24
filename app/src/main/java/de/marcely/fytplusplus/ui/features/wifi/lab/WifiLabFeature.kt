@@ -15,12 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.ExpandableSection
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
@@ -33,14 +35,14 @@ import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.util.str
 
 /** Measures how fast the unit scans and joins the hotspot, to find what is worth speeding up. */
 object WifiLabFeature : Feature {
     override val id = "wifi_lab"
-    override val title = "Wi-Fi lab"
-    override val description =
-        "Measures how fast this unit scans for and joins your hotspot, and saves the numbers to Downloads. " +
-            "Nothing it does is permanent."
+    override val title: String get() = str(R.string.wifi_lab_wi_fi_lab)
+    override val description: String get() =
+        str(R.string.wifi_lab_measures_how_fast_this_unit)
     override val icon: ImageVector = Icons.Rounded.Speed
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.SHELL
@@ -52,8 +54,8 @@ object WifiLabFeature : Feature {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         return when {
             uiState.isRunning -> FeatureState(uiState.runningStep.orEmpty(), StatusTone.ACTIVE)
-            !uiState.data.isEmpty -> FeatureState("Results ready")
-            else -> FeatureState("Benchmark scans and connects")
+            !uiState.data.isEmpty -> FeatureState(stringResource(R.string.wifi_lab_results_ready))
+            else -> FeatureState(stringResource(R.string.wifi_lab_benchmark_scans_connects))
         }
     }
 
@@ -69,14 +71,13 @@ object WifiLabFeature : Feature {
 
         SettingsCard {
             Notice(
-                title = "Nothing here is permanent",
-                text = "Steps 1 and 2 only read and scan. Step 3 switches Wi-Fi off and on, asks first and always puts " +
-                    "it back on.",
+                title = stringResource(R.string.wifi_lab_nothing_here_permanent),
+                text = stringResource(R.string.wifi_lab_steps_1_2_only_read),
                 tone = StatusTone.ACTIVE
             )
-            SectionLabel("Hotspot")
+            SectionLabel(stringResource(R.string.wifi_lab_hotspot))
             if (ui.hotspots.isEmpty()) {
-                Notice("No hotspot yet", "Add one under Features > Wi-Fi with Bluetooth first.")
+                Notice(stringResource(R.string.wifi_lab_no_hotspot_yet), stringResource(R.string.wifi_lab_add_one_under_features_wi))
             } else {
                 androidx.compose.foundation.layout.Column(modifier = Modifier.selectableGroup()) {
                     ui.hotspots.forEach { ssid ->
@@ -89,18 +90,18 @@ object WifiLabFeature : Feature {
                     }
                 }
             }
-            Note("Turn the hotspot on at the phone before step 2 and 3.")
+            Note(stringResource(R.string.wifi_lab_turn_hotspot_at_phone_before))
         }
 
         SettingsCard {
-            SectionLabel("1. What can this unit do")
-            Note("Looks for tools (iw, wpa_cli), the cmd wifi commands and Wi-Fi settings. Only reads.")
-            Button(onClick = viewModel::runChecks, enabled = canStart) { Text("Run checks") }
+            SectionLabel(stringResource(R.string.wifi_lab_1_what_can_this_unit))
+            Note(stringResource(R.string.wifi_lab_looks_tools_iw_wpa_cli))
+            Button(onClick = viewModel::runChecks, enabled = canStart) { Text(stringResource(R.string.wifi_lab_run_checks)) }
         }
 
         SettingsCard {
-            SectionLabel("2. Scan speed")
-            Note("How long one full scan takes, and whether your hotspot is in it. Runs:")
+            SectionLabel(stringResource(R.string.wifi_lab_2_scan_speed))
+            Note(stringResource(R.string.wifi_lab_how_long_one_full_scan))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(3, 5, 10).forEach { n ->
                     FilterChip(
@@ -112,20 +113,19 @@ object WifiLabFeature : Feature {
                 }
             }
             OptionRow(
-                title = "Also try a one-channel scan (iw)",
-                description = "Experimental. Only if the checks found iw. May just answer with an error.",
+                title = stringResource(R.string.wifi_lab_also_try_one_channel_scan),
+                description = stringResource(R.string.wifi_lab_experimental_only_if_checks_found),
                 isSelected = ui.tryIw,
                 onClick = { viewModel.setTryIw(!ui.tryIw) },
                 isEnabled = canStart
             )
-            Button(onClick = viewModel::runScans, enabled = canStart) { Text("Measure scans") }
+            Button(onClick = viewModel::runScans, enabled = canStart) { Text(stringResource(R.string.wifi_lab_measure_scans)) }
         }
 
         SettingsCard {
-            SectionLabel("3. Connect speed")
+            SectionLabel(stringResource(R.string.wifi_lab_3_connect_speed))
             Note(
-                "Switches Wi-Fi off, then on, and times how long until the hotspot is joined: once with only " +
-                    "Android's own search (STOCK) and once with FYT++'s scans (DRIVEN). Runs per mode:"
+                stringResource(R.string.wifi_lab_switches_wi_fi_off_then)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (1..WifiLab.MAX_CONNECT_RUNS).forEach { n ->
@@ -139,24 +139,24 @@ object WifiLabFeature : Feature {
             }
             if (ui.isConfirmingConnect) {
                 Notice(
-                    title = "Switch Wi-Fi off and on ${ui.connectRuns * 2} times?",
-                    text = "This takes about ${ui.connectRuns * 2} minutes. Your hotspot connection drops each time."
+                    title = stringResource(R.string.wifi_lab_switch_wi_fi_off_times, ui.connectRuns * 2),
+                    text = stringResource(R.string.wifi_lab_this_takes_about_minutes_your, ui.connectRuns * 2)
                 ) {
-                    Button(onClick = viewModel::runConnect, enabled = canStart) { Text("Yes, run it") }
-                    OutlinedButton(onClick = viewModel::dismissConnect) { Text("No") }
+                    Button(onClick = viewModel::runConnect, enabled = canStart) { Text(stringResource(R.string.wifi_lab_yes_run)) }
+                    OutlinedButton(onClick = viewModel::dismissConnect) { Text(stringResource(R.string.wifi_lab_no)) }
                 }
             } else {
                 Button(onClick = viewModel::askConnect, enabled = canStart && ui.selectedSsid != null) {
-                    Text("Measure connects")
+                    Text(stringResource(R.string.wifi_lab_measure_connects))
                 }
             }
         }
 
         SettingsCard {
-            SectionLabel("Progress")
+            SectionLabel(stringResource(R.string.wifi_lab_progress))
             if (ui.isRunning) {
                 Note("${ui.runningStep}...", tone = StatusTone.ACTIVE)
-                OutlinedButton(onClick = viewModel::cancel) { Text("Stop (Wi-Fi is restored)") }
+                OutlinedButton(onClick = viewModel::cancel) { Text(stringResource(R.string.wifi_lab_stop_wi_fi_restored)) }
             }
             ui.message?.let { Note(it) }
             if (ui.log.isNotEmpty()) {
@@ -170,15 +170,15 @@ object WifiLabFeature : Feature {
         }
 
         SettingsCard {
-            SectionLabel("Results")
+            SectionLabel(stringResource(R.string.wifi_lab_results))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = viewModel::export, enabled = !ui.data.isEmpty && !ui.isRunning) { Text("Save to Downloads") }
-                OutlinedButton(onClick = viewModel::clear, enabled = !ui.data.isEmpty && !ui.isRunning) { Text("Clear") }
+                Button(onClick = viewModel::export, enabled = !ui.data.isEmpty && !ui.isRunning) { Text(stringResource(R.string.wifi_lab_save_downloads)) }
+                OutlinedButton(onClick = viewModel::clear, enabled = !ui.data.isEmpty && !ui.isRunning) { Text(stringResource(R.string.common_clear)) }
             }
-            ui.exportedPath?.let { Notice("Saved to Downloads", null, tone = StatusTone.ACTIVE, detail = it) }
-            ui.exportError?.let { Notice("Couldn't save it", it, tone = StatusTone.ERROR) }
+            ui.exportedPath?.let { Notice(stringResource(R.string.common_saved_downloads), null, tone = StatusTone.ACTIVE, detail = it) }
+            ui.exportError?.let { Notice(stringResource(R.string.wifi_lab_couldnt_save), it, tone = StatusTone.ERROR) }
             if (!ui.data.isEmpty) {
-                ExpandableSection(title = "Preview") {
+                ExpandableSection(title = stringResource(R.string.wifi_lab_preview)) {
                     Text(
                         text = WifiLabReport.build(ui.data),
                         fontSize = 11.sp,
@@ -190,15 +190,8 @@ object WifiLabFeature : Feature {
         }
 
         HelpSection(
-            "Why these numbers: a connect is the phone's hotspot coming up, then one scan that catches it, then " +
-                "association and DHCP. Step 2 shows how long that scan takes (the part that can be shortened) and how " +
-                "strongly and on which band the hotspot shows up. Step 3 compares Android alone with FYT++'s dense " +
-                "scans from a clean Wi-Fi start, which is the best test of the current approach.\n\n" +
-                "What it touches: only `cmd wifi start-scan` and `cmd wifi set-wifi-enabled`, which fast connect already " +
-                "uses. Every command has a time limit, and it stops by itself when the car is switched off. Bluetooth " +
-                "triggered fast connect stands aside while it runs. The report holds timings and device info; " +
-                "hardware addresses are masked and other networks' names are not recorded.",
-            title = "What it does"
+            stringResource(R.string.wifi_lab_why_these_numbers_connect_phones),
+            title = stringResource(R.string.common_what_does)
         )
     }
 }

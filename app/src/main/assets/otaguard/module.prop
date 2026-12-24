@@ -1,0 +1,6 @@
+id=fytplusplus_otaguard
+name=FYT++ Bootloop Protection
+version=v1.0
+versionCode=1
+author=FytPlusPlus
+description=Restores the stock boot image to the active slot when a firmware update is applied, so a rooted unit can survive dudu's in-app updater instead of bootlooping. Root is lost after an update; re-root with FYT++ Easy Root.

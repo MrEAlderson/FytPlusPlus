@@ -38,10 +38,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.theme.OnProblemRed
 import de.marcely.fytplusplus.ui.theme.ProblemRed
+import de.marcely.fytplusplus.util.str
 
 /*
  * How the app tells that something is wrong, missing or fine. Everywhere the same: a round badge, a
@@ -195,7 +198,7 @@ private fun NoticeContent(
             }
         }
         onDismiss?.let {
-            IconButton(onClick = it) { Icon(Icons.Rounded.Close, contentDescription = "Dismiss") }
+            IconButton(onClick = it) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.notices_dismiss)) }
         }
     }
 }
@@ -228,8 +231,8 @@ fun NoticeAction(text: String, onClick: () -> Unit) {
 @Composable
 fun HeadUnitNotice(modifier: Modifier = Modifier) {
     NoticeCard(
-        title = "Head unit not reachable",
-        text = "Its system service doesn't answer. This only works on FYT head units.",
+        title = stringResource(R.string.common_head_unit_not_reachable),
+        text = stringResource(R.string.notices_system_service_doesnt_answer_this),
         modifier = modifier,
         icon = Icons.Rounded.LinkOff,
         detail = "Service: com.syu.ms"
@@ -261,6 +264,7 @@ internal fun MarkedLine(mark: String, text: String, color: Color = MaterialTheme
 
 /** What to do when the part of FYT++ inside the firmware isn't running, for [Notice] and [StatusCard]. */
 fun vectorSteps(scope: String? = null): List<String> = listOf(
-    "Open the Vector (LSPosed) manager and enable FYT++" + (scope?.let { " for $it" } ?: "") + ".",
-    "Restart the head unit. This is also needed after every update of FYT++."
+    if (scope != null) str(R.string.notices_open_vector_lsposed_manager_enable, scope)
+    else str(R.string.notices_open_vector_lsposed_manager_enable_2),
+    str(R.string.notices_restart_head_unit_this_also)
 )

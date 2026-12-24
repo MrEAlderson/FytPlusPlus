@@ -28,10 +28,12 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.common.OverlayOwner
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
 import de.marcely.fytplusplus.util.PreferenceManager
@@ -150,11 +152,11 @@ object SpectrumOverlay {
                     Box(Modifier.weight(1f).then(draggable).padding(vertical = 12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.DragIndicator, contentDescription = null)
-                            Text("Drag to move", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.spectrum_overlay_drag_move), style = MaterialTheme.typography.titleSmall)
                         }
                     }
                     IconButton(onClick = ::close) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close the overlay")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.spectrum_overlay_close_overlay))
                     }
                 }
                 Box(draggable) {

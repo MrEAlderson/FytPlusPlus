@@ -1,0 +1,1801 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acc_listener_channel">Service en arrière-plan</string>
+    <string name="acc_listener_title">Actif en arrière-plan</string>
+    <string name="assistant_button_label">Bouton assistant FYT++</string>
+    <string name="maps_screen_service_label">FYT++ canbox : Google Maps</string>
+    <string name="maps_screen_service_description">Lit l\'écran de Google Maps pour le combiné de la voiture : la prochaine manœuvre, la destination et le panneau de limite de vitesse. Aucune autre appli n\'est regardée et rien n\'est stocké.</string>
+    <string name="canbox_notification_listener_label">Données de la canbox</string>
+
+    <!-- Used in several places -->
+    <string name="common_needs_notification_access">Nécessite l\'accès aux notifications</string>
+    <string name="common_km_h">, %1$s km/h</string>
+    <string name="common_m">, dans %1$s m</string>
+    <string name="common_caller_number">Numéro de l\'appelant</string>
+    <string name="common_caller_name">Nom de l\'appelant</string>
+    <string name="common_speed_limit">Limite de vitesse</string>
+    <string name="common_language_volume">Langue et volume</string>
+    <string name="common_unused_oem_frames">Trames d\'origine inutilisées</string>
+    <string name="common_navigation">Navigation</string>
+    <string name="common_off">Désactivé</string>
+    <string name="common_not_connected">Non connecté</string>
+    <string name="common_navigation_notification">Notification de navigation</string>
+    <string name="common_exit_code">code de sortie %1$s</string>
+    <string name="common_couldnt_change">Modification impossible : %1$s</string>
+    <string name="common_unit_didnt_keep_change">L\'autoradio n\'a pas conservé la modification.</string>
+    <string name="common_usb_mic">Micro USB</string>
+    <string name="common_stock">D\'origine</string>
+    <string name="common_own_provider">Fournisseur intégré</string>
+    <string name="common_google_only">Google uniquement</string>
+    <string name="common_block">Bloquer</string>
+    <string name="common_applying">Application...</string>
+    <string name="common_checking">Vérification...</string>
+    <string name="common_unknown">inconnu</string>
+    <string name="common_active">Actif</string>
+    <string name="common_not_working">Ne fonctionne pas</string>
+    <string name="common_working">Fonctionne</string>
+    <string name="common_ready">Prêt</string>
+    <string name="common_just_now">à l\'instant</string>
+    <string name="common_connected">Connecté</string>
+    <string name="common_couldnt_connect">Connexion impossible</string>
+    <string name="common_connecting">Connexion...</string>
+    <string name="common_access_isnt_set_up">L\'accès n\'est pas configuré</string>
+    <string name="common_recommended">Recommandé</string>
+    <string name="common_not_set_up">Non configuré</string>
+    <string name="common_not_available">Non disponible</string>
+    <string name="common_simple">Simple</string>
+    <string name="common_automatic">Automatique</string>
+    <string name="common_boot">démarrage</string>
+    <string name="common_delete">Supprimer</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_canbox_logger">Journal de la canbox</string>
+    <string name="common_open">Ouvrir</string>
+    <string name="common_back">Retour</string>
+    <string name="common_clear">Effacer</string>
+    <string name="common_connecting_2">Connexion</string>
+    <string name="common_one_moment">Un instant.</string>
+    <string name="common_head_unit_not_reachable">Autoradio injoignable</string>
+    <string name="common_unknown_error">erreur inconnue</string>
+    <string name="common_failed">Échec : %1$s</string>
+    <string name="common_close">Fermer</string>
+    <string name="common_settings">Réglages</string>
+    <string name="common_stop">Arrêter</string>
+    <string name="common_collapse">Replier</string>
+    <string name="common_expand">Déplier</string>
+    <string name="common_auto_start">Démarrage auto</string>
+    <string name="common_sound">Son</string>
+    <string name="common_system">Système</string>
+    <string name="common_events">Événements</string>
+    <string name="common_reset">Réinitialiser</string>
+    <string name="common_today">Aujourd\'hui</string>
+    <string name="common_needs_root_access">Nécessite l\'accès root</string>
+    <string name="common_needs_access">Nécessite un accès</string>
+    <string name="common_set_up">Configurer</string>
+    <string name="common_problem_see_details">Problème, voir détails</string>
+    <string name="common_on">Activé</string>
+    <string name="common_didnt_work">Cela n\'a pas marché</string>
+    <string name="common_on_2">Activé · %1$s</string>
+    <string name="common_method">Méthode</string>
+    <string name="common_system_effect">Effet système</string>
+    <string name="common_needs_root">Nécessite root</string>
+    <string name="common_fine_tuning">Réglage fin</string>
+    <string name="common_strength">Force</string>
+    <string name="common_couldnt_change_sound">Le son n\'a pas pu être modifié</string>
+    <string name="common_this_firmware_may_not_allow">Ce firmware ne le permet peut-être pas.</string>
+    <string name="common_microphone_not_allowed">Micro non autorisé</string>
+    <string name="common_what_does">Ce que ça fait</string>
+    <string name="common_not_active_yet">Pas encore actif</string>
+    <string name="common_not_supported">Non pris en charge</string>
+    <string name="common_allow">Autoriser</string>
+    <string name="common_waiting_car">En attente de la voiture</string>
+    <string name="common_allow_notification_access">Autoriser l\'accès aux notifications</string>
+    <string name="common_radio">Radio</string>
+    <string name="common_choose_allow_all_time">Choisissez « Toujours autoriser ».</string>
+    <string name="common_allow_location">Autoriser la position</string>
+    <string name="common_app_settings">Réglages de l\'appli</string>
+    <string name="common_not_ready">Pas prêt</string>
+    <string name="common_m_2">%1$s m</string>
+    <string name="common_what_this_does">Ce que ceci fait</string>
+    <string name="common_saved_downloads">Enregistré dans Téléchargements</string>
+    <string name="common_seconds">%1$s secondes</string>
+    <string name="common_not_rooted_yet">Pas encore rooté</string>
+    <string name="common_checking_unit">Vérification de l\'autoradio</string>
+    <string name="common_basic">Basique</string>
+    <string name="common_advanced">Avancé</string>
+    <string name="common_stopped">Arrêté : %1$s.</string>
+    <string name="common_stopped_2">Arrêté.</string>
+    <string name="common_trigger">%1$s (déclencheur : %2$s)</string>
+    <string name="common_on_3">activé</string>
+    <string name="common_off_2">désactivé</string>
+    <string name="common_developer">Développeur</string>
+    <string name="common_features">Fonctions</string>
+    <string name="common_pick_launcher_use_first">Choisissez d\'abord le lanceur à utiliser.</string>
+    <string name="common_install">Installer</string>
+    <string name="common_installed_version">Version installée : %1$s</string>
+    <string name="common_update_failed">Échec de la mise à jour</string>
+    <string name="common_update_could_not_be_installed">La mise à jour n\'a pas pu être installée.</string>
+
+    <!-- AssistantButtonActivity -->
+    <string name="assistant_button_activity_fyt_plus_plus_could_not">FYT++ n\'a pas pu ouvrir l\'assistant choisi.</string>
+
+    <!-- BatteryMonitor -->
+    <string name="battery_monitor_car_battery_low">Batterie de la voiture faible</string>
+    <string name="battery_monitor_your_limit">%1$s, votre limite est %2$s</string>
+
+    <!-- LowBatteryOverlay -->
+    <string name="low_battery_overlay_car_battery_low">Batterie de la voiture faible : %1$s</string>
+
+    <!-- BlitzerDeSource -->
+    <string name="blitzer_de_speed_cameras_hazards_cameras_limit">Radars et dangers avec la limite du radar, d\'après sa notification d\'alerte.</string>
+    <string name="blitzer_de_not_installed_head_unit">Non installé sur l\'autoradio</string>
+    <string name="blitzer_de_warning_cant_be_read">Son alerte « %1$s » est illisible</string>
+    <string name="blitzer_de_waiting_warning_blitzer_de_shows">En attente d\'une alerte. Blitzer.de ne les affiche en notification qu\'en arrière-plan, et avec son réglage de notifications d\'alerte activé.</string>
+
+    <!-- CanboxExtra -->
+    <string name="canbox_extra_audio_source_frequency">Source audio et fréquence</string>
+    <string name="canbox_extra_radio_band_frequency_bluetooth_media">Bande et fréquence radio, Bluetooth, état des médias et des appels sur le combiné. Les applis multimédias s\'affichent comme audio Bluetooth.</string>
+    <string name="canbox_extra_radio_preset_number">Numéro de présélection radio</string>
+    <string name="canbox_extra_station_button_use">La touche de station utilisée.</string>
+    <string name="canbox_extra_fm_station_name">Nom de la station FM</string>
+    <string name="canbox_extra_rds_name_station">Le nom RDS de la station.</string>
+    <string name="canbox_extra_dab_station_name">Nom de la station DAB</string>
+    <string name="canbox_extra_what_dab_app_reports_as">Ce qu\'une appli DAB indique comme titre.</string>
+    <string name="canbox_extra_track_title">Titre du morceau</string>
+    <string name="canbox_extra_title_what_playing">Le titre de ce qui est lu.</string>
+    <string name="canbox_extra_usb_media_title">Titre du média USB</string>
+    <string name="canbox_extra_title_again_id_usb_media">Encore le titre, sur l\'ID des médias USB, tant que le lecteur propre à l\'autoradio est au premier plan.</string>
+    <string name="canbox_extra_phone_call_status">État de l\'appel</string>
+    <string name="canbox_extra_tells_car_bluetooth_call_running">Indique à la voiture qu\'un appel Bluetooth est en cours.</string>
+    <string name="canbox_extra_number_current_call">Le numéro de l\'appel en cours.</string>
+    <string name="canbox_extra_contact_name_current_call">Le nom du contact de l\'appel en cours.</string>
+    <string name="canbox_extra_turn_by_turn_arrows">Flèches de direction</string>
+    <string name="canbox_extra_distance_next_turn_bar_arrows">Distance jusqu\'au prochain changement de direction, sa barre et les flèches attribuées ci-dessous. De Driveby Auto, sinon de la notification de l\'appli de navigation.</string>
+    <string name="canbox_extra_distance_time_destination">Distance et temps jusqu\'à la destination</string>
+    <string name="canbox_extra_from_driveby_auto_else_navigation">De Driveby Auto, sinon de la notification de l\'appli de navigation.</string>
+    <string name="canbox_extra_destination_name">Nom de la destination</string>
+    <string name="canbox_extra_where_route_goes_as_driveby">Où mène l\'itinéraire, selon Driveby Auto ; sinon la prochaine route, ou une destination qu\'une autre appli envoie à FYT++.</string>
+    <string name="canbox_extra_limit_maps_sign_from_driveby">La limite du panneau de Maps, de Driveby Auto, ou celle qu\'une autre appli envoie à FYT++. Sur son propre écran, Maps ne l\'affiche que si son réglage des limites de vitesse est activé.</string>
+    <string name="canbox_extra_speed_cameras">Radars</string>
+    <string name="canbox_extra_camera_warner_app_warns_limit">Le radar signalé par une appli d\'alerte, avec sa limite (des sources ci-dessus). Non confirmé : le combiné peut ne rien afficher.</string>
+    <string name="canbox_extra_gps_heading">Cap GPS</string>
+    <string name="canbox_extra_driving_direction_clusters_compass_while">Le sens de la marche : pour la boussole du combiné tant qu\'aucun itinéraire n\'est affiché, et pour le boîtier télématique. La position elle-même n\'est pas envoyée. Envoie aussi l\'identité de l\'autoradio, comme le combiné l\'attend.</string>
+    <string name="canbox_extra_cluster_language_systems_or_one">La langue du combiné (celle du système ou une autre au choix) et le cran de volume de l\'autoradio.</string>
+    <string name="canbox_extra_head_unit_identity_boot_message">Identité de l\'autoradio et message de démarrage</string>
+    <string name="canbox_extra_unit_type_as_oem_head">Le type d\'appareil tel que l\'autoradio d\'origine l\'indique, et son message après le démarrage.</string>
+    <string name="canbox_extra_frames_oem_unit_sends_fixed">Des trames que l\'autoradio d\'origine envoie avec un contenu fixe. À essayer seulement s\'il manque quelque chose à la voiture.</string>
+    <string name="canbox_extra_network_management">Gestion du réseau</string>
+    <string name="canbox_extra_replays_what_oem_unit_says">Répète ce que dit l\'autoradio d\'origine quand il est seul sur le bus (« limp home »). Ce n\'est pas une vraie gestion du réseau : dans les relevés de la voiture, le combiné et la passerelle maintiennent leur propre anneau sans l\'autoradio. Peut garder des calculateurs éveillés : surveillez la batterie.</string>
+    <string name="canbox_extra_audio">Audio</string>
+    <string name="canbox_extra_phone">Téléphone</string>
+    <string name="canbox_extra_car_head_unit">Voiture et autoradio</string>
+
+    <!-- CanboxTest -->
+    <string name="canbox_test_incoming_ringing">Entrant, sonne</string>
+    <string name="canbox_test_outgoing_dialing">Sortant, composition</string>
+    <string name="canbox_test_talking">En communication</string>
+    <string name="canbox_test_just_hung_up">Vient de raccrocher</string>
+    <string name="canbox_test_audio_view_shows_fm_mhz">La vue audio affiche FM %1$s MHz.</string>
+    <string name="canbox_test_audio_view_shows_station_button">La vue audio affiche la touche de station %1$s.</string>
+    <string name="canbox_test_audio_view_shows">La vue audio affiche « %1$s ».</string>
+    <string name="canbox_test_car_treats_this_as_running">La voiture considère cela comme un appel en cours.</string>
+    <string name="canbox_test_phone_view_shows">La vue téléphone affiche %1$s.</string>
+    <string name="canbox_test_navigation_view_shows_u_turn">La vue navigation affiche un demi-tour dans %1$s m avec sa barre.</string>
+    <string name="canbox_test_navigation_view_shows_km_min">La vue navigation affiche encore %1$s km et %2$s min.</string>
+    <string name="canbox_test_navigation_view_shows">La vue navigation affiche « %1$s ».</string>
+    <string name="canbox_test_km_h_sign">Un panneau %1$s km/h.</string>
+    <string name="canbox_test_fixed_camera_warning_at_km">Une alerte de radar fixe à %1$s km/h (non confirmé).</string>
+    <string name="canbox_test_compass_points_degrees_90_east">La boussole indique %1$s degrés (90 est l\'est).</string>
+    <string name="canbox_test_cluster_shows_system_language_volume">Le combiné affiche la langue du système ; l\'indicateur de volume peut apparaître.</string>
+    <string name="canbox_test_no_visible_change_expected">Aucun changement visible attendu.</string>
+    <string name="canbox_test_no_visible_change_expected_watch">Aucun changement visible attendu. Surveillez les avertissements.</string>
+    <string name="canbox_test_no_visible_change_expected_car">Aucun changement visible attendu. La voiture peut rester éveillée plus longtemps.</string>
+
+    <!-- DrivebyNavigation -->
+    <string name="driveby_navigation_everything_android_auto_gets_kind">Tout ce que reçoit Android Auto : type de manœuvre, sortie de rond-point, distances, temps, destination, limite de vitesse. Tant que Maps tourne sur l\'écran voiture de Driveby Auto.</string>
+    <string name="driveby_navigation_data_cant_be_read_update">Ses données sont illisibles : mettre à jour FYT++ ?</string>
+    <string name="driveby_navigation_not_installed_or_too_old">Non installé ou trop ancien</string>
+    <string name="driveby_navigation_needs_route_guidance_permission">Nécessite l\'autorisation de guidage</string>
+    <string name="driveby_navigation_reading_maps_car_screen">Lit Maps sur l\'écran voiture</string>
+    <string name="driveby_navigation_waiting_maps_car_screen">En attente de Maps sur son écran voiture</string>
+    <string name="driveby_navigation_couldnt_connect">Connexion impossible : %1$s</string>
+
+    <!-- MapsScreenSource -->
+    <string name="maps_screen_google_maps_screen">Écran de Google Maps</string>
+    <string name="maps_screen_kind_turn_destination_name_speed">Type de manœuvre, nom de la destination, limite de vitesse (avec le réglage des limites de vitesse de Maps activé). Tant que Maps est à l\'écran.</string>
+    <string name="maps_screen_google_maps_isnt_installed">Google Maps n\'est pas installé</string>
+    <string name="maps_screen_needs_be_allowed_as_accessibility">Doit être autorisé comme service d\'accessibilité</string>
+    <string name="maps_screen_reading_maps">Lit Maps</string>
+    <string name="maps_screen_waiting_maps_be_screen">En attente de Maps à l\'écran</string>
+    <string name="maps_screen_reading_maps_failed">Échec de la lecture de Maps : %1$s</string>
+    <string name="maps_screen_mph">mph</string>
+    <string name="maps_screen_this_maps_versions_screen_cant">L\'écran de cette version de Maps est illisible</string>
+
+    <!-- NavigationParser -->
+    <string name="navigation_parser_u_turn_left">Demi-tour à gauche</string>
+    <string name="navigation_parser_u_turn_right">Demi-tour à droite</string>
+    <string name="navigation_parser_sharp_left">Virage serré à gauche</string>
+    <string name="navigation_parser_sharp_right">Virage serré à droite</string>
+    <string name="navigation_parser_slight_left">Légèrement à gauche</string>
+    <string name="navigation_parser_slight_right">Légèrement à droite</string>
+    <string name="navigation_parser_roundabout">Rond-point</string>
+    <string name="navigation_parser_left">À gauche</string>
+    <string name="navigation_parser_right">À droite</string>
+    <string name="navigation_parser_straight">Tout droit</string>
+    <string name="navigation_parser_arrival">Arrivée</string>
+    <string name="navigation_parser_arrival_left_road">Arrivée, à gauche de la route</string>
+    <string name="navigation_parser_arrival_right_road">Arrivée, à droite de la route</string>
+    <string name="navigation_parser_fork_keep_left">Bifurcation, serrer à gauche</string>
+    <string name="navigation_parser_fork_keep_right">Bifurcation, serrer à droite</string>
+    <string name="navigation_parser_exit_left">Sortie à gauche</string>
+    <string name="navigation_parser_exit_right">Sortie à droite</string>
+    <string name="navigation_parser_ferry">Ferry</string>
+    <string name="navigation_parser_ramp_or_merge">Bretelle ou insertion</string>
+    <string name="navigation_parser_fixed_camera">Radar fixe</string>
+    <string name="navigation_parser_mobile_camera">Radar mobile</string>
+    <string name="navigation_parser_red_light_camera">Radar de feu rouge</string>
+    <string name="navigation_parser_section_control">Radar tronçon</string>
+    <string name="navigation_parser_other_warning">Autre alerte</string>
+
+    <!-- NavigationSource -->
+    <string name="navigation_couldnt_be_checked">Vérification impossible</string>
+    <string name="navigation_distance_turn_road_distance_time">Distance jusqu\'à la manœuvre, route, distance et temps restants ; les flèches sont apprises à partir des images. Google Maps, OsmAnd, Waze.</string>
+    <string name="navigation_app">l\'appli</string>
+    <string name="navigation_reading">Lit %1$s</string>
+    <string name="navigation_notification_cant_be_read">La notification de %1$s est illisible</string>
+    <string name="navigation_waiting_navigation_app_guide">En attente du guidage d\'une appli de navigation</string>
+
+    <!-- SleepMonitor -->
+    <string name="sleep_monitor_unit_was_restarted_right_after">L\'autoradio a redémarré juste après son réveil.</string>
+    <string name="sleep_monitor_unit_started_anew_instead_waking">L\'autoradio a redémarré au lieu de se réveiller après le stationnement.</string>
+    <string name="sleep_monitor_real_sleep_switched_itself_off">Le vrai sommeil s\'est désactivé tout seul</string>
+
+    <!-- CallDiagnosticsDumper -->
+    <string name="call_diagnostics_dumper_hz">" (%1$s Hz)"</string>
+    <string name="call_diagnostics_dumper_report_could_not_be_finished">Le rapport n\'a pas pu être terminé.</string>
+
+    <!-- DiagnosticsDumper -->
+    <string name="diagnostics_dumper_no_output_shell_root_access">Aucune sortie — un accès shell ou root est-il accordé ?</string>
+
+    <!-- FytCompatibility -->
+    <string name="fyt_compatibility_device_not_supported">Appareil non pris en charge</string>
+    <string name="fyt_compatibility_this_application_designed_fyt_based">Cette application est conçue pour les autoradios Android à base FYT et s\'appuie sur des propriétés système comme « ro.fyt.platform » ou « syu.fyt.platform ».\n\nAucune n\'a été détectée sur cet appareil : il n\'est donc pas officiellement reconnu comme autoradio FYT. Vous pouvez continuer à vos risques, mais certaines fonctions liées au matériel peuvent mal fonctionner.</string>
+    <string name="fyt_compatibility_i_understand">J\'ai compris</string>
+
+    <!-- MicMonitor -->
+    <string name="mic_monitor_built_mic">Micro intégré</string>
+    <string name="mic_monitor_wired_headset_mic">Micro de casque filaire</string>
+    <string name="mic_monitor_bluetooth_mic">Micro Bluetooth</string>
+    <string name="mic_monitor_other_input">Autre entrée</string>
+    <string name="mic_monitor_microphone">micro</string>
+    <string name="mic_monitor_camcorder">caméscope</string>
+    <string name="mic_monitor_voice_recognition">reconnaissance vocale</string>
+    <string name="mic_monitor_call_voice_chat">appel / chat vocal</string>
+    <string name="mic_monitor_raw_microphone">micro brut</string>
+    <string name="mic_monitor_performance">performance</string>
+    <string name="mic_monitor_audio">audio</string>
+
+    <!-- MicTester -->
+    <string name="mic_tester_microphone_couldnt_be_opened_another">Le micro n\'a pas pu être ouvert. Une autre appli l\'utilise-t-elle en exclusivité ?</string>
+    <string name="mic_tester_system_refused_route">Le système a refusé de basculer vers %1$s.</string>
+    <string name="mic_tester_microphone_refused_start">Le micro a refusé de démarrer.</string>
+    <string name="mic_tester_reading_from_microphone_failed">Échec de la lecture du micro (%1$s).</string>
+    <string name="mic_tester_recording_failed">Échec de l\'enregistrement : %1$s</string>
+
+    <!-- EphemerisStore -->
+    <string name="ephemeris_store_no_connection_bkg">Pas de connexion au BKG (%1$s)</string>
+    <string name="ephemeris_store_bkg_has_no_data_right">Le BKG n\'a pas de données pour l\'instant</string>
+    <string name="ephemeris_store_bkg_sent_something_unexpected">Le BKG a envoyé quelque chose d\'inattendu</string>
+    <string name="ephemeris_store_cant_store">Impossible d\'enregistrer %1$s</string>
+    <string name="ephemeris_store_too_large">Trop volumineux</string>
+
+    <!-- StationCatalog -->
+    <string name="station_catalog_europe">Europe</string>
+    <string name="station_catalog_americas">Amériques</string>
+    <string name="station_catalog_africa">Afrique</string>
+    <string name="station_catalog_asia">Asie</string>
+    <string name="station_catalog_oceania">Océanie</string>
+
+    <!-- PrivacyController -->
+    <string name="privacy_no_free_local_port_provider">Aucun port local libre pour le fournisseur</string>
+    <string name="privacy_exit">code %1$s</string>
+    <string name="privacy_redirect_could_not_be_set">La redirection n\'a pas pu être mise en place (%1$s)</string>
+    <string name="privacy_changing_connectivity_check_needs_magisk">Modifier le test de connectivité nécessite Magisk, KernelSU ou APatch</string>
+    <string name="privacy_connectivity_check_could_not_be">Le test de connectivité n\'a pas pu être modifié</string>
+    <string name="privacy_file_managers_server_could_not">Le serveur du gestionnaire de fichiers n\'a pas pu être bloqué (%1$s)</string>
+
+    <!-- PrivacySettings -->
+    <string name="privacy_stock_huawei_plus_google">D\'origine (Huawei + Google)</string>
+
+    <!-- PrivacyVerdict -->
+    <string name="privacy_status_unknown">État inconnu</string>
+    <string name="privacy_needs_root_access">Nécessite l\'accès root.</string>
+    <string name="privacy_nothing_change">Rien à modifier</string>
+    <string name="privacy_this_unit_has_no_gps">Cet autoradio n\'a pas de service d\'assistance GPS (unicore_service).</string>
+    <string name="privacy_firmwares_provider_answered_recently">Le fournisseur du firmware a répondu récemment.</string>
+    <string name="privacy_failed_attempts_recent_log_no">%1$s tentatives échouées dans le journal récent et aucune réussie : le fournisseur en Chine répond trop lentement pour cet autoradio.</string>
+    <string name="privacy_no_recent_attempts_log">Aucune tentative récente dans le journal.</string>
+    <string name="privacy_uses_rx_networks_china">Utilise Rx Networks (Chine)</string>
+    <string name="privacy_assistance_service">Service d\'assistance</string>
+    <string name="privacy_running">En marche</string>
+    <string name="privacy_not_running">Arrêté</string>
+    <string name="privacy_downloads">Téléchargements</string>
+    <string name="privacy_not_off_yet">Pas encore désactivé</string>
+    <string name="privacy_stopped_gps_works_own_first">Arrêté. Le GPS fonctionne seul ; la première position après un long arrêt peut prendre plus de temps.</string>
+    <string name="privacy_still_running">Toujours en marche</string>
+    <string name="privacy_nothing_downloaded">Rien n\'est téléchargé.</string>
+    <string name="privacy_service_still_running">Le service est toujours en marche.</string>
+    <string name="privacy_not_running_2">Arrêté (%1$s)</string>
+    <string name="privacy_redirect_fyt">Redirection vers FYT++</string>
+    <string name="privacy_missing">Manquante</string>
+    <string name="privacy_points_at_port_fyt_plus">Pointe vers le port %1$s, FYT++ écoute sur %2$s</string>
+    <string name="privacy_fyt_plus_plus_provider">Fournisseur FYT++</string>
+    <string name="privacy_listening_127_0_0_1">À l\'écoute (127.0.0.1:%1$s)</string>
+    <string name="privacy_satellite_data">Données satellites</string>
+    <string name="privacy_satellites">%1$s satellites (%2$s)</string>
+    <string name="privacy_from">" depuis %1$s"</string>
+    <string name="privacy_downloaded">, téléchargées %1$s</string>
+    <string name="privacy_last_update_failed">. Dernière mise à jour échouée : %1$s</string>
+    <string name="privacy_downloading">Téléchargement...</string>
+    <string name="privacy_downloaded_first_request">Téléchargées à la première demande</string>
+    <string name="privacy_requests_from_gps">Demandes du GPS</string>
+    <string name="privacy_last_one">La dernière %1$s</string>
+    <string name="privacy_none_yet_gps_asks_when">Aucune pour l\'instant. Le GPS demande quand une appli a besoin de la position.</string>
+    <string name="privacy_accepted_by_gps_service">Accepté par le service GPS</string>
+    <string name="privacy_confirmed_satellites">Confirmé %1$s (%2$s satellites)</string>
+    <string name="privacy_data_sent_no_confirmation_yet">Données envoyées %1$s ; pas encore de confirmation</string>
+    <string name="privacy_nothing_sent_yet">Rien d\'envoyé pour l\'instant</string>
+    <string name="privacy_gps_got_satellites">Le GPS a reçu %1$s satellites %2$s.</string>
+    <string name="privacy_waiting_confirmation">En attente de confirmation</string>
+    <string name="privacy_data_was_sent_gps">Les données ont été envoyées au GPS %1$s.</string>
+    <string name="privacy_waiting_satellite_data">En attente des données satellites</string>
+    <string name="privacy_gps_has_already_asked">Le GPS les a déjà demandées.</string>
+    <string name="privacy_waiting_gps_ask">En attente d\'une demande du GPS.</string>
+    <string name="privacy_asks">Interroge %1$s</string>
+    <string name="privacy_only_google_asked">Seul Google est interrogé.</string>
+    <string name="privacy_needs_magisk_kernelsu_or_apatch">Nécessite Magisk, KernelSU ou APatch (resetprop).</string>
+    <string name="privacy_not_applied_yet">Pas encore appliqué</string>
+    <string name="privacy_still_asks">Interroge encore %1$s.</string>
+    <string name="privacy_running_2">en marche</string>
+    <string name="privacy_not_running_3">arrêté</string>
+    <string name="privacy_open_network">Ouvert au réseau</string>
+    <string name="privacy_open_when_started">Ouvert s\'il est démarré</string>
+    <string name="privacy_server_right_now">Le serveur est actuellement %1$s.</string>
+    <string name="privacy_blocked_from_network_server">Bloqué depuis le réseau. Le serveur est %1$s.</string>
+    <string name="privacy_block_rule_missing">La règle de blocage manque.</string>
+    <string name="privacy_worldwide_file">le fichier mondial</string>
+    <string name="privacy_station">la station %1$s</string>
+    <string name="privacy_min_ago">il y a %1$s min</string>
+    <string name="privacy_h_ago">il y a %1$s h</string>
+
+    <!-- SUExecutor -->
+    <string name="su_root_command_interrupted">Commande root interrompue</string>
+    <string name="su_root_execution_error">Erreur d\'exécution root</string>
+    <string name="su_root_shell_busy">Le shell root est occupé</string>
+    <string name="su_root_access_not_available">Accès root indisponible</string>
+    <string name="su_root_shell_died">Le shell root s\'est arrêté</string>
+    <string name="su_root_command_timed_out_after">La commande root a expiré après %1$s ms</string>
+    <string name="su_shizuku_permission_not_granted">Autorisation Shizuku non accordée</string>
+    <string name="su_shizuku_command_timed_out_after">La commande Shizuku a expiré après %1$s ms</string>
+    <string name="su_shizuku_execution_failed">Échec de l\'exécution via Shizuku</string>
+    <string name="su_adb_shell_probe_failed">Échec du test du shell ADB</string>
+    <string name="su_adb_authorization_required_ro_adb">Autorisation ADB requise (ro.adb.secure=1). L\'authentification par clé RSA n\'est pas prise en charge.</string>
+    <string name="su_unexpected_adb_handshake_reply_0x">Réponse inattendue à la négociation ADB 0x%1$s</string>
+    <string name="su_adb_protocol_error">Erreur de protocole ADB</string>
+    <string name="su_connection_refused">Connexion refusée</string>
+    <string name="su_adb_authorization_required_ro_adb_2">Autorisation ADB requise (ro.adb.secure=1).</string>
+    <string name="su_unexpected_adb_handshake_reply">Réponse inattendue à la négociation ADB</string>
+    <string name="su_adb_command_timed_out_after">La commande ADB a expiré après %1$s ms</string>
+    <string name="su_adb_shell_closed_without_reporting">Le shell ADB s\'est fermé sans indiquer de code de sortie</string>
+    <string name="su_invalid_adb_payload_length">Longueur de données ADB non valide %1$s</string>
+    <string name="su_no_active_access_mode_selected">Aucun mode d\'accès actif choisi</string>
+
+    <!-- SoundChipMonitor -->
+    <string name="sound_chip_monitor_sound_chip_works_again">La puce audio fonctionne à nouveau</string>
+    <string name="sound_chip_monitor_firmware_set_up_itself">Le firmware l\'a configurée lui-même.</string>
+    <string name="sound_chip_monitor_doesnt_answer">Elle ne répond pas.</string>
+    <string name="sound_chip_monitor_lost_settings">Elle a perdu ses réglages.</string>
+    <string name="sound_chip_monitor_sound_chip_stopped_working">La puce audio a cessé de fonctionner</string>
+    <string name="sound_chip_monitor_sound_chip_cant_be_repaired">Impossible de réparer la puce audio</string>
+    <string name="sound_chip_monitor_repairs_didnt_last_next_try">%1$s réparations n\'ont pas tenu. Le prochain essai aura lieu après le prochain démarrage de la voiture.</string>
+    <string name="sound_chip_monitor_sound_chip_repaired">Puce audio réparée</string>
+    <string name="sound_chip_monitor_sound_chip_didnt_come_back">La puce audio n\'est pas revenue</string>
+    <string name="sound_chip_monitor_firmware_didnt_set_up_within">Le firmware ne l\'a pas configurée en %1$s secondes.</string>
+    <string name="sound_chip_monitor_sound_chip_not_repaired">Puce audio non réparée</string>
+    <string name="sound_chip_monitor_firmware_could_not_be_told">Impossible de demander au firmware de la configurer.</string>
+
+    <!-- SpeedFusionEngine -->
+    <string name="speed_fusion_engine_bridged_gps_gap">Coupure GPS comblée</string>
+    <string name="speed_fusion_engine_m_driven_canbox_speed">%1$s m parcourus avec la vitesse de la canbox.</string>
+
+    <!-- AccessScreen -->
+    <string name="access_choose_one">Choisissez-en un</string>
+    <string name="access_unlocks_every_feature_works_magisk">Débloque toutes les fonctions. Fonctionne avec Magisk, KernelSU ou SuperSU.</string>
+    <string name="access_test_root_access">Tester l\'accès root</string>
+    <string name="access_units_without_root_needs_shizuku">Pour les autoradios sans root. Nécessite l\'appli Shizuku.</string>
+    <string name="access_allow_shizuku">Autoriser dans Shizuku</string>
+    <string name="access_local_adb">ADB local</string>
+    <string name="access_units_without_root_uses_androids">Pour les autoradios sans root. Utilise le débogage sans fil d\'Android.</string>
+    <string name="access_ip_address">Adresse IP</string>
+    <string name="access_port">Port</string>
+    <string name="access_connect_adb">Connecter ADB</string>
+    <string name="access_access_set_up">L\'accès est configuré</string>
+    <string name="access_fyt_plus_plus_uses">FYT++ utilise %1$s.</string>
+    <string name="access_most_features_need_choose_one">La plupart des fonctions en ont besoin. Choisissez l\'un des modes ci-dessous.</string>
+    <string name="access_granted">Accordé</string>
+    <string name="access_denied">Refusé</string>
+    <string name="access_command_execution_test">Test d\'exécution de commande</string>
+    <string name="access_shell_command">Commande shell</string>
+    <string name="access_e_g_getprop_ro_fyt">p. ex. getprop ro.fyt.platform</string>
+    <string name="access_running">Exécution...</string>
+    <string name="access_run_command">Exécuter la commande</string>
+    <string name="access_exit_code">Code de sortie : %1$s</string>
+
+    <!-- AccessViewModel -->
+    <string name="access_connected_adb_at">Connecté à ADB sur %1$s:%2$s</string>
+    <string name="access_failed_connect_adb_at">Échec de la connexion à ADB sur %1$s:%2$s</string>
+
+    <!-- AudioDsp -->
+    <string name="audio_dsp_light">Léger</string>
+    <string name="audio_dsp_takes_edge_off_big_jumps">Adoucit les grands écarts. Conserve l\'essentiel de la dynamique.</string>
+    <string name="audio_dsp_medium">Moyen</string>
+    <string name="audio_dsp_noticeably_steadier_level_driving">Un niveau nettement plus régulier pour conduire.</string>
+    <string name="audio_dsp_strong">Fort</string>
+    <string name="audio_dsp_nearly_constant_level_loud_roads">Niveau presque constant, pour les routes bruyantes et la voix parlée.</string>
+
+    <!-- DeEsserMethod -->
+    <string name="de_esser_turns_range_down_when_gets">Baisse la plage quand elle devient forte. Fonctionne sans root.</string>
+    <string name="de_esser_adaptive">Adaptatif</string>
+    <string name="de_esser_compares_rest_song_so_loud">Compare le « s » au reste du morceau, donc les morceaux forts marchent aussi.</string>
+    <string name="de_esser_airwindows_de_esser_reacts_how">Le dé-esseur d\'Airwindows. Réagit au tranchant du son, pas à une plage.</string>
+
+    <!-- LevelerMethod -->
+    <string name="leveler_turns_loud_parts_down_lifts">Baisse les passages forts et relève le tout d\'une valeur fixe. Fonctionne sans root.</string>
+    <string name="leveler_look_ahead">Anticipé</string>
+    <string name="leveler_catches_peaks_before_they_play">Attrape les crêtes avant qu\'elles soient jouées et juge le niveau sans se laisser tromper par des basses puissantes.</string>
+
+    <!-- SystemEffect -->
+    <string name="system_effect_could_not_unload_reboot_does">Déchargement impossible. Un redémarrage s\'en charge.</string>
+    <string name="system_effect_root_access_not_available">L\'accès root n\'est pas disponible.</string>
+    <string name="system_effect_unit_went_down_while_was">L\'autoradio s\'est arrêté pendant son utilisation, il a donc été désactivé.</string>
+    <string name="system_effect_audio_service_kept_restarting_so">Le service audio redémarrait sans cesse, il a donc été désactivé.</string>
+    <string name="system_effect_not_this_device">Pas pour cet appareil : %1$s.</string>
+    <string name="system_effect_could_not_load">Chargement impossible : %1$s.</string>
+    <string name="system_effect_loading_took_too_long">Le chargement a pris trop de temps.</string>
+    <string name="system_effect_root_command_failed">Échec de la commande root : %1$s</string>
+    <string name="system_effect_could_not_attach_effect">L\'effet n\'a pas pu être attaché.</string>
+    <string name="system_effect_tap_method_again_retry">Touchez à nouveau la méthode pour réessayer.</string>
+
+    <!-- AppHealth -->
+    <string name="app_health_had_been_closed">avait été fermée</string>
+    <string name="app_health_had_been_killed_only_process">avait été tuée ; seul son processus est revenu</string>
+    <string name="app_health_only_background_process_was_running">seul un processus en arrière-plan tournait</string>
+    <string name="app_health_background_service_or_overlay_had">son service en arrière-plan ou sa superposition s\'était arrêté</string>
+
+    <!-- AutoStartCoordinator -->
+    <string name="auto_start_coordinator_periodic_check">vérification périodique</string>
+    <string name="auto_start_coordinator_settings_change">changement de réglages</string>
+    <string name="auto_start_coordinator_app_opened">appli ouverte</string>
+    <string name="auto_start_coordinator_update">mise à jour</string>
+
+    <!-- AutoStartExecutor -->
+    <string name="auto_start_no_wi_fi_internet_within">Pas de Wi-Fi avec internet en %1$s s (déclencheur : %2$s)</string>
+    <string name="auto_start_trigger">Déclencheur : %1$s</string>
+    <string name="auto_start_restarted_killed_app">Une appli tuée a été relancée</string>
+    <string name="auto_start_force_killed_configured_apps">Applis configurées arrêtées de force</string>
+    <string name="auto_start_started_by_hand_auto_start">Lancé à la main dans l\'onglet Démarrage auto</string>
+    <string name="auto_start_could_not_be_stopped">n\'a pas pu être arrêtée</string>
+
+    <!-- AutoStartReceiver -->
+    <string name="auto_start_car_switched_off">Voiture éteinte</string>
+    <string name="auto_start_acc_off_received">ACC OFF reçu</string>
+    <string name="auto_start_car_switched">Voiture allumée</string>
+    <string name="auto_start_display_turned_again_no_acc">Écran rallumé (pas encore d\'ACC ON reçu)</string>
+    <string name="auto_start_wake_up_detected_by_periodic">Réveil détecté par la vérification périodique (pas d\'ACC ON reçu)</string>
+    <string name="auto_start_acc_received">ACC ON reçu</string>
+    <string name="auto_start_head_unit_booted">Autoradio démarré</string>
+
+    <!-- AutoStartScreen -->
+    <string name="auto_start_add_auto_start_item">Ajouter un élément au démarrage auto</string>
+    <string name="auto_start_auto_start_manager">Gestion du démarrage auto</string>
+    <string name="auto_start_configure_apps_activities_services_launch">Configurez les applis, activités et services à lancer en arrière-plan. Le démarrage normal et le démarrage rapide sont pris en charge</string>
+    <string name="auto_start_advanced_settings">Réglages avancés</string>
+    <string name="auto_start_hidden_screen_periodic_checks_testing">Écran caché, vérifications périodiques et test</string>
+    <string name="auto_start_collapse_advanced">Replier les réglages avancés</string>
+    <string name="auto_start_expand_advanced">Déplier les réglages avancés</string>
+    <string name="auto_start_start_apps_hidden_screen_experimental">Lancer les applis sur un écran caché (expérimental)</string>
+    <string name="auto_start_apps_activities_are_first_started">Les applis et activités sont d\'abord lancées sur un écran virtuel invisible, pour que leurs écrans de démarrage ne masquent pas ce que vous utilisez. Après environ %1$s secondes, elles passent sur le vrai écran et l\'appli précédente revient au premier plan, ce qui peut encore provoquer un bref scintillement. Nécessite root (peut ne pas marcher avec Shizuku/ADB) et un firmware qui autorise les applis sur des écrans supplémentaires. Si une appli ne peut pas y être lancée, elle est lancée normalement.</string>
+    <string name="auto_start_periodic_auto_start_checks">Vérifications périodiques du démarrage auto</string>
+    <string name="auto_start_starts_missing_items_again_including">Relance les éléments manquants, y compris les applis que le firmware a tuées et qu\'Android n\'a ramenées que comme processus vide</string>
+    <string name="auto_start_periodic_interval">Intervalle</string>
+    <string name="auto_start_s">s</string>
+    <string name="auto_start_test_auto_start_force_kill">Tester démarrage auto et arrêt forcé</string>
+    <string name="auto_start_stops_everything_auto_start_list">Arrête tout ce qui est dans la liste de démarrage auto, pour vérifier que tout redémarre.</string>
+    <string name="auto_start_killing_configured_apps">Arrêt des applis configurées...</string>
+    <string name="auto_start_force_kill_configured_apps">Forcer l\'arrêt des applis configurées</string>
+    <string name="auto_start_nothing_starts_automatically_yet">Rien ne démarre encore automatiquement</string>
+    <string name="auto_start_tap_plus_add_app_activity">Touchez + pour ajouter une appli, une activité ou un service.</string>
+    <string name="auto_start_apps">Applis</string>
+    <string name="auto_start_activities">Activités</string>
+    <string name="auto_start_services">Services</string>
+    <string name="auto_start_delete_auto_start_item">Supprimer du démarrage auto</string>
+    <string name="auto_start_are_you_sure_you_want">Voulez-vous vraiment retirer « %1$s » du démarrage auto ?</string>
+    <string name="auto_start_advanced_item_options">Options avancées de l\'élément</string>
+    <string name="auto_start_delete_item">Supprimer l\'élément</string>
+    <string name="auto_start_wi_fi">Avec Wi-Fi</string>
+    <string name="auto_start_only_launch_when_wi_fi">Lancer seulement si le Wi-Fi et internet sont connectés</string>
+    <string name="auto_start_add_auto_start_item_2">Ajouter au démarrage auto</string>
+    <string name="auto_start_1_choose_type">1. Choisir le type</string>
+    <string name="auto_start_system_apps">Applis système</string>
+    <string name="auto_start_2_select_application">2. Choisir l\'application</string>
+    <string name="auto_start_search_apps">Rechercher des applis...</string>
+    <string name="auto_start_3_select_service">3. Choisir le SERVICE</string>
+    <string name="auto_start_3_select_activity">3. Choisir l\'ACTIVITÉ</string>
+    <string name="auto_start_change_app">Changer d\'appli</string>
+    <string name="auto_start_app">Appli : %1$s</string>
+    <string name="auto_start_no_services_found_package">Aucun service trouvé dans le paquet.</string>
+    <string name="auto_start_no_activities_found_package">Aucune activité trouvée dans le paquet.</string>
+    <string name="auto_start_summary">Résumé</string>
+    <string name="auto_start_summary_tap_reconfigure">Résumé (toucher pour modifier)</string>
+    <string name="auto_start_reconfigure">Reconfigurer</string>
+    <string name="auto_start_type">Type : %1$s</string>
+    <string name="auto_start_component">Composant : %1$s</string>
+    <string name="auto_start_selected_app">Appli choisie</string>
+    <string name="auto_start_change">Modifier</string>
+    <string name="auto_start_add">Ajouter</string>
+    <string name="auto_start_force_kill_results">Résultat de l\'arrêt forcé</string>
+    <string name="auto_start_auto_start_apps_kill_operation">Résumé de l\'arrêt des applis du démarrage auto</string>
+    <string name="auto_start_nothing_stop">Rien à arrêter</string>
+    <string name="auto_start_no_auto_start_items_are">Aucun élément de démarrage auto n\'est configuré.</string>
+    <string name="auto_start_stopped_already_not_running">Arrêtées : %1$s. Déjà arrêtées avant : %2$s.</string>
+    <string name="auto_start_couldnt_be_stopped">" N\'ont pas pu être arrêtées : %1$s."</string>
+    <string name="auto_start_killed_apps">Applis tuées (%1$s)</string>
+    <string name="auto_start_killed">Tuée</string>
+    <string name="auto_start_failed">Échec</string>
+    <string name="auto_start_already_not_running">Déjà arrêtées (%1$s)</string>
+    <string name="auto_start_not_running">Arrêtée</string>
+    <string name="auto_start_app_2">APPLI</string>
+    <string name="auto_start_activity">ACTIVITÉ</string>
+    <string name="auto_start_service">SERVICE</string>
+
+    <!-- CanbusLoggerCard -->
+    <string name="canbus_logger_card_shows_data_canbox_sends_head">Affiche les données que la canbox envoie à l\'autoradio, brutes ou décodées (protocole Raise Hyundai/Kia). Lecture seule ; root inutile.</string>
+
+    <!-- CanbusLoggerScreen -->
+    <string name="canbus_logger_retry">Réessayer</string>
+    <string name="canbus_logger_known_commands">Commandes connues</string>
+    <string name="canbus_logger_info">Informations</string>
+    <string name="canbus_logger_continue">Continuer</string>
+    <string name="canbus_logger_pause">Pause</string>
+    <string name="canbus_logger_save">Enregistrer</string>
+    <string name="canbus_logger_readable">Lisible</string>
+    <string name="canbus_logger_raw">Brut</string>
+    <string name="canbus_logger_raw_sniffer">Sniffer brut</string>
+    <string name="canbus_logger_only_changes">Changements seuls</string>
+    <string name="canbus_logger_keep_logging_background">Continuer à enregistrer en arrière-plan</string>
+    <string name="canbus_logger_decoder">Décodeur : %1$s</string>
+    <string name="canbus_logger_written_newest_files">Écrit dans %1$s (les %2$s fichiers les plus récents)</string>
+    <string name="canbus_logger_paused_new_frames_are_not">En pause : les nouvelles trames ne sont pas enregistrées</string>
+    <string name="canbus_logger_skipped">" (%1$s ignorées)"</string>
+    <string name="canbus_logger_waiting_canbox">En attente de la canbox</string>
+    <string name="canbus_logger_switch_ignition_press_steering_wheel">Mettez le contact, appuyez sur une touche au volant ou ouvrez une portière.</string>
+    <string name="canbus_logger_head_units_service_didnt_accept">Le service de l\'autoradio n\'a pas accepté la connexion.</string>
+    <string name="canbus_logger_sniffer_no_answer_from_patched">Sniffer : pas de réponse d\'une canbox modifiée (nécessite le firmware tunnel et le protocole canbus 362)</string>
+    <string name="canbus_logger_sniffer_canbox_firmware_too_old">Sniffer : le firmware de la canbox est trop ancien (version %1$s), flashez le fichier actuel</string>
+    <string name="canbus_logger_sniffer_switching">Sniffer : activation…</string>
+    <string name="canbus_logger_sniffer_car_frames_passed_left">Sniffer activé : %1$s trames de la voiture transmises, %2$s omises (liaison occupée)</string>
+    <string name="canbus_logger_connecting">Connexion…</string>
+    <string name="canbus_logger_disconnected">Déconnecté</string>
+    <string name="canbus_logger_canbus_id_protocol">" · ID canbus %1$s (protocole %2$s)"</string>
+    <string name="canbus_logger_frames">%1$s%2$s · %3$s trames</string>
+    <string name="canbus_logger_about_canbox_logger">À propos du journal de la canbox</string>
+    <string name="canbus_logger_shows_what_canbox_sends_head">Affiche ce que la canbox envoie à l\'autoradio. Fonctionne avec toute canbox reliée via le MCU, ce qui comprend tous les ID canbus Raise Hyundai/Kia. Ce ne sont pas des trames CAN brutes : la canbox traduit le bus CAN de la voiture dans son propre protocole série et ne signale que ce que son firmware connaît, sauf si le sniffer brut est activé.</string>
+    <string name="canbus_logger_raw_sniffer_canbox_fyts_tunnel">Sniffer brut : une canbox avec le firmware tunnel de FYT++ (protocole canbus 362) transmet aussi les trames CAN qu\'elle reçoit de la voiture, affichées comme « Car bus 0x… ». Elle en envoie au plus 200 par seconde, et seulement tant que la liaison avec l\'autoradio a de la place : sur un bus chargé, certaines sont donc omises ; leur nombre est affiché. « Changements seuls » omet les trames dont les données sont identiques à la dernière avec cet ID ou cette commande, mais en répète une toutes les %1$s s, pour que vous voyiez ce que le bus continue d\'envoyer (la canbox transmet alors chaque trame et cette appli filtre). Les trames aux ID connus sont expliquées, p. ex. vitesse, température extérieure et moteur.</string>
+    <string name="canbus_logger_logger_records_while_this_screen">Le journal enregistre tant que cet écran est ouvert. « Continuer à enregistrer en arrière-plan » lui permet de continuer après la fermeture, avec une notification pour l\'arrêter. L\'écran garde les %1$s dernières entrées (« Enregistrer » les écrit), mais tout est aussi écrit aussitôt dans un fichier : %2$s fichiers de %3$s Mo au plus sont conservés, le plus ancien est supprimé. Les entrées « Sent by FYT++ » sont ce que l\'appli a donné à la canbox.</string>
+    <string name="canbus_logger_path_car_can_canbox_mcu">Chemin : CAN de la voiture → canbox → MCU → com.syu.ms. FYT++ s\'enregistre auprès de com.syu.ms (service com.syu.ms.toolkit, module canbus 7, mise à jour 1019), qui transmet alors chaque trame. Root est inutile. Après le premier enregistrement, com.syu.ms continue de transmettre jusqu\'à son redémarrage.</string>
+    <string name="canbus_logger_decoding_depends_canbus_id_selected">Le décodage dépend de l\'ID canbus choisi dans l\'autoradio (les 16 bits de poids faible sont le protocole). Les protocoles 447 (Sonata 9 E et autres) et 362 (Tucson, Sportage, Sorento et autres) ont leurs propres règles. Les autres sont décodés avec les règles du 447 et chaque champ est marqué comme non vérifié, car le firmware de leur canbox peut utiliser autrement les mêmes numéros de commande.</string>
+    <string name="canbus_logger_raw_bytes_are_len_cmd">Les octets bruts sont [len, cmd, data…]. len est la longueur de la trame sur la ligne (données + 4) ; l\'en-tête et la somme de contrôle ont déjà été retirés par le MCU. Dans la vue lisible, d0, d1, … sont les octets de données.</string>
+    <string name="canbus_logger_only_frames_from_canbox_are">Seules les trames venant de la canbox sont visibles. Ce que l\'autoradio envoie à la canbox (horloge, réglages, source audio, …) n\'est pas affiché ; pour ce sens, voir « Commandes connues ».</string>
+    <string name="canbus_logger_readable_view_red_cards_are">Vue lisible : les cartes rouges sont des commandes que le firmware d\'origine ne traite pas. Les lignes marquées d\'un ? sont supposées ou inconnues (pas de libellé dans l\'interface d\'origine), et tout octet de données non utilisé par le décodeur est indiqué comme inconnu. Les significations viennent de com.syu.ms et com.syu.canbus décompilés.</string>
+    <string name="canbus_logger_save_writes_entries_screen_as">« Enregistrer » écrit les entrées de l\'écran en texte, brutes et décodées, avec le compte de chaque trame reçue par le journal.</string>
+    <string name="canbus_logger_protocol">" (protocole %1$s)"</string>
+    <string name="canbus_logger_canbox_hu">Canbox → autoradio</string>
+    <string name="canbus_logger_hu_canbox">Autoradio → canbox</string>
+    <string name="canbus_logger_no_own_list_this_protocol">Pas de liste propre à ce protocole ; celle du protocole 447 est affichée.</string>
+    <string name="canbus_logger_sent_by_com_syu_ms">Envoyé par com.syu.ms pour le protocole 447 (le 362 est presque identique) ; non visible dans le journal.</string>
+    <string name="canbus_logger_reported_0x52_id_value_written">Signalé avec 0x52 [id, value], écrit avec 0x83 [id, value]. Les entrées marquées d\'un ? n\'ont pas de libellé dans l\'interface d\'origine.</string>
+
+    <!-- CanbusLoggerService -->
+    <string name="canbus_logger_service_canbox_logger_recording">Le journal de la canbox enregistre</string>
+    <string name="canbus_logger_service_open_logger_see_or_save">Ouvrez le journal pour voir ou enregistrer les trames.</string>
+
+    <!-- CanbusLoggerViewModel -->
+    <string name="canbus_logger_could_not_open_file">Le fichier n\'a pas pu être ouvert</string>
+    <string name="canbus_logger_saved_frames">%1$s trames enregistrées</string>
+    <string name="canbus_logger_saved_frames_2">%1$s trames enregistrées dans %2$s</string>
+    <string name="canbus_logger_saving_failed">Échec de l\'enregistrement : %1$s</string>
+
+    <!-- Components -->
+    <string name="components_how_works">Fonctionnement</string>
+    <string name="components_activity_log">Journal d\'activité</string>
+    <string name="components_refresh_log">Actualiser le journal</string>
+
+    <!-- Notices -->
+    <string name="notices_dismiss">Ignorer</string>
+    <string name="notices_system_service_doesnt_answer_this">Son service système ne répond pas. Cela ne fonctionne que sur les autoradios FYT.</string>
+    <string name="notices_open_vector_lsposed_manager_enable">Ouvrez le gestionnaire Vector (LSPosed) et activez FYT++ pour %1$s.</string>
+    <string name="notices_open_vector_lsposed_manager_enable_2">Ouvrez le gestionnaire Vector (LSPosed) et activez FYT++.</string>
+    <string name="notices_restart_head_unit_this_also">Redémarrez l\'autoradio. C\'est aussi nécessaire après chaque mise à jour de FYT++.</string>
+
+    <!-- EventsScreen -->
+    <string name="events_car">Voiture</string>
+    <string name="events_what_fyt_plus_plus_did">Ce que FYT++ a fait, le plus récent d\'abord</string>
+    <string name="events_clear_events">Effacer les événements</string>
+    <string name="events_no_events_yet">Aucun événement pour l\'instant</string>
+    <string name="events_acc_off_started_apps_extra">ACC allumé/éteint, applis lancées, actions Extra Dim et Wi-Fi apparaîtront ici.</string>
+    <string name="events_no_matching_events">Aucun événement correspondant</string>
+    <string name="events_try_another_search_or_fewer">Essayez une autre recherche ou moins de filtres.</string>
+    <string name="events_reset_filters">Réinitialiser les filtres</string>
+    <string name="events_clear_all_events">Effacer tous les événements ?</string>
+    <string name="events_whole_history_deleted_this_cant">Tout l\'historique est supprimé. C\'est irréversible.</string>
+    <string name="events_search_events_or_apps">Rechercher des événements ou applis</string>
+    <string name="events_clear_search">Effacer la recherche</string>
+    <string name="events_problems">Problèmes</string>
+    <string name="events_problem">Problème</string>
+    <string name="events_since">depuis %1$s</string>
+    <string name="events_yesterday">Hier</string>
+
+    <!-- AccessNotice -->
+    <string name="access_notice_set_up_root_once_use">Configurez root une fois pour utiliser ceci.</string>
+    <string name="access_notice_set_up_root_shizuku_or">Configurez Root, Shizuku ou ADB une fois pour utiliser ceci.</string>
+    <string name="access_notice_set_up_settings_access">Configurez-le dans Réglages &gt; Accès.</string>
+
+    <!-- AndroidAutoFeature -->
+    <string name="android_auto_android_auto_popup_fix">Correctif du message Android Auto</string>
+    <string name="android_auto_stops_phones_stuck_connecting_android">Arrête la notification bloquée « Connexion à Android Auto » du téléphone.</string>
+    <string name="android_auto_capture_only">Activé, capture seule</string>
+    <string name="android_auto_capture_only_dont_respond">Capture seule (ne pas répondre)</string>
+    <string name="android_auto_diagnosis_only_logs_what_phone">Pour le diagnostic : note seulement ce que le téléphone envoie.</string>
+    <string name="android_auto_bluetooth_module_advertises_wireless_android">Le module Bluetooth annonce de lui-même Android Auto sans fil, le téléphone essaie donc sans cesse de se connecter. Ceci répond « non » à la tentative du téléphone pour qu\'il arrête, sans reconnexion.\n\nPour la capture seule, connectez une fois votre téléphone avec cette option activée, puis lisez le journal d\'activité : il montre les messages exacts, pour pouvoir ajuster le refus. CarLink est alors figé aussi.</string>
+    <string name="android_auto_limitations">Limites</string>
+    <string name="android_auto_carlink_frozen_while_this_so">• CarLink est figé tant que ceci est activé, donc Android Auto filaire ne marche pas non plus. Le désactiver rétablit entièrement CarLink.\n• Le téléphone peut réessayer brièvement.\n• Nécessite root, pour ouvrir un périphérique Bluetooth et figer CarLink.\n• Survit à la veille et au redémarrage. Rien n\'est écrit dans le firmware.</string>
+    <string name="android_auto_no_activity_yet_turn_this">Aucune activité pour l\'instant. Activez ceci avec un téléphone connecté ; ce que le module envoie et ce que FYT++ répond apparaît ici.</string>
+
+    <!-- AndroidAutoReject -->
+    <string name="android_auto_reject_needs_root_settings_access_open">Nécessite Root (Réglages &gt; Accès) pour ouvrir %1$s et figer CarLink.</string>
+    <string name="android_auto_reject_could_not_write_responder_script">Le script de réponse n\'a pas pu être écrit : %1$s</string>
+    <string name="android_auto_reject_could_not_start_responder_exit">Le script de réponse n\'a pas pu être lancé (code %1$s).</string>
+    <string name="android_auto_reject_could_not_stop_responder_exit">Le script de réponse n\'a pas pu être arrêté (code %1$s).</string>
+
+    <!-- AndroidAutoViewModel -->
+    <string name="android_auto_active_root_access_required_android">Le script de réponse Android Auto nécessite un accès root actif.</string>
+
+    <!-- AssistantDetails -->
+    <string name="assistant_no_assistant_chosen">Aucun assistant choisi</string>
+    <string name="assistant_choose_assistant">Choisir l\'assistant</string>
+    <string name="assistant_has_no_overlay_so_opens">%1$s n\'a pas de superposition et s\'ouvre donc en plein écran.</string>
+    <string name="assistant_overlay_not_ready_yet">Superposition pas encore prête</string>
+    <string name="assistant_make_androids_digital_assistant_access">Faites de %1$s l\'assistant numérique d\'Android. Avec l\'accès configuré, FYT++ le fait pour vous.</string>
+    <string name="assistant_open_assistant_settings">Ouvrir les réglages de l\'assistant</string>
+    <string name="assistant_hide_screen_flash">Masquer le flash d\'écran</string>
+    <string name="assistant_no_flash_around_edges_return">Pas de flash sur les bords. En contrepartie, l\'assistant ne peut pas répondre aux questions sur ce qui est à l\'écran. Nécessite un accès.</string>
+    <string name="assistant_assistant_button_set_up">Le bouton de l\'assistant est configuré</string>
+    <string name="assistant_one_step_left">Encore une étape</string>
+    <string name="assistant_access_set_up_fyt_plus">Avec l\'accès configuré, FYT++ le fait pour vous.</string>
+    <string name="assistant_tap_test_below">Touchez « Tester » ci-dessous.</string>
+    <string name="assistant_choose_fyt_plus_plus_assistant">Choisissez « Bouton assistant FYT++ », puis « Toujours ».</string>
+    <string name="assistant_another_app_has_button">Une autre appli a le bouton</string>
+    <string name="assistant_open_apps_info_clear_defaults">Ouvrez les infos de cette appli et effacez ses valeurs par défaut sous « Ouvrir par défaut ».</string>
+    <string name="assistant_come_back_tap_test">Revenez et touchez « Tester ».</string>
+    <string name="assistant_open_app_info">Ouvrir les infos de l\'appli</string>
+    <string name="assistant_test">Tester</string>
+    <string name="assistant_no_assistant_app_installed">Aucune appli d\'assistant n\'est installée.</string>
+    <string name="assistant_overlay">Superposition</string>
+    <string name="assistant_full_screen">Plein écran</string>
+
+    <!-- AssistantFeature -->
+    <string name="assistant_assistant_button_fix">Correctif du bouton assistant</string>
+    <string name="assistant_when_assistant_button_always_asks">Quand le bouton assistant demande toujours quelle appli utiliser, ou n\'ouvre pas correctement votre assistant.</string>
+    <string name="assistant_choose_assistant_2">Choisissez un assistant</string>
+    <string name="assistant_on">Activé, %1$s</string>
+    <string name="assistant_setup_not_finished">Configuration non terminée</string>
+
+    <!-- DeEsserFeature -->
+    <string name="de_esser_de_esser">Dé-esseur</string>
+    <string name="de_esser_softens_harsh_sounds_your_music">Adoucit les sons « s » agressifs de votre musique.</string>
+    <string name="de_esser_doesnt_reach_optical_output">N\'atteint pas la sortie optique</string>
+    <string name="de_esser_full_bypass_change_set_dudus">Elle est en bypass complet. Pour changer cela, réglez « SPDIF Pass-through » de DUDU sur le mode passant par le DSP avec les effets sonores désactivés.</string>
+    <string name="de_esser_switch_de_esser_hear">Activez le dé-esseur pour l\'entendre.</string>
+    <string name="de_esser_hear_only_whats_removed">N\'écouter que ce qui est retiré</string>
+    <string name="de_esser_testing_switches_off_when_you">Pour tester. Se désactive quand vous quittez cet écran.</string>
+    <string name="de_esser_adaptive_leveler">Niveleur adaptatif</string>
+    <string name="de_esser_higher_catches_more">Plus haut attrape plus.</string>
+    <string name="de_esser_higher_catches_more_but_also">Plus haut attrape plus, mais ternit aussi le rythme.</string>
+    <string name="de_esser_largest_cut">Baisse maximale</string>
+    <string name="de_esser_most_ever_takes_away">Le maximum qu\'il retire.</string>
+    <string name="de_esser_intensity">Intensité</string>
+    <string name="de_esser_how_readily_reacts">Sa promptitude à réagir.</string>
+    <string name="de_esser_sharpness">Netteté</string>
+    <string name="de_esser_how_picky_about_what_counts">À quel point il est exigeant sur ce qui compte comme un « s ».</string>
+    <string name="de_esser_depth">Profondeur</string>
+    <string name="de_esser_lower_cuts_more">Plus bas coupe plus.</string>
+    <string name="de_esser_filter">Filtre</string>
+    <string name="de_esser_lower_cuts_deeper_into_sound">Plus bas agit plus profondément dans le son. Essayez celui-ci en premier.</string>
+    <string name="de_esser_no_method_removes_every_without">\n\nAucune méthode ne retire chaque « s » sans laisser de trace : les charlestons et autres sons aigus sont baissés avec. Désactivez puis activez le dé-esseur pour comparer.</string>
+    <string name="de_esser_this_method_runs_as_effect">\n\nCette méthode tourne comme un effet propre à FYT++ dans le service audio de l\'autoradio. Un redémarrage le retire et l\'appli le recharge ensuite. Il est aussi retiré si vous désinstallez l\'appli ou si le service audio se met à planter.</string>
+    <string name="de_esser_androids_own_compressor_working_your">Le compresseur propre à Android, agissant seulement dans votre plage. Il agit au-dessus d\'un niveau fixe, donc les morceaux très forts ou très doux sont traités différemment.</string>
+    <string name="de_esser_cuts_when_your_range_gets">Coupe quand votre plage devient bien plus forte qu\'au cours des dernières secondes. Le son est retardé d\'environ 20 ms.</string>
+    <string name="de_esser_debess_by_chris_johnson_airwindows">DeBess de Chris Johnson (Airwindows, licence MIT). Il observe la brusquerie des changements de la forme d\'onde. Il n\'a ni retard ni plage, et réagit autrement à d\'autres volumes.</string>
+    <string name="de_esser_where">Où se trouve le « s »</string>
+
+    <!-- LevelerFeature -->
+    <string name="leveler_adaptive_leveler">Niveleur adaptatif</string>
+    <string name="leveler_evens_out_loud_quiet_passages">Égalise les passages forts et doux, pour entendre les deux dans un habitacle bruyant.</string>
+    <string name="leveler_switch_leveler_hear">Activez le niveleur pour l\'entendre.</string>
+    <string name="leveler_evening_out">Égalisation</string>
+    <string name="leveler_how_close_loud_quiet_songs">À quel point morceaux forts et doux sont rapprochés.</string>
+    <string name="leveler_loudness">Niveau sonore</string>
+    <string name="leveler_how_loud_should_end_up">Le niveau visé. Plus près de zéro, c\'est plus fort.</string>
+    <string name="leveler_largest_boost">Relèvement maximal</string>
+    <string name="leveler_most_quiet_passage_ever_turned">Le maximum dont un passage doux est relevé.</string>
+    <string name="leveler_reaction_time">Temps de réaction</string>
+    <string name="leveler_s">" s"</string>
+    <string name="leveler_longer_keeps_swings_within_song">Plus long préserve les variations au sein d\'un morceau.</string>
+    <string name="leveler_shapes_head_units_speakers_optical">\n\nAgit sur les haut-parleurs de l\'autoradio (et la sortie optique, sauf en bypass complet).</string>
+    <string name="leveler_car_cabin_has_high_changing">Dans l\'habitacle, le bruit de fond est élevé et changeant : les passages doux disparaissent et les forts ressortent. Ceci baisse les passages forts et relève le tout d\'une valeur fixe, pour que les doux ressortent. De brèves crêtes dans des enregistrements très dynamiques peuvent quand même saturer.</string>
+    <string name="leveler_follows_loudness_over_last_moments">Il suit le niveau des derniers instants et amène le volume vers votre cible, en le jugeant avec les basses baissées pour qu\'un rythme puissant ne le fasse pas pomper. Un limiteur voit les crêtes 5 ms à l\'avance, elles ne saturent donc pas. Le silence n\'est pas relevé.\n\nIl tourne comme un effet propre à FYT++ dans le service audio de l\'autoradio, partagé avec le dé-esseur. Un redémarrage le retire et l\'appli le recharge ensuite.</string>
+
+    <!-- LoudnessFeature -->
+    <string name="loudness_loudness_compensation">Compensation physiologique</string>
+    <string name="loudness_keeps_bass_treble_full_at">Garde graves et aigus pleins à faible volume, là où l\'oreille les perd.</string>
+    <string name="loudness_on">Activé · %1$s%%</string>
+    <string name="loudness_amount">Quantité</string>
+    <string name="loudness_normal_volume">Volume normal</string>
+    <string name="loudness_bass_treble_are_lifted_below">En dessous, graves et aigus sont relevés. Réglez le volume là où la musique sonne pleine et appuyez sur le bouton.</string>
+    <string name="loudness_volume_now">\nVolume actuel : %1$s%%</string>
+    <string name="loudness_this_volume_sounds_full">Ce volume sonne plein</string>
+    <string name="loudness_human_hearing_loses_bass_lesser">L\'oreille humaine perd les graves et (dans une moindre mesure) les aigus quand le son baisse. Ceci relève les deux, d\'autant plus que le volume est sous votre volume normal. Pour que ce relèvement ne sature pas, il est obtenu en baissant tout le reste : le niveau global baisse donc un peu tant qu\'il est actif.\n\nIl suit le volume réglé par le bouton physique, lu sur l\'amplificateur de l\'autoradio, ou le volume multimédia d\'Android si celui-ci n\'est pas disponible.</string>
+    <string name="loudness_off_no_compensation">Désactivé — aucune compensation.</string>
+    <string name="loudness_light_subtle_lift_at_low">Léger — un relèvement discret à faible volume.</string>
+    <string name="loudness_medium_noticeably_fuller_when_listening">Moyen — nettement plus plein à faible écoute.</string>
+    <string name="loudness_strong_maximum_low_volume_bass">Fort — relèvement maximal des graves et aigus à faible volume.</string>
+
+    <!-- SibilanceSpectrum -->
+    <string name="sibilance_spectrum_spectrum_open_as_overlay">Le spectre est ouvert en superposition.</string>
+    <string name="sibilance_spectrum_close_overlay">Fermer la superposition</string>
+    <string name="sibilance_spectrum_see_where_sounds_your_music">Voyez où se trouvent les sons « s » de votre musique. Android demande le micro, mais seul ce que joue l\'autoradio est lu. Rien n\'est enregistré.</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_androids">Autorisez-le pour FYT++ dans les réglages d\'applis d\'Android.</string>
+    <string name="sibilance_spectrum_show_live_spectrum">Afficher le spectre en direct</string>
+    <string name="sibilance_spectrum_hide_spectrum">Masquer le spectre</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_display">Autorisez FYT++ à s\'afficher par-dessus les autres applis, revenez et touchez à nouveau.</string>
+    <string name="sibilance_spectrum_this_firmware_has_no_setting">Ce firmware n\'a pas de réglage pour afficher des applis par-dessus les autres.</string>
+    <string name="sibilance_spectrum_couldnt_open_overlay">La superposition n\'a pas pu s\'ouvrir.</string>
+    <string name="sibilance_spectrum_show_as_overlay">Afficher en superposition</string>
+    <string name="sibilance_spectrum_overlay_not_shown">Superposition non affichée</string>
+    <string name="sibilance_spectrum_cant_show_spectrum">Impossible d\'afficher le spectre</string>
+    <string name="sibilance_spectrum_this_firmware_doesnt_let_apps">Ce firmware ne laisse pas les applis lire la sortie audio.</string>
+    <string name="sibilance_spectrum_play_some_music">Lancez de la musique</string>
+    <string name="sibilance_spectrum_loudest_treble_below_your_range">aigu le plus fort · sous votre plage</string>
+    <string name="sibilance_spectrum_loudest_treble_above_your_range">aigu le plus fort · au-dessus de votre plage</string>
+    <string name="sibilance_spectrum_loudest_treble_your_range">aigu le plus fort · dans votre plage</string>
+    <string name="sibilance_spectrum_spectrum_treble_playing">Spectre des aigus en cours de lecture</string>
+
+    <!-- SpectrumOverlay -->
+    <string name="spectrum_overlay_drag_move">Glisser pour déplacer</string>
+    <string name="spectrum_overlay_close_overlay">Fermer la superposition</string>
+
+    <!-- SpeedVolumeFeature -->
+    <string name="speed_volume_speed_adaptive_volume">Volume selon la vitesse</string>
+    <string name="speed_volume_turns_volume_up_as_you">Monte le volume quand vous roulez plus vite et le baisse quand vous ralentissez.</string>
+    <string name="speed_volume_up_plus_at_km_h">Activé · jusqu\'à +%1$s à %2$s km/h</string>
+    <string name="speed_volume_speed_source">Source de vitesse</string>
+    <string name="speed_volume_using_gps_instead">GPS utilisé à la place</string>
+    <string name="speed_volume_speed_your_canbox_reports_doesnt">La vitesse indiquée par votre canbox ne correspond pas à celle du GPS.</string>
+    <string name="speed_volume_enhanced_smoothness">Fluidité améliorée</string>
+    <string name="speed_volume_glides_between_volume_steps_instead">Glisse entre les crans de volume au lieu de sauter.</string>
+    <string name="speed_volume_drag_ends_set_where_starts">Faites glisser les extrémités pour régler où cela commence et combien cela ajoute. Faites glisser le milieu pour changer la progression (actuellement : %1$s).</string>
+    <string name="speed_volume_km_h_from_plus_volume">%1$s km/h (source : %2$s) · volume +%3$s</string>
+    <string name="speed_volume_no_speed_from_your_canbox">Pas encore de vitesse de votre canbox. Rien n\'est ajouté.</string>
+    <string name="speed_volume_waiting_speed_gps_needs_moment">En attente d\'une vitesse. Le GPS a besoin d\'un moment à l\'extérieur.</string>
+    <string name="speed_volume_reset_curve">Réinitialiser la courbe</string>
+    <string name="speed_volume_head_units_own_speed_compensation">La compensation de vitesse propre à l\'autoradio est suspendue tant que ceci est activé, pour qu\'elles ne s\'additionnent pas.</string>
+    <string name="speed_volume_road_wind_noise_grow_speed">Les bruits de route et de vent augmentent avec la vitesse, ceci relève donc cran par cran le vrai volume de l\'autoradio. Cela marche avec toutes les sources : applis, radio et Bluetooth.\n\nTournez le bouton quand vous voulez. Votre changement est conservé, et la vitesse ne fait qu\'y ajouter ou reprendre ses propres crans. Rien ne change en sourdine.</string>
+    <string name="speed_volume_cars_speed_reacts_faster_than">La vitesse de la voiture réagit plus vite que le GPS et marche aussi dans les tunnels, mais toutes les canbox ne la donnent pas. « Automatique » l\'utilise quand elle est là et correspond au GPS.</string>
+    <string name="speed_volume_adds_volume_inside_head_units">Ajoute le volume dans le pilote audio de l\'autoradio, par pas trop petits pour être entendus. Le chiffre du volume reste alors là où vous l\'avez réglé.\n\nNécessite la puce audio AK7739 et FYT++ actif dans le gestionnaire Vector (LSPosed) pour com.syu.ms. Sans eux, le volume change par crans entiers.</string>
+    <string name="speed_volume_loudness_compensation">Avec la compensation physiologique</string>
+    <string name="speed_volume_bass_treble_lift_follows_volume">Le relèvement des graves et aigus suit le volume que vous avez choisi, pas les crans ajoutés pour la vitesse.</string>
+    <string name="speed_volume_connecting_sound_driver_whole_steps">Connexion au pilote audio. Crans entiers d\'ici là.</string>
+    <string name="speed_volume_until_then_volume_changes_whole">D\'ici là, le volume change par crans entiers.</string>
+    <string name="speed_volume_this_firmware_or_sound_chip">Ce firmware ou cette puce audio ne le permet pas. Le volume change par crans entiers.</string>
+    <string name="speed_volume_ready_starts_next_time_volume">Prêt. Commence au prochain changement de volume.</string>
+    <string name="speed_volume_active">Actif.</string>
+    <string name="speed_volume_car">la voiture</string>
+    <string name="speed_volume_rises_early">monte tôt</string>
+    <string name="speed_volume_rises_late">monte tard</string>
+    <string name="speed_volume_rises_evenly">monte régulièrement</string>
+
+    <!-- SystemEffectControls -->
+    <string name="system_effect_use">Utiliser « %1$s » ?</string>
+    <string name="system_effect_fyt_plus_plus_loads_own">FYT++ charge son propre effet dans le système audio de l\'autoradio.\n\n• Le son se coupe quelques secondes pendant le chargement.\n• Une erreur dans cet effet peut couper tout le son ou, au pire, redémarrer l\'autoradio.\n• Un redémarrage le retire toujours.\n\nNe l\'activez pas pendant la navigation ou un appel.</string>
+    <string name="system_effect_use_2">L\'utiliser</string>
+    <string name="system_effect_using_simple_now">« Simple » est utilisé pour l\'instant</string>
+    <string name="system_effect_loading_audio_restarts_few_seconds">Chargement, l\'audio redémarre quelques secondes…</string>
+    <string name="system_effect_running">En marche.</string>
+    <string name="system_effect_unload_system_effect">Décharger l\'effet système</string>
+    <string name="system_effect_unloading_audio_restarting">Déchargement, l\'audio redémarre…</string>
+    <string name="system_effect_restarts_audio_goes_back_simple">Redémarre l\'audio. « %1$s » revient aussi à « Simple ».</string>
+
+    <!-- BatteryHistoryCharts -->
+    <string name="battery_history_charts_lowest_highest_voltage_each_day">Tension la plus basse à la plus haute de chaque jour. Touchez un jour pour en voir plus.</string>
+    <string name="battery_history_charts_battery_voltage_by_day">Tension de la batterie par jour. %1$s</string>
+    <string name="battery_history_charts_at">%1$s à %2$s</string>
+    <string name="battery_history_charts_lowest_at">Minimum : %1$s à %2$s</string>
+    <string name="battery_history_charts_battery_voltage_over_day">Tension de la batterie sur la journée, %1$s</string>
+    <string name="battery_history_charts_nothing_noted">rien de noté</string>
+    <string name="battery_history_charts_to">de %1$s à %2$s</string>
+
+    <!-- LowBatteryFeature -->
+    <string name="low_battery_low_battery_warning">Alerte batterie faible</string>
+    <string name="low_battery_warns_you_when_car_battery">Vous avertit quand la batterie de la voiture se vide, avant que le moteur ne démarre plus.</string>
+    <string name="low_battery_low">%1$s, faible</string>
+    <string name="low_battery_voltage_not_available">Tension non disponible</string>
+    <string name="low_battery_reading_voltage">Lecture de la tension...</string>
+    <string name="low_battery_this_head_unit_doesnt_report">Cet autoradio ne l\'indique pas, il ne peut donc pas y avoir d\'alerte.</string>
+    <string name="low_battery_only_when_car_running">Seulement moteur en marche</string>
+    <string name="low_battery_no_warning_while_engine_off">Pas d\'alerte moteur éteint.</string>
+    <string name="low_battery_last_7_days">7 derniers jours</string>
+    <string name="low_battery_keep_history">Garder un historique</string>
+    <string name="low_battery_notes_voltage_every_5_minutes">Note la tension toutes les 5 minutes tant que la voiture est allumée.</string>
+    <string name="low_battery_only_while_low_battery_warning">Seulement si l\'alerte batterie faible est activée.</string>
+    <string name="low_battery_nothing_noted_yet_first_entry">Rien de noté pour l\'instant. La première entrée arrive environ une minute après le démarrage.</string>
+    <string name="low_battery_when_warns">Quand l\'alerte se déclenche</string>
+    <string name="low_battery_if_voltage_stays_below_your">Si la tension reste sous votre limite pendant une demi-minute, une alerte s\'affiche par-dessus tout ce qui est à l\'écran : au plus tôt une minute après le démarrage, et une fois par trajet. Les brèves chutes, comme celle du démarreur, ne comptent pas.\n\nBalayez l\'alerte ou touchez OK, qui se trouve du côté du conducteur.</string>
+    <string name="low_battery_what_normal">Ce qui est normal</string>
+    <string name="low_battery_engine_off_about_12_7">• Moteur éteint : environ 12,7 V batterie pleine, 11,8 V presque vide.\n• Moteur en marche : en général de 13,5 à 14,5 V. Si elle reste basse pendant un trajet, l\'alternateur est peut-être en cause.\n• L\'autoradio affiche souvent 0,1 à 0,3 V de moins qu\'à la batterie. Si l\'écart est plus grand chez vous, choisissez une limite adaptée à ce qui est affiché ici.</string>
+    <string name="low_battery_you_arent_warned_engine_off">Vous n\'êtes pas averti moteur éteint, p. ex. quand vous écoutez de la musique. Si votre canbox n\'indique pas le régime moteur, la voiture ne compte comme en marche que lorsqu\'elle roule.</string>
+    <string name="low_battery_does_use_battery">Est-ce que cela use la batterie ?</string>
+    <string name="low_battery_no_while_car_off_nothing">Non. Voiture éteinte, rien n\'est mesuré et rien ne réveille l\'autoradio.</string>
+    <string name="low_battery_below_your_limit">Sous votre limite de %1$s.</string>
+    <string name="low_battery_battery_being_charged">La batterie est en charge.</string>
+    <string name="low_battery_above_your_limit">Au-dessus de votre limite de %1$s.</string>
+    <string name="low_battery_allow_display_over_other_apps">Autoriser l\'affichage par-dessus les autres applis</string>
+    <string name="low_battery_this_firmware_has_no_setting">Ce firmware n\'a pas de réglage pour cela. Configurez l\'accès dans les Réglages et FYT++ pourra l\'autoriser lui-même.</string>
+    <string name="low_battery_until_then_warning_only_short">D\'ici là, l\'alerte n\'est qu\'un court message.</string>
+    <string name="low_battery_warn_below">Avertir en dessous de</string>
+    <string name="low_battery_show_test_warning">Afficher une alerte de test</string>
+    <string name="low_battery_reset">Rétablir %1$s</string>
+
+    <!-- CanboxFeature -->
+    <string name="canbox_canbox_extras_raise_hyundai_i30">Extras canbox (Raise, Hyundai i30 PD)</string>
+    <string name="canbox_sends_car_what_your_original">Envoie à la voiture ce que votre autoradio d\'origine envoyait et que la canbox omet. Nécessite le firmware de canbox modifié.</string>
+    <string name="canbox_of_on">%1$s sur %2$s activés</string>
+    <string name="canbox_wrong_car_profile">Mauvais profil de voiture</string>
+    <string name="canbox_canbox_doesnt_answer">La canbox ne répond pas</string>
+    <string name="canbox_canbox_firmware_outdated">Firmware de la canbox obsolète</string>
+    <string name="canbox_only_raise_canbox_hyundai_i30">Seulement pour une canbox Raise dans une Hyundai i30 PD</string>
+    <string name="canbox_any_other_car_or_canbox">Avec toute autre voiture ou canbox, laissez tout désactivé ici. Cela peut ne rien faire ou perturber le combiné.</string>
+    <string name="canbox_connection_check_tests">Vérification de la connexion et tests</string>
+    <string name="canbox_titles_navigation_need_only_media">Les titres et la navigation en ont besoin. Seules les applis multimédias et de navigation sont lues.</string>
+    <string name="canbox_count_distance_down_when_update">Décompter la distance quand une mise à jour tarde</string>
+    <string name="canbox_uses_cars_speed_when_navigation">Utilise la vitesse de la voiture quand l\'appli de navigation met plus de 1,5 seconde, pendant 3 secondes au plus.</string>
+    <string name="canbox_round_distance_turn">Arrondir la distance jusqu\'à la manœuvre</string>
+    <string name="canbox_steps_100_m_above_1">Pas de 100 m au-delà de 1 km, 50 m au-delà de 300 m, sinon 10 m.</string>
+    <string name="canbox_car_bus">Bus de la voiture</string>
+    <string name="canbox_pause_when_car_goes_sleep">Pause quand la voiture s\'endort</string>
+    <string name="canbox_stops_sending_so_canbox_doesnt">Arrête l\'envoi, pour que la canbox ne garde pas la voiture éveillée. Décochez si quelque chose se comporte mal.</string>
+    <string name="canbox_how_start">Pour commencer</string>
+    <string name="canbox_this_has_been_tested_only">Ceci n\'a été testé que dans un émulateur, et seulement pour une canbox Raise dans une Hyundai i30 PD. Essayez une case à la fois, voiture garée.\n\nNécessite le firmware de canbox modifié et un profil Raise Hyundai/Kia du protocole 362, comme Sorento 2018.</string>
+    <string name="canbox_what_box_does">Ce que fait une case</string>
+    <string name="canbox_each_one_sends_one_thing">Chacune envoie une chose que votre autoradio d\'origine mettait sur le bus de la voiture, à la place de la version propre à la canbox. Décochée, ou quelques secondes après l\'arrêt de FYT++, la canbox se comporte comme avant.</string>
+    <string name="canbox_where_data_comes_from">D\'où viennent les données</string>
+    <string name="canbox_titles_music_radio_video_apps">• Titres : applis de musique, radio et vidéo, et l\'autoradio pour la musique en Bluetooth.\n• Navigation : Driveby Auto tant que Maps tourne sur son écran voiture, sinon l\'écran de Google Maps et la notification de Google Maps ou OsmAnd. Waze en montre trop peu pour s\'y fier.\n• Radars : Blitzer.de PRO sur l\'autoradio. Via Android Auto, ses alertes ne sont qu\'une image.</string>
+    <string name="canbox_other_apps">Pour les autres applis</string>
+    <string name="canbox_speed_limit_broadcast_de_marcely">• Limite de vitesse : broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh ou mph.\n• Destination : broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text.</string>
+    <string name="canbox_system_language">Langue du système</string>
+    <string name="canbox_unconfirmed">%1$s (non confirmé)</string>
+    <string name="canbox_cluster_language">Langue du combiné</string>
+    <string name="canbox_languages_cluster_isnt_known_have">Les langues dont on ignore si le combiné les possède sont envoyées comme anglais.</string>
+    <string name="canbox_unconfirmed_cluster_may_show_another">Non confirmé : le combiné peut afficher une autre langue.</string>
+    <string name="canbox_ids">%1$s ID</string>
+    <string name="canbox_canbox_answers">La canbox répond.</string>
+    <string name="canbox_canbox_connected_but_car_asleep">La canbox est connectée, mais la voiture dort ou va s\'endormir.</string>
+    <string name="canbox_pick_raise_hyundai_kia_profile">Choisissez un profil Raise Hyundai/Kia du protocole 362 dans les réglages de l\'autoradio, comme Sorento 2018.</string>
+    <string name="canbox_flash_current_file_patched_firmware">Flashez le fichier actuel du firmware modifié.</string>
+    <string name="canbox_canbox_doesnt_answer_2">La canbox ne répond pas</string>
+    <string name="canbox_needs_patched_firmware_nothing_else">Il lui faut le firmware modifié. Rien d\'autre n\'est envoyé tant qu\'elle ne répond pas.</string>
+    <string name="canbox_navigation_speed_cameras_come_from">La navigation et les radars viennent d\'ici. La première source qui guide est utilisée.</string>
+    <string name="canbox_allow">Autoriser %1$s</string>
+    <string name="canbox_which_sources_audio_view_may">Les sources que la vue audio peut afficher. Les applis apparaissent ici une fois qu\'elles ont lu quelque chose.</string>
+    <string name="canbox_head_units_own_fm_am">La radio FM et AM propre à l\'autoradio.</string>
+    <string name="canbox_bluetooth_audio">Audio Bluetooth</string>
+    <string name="canbox_music_from_phone_over_bluetooth">Musique d\'un téléphone en Bluetooth.</string>
+    <string name="canbox_allow_location_heading">Autoriser la position pour le cap</string>
+
+    <!-- CanboxTestScreen -->
+    <string name="canbox_test_canbox_connection_tests">Connexion et tests de la canbox</string>
+    <string name="canbox_test_connection">Connexion</string>
+    <string name="canbox_test_simulated_head_unit">Autoradio simulé</string>
+    <string name="canbox_test_arrow_codes">Codes de flèche</string>
+    <string name="canbox_test_what_head_unit_reports">Ce qu\'indique l\'autoradio</string>
+    <string name="canbox_test_custom_frames">Trames personnalisées</string>
+    <string name="canbox_test_frames_given_canbox">Trames données à la canbox</string>
+    <string name="canbox_test_1_head_unit_service">1. Service de l\'autoradio</string>
+    <string name="canbox_test_not_reachable">injoignable</string>
+    <string name="canbox_test_connected">connecté</string>
+    <string name="canbox_test_waiting">en attente</string>
+    <string name="canbox_test_2_car_profile_protocol">2. Profil de voiture (protocole %1$s)</string>
+    <string name="canbox_test_car_protocol">voiture %1$s, protocole %2$s</string>
+    <string name="canbox_test_3_patched_firmware_answers">3. Le firmware modifié répond</string>
+    <string name="canbox_test_no_answer">pas de réponse</string>
+    <string name="canbox_test_version_flash_current_file">version %1$s : flashez le fichier actuel</string>
+    <string name="canbox_test_version_ago">version %1$s, il y a %2$s s</string>
+    <string name="canbox_test_4_car_bus">4. Bus de la voiture</string>
+    <string name="canbox_test_ready">prêt</string>
+    <string name="canbox_test_asleep">endormi</string>
+    <string name="canbox_test_kbit">%1$s kbit/s, %2$s</string>
+    <string name="canbox_test_5_commands_arriving">5. Commandes reçues</string>
+    <string name="canbox_test_of">%1$s sur %2$s</string>
+    <string name="canbox_test_6_frames_car_bus">6. Trames sur le bus de la voiture</string>
+    <string name="canbox_test_sent_failed">%1$s envoyées, %2$s échouées</string>
+    <string name="canbox_test_7_frames_box_repeats_now">7. Trames que la canbox répète en ce moment</string>
+    <string name="canbox_test_none">aucune</string>
+    <string name="canbox_test_counters_are_boxs_own_since">Les compteurs sont ceux de la canbox depuis sa mise sous tension. Rien n\'a besoin d\'être coché pour cette vérification.</string>
+    <string name="canbox_test_audio_source">Source audio</string>
+    <string name="canbox_test_audio_titles">Titres audio</string>
+    <string name="canbox_test_phone_call">Appel téléphonique</string>
+    <string name="canbox_test_turn_arrows">Flèches de direction</string>
+    <string name="canbox_test_trip_destination">Trajet et destination</string>
+    <string name="canbox_test_speed_limit_cameras">Limite de vitesse et radars</string>
+    <string name="canbox_test_compass_heading">Cap de la boussole</string>
+    <string name="canbox_test_head_unit_identity">Identité de l\'autoradio</string>
+    <string name="canbox_test_network_management_replay">Répétition de la gestion du réseau</string>
+    <string name="canbox_test_each_switch_keeps_frames_group">Chaque interrupteur maintient les trames de son groupe sur le bus de la voiture comme le fait le vrai autoradio, et suit les options situées dessous. Testez voiture garée.</string>
+    <string name="canbox_test_steps_1_4_above_have">Les étapes 1 à 4 ci-dessus doivent d\'abord fonctionner.</string>
+    <string name="canbox_test_also_sends_oem_unit_sends">Envoie aussi : %1$s (l\'autoradio d\'origine les envoie avec).</string>
+    <string name="canbox_test_lab_tries_turn_frames_other">Le labo essaie les autres champs de la trame de direction (rues latérales, unités, dixièmes), des trames absentes des relevés de banc, les canaux texte d\'Android Auto, CarPlay et du guidage pas à pas, et les états d\'appel.</string>
+    <string name="canbox_test_open_turn_by_turn_lab">Ouvrir le labo de guidage</string>
+    <string name="canbox_test_fm_10_khz">FM (10 kHz)</string>
+    <string name="canbox_test_am_khz">AM (kHz)</string>
+    <string name="canbox_test_station_button">Touche de station</string>
+    <string name="canbox_test_station_name_fm">Nom de la station (FM)</string>
+    <string name="canbox_test_title_dab_bluetooth_usb">Titre (DAB, Bluetooth, USB)</string>
+    <string name="canbox_test_which_one_shows_follows_source">Celui qui s\'affiche dépend de la source choisie sous « Source audio ».</string>
+    <string name="canbox_test_metres_turn">Mètres avant la manœuvre</string>
+    <string name="canbox_test_road_destination">Route (destination)</string>
+    <string name="canbox_test_metres_left">Mètres restants</string>
+    <string name="canbox_test_minutes_left">Minutes restantes</string>
+    <string name="canbox_test_heading_deg">Cap : %1$s°</string>
+    <string name="canbox_test_volume_35">Volume : %1$s sur 35</string>
+    <string name="canbox_test_by_hand">À la main</string>
+    <string name="canbox_test_text_utf_16_set_by">Texte, UTF-16 (défini par son option)</string>
+    <string name="canbox_test_display_type_0d_shows_arrows">Le type d\'affichage 0D montre des flèches (direction 0 tout droit, 3-15 à droite, 1B-2D à gauche par pas de 22,5 degrés, 18 aucune). Autres types : 19 bifurcation, 20/21 rond-point, 2B-2E autoroutes, 40+ vue autoroute (voir CanboxFrames). Les types 11-14, 17 et 18 montrent un croisement : direction 0-2 tout droit, 0C-0E à droite et 24-26 à gauche. Rues latérales et autres champs : voir le labo de guidage.</string>
+    <string name="canbox_test_direction_code_each_maneuver_sends">Le code de direction envoyé par chaque manœuvre (octet 3 de 0x115, type d\'affichage 0D). Les virages à droite font 3 par 22,5 degrés (3 à 15), ceux à gauche vont de 2D à 1B, 0 est tout droit et 18 aucune flèche ; les autres valeurs ne sont pas enregistrées. Ronds-points, bifurcations et arrivée choisissent leur propre type d\'affichage.</string>
+    <string name="canbox_test_code">Code</string>
+    <string name="canbox_test_play_something_tune_radio_or">Lisez quelque chose, réglez la radio ou passez un appel, et vérifiez que cela apparaît ici.</string>
+    <string name="canbox_test_media_titles_navigation_cant_be">Sans lui, les titres et la navigation ne peuvent pas être lus.</string>
+    <string name="canbox_test_active_app_fyt_id">Appli active (ID FYT)</string>
+    <string name="canbox_test_media_app">Appli multimédia</string>
+    <string name="canbox_test_nothing_playing">aucune lecture</string>
+    <string name="canbox_test_media_title">Titre du média</string>
+    <string name="canbox_test_bluetooth_music_title">Titre de la musique Bluetooth</string>
+    <string name="canbox_test_phone_state">État du téléphone</string>
+    <string name="canbox_test_caller">Appelant</string>
+    <string name="canbox_test_volume">Volume</string>
+    <string name="canbox_test_heading">Cap</string>
+    <string name="canbox_test_deg">%1$s°</string>
+    <string name="canbox_test_speed_limit_from_another_app">Limite de vitesse d\'une autre appli</string>
+    <string name="canbox_test_disconnected">déconnecté</string>
+    <string name="canbox_test_linking">liaison</string>
+    <string name="canbox_test_dialing">composition</string>
+    <string name="canbox_test_ringing">sonnerie</string>
+    <string name="canbox_test_talking_2">en communication</string>
+    <string name="canbox_test_pairing">association</string>
+    <string name="canbox_test_what_car_given_from_all">Ce que la voiture reçoit de l\'ensemble :</string>
+    <string name="canbox_test_turn">Manœuvre dans</string>
+    <string name="canbox_test_maneuver">Manœuvre</string>
+    <string name="canbox_test_road">Route</string>
+    <string name="canbox_test_left">Restant</string>
+    <string name="canbox_test_m_min">%1$s m, %2$s min</string>
+    <string name="canbox_test_destination">Destination</string>
+    <string name="canbox_test_speed_camera">Radar</string>
+    <string name="canbox_test_no_notification_seen_yet_start">Aucune notification vue pour l\'instant. Lancez le guidage dans Google Maps (aussi la version modifiée) ou OsmAnd.</string>
+    <string name="canbox_test_app">Appli</string>
+    <string name="canbox_test_title">Titre</string>
+    <string name="canbox_test_text">Texte</string>
+    <string name="canbox_test_header">En-tête</string>
+    <string name="canbox_test_guidance_has_ended_or_no">Le guidage est terminé, ou aucune distance n\'a pu y être lue.</string>
+    <string name="canbox_test_read_next_turn">Lu : jusqu\'à la prochaine manœuvre</string>
+    <string name="canbox_test_read_maneuver">Lu : manœuvre</string>
+    <string name="canbox_test_read_road">Lu : route</string>
+    <string name="canbox_test_read_left">Lu : restant</string>
+    <string name="canbox_test_arrow_pictures_are_learned_from">Les images de flèches sont apprises à partir des étapes dont le texte nomme la manœuvre. Si celle-ci manque ou est fausse, choisissez ce qu\'elle signifie.</string>
+    <string name="canbox_test_arrow_picture">Image de flèche</string>
+    <string name="canbox_test_nothing_being_sent_nothing_ticked">Rien n\'est envoyé : rien n\'est coché ni testé.</string>
+    <string name="canbox_test_add_your_own_can_frames">Ajoutez vos propres trames CAN avec n\'importe quel ID (0x000 à 0x7FF) et 8 octets. Activées, elles sont envoyées toutes les 200 ms, tant que les fonctions canbox ou cet écran tournent. Les ID pour lesquels la canbox a un emplacement (voir la liste des trames) remplacent ce que cet emplacement envoie ; au plus %1$s autres ID peuvent être envoyés à la fois. Nécessite le firmware de canbox actuel.</string>
+    <string name="canbox_test_no_custom_frames_added_yet">Aucune trame personnalisée pour l\'instant.</string>
+    <string name="canbox_test_id_above_0x7ff">" (ID au-delà de 0x7FF)"</string>
+    <string name="canbox_test_more_than_custom_ids_not">" (plus de %1$s ID personnalisés activés : non envoyée)"</string>
+    <string name="canbox_test_replaces_boxs_slot">" (remplace l\'emplacement de la canbox)"</string>
+    <string name="canbox_test_your_data">vos données</string>
+    <string name="canbox_test_add_custom_frame">Ajouter une trame personnalisée</string>
+
+    <!-- CanboxUpdateFeature -->
+    <string name="canbox_update_canbox_update_retry_experimental">Nouvelle tentative de mise à jour canbox (expérimental)</string>
+    <string name="canbox_update_when_canbox_update_keeps_failing">Quand une mise à jour de la canbox échoue sans cesse. Nécessite le module Vector actif pour com.syu.ms.</string>
+    <string name="canbox_update_keep_asking_canbox">Continuer à solliciter la canbox</string>
+    <string name="canbox_update_no_repeated_resets_during_canbox">Pas de réinitialisations répétées pendant une mise à jour de la canbox, et pas de redémarrage automatique après un échec.</string>
+    <string name="canbox_update_firmwares_canbus_update_screen_resets">L\'écran « CANBUS UPDATE » du firmware réinitialise la canbox toutes les quelques secondes. Avec ceci, il continue plutôt à demander à la canbox de passer en mode mise à jour.\n\n• Laissez désactivé sauf si une mise à jour échoue sans cesse.\n• Un changement s\'applique à la prochaine tentative de mise à jour.\n• Redémarrez l\'autoradio après une mise à jour de FYT++.\n• Testé seulement avec le firmware 26.1113D. Sur d\'autres versions, cela reste inactif.</string>
+
+    <!-- DeepSleepFeature -->
+    <string name="deep_sleep_real_sleep_experimental">Vrai sommeil (expérimental)</string>
+    <string name="deep_sleep_saves_car_battery_lets_head">Ménage la batterie : laisse l\'autoradio vraiment dormir quand la voiture est garée.</string>
+    <string name="deep_sleep_on">Activé : %1$s</string>
+    <string name="deep_sleep_off">Désactivé : %1$s</string>
+    <string name="deep_sleep_checking_this_unit">Vérification de cet autoradio</string>
+    <string name="deep_sleep_let_unit_really_sleep">Laisser l\'autoradio vraiment dormir</string>
+    <string name="deep_sleep_starts_one_minute_after_unit">Commence une minute après l\'endormissement de l\'autoradio et se termine quand l\'écran s\'allume.</string>
+    <string name="deep_sleep_asleep_while_parked">Sommeil en stationnement</string>
+    <string name="deep_sleep_without_real_sleep">Sans vrai sommeil</string>
+    <string name="deep_sleep_real_sleep">Avec vrai sommeil</string>
+    <string name="deep_sleep_since_last_start_ago_processor">Depuis le dernier démarrage, il y a %1$s, le processeur a dormi %2$s au total.</string>
+    <string name="deep_sleep_recently_parked">Stationnements récents</string>
+    <string name="deep_sleep_nothing_measured_yet_every_time">Rien de mesuré pour l\'instant. Chaque arrêt de l\'autoradio de 10 minutes ou plus apparaît ici.</string>
+    <string name="deep_sleep_why_units_stay_awake">Pourquoi les autoradios restent éveillés</string>
+    <string name="deep_sleep_when_you_switch_car_off">Quand vous éteignez la voiture, l\'écran, le Wi-Fi, le Bluetooth et le GPS s\'éteignent. Mais le service principal du firmware (com.syu.ms) garde le processeur éveillé jusqu\'à la coupure de l\'alimentation, après environ 3 jours.</string>
+    <string name="deep_sleep_releases_exactly_lock_while_unit">Libère exactement ce verrou tant que l\'autoradio est garé. Rien n\'est modifié durablement : une fois désactivé, le firmware se comporte comme avant. Nécessite FYT++ actif dans le gestionnaire Vector (LSPosed) pour com.syu.ms.</string>
+    <string name="deep_sleep_percentages">Les pourcentages</string>
+    <string name="deep_sleep_they_are_measured_show_how">Ils sont mesurés et montrent combien de temps le processeur a dormi, pas le courant que consomme l\'autoradio.</string>
+    <string name="deep_sleep_if_doesnt_wake_up">S\'il ne se réveille pas</string>
+    <string name="deep_sleep_if_unit_has_start_anew">Si l\'autoradio doit redémarrer dans la journée qui suit le stationnement, le vrai sommeil se désactive tout seul. Un démarrage complet après environ 3 jours est normal et ne peut pas être évité ainsi.</string>
+    <string name="deep_sleep_switch_real_sleep">Activer le vrai sommeil ?</string>
+    <string name="deep_sleep_this_new_depends_hardware_waking">C\'est nouveau et cela dépend du bon réveil du matériel. Essayez d\'abord chez vous : éteignez la voiture 15 minutes, puis rallumez-la.\n\nSi l\'écran reste noir, redémarrez l\'autoradio avec son bouton de réinitialisation. Le vrai sommeil se désactive alors tout seul.</string>
+    <string name="deep_sleep_switch">Activer</string>
+    <string name="deep_sleep_has_been_held_now">" Il est maintenu depuis %1$s."</string>
+    <string name="deep_sleep_this_unit_has_problem">cet autoradio a le problème</string>
+    <string name="deep_sleep_this_unit_has_problem_2">Cet autoradio a le problème</string>
+    <string name="deep_sleep_firmware_keeps_processor_awake_also">Le firmware garde le processeur éveillé, même en stationnement.%1$s</string>
+    <string name="deep_sleep_stays_awake_while_parked">reste éveillé en stationnement</string>
+    <string name="deep_sleep_stays_awake_while_parked_2">Il reste éveillé en stationnement</string>
+    <string name="deep_sleep_because_firmware_keeps_awake">%1$s, car le firmware le garde éveillé.%2$s</string>
+    <string name="deep_sleep_something_else_keeps_awake">autre chose le garde éveillé</string>
+    <string name="deep_sleep_something_else_keeps_awake_2">Autre chose le garde éveillé</string>
+    <string name="deep_sleep_firmwares_lock_isnt_reason_so">%1$s. Le verrou du firmware n\'en est pas la cause, le vrai sommeil n\'aidera donc pas.</string>
+    <string name="deep_sleep_not_needed">inutile</string>
+    <string name="deep_sleep_you_dont_need_this">Vous n\'en avez pas besoin</string>
+    <string name="deep_sleep_this_unit_sleeps_by_itself">Cet autoradio dort de lui-même. %1$s.</string>
+    <string name="deep_sleep_firmware_doesnt_hold_lock_keeps">Le firmware ne maintient pas le verrou qui garde d\'autres autoradios éveillés.</string>
+    <string name="deep_sleep_couldnt_check">vérification impossible</string>
+    <string name="deep_sleep_couldnt_check_this_unit">Impossible de vérifier cet autoradio</string>
+    <string name="deep_sleep_fyt_plus_plus_needs_root">FYT++ a besoin de l\'accès root pour voir ce qui garde le processeur éveillé.</string>
+    <string name="deep_sleep_switched_off_safety">désactivé par sécurité</string>
+    <string name="deep_sleep_switched_off_safety_2">Désactivé par sécurité</string>
+    <string name="deep_sleep_unit_started_anew_instead_waking">L\'autoradio a redémarré au lieu de se réveiller. Vous pouvez réessayer, mais si cela arrive deux fois, laissez ceci désactivé.</string>
+    <string name="deep_sleep_not_active_yet">pas encore actif</string>
+    <string name="deep_sleep_part_fyt_plus_plus_runs">Une partie de FYT++ tourne dans le firmware et doit être configurée une fois :</string>
+    <string name="deep_sleep_not_supported">non pris en charge</string>
+    <string name="deep_sleep_this_firmware_works_differently_so">Ce firmware fonctionne autrement, il n\'y a donc rien à faire ici. Vous pouvez désactiver ceci.</string>
+    <string name="deep_sleep_park_once_see_result">garez-vous une fois pour voir le résultat</string>
+    <string name="deep_sleep_ready_park_once">Prêt : garez-vous une fois</string>
+    <string name="deep_sleep_switch_car_off_15_minutes">Éteignez la voiture pendant 15 minutes ou plus. Le résultat s\'affiche ensuite ici.</string>
+    <string name="deep_sleep_works">ça marche</string>
+    <string name="deep_sleep_works_2">Ça marche</string>
+    <string name="deep_sleep_without_real_sleep_was">" Sans vrai sommeil, c\'était %1$s."</string>
+    <string name="deep_sleep_helps_little">aide un peu</string>
+    <string name="deep_sleep_helps_little_2">Cela aide un peu</string>
+    <string name="deep_sleep_something_else_wakes_up_at">%1$s. Autre chose le réveille par moments.</string>
+    <string name="deep_sleep_doesnt_help_yet">n\'aide pas encore</string>
+    <string name="deep_sleep_doesnt_help_yet_2">Cela n\'aide pas encore</string>
+    <string name="deep_sleep_something_else_kept_processor_awake">Autre chose a gardé le processeur éveillé. %1$s.</string>
+    <string name="deep_sleep_had_no_effect_last_time">sans effet la dernière fois</string>
+    <string name="deep_sleep_no_effect_last_time">Sans effet la dernière fois</string>
+    <string name="deep_sleep_normal_if_only_display_was">C\'est normal si seul l\'écran était éteint alors que la voiture était encore allumée.</string>
+    <string name="deep_sleep_last_time_was_parked_slept">La dernière fois, il est resté garé %1$s et a dormi %2$s du temps</string>
+    <string name="deep_sleep_also_held">" Aussi maintenus : %1$s."</string>
+    <string name="deep_sleep_not_measured_yet">Pas encore mesuré</string>
+    <string name="deep_sleep_asleep_parked">%1$s de sommeil sur %2$s garé</string>
+    <string name="deep_sleep_full_start_after">Démarrage complet après %1$s</string>
+    <string name="deep_sleep_normal_after_about_3_days">Normal après environ 3 jours</string>
+    <string name="deep_sleep_lost_power_or_didnt_wake">Il a perdu l\'alimentation ou ne s\'est pas réveillé</string>
+    <string name="deep_sleep_earlier_than_usual_3_days">Plus tôt que les 3 jours habituels</string>
+    <string name="deep_sleep_slept">A dormi %1$s de %2$s</string>
+    <string name="deep_sleep_d_h">%1$s j %2$s h</string>
+    <string name="deep_sleep_d">%1$s j</string>
+    <string name="deep_sleep_h_min">%1$s h %2$s min</string>
+    <string name="deep_sleep_h">%1$s h</string>
+    <string name="deep_sleep_min">%1$s min</string>
+
+    <!-- CallDiagnosticsFeature -->
+    <string name="call_diagnostics_call_diagnostics">Diagnostic d\'appel</string>
+    <string name="call_diagnostics_records_what_audio_system_does">Enregistre ce que fait le système audio pendant un appel, pour trouver pourquoi une voix forte ou un rire sonne dur. Enregistré dans Téléchargements.</string>
+    <string name="call_diagnostics_recording">Enregistrement, %1$s sur %2$s s</string>
+    <string name="call_diagnostics_finishing_report">Finalisation du rapport…</string>
+    <string name="call_diagnostics_recording_failed">Échec de l\'enregistrement</string>
+    <string name="call_diagnostics_record_during_call">Enregistrer pendant un appel</string>
+    <string name="call_diagnostics_start_call">Passez un appel.</string>
+    <string name="call_diagnostics_press_record">Appuyez sur « Enregistrer ».</string>
+    <string name="call_diagnostics_talk_until_other_side_gets">Parlez jusqu\'à ce que l\'autre personne parle fort ou rie. Appuyez sur « Marquer » au moment où le son devient mauvais.</string>
+    <string name="call_diagnostics_length">Durée</string>
+    <string name="call_diagnostics_mark_now">Marquer (%1$s)</string>
+    <string name="call_diagnostics_record">Enregistrer</string>
+    <string name="call_diagnostics_collecting_log_masking_numbers">Collecte du journal et masquage des numéros…</string>
+    <string name="call_diagnostics_recording_2">Enregistrement : %1$s sur %2$s s.</string>
+    <string name="call_diagnostics_samples">Échantillons</string>
+    <string name="call_diagnostics_looks_at_audio_state_every">Examine l\'état audio toutes les 3 secondes, et entièrement au début, à chaque marque et à la fin. À chaque fois : le mode audio d\'Android (MODE_IN_CALL ou MODE_IN_COMMUNICATION signifie qu\'Android porte l\'appel), l\'état SCO du Bluetooth, le volume des flux d\'appel, chaque flux ALSA actif avec sa fréquence d\'échantillonnage (8000 Hz est du CVSD bande étroite, 16000 Hz du mSBC) et les propriétés audio de l\'autoradio (persist.btmic.gain, dsp gains, sys.lsec.*). Chaque capture complète ajoute les threads, pistes et effets d\'AudioFlinger, la politique audio, les contrôles du mixeur et les lignes audio de Bluetooth et Telecom. À la fin, le journal depuis le début est ajouté, avec le module son propre à l\'autoradio (écritures de volume, gain du micro et de la référence, réglage de réduction du bruit).\n\nLa liste d\'échantillons montre vite deux choses. Si aucun flux ALSA ne tourne pendant l\'appel, le module Bluetooth alimente directement le DSP et Android ne voit jamais la voix : aucun effet audio d\'Android ne peut donc la modifier. Un flux actif à 8000 ou 16000 Hz signifie qu\'Android la porte bien.\n\nLes numéros de téléphone (7 chiffres ou plus) des parties Bluetooth, Telecom et journal ainsi que toutes les adresses Bluetooth sont masqués, et les relevés Bluetooth et Telecom sont réduits à leurs lignes audio, pour exclure les noms de contacts. Tout le reste du fichier est l\'état de l\'appareil et de l\'audio. Nécessite un mode d\'accès shell ou root (à configurer sous « Accès ») ; root lit aussi les paramètres ALSA autrement verrouillés.</string>
+
+    <!-- CallDiagnosticsViewModel -->
+    <string name="call_diagnostics_nothing_could_be_written_shell">Rien n\'a pu être écrit. Un mode d\'accès shell ou root est-il accordé ?</string>
+
+    <!-- DiagnosticsFeature -->
+    <string name="diagnostics_generic_diagnostics">Diagnostic général</string>
+    <string name="diagnostics_one_off_snapshot_audio_pipeline">Capture ponctuelle de la chaîne audio (AudioFlinger, ALSA, propriétés) et des infos système, enregistrée dans Téléchargements. Pour un problème d\'appel, utilisez plutôt « Diagnostic d\'appel ».</string>
+    <string name="diagnostics_collecting">Collecte…</string>
+    <string name="diagnostics_export_failed">Échec de l\'export</string>
+    <string name="diagnostics_save_audio_system_info">Enregistrer les infos audio et système</string>
+    <string name="diagnostics_export_downloads">Exporter vers Téléchargements</string>
+    <string name="diagnostics_running_dumpsys_reading_proc_asound">Exécution de dumpsys et lecture de /proc/asound…</string>
+    <string name="diagnostics_no_sample_rate_lines_found">Aucune ligne de fréquence d\'échantillonnage trouvée.</string>
+    <string name="diagnostics_collects_everything_needed_reason_about">Rassemble tout ce qu\'il faut pour analyser le chemin audio sans ordinateur branché : `dumpsys media.audio_flinger` (la fréquence d\'échantillonnage et le format du thread mixeur principal actif — c\'est ce qui prouve si la sortie tourne à 96 kHz/32 bits ou à 48 kHz), `dumpsys media.audio_policy`, tous les `hw_params` ALSA, `/proc/asound/cards` + `pcm` et les `getprop` audio. Le résumé ci-dessus extrait les lignes de fréquence et de format pour un coup d\'œil rapide ; le rapport complet est le fichier.\n\nIl est écrit dans /sdcard/Download/fytplusplus-diag-&lt;timestamp&gt;.txt, que vous pouvez ouvrir dans un gestionnaire de fichiers sur l\'autoradio ou récupérer par adb/USB. Nécessite un mode d\'accès shell ou root (à configurer sous « Accès »), car dumpsys exige l\'autorisation DUMP qu\'une appli ordinaire n\'a pas ; root permet aussi de lire les hw_params autrement verrouillés.</string>
+
+    <!-- EasyRoot -->
+    <string name="easy_root_developer_adb_reachable">adb développeur joignable</string>
+    <string name="easy_root_no_answer_127_0_0">pas de réponse sur 127.0.0.1:5555</string>
+    <string name="easy_root_cant_reach_units_adb_open">L\'adb de l\'autoradio est injoignable. Ouvrez les options développeur d\'Android (code PIN 7870), activez la première option tout en haut (celle sur host/débogage USB), puis relancez la vérification.</string>
+    <string name="easy_root_fyt_head_unit">Autoradio FYT</string>
+    <string name="easy_root_secure_boot_relaxed">Secure boot assoupli</string>
+    <string name="easy_root_adb_root_allowed">adb root autorisé</string>
+    <string name="easy_root_unsigned_adb_allowed">adb non signé autorisé</string>
+    <string name="easy_root_boot_partition_found">Partition boot trouvée</string>
+    <string name="easy_root_magisk_already_installed">Magisk est déjà installé</string>
+    <string name="easy_root_this_doesnt_look_like_fyt">Cela ne ressemble pas à un autoradio FYT (pas de /odm/app/fyt.prop). Easy Root ne prend en charge que les appareils FYT.</string>
+    <string name="easy_root_secure_boot_ro_secure_boot">Secure boot est actif (ro.secure_boot.state=%1$s). Un boot modifié serait rejeté, le root est donc bloqué sur cet autoradio.</string>
+    <string name="easy_root_unit_isnt_debuggable_ro_debuggable">L\'autoradio n\'est pas débogable (ro.debuggable=%1$s), adb ne peut donc pas passer root. Le root est bloqué.</string>
+    <string name="easy_root_adb_requires_signed_keys_here">adb exige ici des clés signées (ro.adb.secure=1), ce qui n\'est pas pris en charge. Le root est bloqué.</string>
+    <string name="easy_root_couldnt_find_boot_partition_at">La partition boot est introuvable à %1$s. Le root est bloqué par sécurité.</string>
+    <string name="easy_root_this_unit_already_rooted_nothing">Cet autoradio est déjà rooté — rien à faire.</string>
+    <string name="easy_root_this_unit_cant_be_rooted">Cet autoradio ne peut pas être rooté.</string>
+    <string name="easy_root_no_boot_partition">Pas de partition boot.</string>
+    <string name="easy_root_downloading_magisk">Téléchargement de Magisk</string>
+    <string name="easy_root_couldnt_get_magisk_connect_unit">Impossible d\'obtenir Magisk : %1$s. Connectez l\'autoradio à internet et réessayez. Rien n\'a été modifié.</string>
+    <string name="easy_root_switching_adb_root">Passage d\'adb en root</string>
+    <string name="easy_root_couldnt_get_root_shell_over">Impossible d\'obtenir un shell root via adb. Rien n\'a été modifié.</string>
+    <string name="easy_root_reading_current_boot_image">Lecture de l\'image boot actuelle</string>
+    <string name="easy_root_couldnt_read_boot_partition_nothing">Impossible de lire la partition boot. Rien n\'a été modifié.</string>
+    <string name="easy_root_backing_up_stock_boot_image">Sauvegarde de l\'image boot d\'origine</string>
+    <string name="easy_root_couldnt_make_backup_stock_boot">Impossible de sauvegarder le boot d\'origine. Rien n\'a été modifié.</string>
+    <string name="easy_root_preparing_magisk">Préparation de Magisk</string>
+    <string name="easy_root_couldnt_unpack_magisk_nothing_was">Impossible de décompresser Magisk : %1$s. Rien n\'a été flashé.</string>
+    <string name="easy_root_couldnt_stage_magisk_unit_nothing">Impossible de placer Magisk sur l\'autoradio. Rien n\'a été flashé.</string>
+    <string name="easy_root_patching_boot_image">Modification de l\'image boot</string>
+    <string name="easy_root_patching_failed_so_nothing_was">La modification a échoué, rien n\'a donc été flashé. La sauvegarde d\'origine est intacte.</string>
+    <string name="easy_root_writing_patched_boot_image">Écriture de l\'image boot modifiée</string>
+    <string name="easy_root_writing_boot_image_failed_use">Échec de l\'écriture de l\'image boot : %1$s. Utilisez « Restaurer le boot d\'origine » pour remettre la sauvegarde, puis réessayez.</string>
+    <string name="easy_root_installing_magisk_app">Installation de l\'appli Magisk</string>
+    <string name="easy_root_no_stock_boot_backup_was">Aucune sauvegarde du boot d\'origine trouvée sur l\'autoradio.</string>
+    <string name="easy_root_backup_doesnt_look_like_boot">La sauvegarde ne ressemble pas à une image boot, elle n\'a donc pas été écrite.</string>
+    <string name="easy_root_restoring_stock_boot_image">Restauration de l\'image boot d\'origine</string>
+    <string name="easy_root_restore_failed">Échec de la restauration : %1$s</string>
+    <string name="easy_root_download_wasnt_signed_by_magisk">le téléchargement n\'était pas signé par Magisk</string>
+    <string name="easy_root_couldnt_store_download">le téléchargement n\'a pas pu être enregistré</string>
+    <string name="easy_root_server_answered">le serveur a répondu %1$s</string>
+    <string name="easy_root_download_answered">le téléchargement a répondu %1$s</string>
+    <string name="easy_root_download_was_too_small">le téléchargement était trop petit</string>
+    <string name="easy_root_refusing_non_https_link">lien non HTTPS refusé</string>
+    <string name="easy_root_redirect_had_no_target">une redirection n\'avait pas de cible</string>
+    <string name="easy_root_too_many_redirects">trop de redirections</string>
+    <string name="easy_root_missing">il manque %1$s</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_roots_this_fyt_head_unit">Roote cet autoradio FYT avec Magisk, sans PC. Modifie l\'image boot de l\'autoradio lui-même, sauvegarde d\'abord celle d\'origine, et ne touche jamais à un autoradio dont il n\'est pas sûr.</string>
+    <string name="easy_root_rooted">Rooté</string>
+    <string name="easy_root_not_rooted">Non rooté</string>
+    <string name="easy_root_open_check">Ouvrir pour vérifier</string>
+    <string name="easy_root_how_works_easy_root_downloads">Fonctionnement : Easy Root télécharge l\'appli Magisk officielle (donc toujours la version actuelle, jamais une version intégrée périmée), vérifie qu\'elle est bien signée par Magisk, puis lit l\'image boot déjà présente sur votre autoradio, fait modifier exactement cette image par Magisk et la réécrit dans le même emplacement. Comme la modification part de votre propre firmware, elle ne peut pas être la « mauvaise version » qui provoque une boucle de démarrage. L\'autoradio a besoin d\'internet la première fois ; le téléchargement vérifié est conservé pour la suite.\n\nCe qu\'il protège : avant d\'écrire quoi que ce soit, il enregistre votre image boot d\'origine sur l\'autoradio et dans le stockage interne (/sdcard/FytPlusPlus), et il refuse de flasher si cette sauvegarde a échoué. Il vérifie d\'abord que l\'image modifiée est une vraie image boot. Seul l\'emplacement actif est modifié ; l\'autre garde son boot d\'origine.\n\nSi un démarrage se bloque un jour : maintenez « volume bas » au volant juste quand le logo DUDU apparaît pour entrer dans le mode sans échec de Magisk, ou revenez ici et utilisez « Restaurer le boot d\'origine ».\n\nAprès le root : installez les mises à jour depuis une clé USB, pas avec l\'outil intégré — il peut mettre un autoradio rooté en boucle de démarrage. Il faudra rooter à nouveau après chaque mise à jour du firmware.</string>
+    <string name="easy_root_what_does_safety_net">Ce que ça fait, et le filet de sécurité</string>
+    <string name="easy_root_this_head_unit_rooted">Cet autoradio est rooté</string>
+    <string name="easy_root_run_safety_check_then_install">Lancez la vérification de sécurité, puis installez Magisk. Une sauvegarde est faite avant toute écriture.</string>
+    <string name="easy_root_checking">Vérification…</string>
+    <string name="easy_root_root_status_unknown">État du root inconnu</string>
+    <string name="easy_root_reading_unit">Lecture de l\'autoradio.</string>
+    <string name="easy_root_couldnt_reach_units_adb_yet">L\'adb de l\'autoradio n\'est pas encore joignable. Lancez la vérification ci-dessous.</string>
+    <string name="easy_root_1_can_this_unit_be">1. Cet autoradio peut-il être rooté ?</string>
+    <string name="easy_root_safety_check_only_reads_unit">Une vérification de sécurité. Elle lit seulement l\'autoradio et ne change rien.</string>
+    <string name="easy_root_run_check">Vérifier</string>
+    <string name="easy_root_check_again">Revérifier</string>
+    <string name="easy_root_ready_root">Prêt pour le root</string>
+    <string name="easy_root_every_check_passed">Toutes les vérifications sont réussies.</string>
+    <string name="easy_root_2_install_magisk">2. Installer Magisk</string>
+    <string name="easy_root_almost_done_reboot_finish">Presque fini — redémarrez pour terminer</string>
+    <string name="easy_root_reboot_now">Redémarrer maintenant</string>
+    <string name="easy_root_root_this_head_unit_now">Rooter cet autoradio maintenant ?</string>
+    <string name="easy_root_this_takes_minute_or_two">Cela prend une minute ou deux, et l\'autoradio doit être en ligne pour obtenir Magisk. N\'éteignez pas la voiture pendant ce temps.</string>
+    <string name="easy_root_download_verify_official_magisk_app">Télécharger et vérifier l\'appli Magisk officielle.</string>
+    <string name="easy_root_back_up_your_current_stock">Sauvegarder votre image boot actuelle (d\'origine) sur l\'autoradio.</string>
+    <string name="easy_root_patch_image_magisk_write_back">Modifier cette image avec Magisk et la réécrire.</string>
+    <string name="easy_root_install_magisk_app_then_you">Installer l\'appli Magisk, puis vous redémarrez.</string>
+    <string name="easy_root_yes_root">Oui, rooter</string>
+    <string name="easy_root_run_check_above_first">Lancez d\'abord la vérification ci-dessus.</string>
+    <string name="easy_root_clear_check_above_before_you">La vérification ci-dessus doit réussir avant de pouvoir rooter.</string>
+    <string name="easy_root_root_device">Rooter l\'appareil</string>
+    <string name="easy_root_didnt_work">Cela n\'a pas fonctionné</string>
+    <string name="easy_root_undo">Revenir en arrière</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">Une sauvegarde du boot d\'origine est conservée sur l\'autoradio, pour tout remettre en place si un démarrage échoue un jour.</string>
+    <string name="easy_root_restore_stock_boot_image">Restaurer l\'image boot d\'origine ?</string>
+    <string name="easy_root_this_writes_your_backed_up">Réécrit votre boot d\'origine sauvegardé et supprime Magisk après un redémarrage.</string>
+    <string name="easy_root_yes_restore">Oui, restaurer</string>
+    <string name="easy_root_restore_stock_boot">Restaurer le boot d\'origine</string>
+    <string name="easy_root_details">Détails</string>
+
+    <!-- EasyRootViewModel -->
+    <string name="easy_root_starting">Démarrage</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk est flashé. Redémarrez pour terminer.</string>
+    <string name="easy_root_install_magisk_app_by_hand">" Installez ensuite l\'appli Magisk à la main."</string>
+    <string name="easy_root_didnt_work_2">Cela n\'a pas fonctionné.</string>
+    <string name="easy_root_rebooting">Redémarrage</string>
+    <string name="easy_root_restoring">Restauration</string>
+    <string name="easy_root_stock_boot_restored_reboot_finish">Boot d\'origine restauré. Redémarrez pour terminer.</string>
+    <string name="easy_root_restore_failed_2">Échec de la restauration.</string>
+
+    <!-- ExtraDimFeature -->
+    <string name="extra_dim_extra_dim_fix">Correctif Extra Dim</string>
+    <string name="extra_dim_when_extra_dim_says_while">Quand Extra Dim indique activé alors que l\'écran reste lumineux, ou désactivé alors qu\'il reste sombre.</string>
+    <string name="extra_dim_this_unit_doesnt_have_extra">Cet autoradio n\'a pas Extra Dim.</string>
+    <string name="extra_dim_re_apply_now">Réappliquer maintenant</string>
+    <string name="extra_dim_androids_default_extra_dim_kept">Comportement par défaut d\'Android. Extra Dim est conservé après un redémarrage et rien n\'est corrigé.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept">Extra Dim ne reste plus activé après un redémarrage. Cela ne change qu\'un réglage système et ne lance rien en arrière-plan. Cela n\'aide pas après la veille, où l\'écran lui-même perd l\'atténuation.</string>
+    <string name="extra_dim_like_basic_fyt_plus_plus">Comme « Basique », et FYT++ envoie aussi l\'état actuel à l\'écran 4 secondes après chaque ACC ON ou démarrage. Cela corrige un décalage après la veille et marche avec les applis qui commutent Extra Dim selon l\'heure.</string>
+    <string name="extra_dim_androids_default_nothing_corrected">Comportement par défaut d\'Android, rien n\'est corrigé.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept_2">Extra Dim ne reste plus activé après un redémarrage.</string>
+    <string name="extra_dim_basic_re_applied_after_every">« Basique », et réappliqué après chaque ACC ON ou démarrage.</string>
+
+    <!-- ExtraDimResync -->
+    <string name="extra_dim_resync_wake_up">réveil</string>
+    <string name="extra_dim_resync_manual_re_apply">réapplication manuelle</string>
+    <string name="extra_dim_resync_re_applying_extra_dim">Réapplication d\'Extra Dim (%1$s)...</string>
+    <string name="extra_dim_resync_extra_dim_re_applied">Extra Dim réappliqué</string>
+    <string name="extra_dim_resync_extra_dim_left_as">Extra Dim laissé tel quel</string>
+    <string name="extra_dim_resync_extra_dim_not_re_applied">Extra Dim non réappliqué</string>
+    <string name="extra_dim_resync_skipped_display_did_not_come">Ignoré : l\'écran ne s\'est pas allumé.</string>
+    <string name="extra_dim_resync_skipped_car_was_switched_off">Ignoré : la voiture a été éteinte.</string>
+    <string name="extra_dim_resync_not_re_applied_fyt_plus">Non réappliqué : FYT++ a besoin d\'un accès shell (Root, Shizuku ou ADB dans Réglages &gt; Accès).</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim">Impossible de lire le réglage d\'Extra Dim.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim_2">Impossible de lire l\'intensité d\'Extra Dim.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dims">Impossible de lire l\'état d\'Extra Dim (dumpsys color_display).</string>
+    <string name="extra_dim_resync_extra_dim_not_available_this">Extra Dim n\'est pas disponible sur cet appareil.</string>
+    <string name="extra_dim_resync_extra_dim_off_as_was">Extra Dim est désactivé, comme quand la voiture a été éteinte : rien à réappliquer.</string>
+    <string name="extra_dim_resync_after">" (%1$s s après : %2$s)"</string>
+    <string name="extra_dim_resync_extra_dim_was_changed_by">Entre-temps, une autre appli a modifié Extra Dim ; FYT++ a laissé les valeurs de cette appli.</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_but">Extra Dim renvoyé, mais Android ne l\'a pas pris en compte en %1$s s.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_android">Extra Dim réappliqué (%1$s ; Android avait manqué le dernier changement)</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_intensity">Extra Dim réappliqué (activé, intensité %1$s)</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_off">Extra Dim renvoyé (désactivé), mais Android ne l\'a pas pris en compte en %1$s s.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_off">Extra Dim réappliqué (désactivé)</string>
+
+    <!-- ExtraDimViewModel -->
+    <string name="extra_dim_active_shell_access_root_shizuku">Un accès shell actif (Root, Shizuku ou ADB) est nécessaire pour modifier ceci.</string>
+    <string name="extra_dim_could_not_change_extra_dim">Impossible de modifier le réglage d\'Extra Dim (code de sortie %1$s).</string>
+
+    <!-- Feature -->
+    <string name="feature_stability">Stabilité</string>
+
+    <!-- FeaturesScreen -->
+    <string name="features_most_features_need">La plupart des fonctions en ont besoin.</string>
+
+    <!-- KeepAliveFeature -->
+    <string name="keep_alive_keep_alive_during_sleep">Maintenir actif en veille</string>
+    <string name="keep_alive_keeps_fyt_plus_plus_working">Permet à FYT++ de continuer à fonctionner une fois la voiture éteinte.</string>
+    <string name="keep_alive_reading_firmware_state">Lecture de l\'état du firmware...</string>
+    <string name="keep_alive_not_needed_this_firmware">Inutile sur ce firmware</string>
+    <string name="keep_alive_state_unknown">État inconnu</string>
+    <string name="keep_alive_entry_missing">Entrée manquante</string>
+    <string name="keep_alive_default">Par défaut</string>
+    <string name="keep_alive_notification_access_missing">L\'accès aux notifications manque</string>
+    <string name="keep_alive_keyboard_service_protects_fyt_plus">D\'ici là, le service de clavier protège FYT++.</string>
+    <string name="keep_alive_fyt_plus_plus_adds_by">FYT++ l\'ajoute lui-même tant que l\'accès root est actif.</string>
+    <string name="keep_alive_when_car_switched_off_firmware">Quand la voiture est éteinte, le firmware force l\'arrêt des applis en cours ; un FYT++ arrêté manque l\'ACC ON. Le choix ci-dessus décide comment FYT++ y survit.\n\nFYT++ s\'ajoute toujours à la liste d\'exemption du nettoyage de veille du firmware (%1$s), ce qui nécessite root. Sur le firmware DUDU7 vérifié, l\'arrêt forcé ne consulte pas cette liste.</string>
+    <string name="keep_alive_this_firmware_has_no_sleep">Ce firmware n\'a pas de liste de nettoyage de veille, aucune exemption n\'est donc nécessaire.</string>
+    <string name="keep_alive_current_state_could_not_be">L\'état actuel n\'a pas pu être lu (format inattendu de %1$s).</string>
+    <string name="keep_alive_current_state_unknown_grant_access">État actuel inconnu : accordez l\'accès dans Réglages &gt; Accès pour le lire.</string>
+    <string name="keep_alive_yes">oui</string>
+    <string name="keep_alive_no">non</string>
+    <string name="keep_alive_firmware_sleep_cleanup_fyt_plus">Nettoyage de veille du firmware : %1$s\nFYT++ exempté : %2$s</string>
+
+    <!-- DuduCoexistSection -->
+    <string name="dudu_coexist_keep_dudu_usable_experimental">Garder DUDU utilisable (expérimental)</string>
+    <string name="dudu_coexist_dudu_stays_system_home_your">DUDU reste l\'accueil du système, votre lanceur s\'affiche par-dessus.</string>
+    <string name="dudu_coexist_shown_top">Affiché par-dessus : %1$s</string>
+    <string name="dudu_coexist_choose_launcher_show_above_first">Choisissez d\'abord ci-dessus le lanceur à afficher par-dessus.</string>
+    <string name="dudu_coexist_about_dudu_coexistence">À propos de la cohabitation avec DUDU</string>
+    <string name="dudu_coexist_when_another_launcher_replaces_dudu">Quand un autre lanceur remplace DUDU, les réglages de DUDU deviennent blancs et ses infos système restent vides. Ceci garde DUDU comme accueil du système, pour que cela continue de marcher, et affiche votre lanceur par-dessus.\n\n• Choisissez d\'abord votre lanceur ci-dessus.\n• DUDU peut apparaître brièvement quand vous appuyez sur HOME, avant le retour de votre lanceur.\n• Les réglages et infos système de DUDU restent accessibles.\n• Nécessite root. Survit à la veille et au redémarrage.\n• « Réinitialiser le lanceur par défaut » ci-dessus annule tout.</string>
+    <string name="dudu_coexist_no_activity_yet_turn_keep">Aucune activité pour l\'instant. Activez « Garder DUDU utilisable » pour garder DUDU comme HOME et afficher votre lanceur par-dessus ; ce que fait le processus apparaît ici.</string>
+
+    <!-- DuduCoexistViewModel -->
+    <string name="dudu_coexist_active_root_access_required_dudu">La cohabitation avec DUDU nécessite un accès root actif.</string>
+
+    <!-- DuduSettingsSection -->
+    <string name="dudu_settings_dudu_settings_app">Appli de réglages DUDU</string>
+    <string name="dudu_settings_opens_dudus_settings_from_any">Ouvre les réglages de DUDU depuis n\'importe quel lanceur.</string>
+    <string name="dudu_settings_update">Mettre à jour</string>
+    <string name="dudu_settings_uninstall">Désinstaller</string>
+    <string name="dudu_settings_about_dudu_settings_app">À propos de l\'appli de réglages DUDU</string>
+    <string name="dudu_settings_installs_dudu_settings_which_shows">Installe « DUDU Settings », qui apparaît parmi vos applis et peut être placée sur l\'écran d\'accueil de votre lanceur. Elle ouvre directement les réglages de DUDU (ceux de FYT sur un autoradio sans DUDU).\n\nSi les réglages de DUDU sont tout blancs ou sans infos système, activez « Garder DUDU utilisable » ci-dessus.</string>
+
+    <!-- DuduSettingsViewModel -->
+    <string name="dudu_settings_could_not_install">Installation impossible</string>
+    <string name="dudu_settings_could_not_uninstall">Désinstallation impossible</string>
+    <string name="dudu_settings_could_not_open">Ouverture impossible : %1$s</string>
+
+    <!-- LauncherFeature -->
+    <string name="launcher_default_launcher">Lanceur par défaut</string>
+    <string name="launcher_choose_which_home_app_head">Choisissez l\'appli d\'accueil que l\'autoradio démarre.</string>
+    <string name="launcher_firmware_default">Celui du firmware</string>
+
+    <!-- MicFeature -->
+    <string name="mic_microphone">Micro</string>
+    <string name="mic_see_which_app_uses_microphone">Voyez quelle appli utilise le micro, testez lequel vous capte et activez les micros USB.</string>
+    <string name="mic_which_mic">Quel micro</string>
+    <string name="mic_internal">Interne</string>
+    <string name="mic_mic_built_into_unit">Micro intégré à l\'autoradio</string>
+    <string name="mic_external">Externe</string>
+    <string name="mic_mic_plugged_into_unit">Micro branché à l\'autoradio</string>
+    <string name="mic_mic_cant_be_switched_here">Le micro ne peut pas être changé ici.</string>
+    <string name="mic_current_mic_unknown">Micro actuel inconnu</string>
+    <string name="mic_if_switching_does_nothing_this">Si le changement n\'a aucun effet, ce modèle n\'a pas de micro commutable.</string>
+    <string name="mic_this_unit_records_both_mics">Cet autoradio enregistre les deux micros</string>
+    <string name="mic_switch_may_change_nothing_test">L\'interrupteur peut ne rien changer. Testez dans les deux positions pour comparer.</string>
+    <string name="mic_not_every_unit_reacts_this">Tous les autoradios ne réagissent pas à cet interrupteur. Testez ci-dessous dans les deux positions pour comparer.</string>
+    <string name="mic_support_usb_mics">Prendre en charge les micros USB</string>
+    <string name="mic_fyt_firmware_ignores_usb_sound">Le firmware FYT ignore les périphériques audio USB si ceci n\'est pas activé.</string>
+    <string name="mic_reading_current_setting">Lecture du réglage actuel...</string>
+    <string name="mic_usb_mic_connected_android_prefers">Un micro USB est branché. Android le préfère au micro intégré.</string>
+    <string name="mic_no_usb_mic_detected_yet">Aucun micro USB détecté pour l\'instant.</string>
+    <string name="mic_test">Test</string>
+    <string name="mic_internal_external">Interne et externe</string>
+    <string name="mic_head_unit_has_internal_mic">L\'autoradio a un micro interne et, à l\'arrière, une entrée pour un micro externe. L\'interrupteur est le même que « Back MIC switch » dans les réglages d\'origine. Certains autoradios confirment le changement mais enregistrent toujours les deux.</string>
+    <string name="mic_which_bar_which_mic">Quelle barre pour quel micro</string>
+    <string name="mic_record_tap_one_mics_finger">Enregistrez et tapotez l\'un des micros du doigt. Sa barre bondit.</string>
+    <string name="mic_why_app_hears_nothing">Pourquoi une appli n\'entend rien</string>
+    <string name="mic_android_lets_only_one_app">Android ne laisse vraiment enregistrer qu\'une appli à la fois ; les autres reçoivent du silence. La cause habituelle, ce sont les assistants vocaux qui écoutent en permanence. « En cours d\'enregistrement » montre qui a le micro.\n\nNommer les applis nécessite un accès (Réglages &gt; Accès).</string>
+    <string name="mic_app">Une appli</string>
+    <string name="mic_another_app">une autre appli</string>
+    <string name="mic_blocked">Bloqué</string>
+    <string name="mic_hears_silence_because_has_mic">%1$s n\'entend que du silence, car le micro est pris par %2$s.</string>
+    <string name="mic_app_2">une appli</string>
+    <string name="mic_use">Utilisé par : %1$s</string>
+    <string name="mic_recording_from">Enregistrement via %1$s.</string>
+    <string name="mic_free">Libre</string>
+    <string name="mic_apps_will_record_from">Les applis enregistreront via %1$s.</string>
+    <string name="mic_units_two_mics_at_once">les deux micros de l\'autoradio à la fois</string>
+    <string name="mic_units_mic_set_external">le micro de l\'autoradio (réglé sur externe)</string>
+    <string name="mic_units_mic_set_internal">le micro de l\'autoradio (réglé sur interne)</string>
+    <string name="mic_units_mic">le micro de l\'autoradio</string>
+    <string name="mic_wired_headset_mic">le micro du casque filaire</string>
+    <string name="mic_usb_mic">le micro USB</string>
+    <string name="mic_bluetooth_mic">le micro Bluetooth</string>
+    <string name="mic_other_input">l\'autre entrée</string>
+    <string name="mic_and">" et "</string>
+    <string name="mic_recording_now">En cours d\'enregistrement</string>
+    <string name="mic_grant_shell_access_settings_access">Accordez l\'accès shell dans Réglages &gt; Accès pour voir le nom des applis.</string>
+    <string name="mic_unknown_app">Appli inconnue</string>
+    <string name="mic_silenced">Muette</string>
+    <string name="mic_has_mic">A le micro</string>
+    <string name="mic_listen">Écouter</string>
+    <string name="mic_what_apps_get">Ce que les applis reçoivent</string>
+    <string name="mic_listening">Écoute...</string>
+    <string name="mic_record_4">Enregistrer 4 s</string>
+    <string name="mic_say_something">Dites quelque chose.</string>
+    <string name="mic_records_what_you_say_shows">Enregistre ce que vous dites et montre quel micro le capte.</string>
+    <string name="mic_allow_fyt_plus_plus_run">Autorisez-le pour FYT++ afin de lancer le test.</string>
+    <string name="mic_couldnt_play_back">Lecture impossible</string>
+    <string name="mic_try_again_moment">Réessayez dans un instant.</string>
+    <string name="mic_mic">Micro %1$s</string>
+    <string name="mic_mic_2">Micro</string>
+    <string name="mic_heard_you_loudest_point_db">Je vous entends. Point le plus fort %1$s dB.</string>
+    <string name="mic_only_very_quiet_sound_db">Son très faible seulement (%1$s dB). Parlez plus fort ou rapprochez-vous.</string>
+    <string name="mic_heard_nothing_db_not_connected">Rien entendu (%1$s dB). Non branché, ou non utilisé par cet autoradio.</string>
+    <string name="mic_play_back">Réécouter</string>
+    <string name="mic_test_failed">Le test a échoué</string>
+    <string name="mic_another_app_2">Une autre appli</string>
+    <string name="mic_has_mic_so_test_only">%1$s a le micro, le test n\'a donc reçu que du silence.</string>
+
+    <!-- MicViewModel -->
+    <string name="mic_head_unit_cant_be_reached">L\'autoradio est injoignable.</string>
+    <string name="mic_head_unit_didnt_confirm_change">L\'autoradio n\'a pas confirmé le changement. Ce modèle n\'a peut-être pas de micro commutable.</string>
+    <string name="mic_unplug_replug_usb_mic_if">Activé. Débranchez puis rebranchez le micro USB. S\'il n\'apparaît toujours pas, redémarrez l\'autoradio.</string>
+    <string name="mic_off_usb_mics_are_ignored">Désactivé. Les micros USB sont à nouveau ignorés après le prochain branchement ou redémarrage.</string>
+
+    <!-- PrivacyFeature -->
+    <string name="privacy_privacy">Confidentialité</string>
+    <string name="privacy_what_unit_sends_out_opens">Ce que l\'autoradio envoie et ouvre de lui-même : assistance GPS, test d\'internet et partage de fichiers.</string>
+    <string name="privacy_reading_status">Lecture de l\'état...</string>
+    <string name="privacy_full">Complète</string>
+    <string name="privacy_partly">Partielle</string>
+    <string name="privacy_gps_assistance_gnss">Assistance GPS (A-GNSS)</string>
+    <string name="privacy_asks_server_china_often_fails">Interroge un serveur en Chine. Échoue souvent dans d\'autres pays</string>
+    <string name="privacy_gps_may_be_slow_start">Le GPS peut être lent au démarrage</string>
+    <string name="privacy_public_station_near_you">Station publique près de vous</string>
+    <string name="privacy_check_update_now">Vérifier et mettre à jour</string>
+    <string name="privacy_check_now">Vérifier maintenant</string>
+    <string name="privacy_internet_check">Test d\'internet</string>
+    <string name="privacy_huawei_google">Huawei et Google</string>
+    <string name="privacy_like_most_phones">Comme la plupart des téléphones</string>
+    <string name="privacy_change_applies_from_next_time">Un changement s\'applique à la prochaine connexion à un réseau.</string>
+    <string name="privacy_file_manager_sharing">Partage du gestionnaire de fichiers</string>
+    <string name="privacy_anyone_same_wi_fi_no">Toute personne sur le même Wi-Fi, sans mot de passe</string>
+    <string name="privacy_only_this_unit">Cet autoradio seulement</string>
+    <string name="privacy_couldnt_apply_everything">Tout n\'a pas pu être appliqué</string>
+    <string name="privacy_applied_at_every_boot_by">Appliqué à chaque démarrage par le gestionnaire root, avant le lancement de FYT++.</string>
+    <string name="privacy_not_yet_saved_next_boot">Pas encore enregistré pour le prochain démarrage : touchez « Vérifier maintenant ».</string>
+    <string name="privacy_applied_again_whenever_fyt_plus">Réappliqué à chaque lancement de FYT++ (le gestionnaire root n\'a pas de scripts de démarrage).</string>
+    <string name="privacy_gps_assistance">Assistance GPS</string>
+    <string name="privacy_find_position_gps_chip_needs">Pour trouver sa position, la puce GPS a besoin de l\'orbite de chaque satellite. La lire depuis les satellites prend 30 secondes ou plus chacun, les autoradios l\'obtiennent donc d\'un serveur.\n\nLe firmware interroge Rx Networks en Chine, mais n\'attend que 0,1 s une réponse qui prend environ 0,3 s. Il ne la reçoit donc jamais et redemande chaque seconde.</string>
+    <string name="privacy_firewall_rule_sends_these_requests">Une règle de pare-feu envoie ces demandes à FYT++, sur l\'autoradio même. Il répond aussitôt avec les orbites que des stations publiques ont reçues dans la dernière heure. Elles sont publiées par le BKG, l\'agence fédérale allemande de cartographie et de géodésie.\n\nLa station n\'a pas besoin d\'être proche : les stations de votre région voient les mêmes satellites. Rien sur l\'autoradio ni sa position n\'est envoyé. Si FYT++ ne tourne pas, le GPS fonctionne sans assistance.</string>
+    <string name="privacy_android_asks_server_whether_network">Android demande à un serveur si un réseau a vraiment internet. Ce firmware ajoute un serveur Huawei à celui de Google. « Google uniquement » le retire.</string>
+    <string name="privacy_dudu_file_manager_can_share">Le gestionnaire de fichiers DUDU peut partager les fichiers de l\'autoradio par Wi-Fi (port 4571). Toute personne sur le même réseau peut alors télécharger, envoyer et supprimer des fichiers, sans mot de passe. « Bloquer » refuse toute connexion venant de l\'extérieur de l\'autoradio.</string>
+    <string name="privacy_going_back">Revenir en arrière</string>
+    <string name="privacy_stock_undoes_every_change">« D\'origine » annule toutes les modifications.</string>
+    <string name="privacy_automatic">%1$s %2$s (automatique)</string>
+    <string name="privacy_worldwide">Monde entier</string>
+    <string name="privacy_stations">Stations en</string>
+    <string name="privacy_choose">Choisir</string>
+    <string name="privacy_where_unit">Où se trouve l\'autoradio : %1$s %2$s</string>
+    <string name="privacy_other">Autre</string>
+    <string name="privacy_all_stations_merged_up_1">Toutes les stations réunies. Jusqu\'à 1,5 Mo par heure, donc seulement si aucun pays ne convient.</string>
+
+    <!-- SoundChipFeature -->
+    <string name="sound_chip_dead_sound_fix">Correctif de perte de son</string>
+    <string name="sound_chip_brings_sound_back_by_itself">Ramène le son tout seul quand il disparaît, par exemple après le démarrage du moteur.</string>
+    <string name="sound_chip_sound_chip_works">La puce audio fonctionne</string>
+    <string name="sound_chip_sound_chip_stopped">Puce audio arrêtée</string>
+    <string name="sound_chip_bringing_sound_back">Rétablissement du son...</string>
+    <string name="sound_chip_cant_read_sound_chip">Puce audio illisible</string>
+    <string name="sound_chip_not_seen_working_yet">Pas encore vue en marche</string>
+    <string name="sound_chip_answer">Réponse : %1$s</string>
+    <string name="sound_chip_recent">Récent</string>
+    <string name="sound_chip_nothing_happened_so_far">Rien ne s\'est passé pour l\'instant.</string>
+    <string name="sound_chip_nothing_recorded_while_this_off">Rien n\'est noté tant que ceci est désactivé.</string>
+    <string name="sound_chip_why_sound_disappears">Pourquoi le son disparaît</string>
+    <string name="sound_chip_everything_you_hear_passes_one">Tout ce que vous entendez passe par une puce de l\'autoradio. Quand l\'alimentation chute un instant, typiquement au démarrage du moteur, cette puce peut perdre ses réglages. Le firmware ne le remarque pas, elle reste donc muette jusqu\'au prochain redémarrage.</string>
+    <string name="sound_chip_fyt_plus_plus_looks_at">FYT++ regarde la puce toutes les 3 secondes tant que la voiture est allumée. Si ses réglages manquent depuis plus de 4 secondes, il demande au firmware de reconfigurer la puce. Environ 10 secondes plus tard, le son est revenu, avec votre volume et vos réglages comme avant.</string>
+    <string name="sound_chip_limits">Limites</string>
+    <string name="sound_chip_only_units_ak7739_sound_chip">• Seulement pour les autoradios avec la puce audio AK7739.\n• Il doit d\'abord voir la puce fonctionner une fois, puis à nouveau après une mise à jour du firmware.\n• Après 3 réparations en 10 minutes, il s\'arrête jusqu\'au prochain démarrage de la voiture.\n• Il ne remarque pas si seul l\'amplificateur perd le signal optique.\n• FYT++ lit seulement la puce et ne la modifie jamais lui-même.</string>
+    <string name="sound_chip_checking_sound_chip">Vérification de la puce audio</string>
+    <string name="sound_chip_sound_chip_works_2">La puce audio fonctionne</string>
+    <string name="sound_chip_was_repaired_sound_back_few">Elle a été réparée. Le son revient dans quelques secondes.</string>
+    <string name="sound_chip_has_all_settings">Elle a tous ses réglages.</string>
+    <string name="sound_chip_something_off">Quelque chose cloche</string>
+    <string name="sound_chip_making_sure_before_doing_anything">On s\'en assure avant d\'agir.</string>
+    <string name="sound_chip_sound_chip_stopped_2">La puce audio s\'est arrêtée</string>
+    <string name="sound_chip_there_no_sound_now_switch">Il n\'y a pas de son actuellement. Activez ceci pour le ramener.</string>
+    <string name="sound_chip_repairing_didnt_last_restart_head">La réparation n\'a pas tenu. Redémarrez l\'autoradio pour retrouver le son.</string>
+    <string name="sound_chip_repaired_moment">Elle est réparée dans un instant.</string>
+    <string name="sound_chip_bringing_sound_back_2">Rétablissement du son</string>
+    <string name="sound_chip_this_takes_about_10_seconds">Cela prend environ 10 secondes.</string>
+    <string name="sound_chip_waiting">En attente</string>
+    <string name="sound_chip_chip_only_checked_while_car">La puce n\'est vérifiée que lorsque la voiture et l\'écran sont allumés.</string>
+    <string name="sound_chip_keeps_trying_check_root_access">Les essais continuent. Vérifiez que l\'accès root est toujours accordé.</string>
+    <string name="sound_chip_if_there_no_sound_restart">S\'il n\'y a pas de son, redémarrez une fois l\'autoradio. S\'il y a du son, ce firmware utilise d\'autres réglages et ne peut pas être surveillé.</string>
+    <string name="sound_chip_this_unit_doesnt_have_ak7739">Cet autoradio n\'a pas de puce audio AK7739.</string>
+    <string name="sound_chip_ago">il y a %1$s s</string>
+    <string name="sound_chip_optical_output_khz">Sortie optique %1$s kHz</string>
+    <string name="sound_chip_checked">vérifié %1$s</string>
+
+    <!-- SpeedFusionFeature -->
+    <string name="speed_fusion_tunnel_positioning">Positionnement en tunnel</string>
+    <string name="speed_fusion_keeps_your_position_moving_every">Fait avancer votre position dans toutes les applis de navigation quand le GPS est perdu, grâce à la vitesse de la voiture.</string>
+    <string name="speed_fusion_needs_setup">À configurer</string>
+    <string name="speed_fusion_canbox_has_no_speed">La canbox ne donne pas la vitesse</string>
+    <string name="speed_fusion_waiting_speed">En attente de vitesse</string>
+    <string name="speed_fusion_canbox_speed_inaccurate">Vitesse de la canbox imprécise</string>
+    <string name="speed_fusion_bridging_gps_gap">Coupure GPS en cours de comblement</string>
+    <string name="speed_fusion_blending_into_gps">Fusion avec le GPS</string>
+    <string name="speed_fusion_basic_mode_vector_module_off">Mode basique (module Vector désactivé)</string>
+    <string name="speed_fusion_check_speed_first">Vérifiez d\'abord la vitesse</string>
+    <string name="speed_fusion_compare_dial_gps_mark_your">Comparez le cadran avec le repère GPS et votre compteur. Une vitesse fausse dégrade la position.</string>
+    <string name="speed_fusion_how_much_helps">Ce que cela apporte</string>
+    <string name="speed_fusion_real_gps_gaps">Vraies coupures GPS</string>
+    <string name="speed_fusion_none_bridged_yet_switch_this">Aucune comblée pour l\'instant. Activez ceci et traversez un tunnel.</string>
+    <string name="speed_fusion_test_runs_30_each_while">Essais (30 s chacun, GPS en marche)</string>
+    <string name="speed_fusion_keep_this_page_open_while">Gardez cette page ouverte en roulant ; rien ne change pour les autres applis.</string>
+    <string name="speed_fusion_reset_statistics">Réinitialiser les statistiques</string>
+    <string name="speed_fusion_basic_mode">Mode basique</string>
+    <string name="speed_fusion_while_gps_works_nothing_touched">Tant que le GPS fonctionne, rien n\'est touché. Quand il se tait en roulant, FYT++ fait avancer votre dernière position à la vitesse de la voiture et la donne à toutes les applis.\n\nPendant ce temps, il n\'entend pas le récepteur GPS. Il s\'efface donc pendant %1$s, d\'abord après 15 secondes puis toutes les 20, pour voir si le GPS est revenu. La position s\'arrête pendant ces vérifications.\n\nLes applis peuvent remarquer qu\'il s\'agit d\'une « position fictive » ; quelques-unes la refusent.</string>
+    <string name="speed_fusion_advanced_mode">Mode avancé</string>
+    <string name="speed_fusion_fyt_plus_plus_works_inside">FYT++ agit dans le service de localisation d\'Android, via un module Vector, et le GPS continue de tourner. Une coupure se termine dès le retour du GPS, les brèves coupures sous les ponts sont aussi comblées, et le GPS est stabilisé avec la vitesse de la voiture.\n\nLes applis voient un GPS ordinaire. Si FYT++ s\'arrêtait, le GPS continue inchangé en moins de 3 secondes.</string>
+    <string name="speed_fusion_turns">Virages</string>
+    <string name="speed_fusion_has">c\'est le cas</string>
+    <string name="speed_fusion_not_yet">pas encore</string>
+    <string name="speed_fusion_they_are_followed_only_once">Ils ne sont suivis qu\'une fois que le gyroscope de l\'autoradio a prouvé son accord avec le GPS (%1$s). D\'ici là, une coupure est supposée aller tout droit. Le comblement s\'arrête après 5 minutes.</string>
+    <string name="speed_fusion_good_know">Bon à savoir</string>
+    <string name="speed_fusion_works_every_canbox_whose_profile">• Fonctionne avec toute canbox dont le profil donne la vitesse de la voiture ; beaucoup le font.\n• Les applis de navigation avec leur propre estimation en tunnel peuvent y gagner peu.\n• « Sans » dans les statistiques est la dernière position GPS avant la coupure, où la carte serait restée.</string>
+    <string name="speed_fusion_blends_speed_into_androids_own">Fusionne la vitesse avec le GPS propre à Android. Nécessite root et le module Vector.</string>
+    <string name="speed_fusion_bridging_gps_gap_2">Comble une coupure GPS.</string>
+    <string name="speed_fusion_steadying_gps_cars_speed">Stabilise le GPS avec la vitesse de la voiture.</string>
+    <string name="speed_fusion_gps_passes_unchanged_until_you">Le GPS passe inchangé jusqu\'à ce que vous rouliez et que le gyroscope concorde.</string>
+    <string name="speed_fusion_until_then_basic_mode_used">D\'ici là, le mode basique est utilisé.</string>
+    <string name="speed_fusion_time_find_gps_again">Temps pour retrouver le GPS : %1$s</string>
+    <string name="speed_fusion_raise_if_your_position_lags">Augmentez-le si votre position traîne à la sortie d\'un tunnel. Diminuez-le si la position s\'arrête trop longtemps à l\'intérieur.</string>
+    <string name="speed_fusion_1f_seconds">%.1f secondes</string>
+    <string name="speed_fusion_no_correction_needed">aucune correction nécessaire</string>
+    <string name="speed_fusion_corrected_by">corrigée de %1$s%2$s %%</string>
+    <string name="speed_fusion_still_comparing_gps">Comparaison avec le GPS en cours</string>
+    <string name="speed_fusion_drive_faster_than_30_km">Roulez à plus de 30 km/h pendant une minute.</string>
+    <string name="speed_fusion_accurate">Précise</string>
+    <string name="speed_fusion_within_km_h_gps">À moins de %1$s km/h du GPS, %2$s.</string>
+    <string name="speed_fusion_too_inaccurate">Trop imprécise</string>
+    <string name="speed_fusion_km_h_off_gps_even">%1$s km/h d\'écart avec le GPS même après correction. Elle n\'est pas utilisée tant que cela ne s\'améliore pas.</string>
+    <string name="speed_fusion_average_off_without">%1$s × %2$s en moyenne : écart de %3$s, sans cela %4$s.</string>
+    <string name="speed_fusion_1f_km">%.1f km</string>
+    <string name="speed_fusion_id">" (ID %1$s)"</string>
+    <string name="speed_fusion_waiting_head_unit">En attente de l\'autoradio</string>
+    <string name="speed_fusion_hasnt_reported_canbox_profile_yet">Il n\'a pas encore indiqué son profil de canbox.</string>
+    <string name="speed_fusion_no_speed_from_your_canbox">Pas de vitesse de votre canbox</string>
+    <string name="speed_fusion_gps_saw_you_driving_but">Le GPS vous a vu rouler, mais la canbox n\'a envoyé aucune vitesse. Cette fonction reste inactive.</string>
+    <string name="speed_fusion_canbox_profile">Profil de canbox%1$s</string>
+    <string name="speed_fusion_drive_off_check">Roulez pour vérifier</string>
+    <string name="speed_fusion_this_becomes_active_once_your">Ceci s\'active dès que votre canbox%1$s donne une vitesse. Certaines ne le font jamais.</string>
+    <string name="speed_fusion_your_canbox_reports_speed">Votre canbox donne la vitesse</string>
+    <string name="speed_fusion_tunnel_positioning_can_use">Le positionnement en tunnel peut l\'utiliser%1$s.</string>
+    <string name="speed_fusion_setup_needed">Configuration nécessaire</string>
+    <string name="speed_fusion_fyt_plus_plus_can_allow">FYT++ peut autoriser lui-même tout ce dont il a besoin.</string>
+    <string name="speed_fusion_set_up_me">Configurer pour moi</string>
+    <string name="speed_fusion_choose_mock_location_app">Choisissez l\'appli de position fictive</string>
+    <string name="speed_fusion_pick_fyt_plus_plus_developer">Sélectionnez FYT++ pour cela dans les options pour les développeurs.</string>
+    <string name="speed_fusion_developer_options">Options pour les développeurs</string>
+
+    <!-- Speedometer -->
+    <string name="speedometer_km_h_from_canbox">km/h de la canbox</string>
+    <string name="speedometer_gps_km_h">GPS %1$s km/h</string>
+    <string name="speedometer_no_gps">Pas de GPS</string>
+
+    <!-- WifiLab -->
+    <string name="wifi_lab_another_measurement_running">Une autre mesure est en cours.</string>
+    <string name="wifi_lab_fast_connect_searching_right_now">La connexion rapide cherche en ce moment. Réessayez dans un instant.</string>
+    <string name="wifi_lab_car_off">La voiture est éteinte.</string>
+    <string name="wifi_lab_pick_hotspot_first">Choisissez d\'abord un point d\'accès.</string>
+
+    <!-- WifiLabFeature -->
+    <string name="wifi_lab_wi_fi_lab">Labo Wi-Fi</string>
+    <string name="wifi_lab_measures_how_fast_this_unit">Mesure la vitesse à laquelle cet autoradio trouve et rejoint votre point d\'accès, et enregistre les chiffres dans Téléchargements. Rien de ce qu\'il fait n\'est permanent.</string>
+    <string name="wifi_lab_results_ready">Résultats prêts</string>
+    <string name="wifi_lab_benchmark_scans_connects">Mesurer recherches et connexions</string>
+    <string name="wifi_lab_nothing_here_permanent">Rien ici n\'est permanent</string>
+    <string name="wifi_lab_steps_1_2_only_read">Les étapes 1 et 2 ne font que lire et chercher. L\'étape 3 coupe et rallume le Wi-Fi, demande d\'abord et le rallume toujours.</string>
+    <string name="wifi_lab_hotspot">Point d\'accès</string>
+    <string name="wifi_lab_no_hotspot_yet">Pas encore de point d\'accès</string>
+    <string name="wifi_lab_add_one_under_features_wi">Ajoutez-en d\'abord un sous Fonctions &gt; Wi-Fi avec Bluetooth.</string>
+    <string name="wifi_lab_turn_hotspot_at_phone_before">Activez le point d\'accès sur le téléphone avant les étapes 2 et 3.</string>
+    <string name="wifi_lab_1_what_can_this_unit">1. Ce que cet autoradio sait faire</string>
+    <string name="wifi_lab_looks_tools_iw_wpa_cli">Cherche les outils (iw, wpa_cli), les commandes cmd wifi et les réglages Wi-Fi. Lecture seule.</string>
+    <string name="wifi_lab_run_checks">Lancer les vérifications</string>
+    <string name="wifi_lab_2_scan_speed">2. Vitesse de recherche</string>
+    <string name="wifi_lab_how_long_one_full_scan">Durée d\'une recherche complète, et présence de votre point d\'accès dedans. Passages :</string>
+    <string name="wifi_lab_also_try_one_channel_scan">Essayer aussi une recherche sur un seul canal (iw)</string>
+    <string name="wifi_lab_experimental_only_if_checks_found">Expérimental. Seulement si les vérifications ont trouvé iw. Peut ne répondre que par une erreur.</string>
+    <string name="wifi_lab_measure_scans">Mesurer les recherches</string>
+    <string name="wifi_lab_3_connect_speed">3. Vitesse de connexion</string>
+    <string name="wifi_lab_switches_wi_fi_off_then">Coupe le Wi-Fi, le rallume et mesure le temps jusqu\'à la connexion au point d\'accès : une fois avec la seule recherche d\'Android (STOCK) et une fois avec les recherches de FYT++ (DRIVEN). Passages par mode :</string>
+    <string name="wifi_lab_switch_wi_fi_off_times">Couper et rallumer le Wi-Fi %1$s fois ?</string>
+    <string name="wifi_lab_this_takes_about_minutes_your">Cela prend environ %1$s minutes. Votre connexion au point d\'accès est coupée à chaque fois.</string>
+    <string name="wifi_lab_yes_run">Oui, lancer</string>
+    <string name="wifi_lab_no">Non</string>
+    <string name="wifi_lab_measure_connects">Mesurer les connexions</string>
+    <string name="wifi_lab_progress">Progression</string>
+    <string name="wifi_lab_stop_wi_fi_restored">Arrêter (le Wi-Fi est rétabli)</string>
+    <string name="wifi_lab_results">Résultats</string>
+    <string name="wifi_lab_save_downloads">Enregistrer dans Téléchargements</string>
+    <string name="wifi_lab_couldnt_save">Enregistrement impossible</string>
+    <string name="wifi_lab_preview">Aperçu</string>
+    <string name="wifi_lab_why_these_numbers_connect_phones">Pourquoi ces chiffres : une connexion, c\'est le point d\'accès du téléphone qui s\'allume, puis une recherche qui le détecte, puis l\'association et DHCP. L\'étape 2 montre la durée de cette recherche (la partie qui peut être raccourcie), ainsi que la force et la bande du point d\'accès. L\'étape 3 compare Android seul aux recherches denses de FYT++ après un démarrage propre du Wi-Fi, ce qui est le meilleur test de l\'approche actuelle.\n\nCe qu\'il touche : seulement `cmd wifi start-scan` et `cmd wifi set-wifi-enabled`, que la connexion rapide utilise déjà. Chaque commande a une limite de temps, et tout s\'arrête de soi-même quand la voiture est éteinte. La connexion rapide déclenchée par Bluetooth s\'efface pendant ce temps. Le rapport contient des durées et des infos sur l\'appareil ; les adresses matérielles sont masquées et les noms des autres réseaux ne sont pas notés.</string>
+
+    <!-- WifiLabViewModel -->
+    <string name="wifi_lab_measuring_scans">Mesure des recherches</string>
+    <string name="wifi_lab_measuring_connects">Mesure des connexions</string>
+    <string name="wifi_lab_done">%1$s : terminé.</string>
+    <string name="wifi_lab_stopped">%1$s : arrêté.</string>
+    <string name="wifi_lab_failed">%1$s : échec (%2$s)</string>
+    <string name="wifi_lab_nothing_measured_yet">Rien de mesuré pour l\'instant.</string>
+    <string name="wifi_lab_could_not_save">Enregistrement impossible.</string>
+    <string name="wifi_lab_copy_failed">échec de la copie</string>
+
+    <!-- WifiBluetoothFeature -->
+    <string name="wifi_bluetooth_wi_fi_bluetooth">Wi-Fi avec Bluetooth</string>
+    <string name="wifi_bluetooth_connects_your_hotspot_as_soon">Se connecte à votre point d\'accès dès qu\'un téléphone se connecte en Bluetooth.</string>
+    <string name="wifi_bluetooth_add_hotspot">Ajoutez un point d\'accès</string>
+    <string name="wifi_bluetooth_works_better_access">Fonctionne mieux avec un accès</string>
+    <string name="wifi_bluetooth_without_fyt_plus_plus_cant">Sans lui, FYT++ ne peut pas allumer le Wi-Fi et trouve votre point d\'accès plus tard. Configurez-le dans Réglages &gt; Accès.</string>
+    <string name="wifi_bluetooth_connect_now">Connecter maintenant</string>
+    <string name="wifi_bluetooth_switches_wi_fi_connects_one">Allume le Wi-Fi et se connecte à l\'un de vos points d\'accès. Accélère aussi la reconnexion après ACC ON.\n\nConnectez-vous une fois à la main à chaque point d\'accès, pour qu\'il soit enregistré dans les réglages Wi-Fi d\'Android.\n\nAndroid seul ne cherche des réseaux que toutes les 20 à 160 secondes. Avec un accès, FYT++ n\'a pas à attendre. Si Android continue d\'ignorer un point d\'accès visible après des tentatives échouées, FYT++ réinitialise le Wi-Fi une fois.</string>
+    <string name="wifi_bluetooth_hotspots">Points d\'accès</string>
+    <string name="wifi_bluetooth_no_hotspots_added_yet">Aucun point d\'accès pour l\'instant.</string>
+    <string name="wifi_bluetooth_remove">Retirer %1$s</string>
+    <string name="wifi_bluetooth_wi_fi_ssid">SSID du Wi-Fi</string>
+    <string name="wifi_bluetooth_e_g_myhotspot">p. ex. MonPointAcces</string>
+    <string name="wifi_bluetooth_add_ssid">Ajouter le SSID</string>
+    <string name="wifi_bluetooth_add_current_network">Ajouter le réseau actuel « %1$s »</string>
+    <string name="wifi_bluetooth_wi_fi_connected_reading_name">Le Wi-Fi est connecté. Lire son nom nécessite un accès (Réglages &gt; Accès).</string>
+
+    <!-- WifiFastConnect -->
+    <string name="wifi_fast_connect_bluetooth_event">événement Bluetooth</string>
+    <string name="wifi_fast_connect_wake_up_acc_boot">réveil (ACC ON / démarrage)</string>
+    <string name="wifi_fast_connect_manual_start">lancement manuel</string>
+    <string name="wifi_fast_connect_or">" ou "</string>
+    <string name="wifi_fast_connect_looking">Recherche de %1$s (%2$s)...</string>
+    <string name="wifi_fast_connect_stopped_car_was_switched_off">Arrêté : la voiture a été éteinte.</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_connected">Wi-Fi avec Bluetooth : connecté</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_not_connected">Wi-Fi avec Bluetooth : non connecté</string>
+    <string name="wifi_fast_connect_already_connected_wi_fi">Déjà connecté au Wi-Fi.</string>
+    <string name="wifi_fast_connect_not_saved_androids_wi_fi">%1$s n\'est pas enregistré dans les réglages Wi-Fi d\'Android, Android ne peut donc pas le rejoindre automatiquement. Connectez-vous-y une fois à la main (avec le mot de passe) ; ensuite, FYT++ accélère chaque connexion.</string>
+    <string name="wifi_fast_connect_stopped_wi_fi_was_switched">Arrêté : le Wi-Fi a été coupé.</string>
+    <string name="wifi_fast_connect_searching_scan">Recherche de %1$s (passage %2$s)...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_come">Le Wi-Fi n\'est pas revenu après la réinitialisation.</string>
+    <string name="wifi_fast_connect_even_after_wi_fi_reset">, même après une réinitialisation du Wi-Fi</string>
+    <string name="wifi_fast_connect_wi_fi_reset_skipped_last">" (réinitialisation du Wi-Fi ignorée : la dernière date de moins de 10 minutes)"</string>
+    <string name="wifi_fast_connect_was_visible_but_android_did">« %1$s » était visible mais Android ne l\'a pas rejoint%2$s. Vérifiez le mot de passe et que la connexion automatique est activée pour ce réseau dans les réglages Wi-Fi d\'Android.</string>
+    <string name="wifi_fast_connect_was_not_found_scans_hotspot">%1$s est introuvable (%2$s recherches en %3$s s). Le point d\'accès est-il activé ? Les autoradios trouvent les points d\'accès 2,4 GHz plus vite et plus sûrement que ceux en 5 GHz.</string>
+    <string name="wifi_fast_connect_waiting_android_join">En attente de la connexion d\'Android à %1$s...</string>
+    <string name="wifi_fast_connect_not_connected_yet_without_shell">Pas encore connecté. Sans accès shell, FYT++ ne peut demander qu\'une recherche Android, et Android les limite (celle-ci : %1$s). Accordez Root, Shizuku ou ADB dans Réglages &gt; Accès pour une connexion rapide.</string>
+    <string name="wifi_fast_connect_wi_fi_off_after_wake">Le Wi-Fi est coupé après le réveil ; FYT++ l\'allume quand le téléphone se connecte en Bluetooth.</string>
+    <string name="wifi_fast_connect_wi_fi_off_airplane_mode">Le Wi-Fi est coupé et le mode avion activé (le firmware l\'utilise en veille) ; il n\'est pas outrepassé.</string>
+    <string name="wifi_fast_connect_wi_fi_off_fyt_plus">Le Wi-Fi est coupé et FYT++ n\'a pas d\'accès shell pour l\'allumer. Accordez Root, Shizuku ou ADB dans Réglages &gt; Accès.</string>
+    <string name="wifi_fast_connect_switching_wi_fi">Activation du Wi-Fi...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_switch">Le Wi-Fi ne s\'est pas allumé en %1$s s.</string>
+    <string name="wifi_fast_connect_visible_but_not_joined_resetting">« %1$s » est visible mais non rejoint : réinitialisation du Wi-Fi...</string>
+    <string name="wifi_fast_connect_wi_fi_switched">Wi-Fi allumé</string>
+    <string name="wifi_fast_connect_after_wi_fi_reset">après une réinitialisation du Wi-Fi</string>
+    <string name="wifi_fast_connect_connected_wi_fi_after">Connecté au Wi-Fi %1$s s après : %2$s%3$s</string>
+
+    <!-- DefaultLauncherScreen -->
+    <string name="default_launcher_another_launcher_some_original_features">Avec un autre lanceur, certaines fonctions d\'origine peuvent être limitées, comme les réglages système de DUDU. Vous pouvez toujours revenir en arrière.</string>
+    <string name="default_launcher_reset_default_launcher">Réinitialiser le lanceur par défaut</string>
+    <string name="default_launcher_done">Terminé</string>
+    <string name="default_launcher_installed_home_apps">Applis d\'accueil installées (%1$s)</string>
+    <string name="default_launcher_no_launcher_applications_found">Aucun lanceur trouvé.</string>
+
+    <!-- DuduCoexist -->
+    <string name="dudu_coexist_needs_root_settings_access_keep">Nécessite Root (Réglages &gt; Accès) pour garder DUDU comme HOME et afficher votre lanceur par-dessus.</string>
+    <string name="dudu_coexist_could_not_write_coexistence_script">Le script de cohabitation n\'a pas pu être écrit : %1$s</string>
+    <string name="dudu_coexist_could_not_start_coexistence_exit">La cohabitation n\'a pas pu être lancée (code %1$s).</string>
+    <string name="dudu_coexist_could_not_stop_coexistence_exit">La cohabitation n\'a pas pu être arrêtée (code %1$s).</string>
+
+    <!-- LauncherViewModel -->
+    <string name="launcher_now_default_launcher">%1$s est maintenant le lanceur par défaut.</string>
+    <string name="launcher_command_failed_exit_code">La commande a échoué (code de sortie %1$s).</string>
+    <string name="launcher_may_not_survive_sleep_or">Cela peut ne pas survivre à la veille ou à un redémarrage, car cette partie nécessite root.</string>
+    <string name="launcher_reset_default_launcher_configuration">Lanceur par défaut réinitialisé.</string>
+
+    <!-- AppNavigation -->
+    <string name="app_navigation_access_required">Accès requis</string>
+
+    <!-- MainScreen -->
+    <string name="main_access_was_lost_set_up">L\'accès a été perdu. Configurez-le à nouveau ici.</string>
+    <string name="main_set_up_access_settings_first">Configurez d\'abord l\'accès dans les Réglages</string>
+
+    <!-- DeveloperTools -->
+    <string name="developer_tools_tools">Outils</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_access">Accès</string>
+    <string name="settings_how_fyt_plus_plus_runs">Comment FYT++ exécute des commandes shell sur l\'autoradio.</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_look_this_app">L\'aspect de cette appli.</string>
+    <string name="settings_updates">Mises à jour</string>
+    <string name="settings_newer_versions_fyt">Versions plus récentes de FYT++.</string>
+    <string name="settings_tools_finding_out_what_unit">Des outils pour découvrir ce que fait l\'autoradio.</string>
+    <string name="settings_version_available">Version %1$s disponible</string>
+    <string name="settings_command_test_logger_diagnostics_canbox">Test de commande, journal, diagnostic, extras canbox</string>
+
+    <!-- Theme -->
+    <string name="theme_system_default">Comme le système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+
+    <!-- UpdateCard -->
+    <string name="update_card_check_when_i_open_app">Vérifier à l\'ouverture de l\'appli</string>
+    <string name="update_card_asks_github_newer_release_never">Demande à GitHub s\'il existe une version plus récente. Jamais en arrière-plan.</string>
+    <string name="update_card_update">Mettre à jour vers %1$s</string>
+    <string name="update_card_check_updates">Rechercher des mises à jour</string>
+    <string name="update_card_youre_up_date">Vous êtes à jour</string>
+    <string name="update_card_couldnt_check_updates">Impossible de rechercher des mises à jour</string>
+    <string name="update_card_are_you_online">Êtes-vous en ligne ?</string>
+
+    <!-- UpdateDialog -->
+    <string name="update_dialog_downloading_update">Téléchargement de la mise à jour</string>
+    <string name="update_dialog_installing_update">Installation de la mise à jour</string>
+    <string name="update_dialog_one_more_step">Encore une étape</string>
+    <string name="update_dialog_update_available">Mise à jour disponible</string>
+    <string name="update_dialog_fyt_plus_plus_closes_while">FYT++ se ferme pendant son remplacement.</string>
+    <string name="update_dialog_android_needs_your_permission_before">Android a besoin de votre autorisation avant que FYT++ puisse installer des mises à jour. Autorisez-le dans les réglages, revenez et touchez « Installer ».</string>
+    <string name="update_dialog_version">Version %1$s → %2$s%3$s</string>
+    <string name="update_dialog_open_settings">Ouvrir les réglages</string>
+    <string name="update_dialog_try_again">Réessayer</string>
+    <string name="update_dialog_update_now">Mettre à jour maintenant</string>
+    <string name="update_dialog_later">Plus tard</string>
+
+    <!-- UpdateInstaller -->
+    <string name="update_installer_downloaded_file_damaged">Le fichier téléchargé est endommagé</string>
+    <string name="update_installer_installing_update">Installation de la mise à jour %1$s</string>
+    <string name="update_installer_installation_took_too_long">L\'installation a pris trop de temps</string>
+
+    <!-- UpdateReceiver -->
+    <string name="update_androids_installer_could_not_be">Impossible d\'ouvrir le programme d\'installation d\'Android.</string>
+    <string name="update_updated_version">Mis à jour vers la version %1$s</string>
+    <string name="update_update_doesnt_fit_installed_app">La mise à jour ne correspond pas à l\'appli installée (par exemple une version signée différemment).</string>
+    <string name="update_there_not_enough_free_storage">Il n\'y a pas assez d\'espace libre.</string>
+    <string name="update_system_blocked_installation">Le système a bloqué l\'installation.</string>
+
+    <!-- UpdateViewModel -->
+    <string name="update_download_failed_check_your_internet">Échec du téléchargement. Vérifiez votre connexion internet et réessayez.</string>
+
+    <!-- AccListenerService -->
+    <string name="acc_listener_service_could_not_stay_running_background">Impossible de rester actif en arrière-plan</string>
+    <string name="acc_listener_service_acc_may_be_missed_until">L\'ACC ON peut être manqué tant que FYT++ n\'est pas ouvert.</string>
+
+    <!-- KeepAliveListener -->
+    <string name="keep_alive_listener_notification_access_granted">Accès aux notifications accordé</string>
+    <string name="keep_alive_listener_helps_android_keep_fyt_plus">Aide Android à garder FYT++ en marche. Les notifications ne sont pas lues.</string>
+
+    <!-- SleepCleanupExemption -->
+    <string name="sleep_cleanup_exemption_sleep_protection_added">Protection de veille ajoutée</string>
+    <string name="sleep_cleanup_exemption_fyt_plus_plus_was_missing">FYT++ manquait dans les exemptions du nettoyage de veille du firmware et a été ajouté.</string>
+
+    <!-- SleepProtection -->
+    <string name="sleep_protection_notification_listener">Service de notifications</string>
+    <string name="sleep_protection_fyt_plus_plus_stopped_android">FYT++ est arrêté, et Android le relance aussitôt. Nécessite un accès une fois, pour s\'accorder l\'accès aux notifications ; les notifications ne sont pas lues.</string>
+    <string name="sleep_protection_keyboard_service">Service de clavier</string>
+    <string name="sleep_protection_cleanup_spares_apps_look_like">Le nettoyage épargne les applis qui ressemblent à un clavier, FYT++ n\'est donc jamais arrêté. Ne nécessite rien.</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_bootloop_protection">Protection contre les boucles de démarrage</string>
+    <string name="easy_root_bootloop_needs_root">Disponible une fois cet autoradio rooté.</string>
+    <string name="easy_root_bootloop_off_title">La protection contre les boucles de démarrage est désactivée</string>
+    <string name="easy_root_bootloop_off_text">La mise à jour automatique intégrée peut mettre un autoradio rooté en boucle de démarrage. La protection n\'est pas encore active — mettez à jour depuis une clé USB, pas avec l\'outil de dudu.</string>
+    <string name="easy_root_bootloop_on_title">La protection contre les boucles de démarrage est active</string>
+    <string name="easy_root_bootloop_on_text">Active et fonctionnelle. Si la mise à jour intégrée provoque un jour une boucle de démarrage, il y a de bonnes chances qu\'elle soit détectée et réparée automatiquement.</string>
+    <string name="easy_root_bootloop_turn_on">Activer la protection</string>
+    <string name="easy_root_bootloop_turn_off">Désactiver la protection</string>
+    <string name="easy_root_bootloop_enabling">Activation de la protection contre les boucles de démarrage…</string>
+    <string name="easy_root_bootloop_disabling">Désactivation de la protection contre les boucles de démarrage…</string>
+    <string name="easy_root_bootloop_reboot_to_start">La protection est configurée. Redémarrez pour la lancer.</string>
+    <string name="easy_root_bootloop_turned_off">Protection contre les boucles de démarrage désactivée.</string>
+    <string name="easy_root_bootloop_no_backup">Aucune sauvegarde du boot d\'origine sur l\'autoradio — rootez d\'abord à nouveau pour en créer une, puis activez ceci.</string>
+    <string name="easy_root_bootloop_failed">Impossible d\'activer la protection : %1$s</string>
+    <string name="easy_root_if_wont_boot">Si l\'autoradio ne démarre plus</string>
+    <string name="easy_root_recovery_help">Cet autoradio a deux emplacements de démarrage, la plupart des boucles de démarrage se réparent donc toutes seules. Essayez dans cet ordre :\n\n• Éteignez et rallumez plusieurs fois (contact coupé/mis, ou alimentation débranchée ~30 s). Après plusieurs démarrages échoués, l\'autoradio passe de lui-même à l\'autre emplacement.\n• Au logo DUDU, maintenez « volume bas » au volant pour démarrer Magisk avec tous les modules désactivés — puis retirez celui qui en est la cause.\n• Si adb répond encore, utilisez « Restaurer le boot d\'origine » ci-dessus pour réécrire votre sauvegarde du boot d\'origine.\n• Le plus sûr : flashez le firmware officiel complet depuis une clé USB. Une image complète écrase entièrement le boot et ramène donc l\'autoradio à l\'état d\'origine quel que soit son état.\n\nGardez une clé USB avec le firmware dans la voiture et une note de dépannage ailleurs que sur l\'autoradio — en pleine boucle de démarrage, l\'appli ne peut pas vous aider. Un aide-mémoire complet se trouve dans le dossier fytroot (RECOVERY.md).</string>
+    <string name="common_unit_km_h">km/h</string>
+
+    <plurals name="privacy_days_ago">
+        <item quantity="one">il y a %1$s jour</item>
+        <item quantity="other">il y a %1$s jours</item>
+    </plurals>
+    <plurals name="auto_start_waiting_wi_fi_items_not">
+        <item quantity="one">En attente du Wi-Fi : %1$s élément non lancé</item>
+        <item quantity="other">En attente du Wi-Fi : %1$s éléments non lancés</item>
+    </plurals>
+    <plurals name="auto_start_started_items">
+        <item quantity="one">%1$s élément lancé</item>
+        <item quantity="other">%1$s éléments lancés</item>
+    </plurals>
+    <plurals name="auto_start_restarted_killed_apps">
+        <item quantity="one">%1$s appli tuée relancée</item>
+        <item quantity="other">%1$s applis tuées relancées</item>
+    </plurals>
+    <plurals name="auto_start_could_not_start_items">
+        <item quantity="one">%1$s élément n\'a pas pu être lancé</item>
+        <item quantity="other">%1$s éléments n\'ont pas pu être lancés</item>
+    </plurals>
+    <plurals name="events_events">
+        <item quantity="one">%1$s événement</item>
+        <item quantity="other">%1$s événements</item>
+    </plurals>
+    <plurals name="sound_chip_times">
+        <item quantity="one">" (%1$s fois)"</item>
+        <item quantity="other">" (%1$s fois)"</item>
+    </plurals>
+    <plurals name="wifi_bluetooth_hotspots_2">
+        <item quantity="one">Activé, %1$s point d\'accès</item>
+        <item quantity="other">Activé, %1$s points d\'accès</item>
+    </plurals>
+    <plurals name="wifi_fast_connect_scans">
+        <item quantity="one">%1$s recherche</item>
+        <item quantity="other">%1$s recherches</item>
+    </plurals>
+</resources>

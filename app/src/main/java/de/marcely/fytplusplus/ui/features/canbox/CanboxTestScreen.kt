@@ -1,5 +1,6 @@
 package de.marcely.fytplusplus.ui.features.canbox
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,12 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.tunnel.CallPhase
 import de.marcely.fytplusplus.canbus.tunnel.CanboxDiagnostics
 import de.marcely.fytplusplus.canbus.tunnel.CanboxEngine
@@ -69,6 +72,7 @@ import de.marcely.fytplusplus.ui.components.StatusTone
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -86,7 +90,7 @@ fun CanboxTestScreen(onBack: () -> Unit) {
     val diagnostics by viewModel.diagnostics.collectAsStateWithLifecycle()
     var values by remember { mutableStateOf(TestValues()) }
     // Kept here, so that the switches stay as they were after a visit to the lab.
-    var simOn by remember { mutableStateOf(emptySet<String>()) }
+    var simOn by remember { mutableStateOf(emptySet<SimGroup>()) }
     var simManual by remember { mutableStateOf(emptyMap<Int, IntArray>()) }
     var lab by remember { mutableStateOf(LabState()) }
     var isLabOpen by rememberSaveable { mutableStateOf(false) }
@@ -113,10 +117,10 @@ fun CanboxTestScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Canbox connection and tests") },
+                title = { Text(stringResource(R.string.canbox_test_canbox_connection_tests)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
             )
@@ -130,29 +134,29 @@ fun CanboxTestScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SectionLabel("Connection")
+            SectionLabel(stringResource(R.string.canbox_test_connection))
             ConnectionCard(status, diagnostics)
 
-            SectionLabel("Simulated head unit")
+            SectionLabel(stringResource(R.string.canbox_test_simulated_head_unit))
             SimulationCard(
                 status, diagnostics, values, onValues = { values = it }, viewModel,
                 on = simOn, onOn = { simOn = it }, manual = simManual, onManual = { simManual = it },
                 onOpenLab = { isLabOpen = true },
             )
 
-            SectionLabel("Arrow codes")
+            SectionLabel(stringResource(R.string.canbox_test_arrow_codes))
             ArrowCodesCard(uiState.arrows, viewModel)
 
-            SectionLabel("What the head unit reports")
+            SectionLabel(stringResource(R.string.canbox_test_what_head_unit_reports))
             InputsCard(diagnostics, uiState.hasNotificationAccess, viewModel::allowNotifications)
 
-            SectionLabel("Navigation")
+            SectionLabel(stringResource(R.string.common_navigation))
             NavigationCard(diagnostics, uiState.icons, viewModel)
 
-            SectionLabel("Custom frames")
+            SectionLabel(stringResource(R.string.canbox_test_custom_frames))
             CustomFramesCard(uiState.customFrames, viewModel)
 
-            SectionLabel("Frames given to the canbox")
+            SectionLabel(stringResource(R.string.canbox_test_frames_given_canbox))
             FramesCard(diagnostics)
         }
     }
@@ -177,11 +181,11 @@ private fun ConnectionCard(status: CanboxStatus, diagnostics: CanboxDiagnostics)
     val canbusId = diagnostics.canbusId
     SettingsCard {
         Check(
-            "1. Head unit service",
+            stringResource(R.string.canbox_test_1_head_unit_service),
             when {
-                status == CanboxStatus.NO_HEAD_UNIT -> "not reachable"
-                canbusId != null -> "connected"
-                else -> "waiting"
+                status == CanboxStatus.NO_HEAD_UNIT -> stringResource(R.string.canbox_test_not_reachable)
+                canbusId != null -> stringResource(R.string.canbox_test_connected)
+                else -> stringResource(R.string.canbox_test_waiting)
             },
             when {
                 status == CanboxStatus.NO_HEAD_UNIT -> false
@@ -190,61 +194,61 @@ private fun ConnectionCard(status: CanboxStatus, diagnostics: CanboxDiagnostics)
             },
         )
         Check(
-            "2. Car profile (protocol ${CanboxProtocol.PROTOCOL})",
-            if (canbusId == null) "unknown" else "car ${canbusId shr 16}, protocol ${canbusId and 0xFFFF}",
+            stringResource(R.string.canbox_test_2_car_profile_protocol, CanboxProtocol.PROTOCOL),
+            if (canbusId == null) stringResource(R.string.common_unknown) else stringResource(R.string.canbox_test_car_protocol, canbusId shr 16, canbusId and 0xFFFF),
             canbusId?.let { it and 0xFFFF == CanboxProtocol.PROTOCOL },
         )
         Check(
-            "3. Patched firmware answers",
+            stringResource(R.string.canbox_test_3_patched_firmware_answers),
             when {
-                reply == null -> "no answer"
-                reply.version != CanboxProtocol.VERSION -> "version ${reply.version}: flash the current file"
-                else -> "version ${reply.version}, ${diagnostics.replyAgeMs?.div(1000) ?: 0} s ago"
+                reply == null -> stringResource(R.string.canbox_test_no_answer)
+                reply.version != CanboxProtocol.VERSION -> stringResource(R.string.canbox_test_version_flash_current_file, reply.version)
+                else -> stringResource(R.string.canbox_test_version_ago, reply.version, diagnostics.replyAgeMs?.div(1000) ?: 0)
             },
             reply?.let { it.version == CanboxProtocol.VERSION } ?: false,
         )
         Check(
-            "4. Car bus",
-            if (reply == null) "unknown" else "${reply.busKbit} kbit/s, " + if (reply.isBusReady) "ready" else "asleep",
+            stringResource(R.string.canbox_test_4_car_bus),
+            if (reply == null) stringResource(R.string.common_unknown) else stringResource(R.string.canbox_test_kbit, reply.busKbit, if (reply.isBusReady) stringResource(R.string.canbox_test_ready) else stringResource(R.string.canbox_test_asleep)),
             reply?.let { it.isBusReady && it.busKbit == 100 },
         )
         val missing = diagnostics.commandsSent - diagnostics.commandsReceived
         Check(
-            "5. Commands arriving",
-            if (reply == null) "-" else "${diagnostics.commandsReceived} of ${diagnostics.commandsSent}",
+            stringResource(R.string.canbox_test_5_commands_arriving),
+            if (reply == null) "-" else stringResource(R.string.canbox_test_of, diagnostics.commandsReceived, diagnostics.commandsSent),
             // The answer can overtake a command or two.
             reply?.let { missing <= 3 },
         )
         Check(
-            "6. Frames on the car bus",
-            if (reply == null) "-" else "${reply.framesSent} sent, ${reply.framesFailed} failed",
+            stringResource(R.string.canbox_test_6_frames_car_bus),
+            if (reply == null) "-" else stringResource(R.string.canbox_test_sent_failed, reply.framesSent, reply.framesFailed),
             reply?.let { it.framesFailed == 0 },
         )
         Check(
-            "7. Frames the box repeats now",
-            if (reply == null || reply.heldIds.isEmpty()) "none" else reply.heldIds.joinToString { id(it) },
+            stringResource(R.string.canbox_test_7_frames_box_repeats_now),
+            if (reply == null || reply.heldIds.isEmpty()) stringResource(R.string.canbox_test_none) else reply.heldIds.joinToString { id(it) },
             null,
         )
-        Note("The counters are the box's own since it got power. Nothing needs to be ticked for this check.")
+        Note(stringResource(R.string.canbox_test_counters_are_boxs_own_since))
     }
 }
 
 /** A switch of the simulation: the frames it sends, and the options that shape them. */
-private class SimGroup(val title: String, val extras: List<CanboxExtra>)
+private enum class SimGroup(@param:StringRes private val titleRes: Int, val extras: List<CanboxExtra>) {
+    AUDIO_SOURCE(R.string.canbox_test_audio_source, listOf(CanboxExtra.AUDIO_SOURCE, CanboxExtra.RADIO_PRESET)),
+    AUDIO_TITLES(R.string.canbox_test_audio_titles, listOf(CanboxExtra.FM_NAME, CanboxExtra.DAB_NAME, CanboxExtra.TRACK_TITLE, CanboxExtra.USB_TITLE)),
+    PHONE_CALL(R.string.canbox_test_phone_call, listOf(CanboxExtra.CALL_STATE, CanboxExtra.CALL_NUMBER, CanboxExtra.CALL_NAME)),
+    TURN_ARROWS(R.string.canbox_test_turn_arrows, listOf(CanboxExtra.TURN_ARROWS)),
+    TRIP(R.string.canbox_test_trip_destination, listOf(CanboxExtra.TRIP, CanboxExtra.DESTINATION)),
+    SPEED_LIMIT(R.string.canbox_test_speed_limit_cameras, listOf(CanboxExtra.SPEED_LIMIT, CanboxExtra.SPEED_CAMERA)),
+    HEADING(R.string.canbox_test_compass_heading, listOf(CanboxExtra.HEADING)),
+    LANGUAGE_VOLUME(R.string.common_language_volume, listOf(CanboxExtra.LANGUAGE_VOLUME)),
+    IDENTITY(R.string.canbox_test_head_unit_identity, listOf(CanboxExtra.IDENTITY)),
+    IDLE_FRAMES(R.string.common_unused_oem_frames, listOf(CanboxExtra.IDLE_FRAMES)),
+    NETWORK_MANAGEMENT(R.string.canbox_test_network_management_replay, listOf(CanboxExtra.NETWORK_MANAGEMENT));
 
-private val SIM_GROUPS = listOf(
-    SimGroup("Audio source", listOf(CanboxExtra.AUDIO_SOURCE, CanboxExtra.RADIO_PRESET)),
-    SimGroup("Audio titles", listOf(CanboxExtra.FM_NAME, CanboxExtra.DAB_NAME, CanboxExtra.TRACK_TITLE, CanboxExtra.USB_TITLE)),
-    SimGroup("Phone call", listOf(CanboxExtra.CALL_STATE, CanboxExtra.CALL_NUMBER, CanboxExtra.CALL_NAME)),
-    SimGroup("Turn arrows", listOf(CanboxExtra.TURN_ARROWS)),
-    SimGroup("Trip and destination", listOf(CanboxExtra.TRIP, CanboxExtra.DESTINATION)),
-    SimGroup("Speed limit and cameras", listOf(CanboxExtra.SPEED_LIMIT, CanboxExtra.SPEED_CAMERA)),
-    SimGroup("Compass heading", listOf(CanboxExtra.HEADING)),
-    SimGroup("Language and volume", listOf(CanboxExtra.LANGUAGE_VOLUME)),
-    SimGroup("Head unit identity", listOf(CanboxExtra.IDENTITY)),
-    SimGroup("Unused OEM frames", listOf(CanboxExtra.IDLE_FRAMES)),
-    SimGroup("Network management replay", listOf(CanboxExtra.NETWORK_MANAGEMENT)),
-)
+    val title: String get() = str(titleRes)
+}
 
 /**
  * Simulates the OEM head unit: each group is a switch that keeps its frames on the bus, from the values
@@ -259,14 +263,14 @@ private fun SimulationCard(
     values: TestValues,
     onValues: (TestValues) -> Unit,
     viewModel: CanboxViewModel,
-    on: Set<String>,
-    onOn: (Set<String>) -> Unit,
+    on: Set<SimGroup>,
+    onOn: (Set<SimGroup>) -> Unit,
     manual: Map<Int, IntArray>,
     onManual: (Map<Int, IntArray>) -> Unit,
     onOpenLab: () -> Unit,
 ) {
     val context = LocalContext.current
-    val selected = SIM_GROUPS.filter { it.title in on }.flatMap { it.extras }.toSet()
+    val selected = SimGroup.entries.filter { it in on }.flatMap { it.extras }.toSet()
 
     LaunchedEffect(selected, values, manual) {
         viewModel.simulate(context, selected, values, manual.mapValues { (_, v) -> ByteArray(8) { v[it].toByte() } })
@@ -274,14 +278,13 @@ private fun SimulationCard(
 
     SettingsCard {
         Note(
-            "Each switch keeps the frames of its group on the car's bus like the real head unit does, and follows " +
-                "the options below it. Test with the car parked."
+            stringResource(R.string.canbox_test_each_switch_keeps_frames_group)
         )
-        if (status != CanboxStatus.RUNNING) Notice("Not ready", "Steps 1 to 4 above have to work first.")
+        if (status != CanboxStatus.RUNNING) Notice(stringResource(R.string.common_not_ready), stringResource(R.string.canbox_test_steps_1_4_above_have))
     }
 
-    SIM_GROUPS.forEach { group ->
-        val isOn = group.title in on
+    SimGroup.entries.forEach { group ->
+        val isOn = group in on
         val ids = group.extras.flatMap { it.ids }.distinct()
         val alsoSent = group.extras.flatMap { CanboxTest.companions(it) }.toSet() - group.extras.toSet()
         SettingsCard {
@@ -291,12 +294,12 @@ private fun SimulationCard(
                     Note(ids.joinToString { id(it) })
                 }
                 Switch(checked = isOn, onCheckedChange = { checked ->
-                    onOn(if (checked) on + group.title else on - group.title)
+                    onOn(if (checked) on + group else on - group)
                     if (!checked) onManual(manual - ids.toSet())
                 })
             }
             if (isOn && alsoSent.isNotEmpty()) {
-                Note("Also sends: " + alsoSent.joinToString { it.title } + " (the OEM unit sends these along).")
+                Note(stringResource(R.string.canbox_test_also_sends_oem_unit_sends, alsoSent.joinToString { it.title }))
             }
             GroupOptions(group, values, onValues)
             if (isOn) {
@@ -307,10 +310,9 @@ private fun SimulationCard(
             }
             if (group.extras.contains(CanboxExtra.TURN_ARROWS)) {
                 Note(
-                    "The lab tries the turn frame's other fields (side streets, units, tenths), frames the bench " +
-                        "recordings never had, the Android Auto, CarPlay and turn-by-turn text channels, and call states."
+                    stringResource(R.string.canbox_test_lab_tries_turn_frames_other)
                 )
-                FilledTonalButton(onClick = onOpenLab) { Text("Open the turn-by-turn lab") }
+                FilledTonalButton(onClick = onOpenLab) { Text(stringResource(R.string.canbox_test_open_turn_by_turn_lab)) }
             }
         }
     }
@@ -320,8 +322,8 @@ private fun SimulationCard(
 @Composable
 private fun GroupOptions(group: SimGroup, values: TestValues, onValues: (TestValues) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        when (group.title) {
-            "Audio source" -> {
+        when (group) {
+            SimGroup.AUDIO_SOURCE -> {
                 SimSource.entries.forEach { source ->
                     FilterChip(
                         selected = values.source == source,
@@ -329,16 +331,16 @@ private fun GroupOptions(group: SimGroup, values: TestValues, onValues: (TestVal
                         label = { Text(source.title) },
                     )
                 }
-                NumberField("FM (10 kHz)", values.frequency) { onValues(values.copy(frequency = it)) }
-                NumberField("AM (kHz)", values.amFrequency) { onValues(values.copy(amFrequency = it)) }
-                NumberField("Station button", values.preset) { onValues(values.copy(preset = it.coerceIn(1, 6))) }
+                NumberField(stringResource(R.string.canbox_test_fm_10_khz), values.frequency) { onValues(values.copy(frequency = it)) }
+                NumberField(stringResource(R.string.canbox_test_am_khz), values.amFrequency) { onValues(values.copy(amFrequency = it)) }
+                NumberField(stringResource(R.string.canbox_test_station_button), values.preset) { onValues(values.copy(preset = it.coerceIn(1, 6))) }
             }
-            "Audio titles" -> {
-                Field("Station name (FM)", values.stationName) { onValues(values.copy(stationName = it)) }
-                Field("Title (DAB, Bluetooth, USB)", values.title) { onValues(values.copy(title = it)) }
-                Note("Which one shows follows the source chosen under Audio source.")
+            SimGroup.AUDIO_TITLES -> {
+                Field(stringResource(R.string.canbox_test_station_name_fm), values.stationName) { onValues(values.copy(stationName = it)) }
+                Field(stringResource(R.string.canbox_test_title_dab_bluetooth_usb), values.title) { onValues(values.copy(title = it)) }
+                Note(stringResource(R.string.canbox_test_which_one_shows_follows_source))
             }
-            "Phone call" -> {
+            SimGroup.PHONE_CALL -> {
                 CallPhase.entries.forEach { phase ->
                     FilterChip(
                         selected = values.callPhase == phase,
@@ -346,10 +348,10 @@ private fun GroupOptions(group: SimGroup, values: TestValues, onValues: (TestVal
                         label = { Text(phase.title) },
                     )
                 }
-                Field("Caller name", values.callerName) { onValues(values.copy(callerName = it)) }
-                Field("Caller number", values.callerNumber) { onValues(values.copy(callerNumber = it)) }
+                Field(stringResource(R.string.common_caller_name), values.callerName) { onValues(values.copy(callerName = it)) }
+                Field(stringResource(R.string.common_caller_number), values.callerNumber) { onValues(values.copy(callerNumber = it)) }
             }
-            "Turn arrows" -> {
+            SimGroup.TURN_ARROWS -> {
                 Maneuver.entries.forEach { maneuver ->
                     FilterChip(
                         selected = values.maneuver == maneuver,
@@ -357,16 +359,16 @@ private fun GroupOptions(group: SimGroup, values: TestValues, onValues: (TestVal
                         label = { Text(maneuver.title) },
                     )
                 }
-                NumberField("Metres to turn", values.metersToTurn) { onValues(values.copy(metersToTurn = it)) }
+                NumberField(stringResource(R.string.canbox_test_metres_turn), values.metersToTurn) { onValues(values.copy(metersToTurn = it)) }
             }
-            "Trip and destination" -> {
-                Field("Road (destination)", values.road) { onValues(values.copy(road = it)) }
-                NumberField("Metres left", values.metersLeft) { onValues(values.copy(metersLeft = it)) }
-                NumberField("Minutes left", values.minutesLeft) { onValues(values.copy(minutesLeft = it)) }
+            SimGroup.TRIP -> {
+                Field(stringResource(R.string.canbox_test_road_destination), values.road) { onValues(values.copy(road = it)) }
+                NumberField(stringResource(R.string.canbox_test_metres_left), values.metersLeft) { onValues(values.copy(metersLeft = it)) }
+                NumberField(stringResource(R.string.canbox_test_minutes_left), values.minutesLeft) { onValues(values.copy(minutesLeft = it)) }
             }
-            "Speed limit and cameras" -> NumberField("Speed limit", values.speedLimit) { onValues(values.copy(speedLimit = it)) }
-            "Compass heading" -> {
-                Text("Heading: ${values.heading} deg", modifier = Modifier.width(160.dp))
+            SimGroup.SPEED_LIMIT -> NumberField(stringResource(R.string.common_speed_limit), values.speedLimit) { onValues(values.copy(speedLimit = it)) }
+            SimGroup.HEADING -> {
+                Text(stringResource(R.string.canbox_test_heading_deg, values.heading), modifier = Modifier.width(160.dp))
                 Slider(
                     value = values.heading.toFloat(),
                     onValueChange = { onValues(values.copy(heading = it.toInt())) },
@@ -374,8 +376,8 @@ private fun GroupOptions(group: SimGroup, values: TestValues, onValues: (TestVal
                     modifier = Modifier.width(360.dp),
                 )
             }
-            "Language and volume" -> {
-                Text("Volume: ${values.volume} of 35", modifier = Modifier.width(160.dp))
+            SimGroup.LANGUAGE_VOLUME -> {
+                Text(stringResource(R.string.canbox_test_volume_35, values.volume), modifier = Modifier.width(160.dp))
                 Slider(
                     value = values.volume.toFloat(),
                     onValueChange = { onValues(values.copy(volume = it.toInt())) },
@@ -407,14 +409,14 @@ private fun FrameRow(canId: Int, sent: ByteArray, manual: IntArray?, onManual: (
                 modifier = Modifier.weight(1f),
             )
             if (isFrame) {
-                Text("By hand")
+                Text(stringResource(R.string.canbox_test_by_hand))
                 Switch(
                     checked = manual != null,
                     onCheckedChange = { onManual(if (it) IntArray(8) { i -> sent[i].toInt() and 0xFF } else null) },
                     modifier = Modifier.padding(start = 8.dp),
                 )
             } else {
-                Note("Text, UTF-16 (set by its option)")
+                Note(stringResource(R.string.canbox_test_text_utf_16_set_by))
             }
         }
         if (isFrame) {
@@ -450,9 +452,7 @@ private fun FrameRow(canId: Int, sent: ByteArray, manual: IntArray?, onManual: (
             }
             if (canId == 0x115) {
                 Note(
-                    "Display type 0D shows arrows (direction 0 forward, 3-15 right, 1B-2D left in 22.5 deg steps, 18 none). " +
-                        "Other types: 19 split, 20/21 roundabout, 2B-2E highways, 40+ highway view (see CanboxFrames). Types 11-14, 17 and 18 show a crossing: direction 0-2 forward, 0C-0E right and 24-26 left into it. " +
-                        "Side streets and the other fields: see the turn-by-turn lab."
+                    stringResource(R.string.canbox_test_display_type_0d_shows_arrows)
                 )
             }
         }
@@ -477,15 +477,14 @@ private fun HexBox(value: Int, onChange: (Int) -> Unit) {
 private fun ArrowCodesCard(arrows: Map<Maneuver, Int>, viewModel: CanboxViewModel) {
     SettingsCard {
         Note(
-            "The direction code each maneuver sends (byte 3 of 0x115, display type 0D). Right turns are 3 per 22.5 deg " +
-                "(3 to 15), left turns 2D down to 1B, 0 is forward and 18 no arrow; other values are not saved. Roundabouts, forks and arrival pick their own display type."
+            stringResource(R.string.canbox_test_direction_code_each_maneuver_sends)
         )
         // The others pick a view of their own: no 0x0D arrow code to set.
         Maneuver.entries.filter { TurnViews.usesArrow(it) }.forEach { maneuver ->
             var text by remember(maneuver) { mutableStateOf((arrows[maneuver] ?: 0).toString()) }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(maneuver.title, modifier = Modifier.weight(1f))
-                NumberBox("Code", text) { entered ->
+                NumberBox(stringResource(R.string.canbox_test_code), text) { entered ->
                     text = entered
                     // Only the 16 arrow positions (multiples of 3 up to 2D) are saved.
                     entered.toIntOrNull()?.let { viewModel.setArrow(maneuver, it) }
@@ -501,26 +500,26 @@ private val TEXT_SLOT_START = CanboxProtocol.slot(0x485)
 private fun InputsCard(diagnostics: CanboxDiagnostics, hasNotificationAccess: Boolean, onAllow: () -> Unit) {
     val car = diagnostics.car
     SettingsCard {
-        Note("Play something, tune the radio or make a call, and check that it shows up here.")
+        Note(stringResource(R.string.canbox_test_play_something_tune_radio_or))
         if (!hasNotificationAccess) {
-            Notice("Allow notification access", "Media titles and navigation can't be read without it.") {
-                NoticeAction("Allow", onAllow)
+            Notice(stringResource(R.string.common_allow_notification_access), stringResource(R.string.canbox_test_media_titles_navigation_cant_be)) {
+                NoticeAction(stringResource(R.string.common_allow), onAllow)
             }
         }
-        Check("Active app (FYT id)", car.appId.toString(), null)
-        Check("Radio", "${car.frequency ?: "-"} ${car.stationName}", null)
-        Check("Media app", car.mediaPackage ?: "nothing playing", null)
-        Check("Media title", car.mediaTitle ?: "-", null)
-        Check("Bluetooth music title", car.bluetoothTitle.ifBlank { "-" }, null)
-        Check("Phone state", "${car.phoneState} " + PHONE_STATES.getOrElse(car.phoneState) { "" }, null)
-        Check("Caller", listOf(car.phoneName, car.phoneNumber).filter { it.isNotBlank() }.joinToString().ifBlank { "-" }, null)
-        Check("Volume", "${car.volume} of ${car.volumeMax}", null)
-        Check("Heading", car.heading?.let { "${it.toInt()} deg" } ?: "-", null)
-        Check("Speed limit from another app", car.speedLimit?.toString() ?: "-", null)
+        Check(stringResource(R.string.canbox_test_active_app_fyt_id), car.appId.toString(), null)
+        Check(stringResource(R.string.common_radio), "${car.frequency ?: "-"} ${car.stationName}", null)
+        Check(stringResource(R.string.canbox_test_media_app), car.mediaPackage ?: stringResource(R.string.canbox_test_nothing_playing), null)
+        Check(stringResource(R.string.canbox_test_media_title), car.mediaTitle ?: "-", null)
+        Check(stringResource(R.string.canbox_test_bluetooth_music_title), car.bluetoothTitle.ifBlank { "-" }, null)
+        Check(stringResource(R.string.canbox_test_phone_state), "${car.phoneState} " + phoneStates().getOrElse(car.phoneState) { "" }, null)
+        Check(stringResource(R.string.canbox_test_caller), listOf(car.phoneName, car.phoneNumber).filter { it.isNotBlank() }.joinToString().ifBlank { "-" }, null)
+        Check(stringResource(R.string.canbox_test_volume), stringResource(R.string.canbox_test_of, car.volume, car.volumeMax), null)
+        Check(stringResource(R.string.canbox_test_heading), car.heading?.let { stringResource(R.string.canbox_test_deg, it.toInt()) } ?: "-", null)
+        Check(stringResource(R.string.canbox_test_speed_limit_from_another_app), car.speedLimit?.toString() ?: "-", null)
     }
 }
 
-private val PHONE_STATES = listOf("disconnected", "linking", "connected", "dialing", "ringing", "talking", "pairing")
+private fun phoneStates() = listOf(str(R.string.canbox_test_disconnected), str(R.string.canbox_test_linking), str(R.string.canbox_test_connected), str(R.string.canbox_test_dialing), str(R.string.canbox_test_ringing), str(R.string.canbox_test_talking_2), str(R.string.canbox_test_pairing))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -544,54 +543,53 @@ private fun NavigationCard(
     }
     SettingsCard {
         sources.forEach { (source, status) -> CanboxFeature.SourceRow(source, status) }
-        Note("What the car is given, from all of them together:")
+        Note(stringResource(R.string.canbox_test_what_car_given_from_all))
         val car = diagnostics.car
         val merged = car.navigation
-        Check("Turn in", merged?.metersToTurn?.let { "$it m" } ?: "-", merged?.metersToTurn != null)
-        Check("Maneuver", merged?.maneuver?.title ?: "-", merged?.maneuver != null)
-        Check("Road", merged?.road?.ifBlank { null } ?: "-", merged?.road?.isNotBlank() == true)
-        Check("Left", "${merged?.metersLeft ?: "-"} m, ${merged?.minutesLeft ?: "-"} min", merged?.metersLeft != null)
-        Check("Destination", car.destination ?: merged?.destination ?: "-", (car.destination ?: merged?.destination) != null)
+        Check(stringResource(R.string.canbox_test_turn), merged?.metersToTurn?.let { stringResource(R.string.common_m_2, it) } ?: "-", merged?.metersToTurn != null)
+        Check(stringResource(R.string.canbox_test_maneuver), merged?.maneuver?.title ?: "-", merged?.maneuver != null)
+        Check(stringResource(R.string.canbox_test_road), merged?.road?.ifBlank { null } ?: "-", merged?.road?.isNotBlank() == true)
+        Check(stringResource(R.string.canbox_test_left), stringResource(R.string.canbox_test_m_min, merged?.metersLeft ?: "-", merged?.minutesLeft ?: "-"), merged?.metersLeft != null)
+        Check(stringResource(R.string.canbox_test_destination), car.destination ?: merged?.destination ?: "-", (car.destination ?: merged?.destination) != null)
         Check(
-            "Speed limit",
-            car.speedLimit?.let { "$it ${if (car.isSpeedLimitMph) "mph" else "km/h"}" } ?: "-",
+            stringResource(R.string.common_speed_limit),
+            car.speedLimit?.let { "$it ${if (car.isSpeedLimitMph) "mph" else stringResource(R.string.common_unit_km_h)}" } ?: "-",
             car.speedLimit != null,
         )
         Check(
-            "Speed camera",
+            stringResource(R.string.canbox_test_speed_camera),
             car.speedCamera?.let { c ->
-                c.kind.title + (c.limitKmh?.let { ", $it km/h" } ?: "") + (c.metersAway?.let { ", in $it m" } ?: "")
+                c.kind.title + (c.limitKmh?.let { stringResource(R.string.common_km_h, it) } ?: "") + (c.metersAway?.let { stringResource(R.string.common_m, it) } ?: "")
             } ?: "-",
             car.speedCamera != null,
         )
     }
-    SectionLabel("Navigation notification")
+    SectionLabel(stringResource(R.string.common_navigation_notification))
     SettingsCard {
         if (seen == null) {
-            Note("No notification seen yet. Start guidance in Google Maps (also the patched one) or OsmAnd.")
+            Note(stringResource(R.string.canbox_test_no_notification_seen_yet_start))
             return@SettingsCard
         }
-        Check("App", seen.app, null)
-        Check("Title", seen.title.ifBlank { "-" }, null)
-        Check("Text", seen.text.ifBlank { "-" }, null)
-        Check("Header", seen.subText.ifBlank { "-" }, null)
+        Check(stringResource(R.string.canbox_test_app), seen.app, null)
+        Check(stringResource(R.string.canbox_test_title), seen.title.ifBlank { "-" }, null)
+        Check(stringResource(R.string.canbox_test_text), seen.text.ifBlank { "-" }, null)
+        Check(stringResource(R.string.canbox_test_header), seen.subText.ifBlank { "-" }, null)
         if (navigation == null) {
-            Note("Guidance has ended, or no distance could be read from it.")
+            Note(stringResource(R.string.canbox_test_guidance_has_ended_or_no))
         } else {
-            Check("Read: to next turn", navigation.metersToTurn?.let { "$it m" } ?: "-", navigation.metersToTurn != null)
-            Check("Read: maneuver", navigation.maneuver?.title ?: "-", navigation.maneuver != null)
-            Check("Read: road", navigation.road.ifBlank { "-" }, navigation.road.isNotBlank())
-            Check("Read: left", "${navigation.metersLeft ?: "-"} m, ${navigation.minutesLeft ?: "-"} min", navigation.metersLeft != null)
+            Check(stringResource(R.string.canbox_test_read_next_turn), navigation.metersToTurn?.let { stringResource(R.string.common_m_2, it) } ?: "-", navigation.metersToTurn != null)
+            Check(stringResource(R.string.canbox_test_read_maneuver), navigation.maneuver?.title ?: "-", navigation.maneuver != null)
+            Check(stringResource(R.string.canbox_test_read_road), navigation.road.ifBlank { "-" }, navigation.road.isNotBlank())
+            Check(stringResource(R.string.canbox_test_read_left), stringResource(R.string.canbox_test_m_min, navigation.metersLeft ?: "-", navigation.minutesLeft ?: "-"), navigation.metersLeft != null)
         }
         val icon = seen.icon
         val signature = seen.iconSignature
         if (icon != null && signature != null) {
             Note(
-                "Arrow pictures are learned from steps whose text names the maneuver. If this one is missing " +
-                    "or wrong, choose what it means."
+                stringResource(R.string.canbox_test_arrow_pictures_are_learned_from)
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(icon.asImageBitmap(), contentDescription = "Arrow picture", modifier = Modifier.size(64.dp))
+                Image(icon.asImageBitmap(), contentDescription = stringResource(R.string.canbox_test_arrow_picture), modifier = Modifier.size(64.dp))
                 FlowRow(
                     modifier = Modifier.padding(start = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -614,7 +612,7 @@ private fun NavigationCard(
 private fun FramesCard(diagnostics: CanboxDiagnostics) {
     SettingsCard {
         if (diagnostics.data.isEmpty()) {
-            Note("Nothing is being sent: nothing is ticked or tested.")
+            Note(stringResource(R.string.canbox_test_nothing_being_sent_nothing_ticked))
         }
         diagnostics.data.forEach { (canId, data) ->
             Text(
@@ -662,13 +660,10 @@ private fun CustomFramesCard(
 ) {
     SettingsCard {
         Note(
-            "Add your own CAN frames with any ID (0x000 to 0x7FF) and 8 bytes. While switched on they are sent " +
-                "every 200 ms, as long as the canbox features or this screen run. IDs the box has a slot for " +
-                "(see the frame list) replace what that slot sends; at most ${CanboxProtocol.CUSTOM_SLOTS} other " +
-                "IDs can be sent at once. Needs the current canbox firmware.",
+            stringResource(R.string.canbox_test_add_your_own_can_frames, CanboxProtocol.CUSTOM_SLOTS),
         )
         if (customFrames.isEmpty()) {
-            Note("No custom frames added yet.")
+            Note(stringResource(R.string.canbox_test_no_custom_frames_added_yet))
         }
     }
 
@@ -700,9 +695,9 @@ private fun CustomFramesCard(
                 }.distinctBy { it.canId }.indexOfFirst { it.canId == frame.canId } >= CanboxProtocol.CUSTOM_SLOTS
                 Text(
                     text = when {
-                        !frame.isValidId -> " (ID above 0x7FF)"
-                        isOverflow -> " (more than ${CanboxProtocol.CUSTOM_SLOTS} custom IDs on: not sent)"
-                        isKnown -> " (replaces the box's slot)"
+                        !frame.isValidId -> stringResource(R.string.canbox_test_id_above_0x7ff)
+                        isOverflow -> stringResource(R.string.canbox_test_more_than_custom_ids_not, CanboxProtocol.CUSTOM_SLOTS)
+                        isKnown -> stringResource(R.string.canbox_test_replaces_boxs_slot)
                         else -> ""
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -710,7 +705,7 @@ private fun CustomFramesCard(
                     modifier = Modifier.padding(start = 8.dp).weight(1f),
                 )
                 TextButton(onClick = { viewModel.deleteCustomFrame(frame.id) }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error)
                 }
                 Switch(
                     checked = frame.enabled,
@@ -719,7 +714,7 @@ private fun CustomFramesCard(
                 )
             }
 
-            val labels = if (frame.canId in CanboxProtocol.SLOT_IDS) FrameDocs.bytes(frame.canId) else List(8) { "your data" }
+            val labels = if (frame.canId in CanboxProtocol.SLOT_IDS) FrameDocs.bytes(frame.canId) else List(8) { stringResource(R.string.canbox_test_your_data) }
             for (i in 0 until 8) {
                 val label = labels[i]
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -763,7 +758,7 @@ private fun CustomFramesCard(
 
     SettingsCard {
         FilledTonalButton(onClick = { viewModel.addCustomFrame(0x115, List(8) { 0 }) }) {
-            Text("Add custom frame")
+            Text(stringResource(R.string.canbox_test_add_custom_frame))
         }
     }
 }

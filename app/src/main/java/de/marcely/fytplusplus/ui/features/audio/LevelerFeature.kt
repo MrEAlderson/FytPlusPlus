@@ -17,10 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.audio.EngineState
 import de.marcely.fytplusplus.ui.audio.LevelerAmount
 import de.marcely.fytplusplus.ui.audio.LevelerMethod
@@ -33,12 +35,13 @@ import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.FeatureToggle
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.util.str
 
 object LevelerFeature : Feature {
     override val id = "audio_leveler"
-    override val title = "Adaptive leveler"
-    override val description =
-        "Evens out loud and quiet passages, so you hear both in a noisy cabin."
+    override val title: String get() = str(R.string.leveler_adaptive_leveler)
+    override val description: String get() =
+        str(R.string.leveler_evens_out_loud_quiet_passages)
     override val icon: ImageVector = Icons.Rounded.Compress
     override val category = FeatureCategory.SOUND
 
@@ -62,9 +65,9 @@ object LevelerFeature : Feature {
         val problem = (uiState.engine as? EngineState.Failed)?.leveler == true ||
             (uiState.method == LevelerMethod.SIMPLE && uiState.message != null)
         return when {
-            !uiState.isEnabled -> FeatureState("Off", toggle = toggle)
-            problem -> FeatureState("Problem, see details", StatusTone.ERROR, toggle)
-            else -> FeatureState("On · ${uiState.method.title}", StatusTone.ACTIVE, toggle)
+            !uiState.isEnabled -> FeatureState(stringResource(R.string.common_off), toggle = toggle)
+            problem -> FeatureState(stringResource(R.string.common_problem_see_details), StatusTone.ERROR, toggle)
+            else -> FeatureState(stringResource(R.string.common_on_2, uiState.method.title), StatusTone.ACTIVE, toggle)
         }
     }
 
@@ -74,7 +77,7 @@ object LevelerFeature : Feature {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
         SettingsCard {
-            AudioLabel("Method")
+            AudioLabel(stringResource(R.string.common_method))
             // The method waiting for the warning to be confirmed.
             var asked by remember { mutableStateOf<LevelerMethod?>(null) }
             Column(modifier = Modifier.selectableGroup()) {
@@ -85,8 +88,8 @@ object LevelerFeature : Feature {
                         description = method.summary,
                         isSelected = uiState.method == method,
                         isEnabled = isAvailable && uiState.work == null,
-                        tag = if (method.needsRoot) "System effect" else null,
-                        warning = if (isAvailable) null else "Needs root",
+                        tag = if (method.needsRoot) stringResource(R.string.common_system_effect) else null,
+                        warning = if (isAvailable) null else stringResource(R.string.common_needs_root),
                         onClick = {
                             if (method.needsRoot && !uiState.method.needsRoot) asked = method
                             else viewModel.setMethod(method)
@@ -110,19 +113,19 @@ object LevelerFeature : Feature {
                 isUsed = uiState.method.needsRoot,
                 isEnabled = uiState.isEnabled,
                 message = uiState.message.takeIf { !uiState.method.needsRoot },
-                offHint = "Switch the leveler on to hear it."
+                offHint = stringResource(R.string.leveler_switch_leveler_hear)
             )
         }
 
         SettingsCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) { AudioLabel("Fine tuning") }
+                Column(modifier = Modifier.weight(1f)) { AudioLabel(stringResource(R.string.common_fine_tuning)) }
                 // Kept in place while hidden, so that the card does not jump when a setting changes.
                 TextButton(
                     onClick = viewModel::reset,
                     enabled = !uiState.isDefault,
                     modifier = Modifier.alpha(if (uiState.isDefault) 0f else 1f)
-                ) { Text("Reset") }
+                ) { Text(stringResource(R.string.common_reset)) }
             }
             Tuning(uiState, viewModel)
         }
@@ -148,38 +151,32 @@ object LevelerFeature : Feature {
 
             LevelerMethod.LOOK_AHEAD -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 TuningSlider(
-                    "Evening out", uiState.evening, 0, 100, "%",
-                    "How close loud and quiet songs are brought together.", viewModel::setEvening
+                    stringResource(R.string.leveler_evening_out), uiState.evening, 0, 100, "%",
+                    stringResource(R.string.leveler_how_close_loud_quiet_songs), viewModel::setEvening
                 )
                 TuningSlider(
-                    "Loudness", -uiState.targetDb, -24, -8, " dB",
-                    "How loud it should end up. Closer to zero is louder.", viewModel::setTarget
+                    stringResource(R.string.leveler_loudness), -uiState.targetDb, -24, -8, " dB",
+                    stringResource(R.string.leveler_how_loud_should_end_up), viewModel::setTarget
                 )
                 TuningSlider(
-                    "Largest boost", uiState.maxBoostDb, 0, 15, " dB",
-                    "The most a quiet passage is ever turned up.", viewModel::setMaxBoost, prefix = "+"
+                    stringResource(R.string.leveler_largest_boost), uiState.maxBoostDb, 0, 15, " dB",
+                    stringResource(R.string.leveler_most_quiet_passage_ever_turned), viewModel::setMaxBoost, prefix = "+"
                 )
                 TuningSlider(
-                    "Reaction time", uiState.reactionSec, 1, 10, " s",
-                    "Longer keeps the swings within a song.", viewModel::setReaction
+                    stringResource(R.string.leveler_reaction_time), uiState.reactionSec, 1, 10, stringResource(R.string.leveler_s),
+                    stringResource(R.string.leveler_longer_keeps_swings_within_song), viewModel::setReaction
                 )
             }
         }
     }
 
     private fun help(method: LevelerMethod): String {
-        val common = "\n\nIt shapes the head unit's speakers (and optical, except in full-bypass pass-through)."
+        val common = str(R.string.leveler_shapes_head_units_speakers_optical)
         return when (method) {
             LevelerMethod.SIMPLE ->
-                "A car cabin has a high, changing noise floor, so quiet passages disappear and loud ones jump " +
-                    "out. This turns the loud parts down and lifts everything by a fixed amount, so the quiet " +
-                    "ones come up. Short spikes in very dynamic recordings can still clip." + common
+                str(R.string.leveler_car_cabin_has_high_changing) + common
             LevelerMethod.LOOK_AHEAD ->
-                "It follows the loudness over the last moments and moves the volume towards your target, " +
-                    "judging it with the bass turned down so that a heavy beat doesn't pump it. A limiter sees " +
-                    "peaks 5 ms early, so they don't clip. Silence is not turned up.\n\n" +
-                    "It runs as an effect of FYT++'s own inside the head unit's audio service, shared with the " +
-                    "de-esser. A reboot takes it out again and the app then loads it anew." + common
+                str(R.string.leveler_follows_loudness_over_last_moments) + common
         }
     }
 }

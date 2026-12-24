@@ -3,6 +3,7 @@ package de.marcely.fytplusplus.ui.features.privacy
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.privacy.AgnssMode
 import de.marcely.fytplusplus.privacy.DeviceStatus
 import de.marcely.fytplusplus.privacy.FileServerMode
@@ -13,6 +14,7 @@ import de.marcely.fytplusplus.privacy.ProbeMode
 import de.marcely.fytplusplus.privacy.gnss.StationCatalog
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.util.AppScope
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -147,7 +149,7 @@ class PrivacyViewModel(application: Application) : AndroidViewModel(application)
                 val problem = if (SUExecutor.isAccessActive.value) {
                     PrivacyController.apply(application)
                 } else {
-                    "Needs root access"
+                    str(R.string.common_needs_root_access)
                 }
                 _uiState.update { it.copy(applyProblem = problem) }
             } finally {

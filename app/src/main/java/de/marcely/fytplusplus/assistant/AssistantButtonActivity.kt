@@ -6,8 +6,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.Toast
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -113,7 +115,7 @@ class AssistantButtonActivity : Activity() {
             }
         }
         if (!isOpened) {
-            Toast.makeText(this, "FYT++ could not open the chosen assistant.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, str(R.string.assistant_button_activity_fyt_plus_plus_could_not), Toast.LENGTH_LONG).show()
         }
         finish()
     }

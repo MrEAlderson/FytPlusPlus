@@ -63,6 +63,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +78,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.common.rememberAppIconBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.marcely.fytplusplus.ui.theme.FytPlusPlusTheme
@@ -132,7 +134,7 @@ fun AutoStartContent(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
-                Icon(imageVector = Icons.Rounded.Add, contentDescription = "Add Auto Start Item")
+                Icon(imageVector = Icons.Rounded.Add, contentDescription = stringResource(R.string.auto_start_add_auto_start_item))
             }
         }
     ) { innerPadding ->
@@ -152,13 +154,12 @@ fun AutoStartContent(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Auto Start Manager",
+                        text = stringResource(R.string.auto_start_auto_start_manager),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Configure apps, activities, and services to launch in the background." +
-                                " Both regular boot and fast boot are supported",
+                        text = stringResource(R.string.auto_start_configure_apps_activities_services_launch),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -195,12 +196,12 @@ fun AutoStartContent(
                             )
                             Column {
                                 Text(
-                                    text = "Advanced Settings",
+                                    text = stringResource(R.string.auto_start_advanced_settings),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Hidden screen, periodic checks & testing",
+                                    text = stringResource(R.string.auto_start_hidden_screen_periodic_checks_testing),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -209,7 +210,7 @@ fun AutoStartContent(
                         IconButton(onClick = { isAdvancedExpanded = !isAdvancedExpanded }) {
                             Icon(
                                 imageVector = if (isAdvancedExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                contentDescription = if (isAdvancedExpanded) "Collapse Advanced" else "Expand Advanced"
+                                contentDescription = if (isAdvancedExpanded) stringResource(R.string.auto_start_collapse_advanced) else stringResource(R.string.auto_start_expand_advanced)
                             )
                         }
                     }
@@ -230,7 +231,7 @@ fun AutoStartContent(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Start apps on a hidden screen (experimental)",
+                                            text = stringResource(R.string.auto_start_start_apps_hidden_screen_experimental),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -241,12 +242,7 @@ fun AutoStartContent(
                                     )
                                 }
                                 Text(
-                                    text = "Apps and activities are first started on an invisible virtual screen, so their " +
-                                        "start-up and splash screens don't cover what you're using. After about " +
-                                        "${AutoStartExecutor.HIDDEN_HOLD_MS / 1000} seconds they're moved to the real screen " +
-                                        "and the previous app is put back on top, which may still show a short flicker. " +
-                                        "Needs root (may not work with Shizuku/ADB) and a firmware that allows apps on " +
-                                        "extra screens. If an app can't be started there, it's launched normally.",
+                                    text = stringResource(R.string.auto_start_apps_activities_are_first_started, AutoStartExecutor.HIDDEN_HOLD_MS / 1000),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -261,12 +257,12 @@ fun AutoStartContent(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Periodic Auto-Start Checks",
+                                            text = stringResource(R.string.auto_start_periodic_auto_start_checks),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "Starts missing items again, including apps the firmware killed and Android only brought back as an empty process",
+                                            text = stringResource(R.string.auto_start_starts_missing_items_again_including),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -297,8 +293,8 @@ fun AutoStartContent(
                                                     onSetPeriodicInterval(num)
                                                 }
                                             },
-                                            label = { Text("Periodic Interval") },
-                                            suffix = { Text("s") },
+                                            label = { Text(stringResource(R.string.auto_start_periodic_interval)) },
+                                            suffix = { Text(stringResource(R.string.auto_start_s)) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true,
                                             modifier = Modifier.width(180.dp)
@@ -314,12 +310,12 @@ fun AutoStartContent(
 
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = "Test Auto-Start & Force Kill",
+                                    text = stringResource(R.string.auto_start_test_auto_start_force_kill),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Stops everything in the auto-start list, to test whether it starts again.",
+                                    text = stringResource(R.string.auto_start_stops_everything_auto_start_list),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -340,7 +336,7 @@ fun AutoStartContent(
                                             color = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Killing Configured Apps...")
+                                        Text(stringResource(R.string.auto_start_killing_configured_apps))
                                     } else {
                                         Icon(
                                             imageVector = Icons.Rounded.Stop,
@@ -348,7 +344,7 @@ fun AutoStartContent(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Force Kill Configured Apps")
+                                        Text(stringResource(R.string.auto_start_force_kill_configured_apps))
                                     }
                                 }
                             }
@@ -385,12 +381,12 @@ fun AutoStartContent(
                                 tint = MaterialTheme.colorScheme.outline
                             )
                             Text(
-                                text = "Nothing starts automatically yet",
+                                text = stringResource(R.string.auto_start_nothing_starts_automatically_yet),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Tap + to add an app, activity or service.",
+                                text = stringResource(R.string.auto_start_tap_plus_add_app_activity),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -410,9 +406,9 @@ fun AutoStartContent(
                         if (groupItems.isNotEmpty()) {
                             Text(
                                 text = when (type) {
-                                    AutoStartType.APP -> "Apps"
-                                    AutoStartType.ACTIVITY -> "Activities"
-                                    AutoStartType.SERVICE -> "Services"
+                                    AutoStartType.APP -> stringResource(R.string.auto_start_apps)
+                                    AutoStartType.ACTIVITY -> stringResource(R.string.auto_start_activities)
+                                    AutoStartType.SERVICE -> stringResource(R.string.auto_start_services)
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
@@ -448,8 +444,8 @@ fun AutoStartContent(
     if (itemToDelete != null) {
         AlertDialog(
             onDismissRequest = { itemToDelete = null },
-            title = { Text("Delete Auto-Start Item") },
-            text = { Text("Are you sure you want to remove '${itemToDelete?.appName}' from auto-start?") },
+            title = { Text(stringResource(R.string.auto_start_delete_auto_start_item)) },
+            text = { Text(stringResource(R.string.auto_start_are_you_sure_you_want, itemToDelete?.appName.orEmpty())) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -460,12 +456,12 @@ fun AutoStartContent(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.common_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { itemToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -559,13 +555,13 @@ fun AutoStartItemRow(
                     IconButton(onClick = { isItemAdvancedExpanded = !isItemAdvancedExpanded }) {
                         Icon(
                             imageVector = if (isItemAdvancedExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            contentDescription = "Advanced Item Options"
+                            contentDescription = stringResource(R.string.auto_start_advanced_item_options)
                         )
                     }
                     IconButton(onClick = onDelete) {
                         Icon(
                             imageVector = Icons.Rounded.Delete,
-                            contentDescription = "Delete Item",
+                            contentDescription = stringResource(R.string.auto_start_delete_item),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -586,12 +582,12 @@ fun AutoStartItemRow(
                     )
                     Column {
                         Text(
-                            text = "With Wi-Fi",
+                            text = stringResource(R.string.auto_start_wi_fi),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Only launch when Wi-Fi and internet are connected",
+                            text = stringResource(R.string.auto_start_only_launch_when_wi_fi),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -655,7 +651,7 @@ fun AddAutoStartDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Auto-Start Item") },
+        title = { Text(stringResource(R.string.auto_start_add_auto_start_item_2)) },
         text = {
             // Back walks the wizard backwards (summary → component list → app list → clear search)
             // and only closes the dialog from the untouched first step, so one press doesn't lose
@@ -683,7 +679,7 @@ fun AddAutoStartDialog(
                 val isWide = maxWidth > 550.dp
 
                 val typeSelectorContent: @Composable () -> Unit = {
-                    Text(text = "1. Choose Type", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.auto_start_1_choose_type), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -705,7 +701,7 @@ fun AddAutoStartDialog(
                                         }
                                     }
                                 },
-                                label = { Text(type.name) },
+                                label = { Text(type.label()) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = icon,
@@ -736,7 +732,7 @@ fun AddAutoStartDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "System Apps",
+                                text = stringResource(R.string.auto_start_system_apps),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -751,7 +747,7 @@ fun AddAutoStartDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "2. Select Application", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                            Text(text = stringResource(R.string.auto_start_2_select_application), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             systemAppsCheckbox()
                         }
 
@@ -778,7 +774,7 @@ fun AddAutoStartDialog(
                             OutlinedTextField(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
-                                label = { Text("Search apps...") },
+                                label = { Text(stringResource(R.string.auto_start_search_apps)) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true
                             )
@@ -836,12 +832,12 @@ fun AddAutoStartDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "3. Select ${selectedType.name}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                            Text(text = if (selectedType == AutoStartType.SERVICE) stringResource(R.string.auto_start_3_select_service) else stringResource(R.string.auto_start_3_select_activity), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             TextButton(onClick = { selectedPackageName = null; selectedClassName = null }) {
-                                Text("Change App")
+                                Text(stringResource(R.string.auto_start_change_app))
                             }
                         }
-                        Text(text = "App: ${selectedApp?.appName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        Text(text = stringResource(R.string.auto_start_app, selectedApp?.appName.orEmpty()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
 
                         if (uiState.availableComponents.isEmpty()) {
                             Box(
@@ -850,7 +846,7 @@ fun AddAutoStartDialog(
                                     .height(if (isWide) 140.dp else 160.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = "No ${selectedType.name.lowercase()}s found in package.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(text = if (selectedType == AutoStartType.SERVICE) stringResource(R.string.auto_start_no_services_found_package) else stringResource(R.string.auto_start_no_activities_found_package), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else {
                             LazyColumn(
@@ -886,7 +882,7 @@ fun AddAutoStartDialog(
                                 .wrapContentHeight(),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(text = "Summary", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                            Text(text = stringResource(R.string.auto_start_summary), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -906,19 +902,19 @@ fun AddAutoStartDialog(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(text = "Summary (Tap to reconfigure)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                        Text(text = stringResource(R.string.auto_start_summary_tap_reconfigure), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                         Icon(
                                             imageVector = Icons.Rounded.Edit,
-                                            contentDescription = "Reconfigure",
+                                            contentDescription = stringResource(R.string.auto_start_reconfigure),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text(text = "Type: ${selectedType.name}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                                    Text(text = "App: ${selectedApp?.appName}", style = MaterialTheme.typography.bodySmall)
+                                    Text(text = stringResource(R.string.auto_start_type, selectedType.label()), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                    Text(text = stringResource(R.string.auto_start_app, selectedApp?.appName.orEmpty()), style = MaterialTheme.typography.bodySmall)
                                     if (selectedComponent != null) {
-                                        Text(text = "Component: ${selectedComponent?.className}", style = MaterialTheme.typography.bodySmall)
+                                        Text(text = stringResource(R.string.auto_start_component, selectedComponent?.className.orEmpty()), style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                             }
@@ -928,7 +924,7 @@ fun AddAutoStartDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(text = "With Wi-Fi", style = MaterialTheme.typography.bodyMedium)
+                                Text(text = stringResource(R.string.auto_start_wi_fi), style = MaterialTheme.typography.bodyMedium)
                                 Switch(checked = requireWifi, onCheckedChange = { requireWifi = it })
                             }
                         }
@@ -958,9 +954,9 @@ fun AddAutoStartDialog(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(text = "Selected App", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                        Text(text = stringResource(R.string.auto_start_selected_app), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         TextButton(onClick = { selectedPackageName = null; selectedClassName = null }) {
-                                            Text("Change")
+                                            Text(stringResource(R.string.auto_start_change))
                                         }
                                     }
                                     Text(text = selectedApp?.appName ?: "", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -1014,12 +1010,12 @@ fun AddAutoStartDialog(
                 },
                 enabled = canAdd
             ) {
-                Text("Add")
+                Text(stringResource(R.string.auto_start_add))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         }
     )
@@ -1085,12 +1081,12 @@ fun ForceKillResultDialog(
                 }
                 Column {
                     Text(
-                        text = "Force Kill Results",
+                        text = stringResource(R.string.auto_start_force_kill_results),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Auto-start apps kill operation summary",
+                        text = stringResource(R.string.auto_start_auto_start_apps_kill_operation),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1125,12 +1121,12 @@ fun ForceKillResultDialog(
                                 modifier = Modifier.size(36.dp)
                             )
                             Text(
-                                text = "Nothing to stop",
+                                text = stringResource(R.string.auto_start_nothing_stop),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "No auto-start items are set up.",
+                                text = stringResource(R.string.auto_start_no_auto_start_items_are),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -1143,8 +1139,8 @@ fun ForceKillResultDialog(
 
                     val failedCount = killed.count { !it.wasKilled }
                     Text(
-                        text = "Stopped: ${killed.size - failedCount}. Already not running: ${alreadyKilled.size}." +
-                            if (failedCount > 0) " Couldn't be stopped: $failedCount." else "",
+                        text = stringResource(R.string.auto_start_stopped_already_not_running, killed.size - failedCount, alreadyKilled.size) +
+                            if (failedCount > 0) stringResource(R.string.auto_start_couldnt_be_stopped, failedCount) else "",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1152,7 +1148,7 @@ fun ForceKillResultDialog(
                     if (killed.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                text = "Killed Apps (${killed.size})",
+                                text = stringResource(R.string.auto_start_killed_apps, killed.size),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -1161,7 +1157,7 @@ fun ForceKillResultDialog(
                                 ForceKillAppRow(
                                     appName = app.appName,
                                     packageName = app.packageName,
-                                    statusText = if (app.wasKilled) "Killed" else "Failed",
+                                    statusText = if (app.wasKilled) stringResource(R.string.auto_start_killed) else stringResource(R.string.auto_start_failed),
                                     statusColor = if (app.wasKilled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
                                     contentColor = if (app.wasKilled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
                                 )
@@ -1172,7 +1168,7 @@ fun ForceKillResultDialog(
                     if (alreadyKilled.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                text = "Already Not Running (${alreadyKilled.size})",
+                                text = stringResource(R.string.auto_start_already_not_running, alreadyKilled.size),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1181,7 +1177,7 @@ fun ForceKillResultDialog(
                                 ForceKillAppRow(
                                     appName = app.appName,
                                     packageName = app.packageName,
-                                    statusText = "Not Running",
+                                    statusText = stringResource(R.string.auto_start_not_running),
                                     statusColor = MaterialTheme.colorScheme.surfaceVariant,
                                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1285,4 +1281,11 @@ fun ForceKillAppRow(
             }
         }
     }
+}
+
+@Composable
+private fun AutoStartType.label(): String = when (this) {
+    AutoStartType.APP -> stringResource(R.string.auto_start_app_2)
+    AutoStartType.ACTIVITY -> stringResource(R.string.auto_start_activity)
+    AutoStartType.SERVICE -> stringResource(R.string.auto_start_service)
 }

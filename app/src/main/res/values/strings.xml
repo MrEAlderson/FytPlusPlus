@@ -1,8 +1,1808 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FytPlusPlus</string>
+    <string name="app_name" translatable="false">FytPlusPlus</string>
     <string name="acc_listener_channel">Background listener</string>
     <string name="acc_listener_title">Running in the background</string>
     <string name="assistant_button_label">FYT++ Assistant Button</string>
     <string name="maps_screen_service_label">FYT++ canbox: Google Maps</string>
     <string name="maps_screen_service_description">Reads Google Maps\' screen for the car\'s cluster: the next turn, the destination and the speed limit sign. No other app is looked at, and nothing is stored.</string>
+    <string name="canbox_notification_listener_label">Canbox data</string>
+
+    <!-- Used in several places -->
+    <string name="common_needs_notification_access">Needs the notification access</string>
+    <string name="common_km_h">, %1$s km/h</string>
+    <string name="common_unit_km_h">km/h</string>
+    <string name="common_m">, in %1$s m</string>
+    <string name="common_caller_number">Caller number</string>
+    <string name="common_caller_name">Caller name</string>
+    <string name="common_speed_limit">Speed limit</string>
+    <string name="common_language_volume">Language and volume</string>
+    <string name="common_unused_oem_frames">Unused OEM frames</string>
+    <string name="common_navigation">Navigation</string>
+    <string name="common_off">Off</string>
+    <string name="common_not_connected">Not connected</string>
+    <string name="common_navigation_notification">Navigation notification</string>
+    <string name="common_exit_code">exit code %1$s</string>
+    <string name="common_couldnt_change">Couldn\'t change it: %1$s</string>
+    <string name="common_unit_didnt_keep_change">The unit didn\'t keep the change.</string>
+    <string name="common_usb_mic">USB mic</string>
+    <string name="common_stock">Stock</string>
+    <string name="common_own_provider">Own provider</string>
+    <string name="common_google_only">Google only</string>
+    <string name="common_block">Block</string>
+    <string name="common_applying">Applying...</string>
+    <string name="common_checking">Checking...</string>
+    <string name="common_unknown">unknown</string>
+    <string name="common_active">Active</string>
+    <string name="common_not_working">Not working</string>
+    <string name="common_working">Working</string>
+    <string name="common_ready">Ready</string>
+    <string name="common_just_now">just now</string>
+    <string name="common_connected">Connected</string>
+    <string name="common_couldnt_connect">Couldn\'t connect</string>
+    <string name="common_connecting">Connecting...</string>
+    <string name="common_access_isnt_set_up">Access isn\'t set up</string>
+    <string name="common_recommended">Recommended</string>
+    <string name="common_not_set_up">Not set up</string>
+    <string name="common_not_available">Not available</string>
+    <string name="common_simple">Simple</string>
+    <string name="common_automatic">Automatic</string>
+    <string name="common_boot">boot</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_canbox_logger">Canbox logger</string>
+    <string name="common_open">Open</string>
+    <string name="common_back">Back</string>
+    <string name="common_clear">Clear</string>
+    <string name="common_connecting_2">Connecting</string>
+    <string name="common_one_moment">One moment.</string>
+    <string name="common_head_unit_not_reachable">Head unit not reachable</string>
+    <string name="common_unknown_error">unknown error</string>
+    <string name="common_failed">Failed: %1$s</string>
+    <string name="common_close">Close</string>
+    <string name="common_settings">Settings</string>
+    <string name="common_stop">Stop</string>
+    <string name="common_collapse">Collapse</string>
+    <string name="common_expand">Expand</string>
+    <string name="common_auto_start">Auto start</string>
+    <string name="common_sound">Sound</string>
+    <string name="common_system">System</string>
+    <string name="common_events">Events</string>
+    <string name="common_reset">Reset</string>
+    <string name="common_today">Today</string>
+    <string name="common_needs_root_access">Needs root access</string>
+    <string name="common_needs_access">Needs access</string>
+    <string name="common_set_up">Set up</string>
+    <string name="common_problem_see_details">Problem, see details</string>
+    <string name="common_on">On</string>
+    <string name="common_didnt_work">That didn\'t work</string>
+    <string name="common_on_2">On · %1$s</string>
+    <string name="common_method">Method</string>
+    <string name="common_system_effect">System effect</string>
+    <string name="common_needs_root">Needs root</string>
+    <string name="common_fine_tuning">Fine tuning</string>
+    <string name="common_strength">Strength</string>
+    <string name="common_couldnt_change_sound">Couldn\'t change the sound</string>
+    <string name="common_this_firmware_may_not_allow">This firmware may not allow it.</string>
+    <string name="common_microphone_not_allowed">Microphone not allowed</string>
+    <string name="common_what_does">What it does</string>
+    <string name="common_not_active_yet">Not active yet</string>
+    <string name="common_not_supported">Not supported</string>
+    <string name="common_allow">Allow</string>
+    <string name="common_waiting_car">Waiting for the car</string>
+    <string name="common_allow_notification_access">Allow notification access</string>
+    <string name="common_radio">Radio</string>
+    <string name="common_choose_allow_all_time">Choose \"Allow all the time\".</string>
+    <string name="common_allow_location">Allow location</string>
+    <string name="common_app_settings">App settings</string>
+    <string name="common_not_ready">Not ready</string>
+    <string name="common_m_2">%1$s m</string>
+    <string name="common_what_this_does">What this does</string>
+    <string name="common_saved_downloads">Saved to Downloads</string>
+    <string name="common_seconds">%1$s seconds</string>
+    <string name="common_not_rooted_yet">Not rooted yet</string>
+    <string name="common_checking_unit">Checking the unit</string>
+    <string name="common_basic">Basic</string>
+    <string name="common_advanced">Advanced</string>
+    <string name="common_stopped">Stopped: %1$s.</string>
+    <string name="common_stopped_2">Stopped.</string>
+    <string name="common_trigger">%1$s (trigger: %2$s)</string>
+    <string name="common_on_3">on</string>
+    <string name="common_off_2">off</string>
+    <string name="common_developer">Developer</string>
+    <string name="common_features">Features</string>
+    <string name="common_pick_launcher_use_first">Pick the launcher to use first.</string>
+    <string name="common_install">Install</string>
+    <string name="common_installed_version">Installed version: %1$s</string>
+    <string name="common_update_failed">Update failed</string>
+    <string name="common_update_could_not_be_installed">The update could not be installed.</string>
+
+    <!-- AssistantButtonActivity -->
+    <string name="assistant_button_activity_fyt_plus_plus_could_not">FYT++ could not open the chosen assistant.</string>
+
+    <!-- BatteryMonitor -->
+    <string name="battery_monitor_car_battery_low">Car battery is low</string>
+    <string name="battery_monitor_your_limit">%1$s, your limit is %2$s</string>
+
+    <!-- LowBatteryOverlay -->
+    <string name="low_battery_overlay_car_battery_low">Car battery is low: %1$s</string>
+
+    <!-- BlitzerDeSource -->
+    <string name="blitzer_de_speed_cameras_hazards_cameras_limit">Speed cameras and hazards with the camera\'s limit, from its warning notification.</string>
+    <string name="blitzer_de_not_installed_head_unit">Not installed on the head unit</string>
+    <string name="blitzer_de_warning_cant_be_read">Its warning \"%1$s\" can\'t be read</string>
+    <string name="blitzer_de_waiting_warning_blitzer_de_shows">Waiting for a warning. Blitzer.de shows them as notification only in the background, and with its setting for warning notifications on.</string>
+
+    <!-- CanboxExtra -->
+    <string name="canbox_extra_audio_source_frequency">Audio source and frequency</string>
+    <string name="canbox_extra_radio_band_frequency_bluetooth_media">Radio band and frequency, Bluetooth, media and call state on the cluster. Media apps show as Bluetooth audio.</string>
+    <string name="canbox_extra_radio_preset_number">Radio preset number</string>
+    <string name="canbox_extra_station_button_use">The station button in use.</string>
+    <string name="canbox_extra_fm_station_name">FM station name</string>
+    <string name="canbox_extra_rds_name_station">The RDS name of the station.</string>
+    <string name="canbox_extra_dab_station_name">DAB station name</string>
+    <string name="canbox_extra_what_dab_app_reports_as">What a DAB app reports as its title.</string>
+    <string name="canbox_extra_track_title">Track title</string>
+    <string name="canbox_extra_title_what_playing">The title of what is playing.</string>
+    <string name="canbox_extra_usb_media_title">USB media title</string>
+    <string name="canbox_extra_title_again_id_usb_media">The title again, on the ID for USB media, while the head unit\'s own player is in front.</string>
+    <string name="canbox_extra_phone_call_status">Phone call status</string>
+    <string name="canbox_extra_tells_car_bluetooth_call_running">Tells the car that a Bluetooth call is running.</string>
+    <string name="canbox_extra_number_current_call">The number of the current call.</string>
+    <string name="canbox_extra_contact_name_current_call">The contact name of the current call.</string>
+    <string name="canbox_extra_turn_by_turn_arrows">Turn-by-turn arrows</string>
+    <string name="canbox_extra_distance_next_turn_bar_arrows">Distance to the next turn, its bar, and the arrows you assigned below. From Driveby Auto, else the navigation app\'s notification.</string>
+    <string name="canbox_extra_distance_time_destination">Distance and time to destination</string>
+    <string name="canbox_extra_from_driveby_auto_else_navigation">From Driveby Auto, else the navigation app\'s notification.</string>
+    <string name="canbox_extra_destination_name">Destination name</string>
+    <string name="canbox_extra_where_route_goes_as_driveby">Where the route goes, as Driveby Auto says; else the next road, or a destination another app sends to FYT++.</string>
+    <string name="canbox_extra_limit_maps_sign_from_driveby">The limit on Maps\' sign, from Driveby Auto, or one another app sends to FYT++. Maps on its own screen shows it only with its speed limits setting on.</string>
+    <string name="canbox_extra_speed_cameras">Speed cameras</string>
+    <string name="canbox_extra_camera_warner_app_warns_limit">The camera a warner app warns of, with its limit (from the sources above). Unconfirmed: the cluster may show nothing.</string>
+    <string name="canbox_extra_gps_heading">GPS heading</string>
+    <string name="canbox_extra_driving_direction_clusters_compass_while">The driving direction: the cluster\'s compass while no route is shown, and to the telematics unit. The position itself is not sent. Sends the head unit identity along, as the cluster expects it.</string>
+    <string name="canbox_extra_cluster_language_systems_or_one">The cluster language (the system\'s, or one you pick) and the head unit\'s volume step.</string>
+    <string name="canbox_extra_head_unit_identity_boot_message">Head unit identity and boot message</string>
+    <string name="canbox_extra_unit_type_as_oem_head">Unit type as the OEM head unit reports it, and its message after booting.</string>
+    <string name="canbox_extra_frames_oem_unit_sends_fixed">Frames the OEM unit sends with fixed contents. Only try these if the car misses something.</string>
+    <string name="canbox_extra_network_management">Network management</string>
+    <string name="canbox_extra_replays_what_oem_unit_says">Replays what the OEM unit says when it is alone on the bus (\"limp home\"). This is not real network management: in the car logs the cluster and the gateway keep their own ring without the head unit. It may keep modules awake: watch the battery.</string>
+    <string name="canbox_extra_audio">Audio</string>
+    <string name="canbox_extra_phone">Phone</string>
+    <string name="canbox_extra_car_head_unit">Car and head unit</string>
+
+    <!-- CanboxTest -->
+    <string name="canbox_test_incoming_ringing">Incoming, ringing</string>
+    <string name="canbox_test_outgoing_dialing">Outgoing, dialing</string>
+    <string name="canbox_test_talking">Talking</string>
+    <string name="canbox_test_just_hung_up">Just hung up</string>
+    <string name="canbox_test_audio_view_shows_fm_mhz">Audio view shows FM %1$s MHz.</string>
+    <string name="canbox_test_audio_view_shows_station_button">Audio view shows station button %1$s.</string>
+    <string name="canbox_test_audio_view_shows">Audio view shows \"%1$s\".</string>
+    <string name="canbox_test_car_treats_this_as_running">The car treats this as a running call.</string>
+    <string name="canbox_test_phone_view_shows">Phone view shows %1$s.</string>
+    <string name="canbox_test_navigation_view_shows_u_turn">Navigation view shows a U-turn in %1$s m with its bar.</string>
+    <string name="canbox_test_navigation_view_shows_km_min">Navigation view shows %1$s km and %2$s min left.</string>
+    <string name="canbox_test_navigation_view_shows">Navigation view shows \"%1$s\".</string>
+    <string name="canbox_test_km_h_sign">A %1$s km/h sign.</string>
+    <string name="canbox_test_fixed_camera_warning_at_km">A fixed camera warning at %1$s km/h (unconfirmed).</string>
+    <string name="canbox_test_compass_points_degrees_90_east">The compass points to %1$s degrees (90 is east).</string>
+    <string name="canbox_test_cluster_shows_system_language_volume">Cluster shows the system language; a volume popup may appear.</string>
+    <string name="canbox_test_no_visible_change_expected">No visible change expected.</string>
+    <string name="canbox_test_no_visible_change_expected_watch">No visible change expected. Watch for warnings.</string>
+    <string name="canbox_test_no_visible_change_expected_car">No visible change expected. The car may stay awake longer.</string>
+
+    <!-- DrivebyNavigation -->
+    <string name="driveby_navigation_everything_android_auto_gets_kind">Everything Android Auto gets: kind of turn, roundabout exit, distances, time, destination, speed limit. While Maps runs on Driveby Auto\'s car screen.</string>
+    <string name="driveby_navigation_data_cant_be_read_update">Its data can\'t be read: update FYT++?</string>
+    <string name="driveby_navigation_not_installed_or_too_old">Not installed, or too old</string>
+    <string name="driveby_navigation_needs_route_guidance_permission">Needs the route guidance permission</string>
+    <string name="driveby_navigation_reading_maps_car_screen">Reading Maps on the car screen</string>
+    <string name="driveby_navigation_waiting_maps_car_screen">Waiting for Maps on its car screen</string>
+    <string name="driveby_navigation_couldnt_connect">Couldn\'t connect: %1$s</string>
+
+    <!-- MapsScreenSource -->
+    <string name="maps_screen_google_maps_screen">Google Maps\' screen</string>
+    <string name="maps_screen_kind_turn_destination_name_speed">Kind of turn, destination name, speed limit (with Maps\' speed limits setting on). While Maps is on screen.</string>
+    <string name="maps_screen_google_maps_isnt_installed">Google Maps isn\'t installed</string>
+    <string name="maps_screen_needs_be_allowed_as_accessibility">Needs to be allowed as an accessibility service</string>
+    <string name="maps_screen_reading_maps">Reading Maps</string>
+    <string name="maps_screen_waiting_maps_be_screen">Waiting for Maps to be on screen</string>
+    <string name="maps_screen_reading_maps_failed">Reading Maps failed: %1$s</string>
+    <string name="maps_screen_mph">mph</string>
+    <string name="maps_screen_this_maps_versions_screen_cant">This Maps version\'s screen can\'t be read</string>
+
+    <!-- NavigationParser -->
+    <string name="navigation_parser_u_turn_left">U-turn left</string>
+    <string name="navigation_parser_u_turn_right">U-turn right</string>
+    <string name="navigation_parser_sharp_left">Sharp left</string>
+    <string name="navigation_parser_sharp_right">Sharp right</string>
+    <string name="navigation_parser_slight_left">Slight left</string>
+    <string name="navigation_parser_slight_right">Slight right</string>
+    <string name="navigation_parser_roundabout">Roundabout</string>
+    <string name="navigation_parser_left">Left</string>
+    <string name="navigation_parser_right">Right</string>
+    <string name="navigation_parser_straight">Straight</string>
+    <string name="navigation_parser_arrival">Arrival</string>
+    <string name="navigation_parser_arrival_left_road">Arrival, left of the road</string>
+    <string name="navigation_parser_arrival_right_road">Arrival, right of the road</string>
+    <string name="navigation_parser_fork_keep_left">Fork, keep left</string>
+    <string name="navigation_parser_fork_keep_right">Fork, keep right</string>
+    <string name="navigation_parser_exit_left">Exit left</string>
+    <string name="navigation_parser_exit_right">Exit right</string>
+    <string name="navigation_parser_ferry">Ferry</string>
+    <string name="navigation_parser_ramp_or_merge">On-ramp or merge</string>
+    <string name="navigation_parser_fixed_camera">Fixed camera</string>
+    <string name="navigation_parser_mobile_camera">Mobile camera</string>
+    <string name="navigation_parser_red_light_camera">Red light camera</string>
+    <string name="navigation_parser_section_control">Section control</string>
+    <string name="navigation_parser_other_warning">Other warning</string>
+
+    <!-- NavigationSource -->
+    <string name="navigation_couldnt_be_checked">Couldn\'t be checked</string>
+    <string name="navigation_distance_turn_road_distance_time">Distance to the turn, road, distance and time left; arrows learned from the pictures. Google Maps, OsmAnd, Waze.</string>
+    <string name="navigation_app">the app</string>
+    <string name="navigation_reading">Reading %1$s</string>
+    <string name="navigation_notification_cant_be_read">%1$s\'s notification can\'t be read</string>
+    <string name="navigation_waiting_navigation_app_guide">Waiting for a navigation app to guide</string>
+
+    <!-- SleepMonitor -->
+    <string name="sleep_monitor_unit_was_restarted_right_after">The unit was restarted right after it woke up.</string>
+    <string name="sleep_monitor_unit_started_anew_instead_waking">The unit started anew instead of waking up after it was parked.</string>
+    <string name="sleep_monitor_real_sleep_switched_itself_off">Real sleep switched itself off</string>
+
+    <!-- CallDiagnosticsDumper -->
+    <string name="call_diagnostics_dumper_hz">" (%1$s Hz)"</string>
+    <string name="call_diagnostics_dumper_report_could_not_be_finished">The report could not be finished.</string>
+
+    <!-- DiagnosticsDumper -->
+    <string name="diagnostics_dumper_no_output_shell_root_access">No output — is a shell/root access mode granted?</string>
+
+    <!-- FytCompatibility -->
+    <string name="fyt_compatibility_device_not_supported">Device Not Supported</string>
+    <string name="fyt_compatibility_this_application_designed_fyt_based">This application is designed for FYT-based Android head units and relies on system properties such as \'ro.fyt.platform\' or \'syu.fyt.platform\'.\n\nNeither property was detected on this device, meaning it is not officially recognized as an FYT head unit. You can proceed at your own risk, but some hardware-specific integrations may not function correctly.</string>
+    <string name="fyt_compatibility_i_understand">I understand</string>
+
+    <!-- MicMonitor -->
+    <string name="mic_monitor_built_mic">Built-in mic</string>
+    <string name="mic_monitor_wired_headset_mic">Wired headset mic</string>
+    <string name="mic_monitor_bluetooth_mic">Bluetooth mic</string>
+    <string name="mic_monitor_other_input">Other input</string>
+    <string name="mic_monitor_microphone">microphone</string>
+    <string name="mic_monitor_camcorder">camcorder</string>
+    <string name="mic_monitor_voice_recognition">voice recognition</string>
+    <string name="mic_monitor_call_voice_chat">call / voice chat</string>
+    <string name="mic_monitor_raw_microphone">raw microphone</string>
+    <string name="mic_monitor_performance">performance</string>
+    <string name="mic_monitor_audio">audio</string>
+
+    <!-- MicTester -->
+    <string name="mic_tester_microphone_couldnt_be_opened_another">The microphone couldn\'t be opened. Is another app using it exclusively?</string>
+    <string name="mic_tester_system_refused_route">The system refused to route to %1$s.</string>
+    <string name="mic_tester_microphone_refused_start">The microphone refused to start.</string>
+    <string name="mic_tester_reading_from_microphone_failed">Reading from the microphone failed (%1$s).</string>
+    <string name="mic_tester_recording_failed">Recording failed: %1$s</string>
+
+    <!-- EphemerisStore -->
+    <string name="ephemeris_store_no_connection_bkg">No connection to BKG (%1$s)</string>
+    <string name="ephemeris_store_bkg_has_no_data_right">BKG has no data right now</string>
+    <string name="ephemeris_store_bkg_sent_something_unexpected">BKG sent something unexpected</string>
+    <string name="ephemeris_store_cant_store">Can\'t store %1$s</string>
+    <string name="ephemeris_store_too_large">Too large</string>
+
+    <!-- StationCatalog -->
+    <string name="station_catalog_europe">Europe</string>
+    <string name="station_catalog_americas">Americas</string>
+    <string name="station_catalog_africa">Africa</string>
+    <string name="station_catalog_asia">Asia</string>
+    <string name="station_catalog_oceania">Oceania</string>
+
+    <!-- PrivacyController -->
+    <string name="privacy_no_free_local_port_provider">No free local port for the provider</string>
+    <string name="privacy_exit">exit %1$s</string>
+    <string name="privacy_redirect_could_not_be_set">The redirect could not be set up (%1$s)</string>
+    <string name="privacy_changing_connectivity_check_needs_magisk">Changing the connectivity check needs Magisk, KernelSU or APatch</string>
+    <string name="privacy_connectivity_check_could_not_be">The connectivity check could not be changed</string>
+    <string name="privacy_file_managers_server_could_not">The File Manager\'s server could not be blocked (%1$s)</string>
+
+    <!-- PrivacySettings -->
+    <string name="privacy_stock_huawei_plus_google">Stock (Huawei + Google)</string>
+
+    <!-- PrivacyVerdict -->
+    <string name="privacy_status_unknown">Status unknown</string>
+    <string name="privacy_needs_root_access">Needs root access.</string>
+    <string name="privacy_nothing_change">Nothing to change</string>
+    <string name="privacy_this_unit_has_no_gps">This unit has no GPS assistance service (unicore_service).</string>
+    <string name="privacy_firmwares_provider_answered_recently">The firmware\'s provider answered recently.</string>
+    <string name="privacy_failed_attempts_recent_log_no">%1$s failed attempts in the recent log and no success: the provider in China answers too slowly for this unit.</string>
+    <string name="privacy_no_recent_attempts_log">No recent attempts in the log.</string>
+    <string name="privacy_uses_rx_networks_china">Uses Rx Networks (China)</string>
+    <string name="privacy_assistance_service">Assistance service</string>
+    <string name="privacy_running">Running</string>
+    <string name="privacy_not_running">Not running</string>
+    <string name="privacy_downloads">Downloads</string>
+    <string name="privacy_not_off_yet">Not off yet</string>
+    <string name="privacy_stopped_gps_works_own_first">Stopped. GPS works on its own; the first fix after a long stop can take longer.</string>
+    <string name="privacy_still_running">Still running</string>
+    <string name="privacy_nothing_downloaded">Nothing is downloaded.</string>
+    <string name="privacy_service_still_running">The service is still running.</string>
+    <string name="privacy_not_running_2">Not running (%1$s)</string>
+    <string name="privacy_redirect_fyt">Redirect to FYT++</string>
+    <string name="privacy_missing">Missing</string>
+    <string name="privacy_points_at_port_fyt_plus">Points at port %1$s, FYT++ listens on %2$s</string>
+    <string name="privacy_fyt_plus_plus_provider">FYT++ provider</string>
+    <string name="privacy_listening_127_0_0_1">Listening (127.0.0.1:%1$s)</string>
+    <string name="privacy_satellite_data">Satellite data</string>
+    <string name="privacy_satellites">%1$s satellites (%2$s)</string>
+    <string name="privacy_from">" from %1$s"</string>
+    <string name="privacy_downloaded">, downloaded %1$s</string>
+    <string name="privacy_last_update_failed">. Last update failed: %1$s</string>
+    <string name="privacy_downloading">Downloading...</string>
+    <string name="privacy_downloaded_first_request">Downloaded on the first request</string>
+    <string name="privacy_requests_from_gps">Requests from the GPS</string>
+    <string name="privacy_last_one">Last one %1$s</string>
+    <string name="privacy_none_yet_gps_asks_when">None yet. The GPS asks when an app needs location.</string>
+    <string name="privacy_accepted_by_gps_service">Accepted by the GPS service</string>
+    <string name="privacy_confirmed_satellites">Confirmed %1$s (%2$s satellites)</string>
+    <string name="privacy_data_sent_no_confirmation_yet">Data sent %1$s; no confirmation yet</string>
+    <string name="privacy_nothing_sent_yet">Nothing sent yet</string>
+    <string name="privacy_gps_got_satellites">The GPS got %1$s satellites %2$s.</string>
+    <string name="privacy_waiting_confirmation">Waiting for confirmation</string>
+    <string name="privacy_data_was_sent_gps">The data was sent to the GPS %1$s.</string>
+    <string name="privacy_waiting_satellite_data">Waiting for satellite data</string>
+    <string name="privacy_gps_has_already_asked">The GPS has already asked for it.</string>
+    <string name="privacy_waiting_gps_ask">Waiting for the GPS to ask.</string>
+    <string name="privacy_asks">Asks %1$s</string>
+    <string name="privacy_only_google_asked">Only Google is asked.</string>
+    <string name="privacy_needs_magisk_kernelsu_or_apatch">Needs Magisk, KernelSU or APatch (resetprop).</string>
+    <string name="privacy_not_applied_yet">Not applied yet</string>
+    <string name="privacy_still_asks">Still asks %1$s.</string>
+    <string name="privacy_running_2">running</string>
+    <string name="privacy_not_running_3">not running</string>
+    <string name="privacy_open_network">Open to the network</string>
+    <string name="privacy_open_when_started">Open when started</string>
+    <string name="privacy_server_right_now">The server is %1$s right now.</string>
+    <string name="privacy_blocked_from_network_server">Blocked from the network. The server is %1$s.</string>
+    <string name="privacy_block_rule_missing">The block rule is missing.</string>
+    <string name="privacy_worldwide_file">the worldwide file</string>
+    <string name="privacy_station">station %1$s</string>
+    <string name="privacy_min_ago">%1$s min ago</string>
+    <string name="privacy_h_ago">%1$s h ago</string>
+
+    <!-- SUExecutor -->
+    <string name="su_root_command_interrupted">Root command interrupted</string>
+    <string name="su_root_execution_error">Root execution error</string>
+    <string name="su_root_shell_busy">Root shell is busy</string>
+    <string name="su_root_access_not_available">Root access not available</string>
+    <string name="su_root_shell_died">Root shell died</string>
+    <string name="su_root_command_timed_out_after">Root command timed out after %1$sms</string>
+    <string name="su_shizuku_permission_not_granted">Shizuku permission not granted</string>
+    <string name="su_shizuku_command_timed_out_after">Shizuku command timed out after %1$sms</string>
+    <string name="su_shizuku_execution_failed">Shizuku execution failed</string>
+    <string name="su_adb_shell_probe_failed">ADB shell probe failed</string>
+    <string name="su_adb_authorization_required_ro_adb">ADB authorization required (ro.adb.secure=1). RSA key authentication is not supported.</string>
+    <string name="su_unexpected_adb_handshake_reply_0x">Unexpected ADB handshake reply 0x%1$s</string>
+    <string name="su_adb_protocol_error">ADB protocol error</string>
+    <string name="su_connection_refused">Connection refused</string>
+    <string name="su_adb_authorization_required_ro_adb_2">ADB authorization required (ro.adb.secure=1).</string>
+    <string name="su_unexpected_adb_handshake_reply">Unexpected ADB handshake reply</string>
+    <string name="su_adb_command_timed_out_after">ADB command timed out after %1$sms</string>
+    <string name="su_adb_shell_closed_without_reporting">ADB shell closed without reporting an exit status</string>
+    <string name="su_invalid_adb_payload_length">Invalid ADB payload length %1$s</string>
+    <string name="su_no_active_access_mode_selected">No active access mode selected</string>
+
+    <!-- SoundChipMonitor -->
+    <string name="sound_chip_monitor_sound_chip_works_again">Sound chip works again</string>
+    <string name="sound_chip_monitor_firmware_set_up_itself">The firmware set it up itself.</string>
+    <string name="sound_chip_monitor_doesnt_answer">It doesn\'t answer.</string>
+    <string name="sound_chip_monitor_lost_settings">It lost its settings.</string>
+    <string name="sound_chip_monitor_sound_chip_stopped_working">Sound chip stopped working</string>
+    <string name="sound_chip_monitor_sound_chip_cant_be_repaired">Sound chip can\'t be repaired</string>
+    <string name="sound_chip_monitor_repairs_didnt_last_next_try">%1$s repairs didn\'t last. The next try is after the next start of the car.</string>
+    <string name="sound_chip_monitor_sound_chip_repaired">Sound chip repaired</string>
+    <string name="sound_chip_monitor_sound_chip_didnt_come_back">Sound chip didn\'t come back</string>
+    <string name="sound_chip_monitor_firmware_didnt_set_up_within">The firmware didn\'t set it up within %1$s seconds.</string>
+    <string name="sound_chip_monitor_sound_chip_not_repaired">Sound chip not repaired</string>
+    <string name="sound_chip_monitor_firmware_could_not_be_told">The firmware could not be told to set it up.</string>
+
+    <!-- SpeedFusionEngine -->
+    <string name="speed_fusion_engine_bridged_gps_gap">Bridged a GPS gap</string>
+    <string name="speed_fusion_engine_m_driven_canbox_speed">%1$s m driven on the canbox speed.</string>
+
+    <!-- AccessScreen -->
+    <string name="access_choose_one">Choose one</string>
+    <string name="access_unlocks_every_feature_works_magisk">Unlocks every feature. Works with Magisk, KernelSU or SuperSU.</string>
+    <string name="access_test_root_access">Test root access</string>
+    <string name="access_units_without_root_needs_shizuku">For units without root. Needs the Shizuku app.</string>
+    <string name="access_allow_shizuku">Allow in Shizuku</string>
+    <string name="access_local_adb">Local ADB</string>
+    <string name="access_units_without_root_uses_androids">For units without root. Uses Android\'s wireless debugging.</string>
+    <string name="access_ip_address">IP address</string>
+    <string name="access_port">Port</string>
+    <string name="access_connect_adb">Connect ADB</string>
+    <string name="access_access_set_up">Access is set up</string>
+    <string name="access_fyt_plus_plus_uses">FYT++ uses %1$s.</string>
+    <string name="access_most_features_need_choose_one">Most features need it. Choose one of these below.</string>
+    <string name="access_granted">Granted</string>
+    <string name="access_denied">Denied</string>
+    <string name="access_command_execution_test">Command Execution Test</string>
+    <string name="access_shell_command">Shell Command</string>
+    <string name="access_e_g_getprop_ro_fyt">e.g. getprop ro.fyt.platform</string>
+    <string name="access_running">Running...</string>
+    <string name="access_run_command">Run Command</string>
+    <string name="access_exit_code">Exit Code: %1$s</string>
+
+    <!-- AccessViewModel -->
+    <string name="access_connected_adb_at">Connected to ADB at %1$s:%2$s</string>
+    <string name="access_failed_connect_adb_at">Failed to connect to ADB at %1$s:%2$s</string>
+
+    <!-- AudioDsp -->
+    <string name="audio_dsp_light">Light</string>
+    <string name="audio_dsp_takes_edge_off_big_jumps">Takes the edge off big jumps. Keeps most of the dynamics.</string>
+    <string name="audio_dsp_medium">Medium</string>
+    <string name="audio_dsp_noticeably_steadier_level_driving">A noticeably steadier level for driving.</string>
+    <string name="audio_dsp_strong">Strong</string>
+    <string name="audio_dsp_nearly_constant_level_loud_roads">Nearly constant level, for loud roads and spoken word.</string>
+
+    <!-- DeEsserMethod -->
+    <string name="de_esser_turns_range_down_when_gets">Turns the range down when it gets loud. Works without root.</string>
+    <string name="de_esser_adaptive">Adaptive</string>
+    <string name="de_esser_compares_rest_song_so_loud">Compares the \"s\" with the rest of the song, so loud tracks work too.</string>
+    <string name="de_esser_debess" translatable="false">DeBess</string>
+    <string name="de_esser_airwindows_de_esser_reacts_how">Airwindows\' de-esser. Reacts to how sharp the sound is, not to a range.</string>
+
+    <!-- LevelerMethod -->
+    <string name="leveler_turns_loud_parts_down_lifts">Turns loud parts down and lifts everything by a fixed amount. Works without root.</string>
+    <string name="leveler_look_ahead">Look-ahead</string>
+    <string name="leveler_catches_peaks_before_they_play">Catches peaks before they play, and judges loudness without being fooled by heavy bass.</string>
+
+    <!-- SpeedPicker -->
+    <string name="speed_picker_gps" translatable="false">GPS</string>
+    <string name="speed_picker_can" translatable="false">CAN</string>
+
+    <!-- SystemEffect -->
+    <string name="system_effect_could_not_unload_reboot_does">Could not unload it. A reboot does.</string>
+    <string name="system_effect_root_access_not_available">Root access is not available.</string>
+    <string name="system_effect_unit_went_down_while_was">The unit went down while it was in use, so it was switched off.</string>
+    <string name="system_effect_audio_service_kept_restarting_so">The audio service kept restarting, so it was switched off.</string>
+    <string name="system_effect_not_this_device">Not for this device: %1$s.</string>
+    <string name="system_effect_could_not_load">Could not load it: %1$s.</string>
+    <string name="system_effect_loading_took_too_long">Loading it took too long.</string>
+    <string name="system_effect_root_command_failed">Root command failed: %1$s</string>
+    <string name="system_effect_could_not_attach_effect">Could not attach the effect.</string>
+    <string name="system_effect_tap_method_again_retry">Tap the method again to retry.</string>
+
+    <!-- AppHealth -->
+    <string name="app_health_had_been_closed">had been closed</string>
+    <string name="app_health_had_been_killed_only_process">had been killed; only its process was brought back</string>
+    <string name="app_health_only_background_process_was_running">only a background process was running</string>
+    <string name="app_health_background_service_or_overlay_had">its background service or overlay had stopped</string>
+
+    <!-- AutoStartCoordinator -->
+    <string name="auto_start_coordinator_acc" translatable="false">ACC ON</string>
+    <string name="auto_start_coordinator_periodic_check">periodic check</string>
+    <string name="auto_start_coordinator_settings_change">settings change</string>
+    <string name="auto_start_coordinator_app_opened">app opened</string>
+    <string name="auto_start_coordinator_update">update</string>
+
+    <!-- AutoStartExecutor -->
+    <string name="auto_start_no_wi_fi_internet_within">No Wi-Fi with internet within %1$s s after %2$s</string>
+    <string name="auto_start_trigger">Trigger: %1$s</string>
+    <string name="auto_start_restarted_killed_app">Restarted a killed app</string>
+    <string name="auto_start_force_killed_configured_apps">Force-killed configured apps</string>
+    <string name="auto_start_started_by_hand_auto_start">Started by hand in the Auto start tab</string>
+    <string name="auto_start_could_not_be_stopped">could not be stopped</string>
+
+    <!-- AutoStartReceiver -->
+    <string name="auto_start_car_switched_off">Car switched off</string>
+    <string name="auto_start_acc_off_received">ACC OFF received</string>
+    <string name="auto_start_car_switched">Car switched on</string>
+    <string name="auto_start_display_turned_again_no_acc">Display turned on again (no ACC ON received yet)</string>
+    <string name="auto_start_wake_up_detected_by_periodic">Wake-up detected by the periodic check (no ACC ON received)</string>
+    <string name="auto_start_acc_received">ACC ON received</string>
+    <string name="auto_start_head_unit_booted">Head unit booted</string>
+
+    <!-- AutoStartScreen -->
+    <string name="auto_start_add_auto_start_item">Add Auto Start Item</string>
+    <string name="auto_start_auto_start_manager">Auto Start Manager</string>
+    <string name="auto_start_configure_apps_activities_services_launch">Configure apps, activities, and services to launch in the background. Both regular boot and fast boot are supported</string>
+    <string name="auto_start_advanced_settings">Advanced Settings</string>
+    <string name="auto_start_hidden_screen_periodic_checks_testing">Hidden screen, periodic checks &amp; testing</string>
+    <string name="auto_start_collapse_advanced">Collapse Advanced</string>
+    <string name="auto_start_expand_advanced">Expand Advanced</string>
+    <string name="auto_start_start_apps_hidden_screen_experimental">Start apps on a hidden screen (experimental)</string>
+    <string name="auto_start_apps_activities_are_first_started">Apps and activities are first started on an invisible virtual screen, so their start-up and splash screens don\'t cover what you\'re using. After about %1$s seconds they\'re moved to the real screen and the previous app is put back on top, which may still show a short flicker. Needs root (may not work with Shizuku/ADB) and a firmware that allows apps on extra screens. If an app can\'t be started there, it\'s launched normally.</string>
+    <string name="auto_start_periodic_auto_start_checks">Periodic Auto-Start Checks</string>
+    <string name="auto_start_starts_missing_items_again_including">Starts missing items again, including apps the firmware killed and Android only brought back as an empty process</string>
+    <string name="auto_start_periodic_interval">Periodic Interval</string>
+    <string name="auto_start_s">s</string>
+    <string name="auto_start_test_auto_start_force_kill">Test Auto-Start &amp; Force Kill</string>
+    <string name="auto_start_stops_everything_auto_start_list">Stops everything in the auto-start list, to test whether it starts again.</string>
+    <string name="auto_start_killing_configured_apps">Killing Configured Apps...</string>
+    <string name="auto_start_force_kill_configured_apps">Force Kill Configured Apps</string>
+    <string name="auto_start_nothing_starts_automatically_yet">Nothing starts automatically yet</string>
+    <string name="auto_start_tap_plus_add_app_activity">Tap + to add an app, activity or service.</string>
+    <string name="auto_start_apps">Apps</string>
+    <string name="auto_start_activities">Activities</string>
+    <string name="auto_start_services">Services</string>
+    <string name="auto_start_delete_auto_start_item">Delete Auto-Start Item</string>
+    <string name="auto_start_are_you_sure_you_want">Are you sure you want to remove \'%1$s\' from auto-start?</string>
+    <string name="auto_start_advanced_item_options">Advanced Item Options</string>
+    <string name="auto_start_delete_item">Delete Item</string>
+    <string name="auto_start_wi_fi">With Wi-Fi</string>
+    <string name="auto_start_only_launch_when_wi_fi">Only launch when Wi-Fi and internet are connected</string>
+    <string name="auto_start_add_auto_start_item_2">Add Auto-Start Item</string>
+    <string name="auto_start_1_choose_type">1. Choose Type</string>
+    <string name="auto_start_system_apps">System Apps</string>
+    <string name="auto_start_2_select_application">2. Select Application</string>
+    <string name="auto_start_search_apps">Search apps...</string>
+    <string name="auto_start_3_select_service">3. Select SERVICE</string>
+    <string name="auto_start_3_select_activity">3. Select ACTIVITY</string>
+    <string name="auto_start_change_app">Change App</string>
+    <string name="auto_start_app">App: %1$s</string>
+    <string name="auto_start_no_services_found_package">No services found in package.</string>
+    <string name="auto_start_no_activities_found_package">No activities found in package.</string>
+    <string name="auto_start_summary">Summary</string>
+    <string name="auto_start_summary_tap_reconfigure">Summary (Tap to reconfigure)</string>
+    <string name="auto_start_reconfigure">Reconfigure</string>
+    <string name="auto_start_type">Type: %1$s</string>
+    <string name="auto_start_component">Component: %1$s</string>
+    <string name="auto_start_selected_app">Selected App</string>
+    <string name="auto_start_change">Change</string>
+    <string name="auto_start_add">Add</string>
+    <string name="auto_start_force_kill_results">Force Kill Results</string>
+    <string name="auto_start_auto_start_apps_kill_operation">Auto-start apps kill operation summary</string>
+    <string name="auto_start_nothing_stop">Nothing to stop</string>
+    <string name="auto_start_no_auto_start_items_are">No auto-start items are set up.</string>
+    <string name="auto_start_stopped_already_not_running">Stopped: %1$s. Already not running: %2$s.</string>
+    <string name="auto_start_couldnt_be_stopped">" Couldn\'t be stopped: %1$s."</string>
+    <string name="auto_start_killed_apps">Killed Apps (%1$s)</string>
+    <string name="auto_start_killed">Killed</string>
+    <string name="auto_start_failed">Failed</string>
+    <string name="auto_start_already_not_running">Already Not Running (%1$s)</string>
+    <string name="auto_start_not_running">Not Running</string>
+    <string name="auto_start_app_2">APP</string>
+    <string name="auto_start_activity">ACTIVITY</string>
+    <string name="auto_start_service">SERVICE</string>
+
+    <!-- CanbusLoggerCard -->
+    <string name="canbus_logger_card_shows_data_canbox_sends_head">Shows the data the canbox sends to the head unit, raw or decoded (Raise Hyundai/Kia protocol). Read only; no root needed.</string>
+
+    <!-- CanbusLoggerScreen -->
+    <string name="canbus_logger_retry">Retry</string>
+    <string name="canbus_logger_known_commands">Known commands</string>
+    <string name="canbus_logger_info">Info</string>
+    <string name="canbus_logger_continue">Continue</string>
+    <string name="canbus_logger_pause">Pause</string>
+    <string name="canbus_logger_save">Save</string>
+    <string name="canbus_logger_readable">Readable</string>
+    <string name="canbus_logger_raw">Raw</string>
+    <string name="canbus_logger_raw_sniffer">Raw sniffer</string>
+    <string name="canbus_logger_only_changes">Only changes</string>
+    <string name="canbus_logger_keep_logging_background">Keep logging in background</string>
+    <string name="canbus_logger_decoder">Decoder: %1$s</string>
+    <string name="canbus_logger_written_newest_files">Written to %1$s (newest %2$s files)</string>
+    <string name="canbus_logger_paused_new_frames_are_not">Paused: new frames are not recorded</string>
+    <string name="canbus_logger_skipped">" (%1$s skipped)"</string>
+    <string name="canbus_logger_waiting_canbox">Waiting for the canbox</string>
+    <string name="canbus_logger_switch_ignition_press_steering_wheel">Switch the ignition on, press a steering wheel key or open a door.</string>
+    <string name="canbus_logger_head_units_service_didnt_accept">The head unit\'s service didn\'t accept the connection.</string>
+    <string name="canbus_logger_sniffer_no_answer_from_patched">Sniffer: no answer from a patched canbox (needs the tunnel firmware and canbus protocol 362)</string>
+    <string name="canbus_logger_sniffer_canbox_firmware_too_old">Sniffer: the canbox firmware is too old (version %1$s), flash the current file</string>
+    <string name="canbus_logger_sniffer_switching">Sniffer: switching on…</string>
+    <string name="canbus_logger_sniffer_car_frames_passed_left">Sniffer on: %1$s car frames passed on, %2$s left out (link busy)</string>
+    <string name="canbus_logger_connecting">Connecting…</string>
+    <string name="canbus_logger_disconnected">Disconnected</string>
+    <string name="canbus_logger_canbus_id_protocol">" · canbus ID %1$s (protocol %2$s)"</string>
+    <string name="canbus_logger_frames">%1$s%2$s · %3$s frames</string>
+    <string name="canbus_logger_about_canbox_logger">About the canbox logger</string>
+    <string name="canbus_logger_shows_what_canbox_sends_head">Shows what the canbox sends to the head unit. Capturing works with any canbox that is connected through the MCU, which includes every Raise Hyundai/Kia canbus ID. These are not raw CAN frames: the canbox translates the car\'s CAN bus into its own serial protocol and only reports what its firmware knows about, unless the raw sniffer is on.</string>
+    <string name="canbus_logger_raw_sniffer_canbox_fyts_tunnel">Raw sniffer: a canbox with FYT++\'s tunnel firmware (canbus protocol 362) also passes on the CAN frames it receives from the car, shown as \"Car bus 0x…\". It sends at most 200 a second, and only while the link to the head unit has room, so on a busy bus some are left out; the count is shown. \"Only changes\" leaves out frames whose data is the same as the last one with that ID or command, but repeats one every %1$s s, so that you can see what the bus keeps sending (the box then passes on every frame and this app filters). Frames of known IDs are explained, e.g. speed, outside temperature and the engine.</string>
+    <string name="canbus_logger_logger_records_while_this_screen">The logger records while this screen is open. \"Keep logging in background\" lets it go on after you close it, with a notification to stop it. The screen keeps the last %1$s entries (Save writes them), but everything is also written to a file as it happens: %2$s files of up to %3$s MB are kept, the oldest is deleted. Entries called \"Sent by FYT++\" are what the app gave the canbox.</string>
+    <string name="canbus_logger_path_car_can_canbox_mcu">Path: car CAN → canbox → MCU → com.syu.ms. FYT++ registers with com.syu.ms (service com.syu.ms.toolkit, canbus module 7, update 1019), which then forwards every frame. No root is needed. After the first registration, com.syu.ms keeps forwarding until it restarts.</string>
+    <string name="canbus_logger_decoding_depends_canbus_id_selected">Decoding depends on the canbus ID selected in the head unit (the low 16 bits are the protocol). Protocol 447 (Sonata 9 E and others) and 362 (Tucson, Sportage, Sorento and others) have their own rules. Other protocols are decoded with the 447 rules and every field is marked as unverified, because the canbox firmware for them may use the same command numbers differently.</string>
+    <string name="canbus_logger_raw_bytes_are_len_cmd">Raw bytes are [len, cmd, data…]. len is the frame length on the wire (data + 4); header and checksum were already removed by the MCU. In the readable view, d0, d1, … are the data bytes.</string>
+    <string name="canbus_logger_only_frames_from_canbox_are">Only frames from the canbox are visible. What the head unit sends to the canbox (clock, settings, audio source, …) is not shown; see Known commands for that direction.</string>
+    <string name="canbus_logger_readable_view_red_cards_are">Readable view: red cards are commands the stock firmware doesn\'t handle. Lines marked with ? are guessed or unknown (no label in the stock UI), and any data byte the decoder didn\'t use is listed as unknown. Meanings come from the decompiled com.syu.ms and com.syu.canbus.</string>
+    <string name="canbus_logger_save_writes_entries_screen_as">Save writes the entries on the screen as text, raw and decoded, with a count of every frame the logger received.</string>
+    <string name="canbus_logger_protocol">" (protocol %1$s)"</string>
+    <string name="canbus_logger_canbox_hu">Canbox → HU</string>
+    <string name="canbus_logger_hu_canbox">HU → canbox</string>
+    <string name="canbus_logger_no_own_list_this_protocol">No own list for this protocol; showing the protocol 447 list.</string>
+    <string name="canbus_logger_sent_by_com_syu_ms">Sent by com.syu.ms for protocol 447 (362 is nearly the same); not visible in the log.</string>
+    <string name="canbus_logger_reported_0x52_id_value_written">Reported with 0x52 [id, value], written with 0x83 [id, value]. Entries marked with ? have no label in the stock UI.</string>
+
+    <!-- CanbusLoggerService -->
+    <string name="canbus_logger_service_canbox_logger_recording">Canbox logger is recording</string>
+    <string name="canbus_logger_service_open_logger_see_or_save">Open the logger to see or save the frames.</string>
+
+    <!-- CanbusLoggerViewModel -->
+    <string name="canbus_logger_could_not_open_file">Could not open the file</string>
+    <string name="canbus_logger_saved_frames">Saved %1$s frames</string>
+    <string name="canbus_logger_saved_frames_2">Saved %1$s frames to %2$s</string>
+    <string name="canbus_logger_saving_failed">Saving failed: %1$s</string>
+
+    <!-- Components -->
+    <string name="components_how_works">How it works</string>
+    <string name="components_activity_log">Activity log</string>
+    <string name="components_refresh_log">Refresh log</string>
+
+    <!-- Notices -->
+    <string name="notices_dismiss">Dismiss</string>
+    <string name="notices_system_service_doesnt_answer_this">Its system service doesn\'t answer. This only works on FYT head units.</string>
+    <string name="notices_open_vector_lsposed_manager_enable">Open the Vector (LSPosed) manager and enable FYT++ for %1$s.</string>
+    <string name="notices_open_vector_lsposed_manager_enable_2">Open the Vector (LSPosed) manager and enable FYT++.</string>
+    <string name="notices_restart_head_unit_this_also">Restart the head unit. This is also needed after every update of FYT++.</string>
+
+    <!-- EventsScreen -->
+    <string name="events_car">Car</string>
+    <string name="events_what_fyt_plus_plus_did">What FYT++ did, newest first</string>
+    <string name="events_clear_events">Clear events</string>
+    <string name="events_no_events_yet">No events yet</string>
+    <string name="events_acc_off_started_apps_extra">ACC on/off, started apps, Extra Dim and Wi-Fi actions will show up here.</string>
+    <string name="events_no_matching_events">No matching events</string>
+    <string name="events_try_another_search_or_fewer">Try another search or fewer filters.</string>
+    <string name="events_reset_filters">Reset filters</string>
+    <string name="events_clear_all_events">Clear all events?</string>
+    <string name="events_whole_history_deleted_this_cant">The whole history is deleted. This can\'t be undone.</string>
+    <string name="events_search_events_or_apps">Search events or apps</string>
+    <string name="events_clear_search">Clear search</string>
+    <string name="events_problems">Problems</string>
+    <string name="events_problem">Problem</string>
+    <string name="events_since">since %1$s</string>
+    <string name="events_yesterday">Yesterday</string>
+
+    <!-- AccessNotice -->
+    <string name="access_notice_set_up_root_once_use">Set up root once to use this.</string>
+    <string name="access_notice_set_up_root_shizuku_or">Set up Root, Shizuku or ADB once to use this.</string>
+    <string name="access_notice_set_up_settings_access">Set it up in Settings &gt; Access.</string>
+
+    <!-- AndroidAutoFeature -->
+    <string name="android_auto_android_auto_popup_fix">Android Auto popup fix</string>
+    <string name="android_auto_stops_phones_stuck_connecting_android">Stops the phone\'s stuck \"Connecting to Android Auto\" notification.</string>
+    <string name="android_auto_capture_only">On, capture only</string>
+    <string name="android_auto_capture_only_dont_respond">Capture only (don\'t respond)</string>
+    <string name="android_auto_diagnosis_only_logs_what_phone">For diagnosis: only logs what the phone sends.</string>
+    <string name="android_auto_bluetooth_module_advertises_wireless_android">The Bluetooth module advertises wireless Android Auto on its own, so the phone keeps trying to connect. This answers the phone\'s attempt with a \"no\" so it stops, without a reconnection.\n\nFor capture only, connect your phone once with it on, then read the activity log: it shows the exact messages so the rejection can be tuned. CarLink is frozen then too.</string>
+    <string name="android_auto_limitations">Limitations</string>
+    <string name="android_auto_carlink_frozen_while_this_so">• CarLink is frozen while this is on, so wired Android Auto doesn\'t work either. Turning it off fully restores CarLink.\n• The phone may still retry briefly.\n• Needs root, to open a Bluetooth device and freeze CarLink.\n• Survives sleep and reboot. Nothing is written to the firmware.</string>
+    <string name="android_auto_no_activity_yet_turn_this">No activity yet. Turn this on with a phone connected; what the module sends and what FYT++ answers shows up here.</string>
+
+    <!-- AndroidAutoReject -->
+    <string name="android_auto_reject_needs_root_settings_access_open">Needs Root (Settings &gt; Access) to open %1$s and freeze CarLink.</string>
+    <string name="android_auto_reject_could_not_write_responder_script">Could not write the responder script: %1$s</string>
+    <string name="android_auto_reject_could_not_start_responder_exit">Could not start the responder (exit %1$s).</string>
+    <string name="android_auto_reject_could_not_stop_responder_exit">Could not stop the responder (exit %1$s).</string>
+
+    <!-- AndroidAutoViewModel -->
+    <string name="android_auto_active_root_access_required_android">Active Root access is required for the Android Auto responder.</string>
+
+    <!-- AssistantDetails -->
+    <string name="assistant_no_assistant_chosen">No assistant chosen</string>
+    <string name="assistant_choose_assistant">Choose assistant</string>
+    <string name="assistant_has_no_overlay_so_opens">%1$s has no overlay, so it opens full screen.</string>
+    <string name="assistant_overlay_not_ready_yet">Overlay not ready yet</string>
+    <string name="assistant_make_androids_digital_assistant_access">Make %1$s Android\'s digital assistant. With access set up, FYT++ does it for you.</string>
+    <string name="assistant_open_assistant_settings">Open assistant settings</string>
+    <string name="assistant_hide_screen_flash">Hide screen flash</string>
+    <string name="assistant_no_flash_around_edges_return">No flash around the edges. In return, the assistant can\'t answer questions about what\'s on the screen. Needs access.</string>
+    <string name="assistant_assistant_button_set_up">The assistant button is set up</string>
+    <string name="assistant_one_step_left">One step left</string>
+    <string name="assistant_access_set_up_fyt_plus">With access set up, FYT++ does this for you.</string>
+    <string name="assistant_tap_test_below">Tap \"Test\" below.</string>
+    <string name="assistant_choose_fyt_plus_plus_assistant">Choose \"FYT++ Assistant Button\", then \"Always\".</string>
+    <string name="assistant_another_app_has_button">Another app has the button</string>
+    <string name="assistant_open_apps_info_clear_defaults">Open that app\'s info and clear its defaults under \"Open by default\".</string>
+    <string name="assistant_come_back_tap_test">Come back and tap \"Test\".</string>
+    <string name="assistant_open_app_info">Open app info</string>
+    <string name="assistant_test">Test</string>
+    <string name="assistant_no_assistant_app_installed">No assistant app is installed.</string>
+    <string name="assistant_overlay">Overlay</string>
+    <string name="assistant_full_screen">Full screen</string>
+
+    <!-- AssistantFeature -->
+    <string name="assistant_assistant_button_fix">Assistant button fix</string>
+    <string name="assistant_when_assistant_button_always_asks">For when the assistant button always asks which app to use, or doesn\'t open your assistant properly.</string>
+    <string name="assistant_choose_assistant_2">Choose an assistant</string>
+    <string name="assistant_on">On, %1$s</string>
+    <string name="assistant_setup_not_finished">Setup not finished</string>
+
+    <!-- DeEsserFeature -->
+    <string name="de_esser_de_esser">De-esser</string>
+    <string name="de_esser_softens_harsh_sounds_your_music">Softens harsh \"s\" sounds in your music.</string>
+    <string name="de_esser_doesnt_reach_optical_output">Doesn\'t reach the optical output</string>
+    <string name="de_esser_full_bypass_change_set_dudus">It is in full bypass. To change that, set DUDU\'s \"SPDIF Pass-through\" to the mode through the DSP with sound effects off.</string>
+    <string name="de_esser_switch_de_esser_hear">Switch the de-esser on to hear it.</string>
+    <string name="de_esser_hear_only_whats_removed">Hear only what\'s removed</string>
+    <string name="de_esser_testing_switches_off_when_you">For testing. Switches off when you leave this screen.</string>
+    <string name="de_esser_adaptive_leveler">adaptive leveler</string>
+    <string name="de_esser_higher_catches_more">Higher catches more.</string>
+    <string name="de_esser_higher_catches_more_but_also">Higher catches more, but also dulls the beat.</string>
+    <string name="de_esser_largest_cut">Largest cut</string>
+    <string name="de_esser_most_ever_takes_away">The most it ever takes away.</string>
+    <string name="de_esser_intensity">Intensity</string>
+    <string name="de_esser_how_readily_reacts">How readily it reacts.</string>
+    <string name="de_esser_sharpness">Sharpness</string>
+    <string name="de_esser_how_picky_about_what_counts">How picky it is about what counts as an \"s\".</string>
+    <string name="de_esser_depth">Depth</string>
+    <string name="de_esser_lower_cuts_more">Lower cuts more.</string>
+    <string name="de_esser_filter">Filter</string>
+    <string name="de_esser_lower_cuts_deeper_into_sound">Lower cuts deeper into the sound. Try this one first.</string>
+    <string name="de_esser_no_method_removes_every_without">\n\nNo method removes every \"s\" without a trace: hi-hats and other sharp sounds are turned down along with it. Switch the de-esser off and on to compare.</string>
+    <string name="de_esser_this_method_runs_as_effect">\n\nThis method runs as an effect of FYT++\'s own inside the head unit\'s audio service. A reboot takes it out again and the app then loads it anew. It is also taken out if you uninstall the app or if the audio service starts crashing.</string>
+    <string name="de_esser_androids_own_compressor_working_your">Android\'s own compressor, working on your range only. It acts above a fixed level, so very loud or very quiet songs are treated differently.</string>
+    <string name="de_esser_cuts_when_your_range_gets">Cuts when your range gets much stronger than it has been over the last seconds. The sound is delayed by about 20 ms.</string>
+    <string name="de_esser_debess_by_chris_johnson_airwindows">DeBess by Chris Johnson (Airwindows, MIT license). It watches how abruptly the waveform changes. It has no delay and no range, and it reacts differently at other volumes.</string>
+    <string name="de_esser_where">Where the \"s\" is</string>
+
+    <!-- LevelerFeature -->
+    <string name="leveler_adaptive_leveler">Adaptive leveler</string>
+    <string name="leveler_evens_out_loud_quiet_passages">Evens out loud and quiet passages, so you hear both in a noisy cabin.</string>
+    <string name="leveler_switch_leveler_hear">Switch the leveler on to hear it.</string>
+    <string name="leveler_evening_out">Evening out</string>
+    <string name="leveler_how_close_loud_quiet_songs">How close loud and quiet songs are brought together.</string>
+    <string name="leveler_loudness">Loudness</string>
+    <string name="leveler_how_loud_should_end_up">How loud it should end up. Closer to zero is louder.</string>
+    <string name="leveler_largest_boost">Largest boost</string>
+    <string name="leveler_most_quiet_passage_ever_turned">The most a quiet passage is ever turned up.</string>
+    <string name="leveler_reaction_time">Reaction time</string>
+    <string name="leveler_s">" s"</string>
+    <string name="leveler_longer_keeps_swings_within_song">Longer keeps the swings within a song.</string>
+    <string name="leveler_shapes_head_units_speakers_optical">\n\nIt shapes the head unit\'s speakers (and optical, except in full-bypass pass-through).</string>
+    <string name="leveler_car_cabin_has_high_changing">A car cabin has a high, changing noise floor, so quiet passages disappear and loud ones jump out. This turns the loud parts down and lifts everything by a fixed amount, so the quiet ones come up. Short spikes in very dynamic recordings can still clip.</string>
+    <string name="leveler_follows_loudness_over_last_moments">It follows the loudness over the last moments and moves the volume towards your target, judging it with the bass turned down so that a heavy beat doesn\'t pump it. A limiter sees peaks 5 ms early, so they don\'t clip. Silence is not turned up.\n\nIt runs as an effect of FYT++\'s own inside the head unit\'s audio service, shared with the de-esser. A reboot takes it out again and the app then loads it anew.</string>
+
+    <!-- LoudnessFeature -->
+    <string name="loudness_loudness_compensation">Loudness compensation</string>
+    <string name="loudness_keeps_bass_treble_full_at">Keeps bass and treble full at low volume, where your ears lose them.</string>
+    <string name="loudness_on">On · %1$s%%</string>
+    <string name="loudness_amount">Amount</string>
+    <string name="loudness_normal_volume">Normal volume</string>
+    <string name="loudness_bass_treble_are_lifted_below">Bass and treble are lifted below it. Turn the volume to where music sounds full and press the button.</string>
+    <string name="loudness_volume_now">\nVolume now: %1$s%%</string>
+    <string name="loudness_this_volume_sounds_full">This volume sounds full</string>
+    <string name="loudness_human_hearing_loses_bass_lesser">Human hearing loses bass and (to a lesser degree) treble as things get quieter. This lifts both, more the further the volume is below your normal one. So that the lift can\'t distort, it is made by turning everything else down, so the overall level drops a little while it is active.\n\nIt follows the volume the physical knob sets, read from the head unit\'s amplifier, or Android\'s media volume if that isn\'t available.</string>
+    <string name="loudness_off_no_compensation">Off — no compensation.</string>
+    <string name="loudness_light_subtle_lift_at_low">Light — a subtle lift at low volume.</string>
+    <string name="loudness_medium_noticeably_fuller_when_listening">Medium — noticeably fuller when listening quietly.</string>
+    <string name="loudness_strong_maximum_low_volume_bass">Strong — maximum low-volume bass/treble lift.</string>
+
+    <!-- SibilanceSpectrum -->
+    <string name="sibilance_spectrum_spectrum_open_as_overlay">The spectrum is open as an overlay.</string>
+    <string name="sibilance_spectrum_close_overlay">Close overlay</string>
+    <string name="sibilance_spectrum_see_where_sounds_your_music">See where the \"s\" sounds of your music are. Android asks for the microphone, but only what the head unit plays is read. Nothing is recorded.</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_androids">Allow it for FYT++ in Android\'s app settings.</string>
+    <string name="sibilance_spectrum_show_live_spectrum">Show live spectrum</string>
+    <string name="sibilance_spectrum_hide_spectrum">Hide spectrum</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_display">Allow FYT++ to display over other apps, come back and tap again.</string>
+    <string name="sibilance_spectrum_this_firmware_has_no_setting">This firmware has no setting to let apps display over others.</string>
+    <string name="sibilance_spectrum_couldnt_open_overlay">Couldn\'t open the overlay.</string>
+    <string name="sibilance_spectrum_show_as_overlay">Show as overlay</string>
+    <string name="sibilance_spectrum_overlay_not_shown">Overlay not shown</string>
+    <string name="sibilance_spectrum_cant_show_spectrum">Can\'t show the spectrum</string>
+    <string name="sibilance_spectrum_this_firmware_doesnt_let_apps">This firmware doesn\'t let apps read the audio output.</string>
+    <string name="sibilance_spectrum_play_some_music">Play some music</string>
+    <string name="sibilance_spectrum_loudest_treble_below_your_range">loudest treble · below your range</string>
+    <string name="sibilance_spectrum_loudest_treble_above_your_range">loudest treble · above your range</string>
+    <string name="sibilance_spectrum_loudest_treble_your_range">loudest treble · in your range</string>
+    <string name="sibilance_spectrum_spectrum_treble_playing">Spectrum of the treble that is playing</string>
+
+    <!-- SpectrumOverlay -->
+    <string name="spectrum_overlay_drag_move">Drag to move</string>
+    <string name="spectrum_overlay_close_overlay">Close the overlay</string>
+
+    <!-- SpeedVolumeFeature -->
+    <string name="speed_volume_speed_adaptive_volume">Speed-adaptive volume</string>
+    <string name="speed_volume_turns_volume_up_as_you">Turns the volume up as you drive faster, and back down as you slow.</string>
+    <string name="speed_volume_up_plus_at_km_h">On · up to +%1$s at %2$s km/h</string>
+    <string name="speed_volume_speed_source">Speed source</string>
+    <string name="speed_volume_using_gps_instead">Using GPS instead</string>
+    <string name="speed_volume_speed_your_canbox_reports_doesnt">The speed your canbox reports doesn\'t match it.</string>
+    <string name="speed_volume_enhanced_smoothness">Enhanced smoothness</string>
+    <string name="speed_volume_glides_between_volume_steps_instead">Glides between the volume steps instead of jumping.</string>
+    <string name="speed_volume_drag_ends_set_where_starts">Drag the ends to set where it starts and how much it adds. Drag the middle to change how it rises (now %1$s).</string>
+    <string name="speed_volume_km_h_from_plus_volume">%1$s km/h from %2$s · +%3$s volume</string>
+    <string name="speed_volume_no_speed_from_your_canbox">No speed from your canbox yet. Nothing is added.</string>
+    <string name="speed_volume_waiting_speed_gps_needs_moment">Waiting for a speed. GPS needs a moment outdoors.</string>
+    <string name="speed_volume_reset_curve">Reset curve</string>
+    <string name="speed_volume_head_units_own_speed_compensation">The head unit\'s own speed compensation pauses while this is on, so they don\'t add up.</string>
+    <string name="speed_volume_road_wind_noise_grow_speed">Road and wind noise grow with speed, so this raises the head unit\'s real volume step by step. It works for every source: apps, radio and Bluetooth.\n\nTurn the knob whenever you like. Your change is kept, and the speed only adds to it or takes its own steps back. Nothing changes while muted.</string>
+    <string name="speed_volume_cars_speed_reacts_faster_than">The car\'s speed reacts faster than GPS and also works in tunnels, but not every canbox reports it. \"Automatic\" uses it when it is there and matches GPS.</string>
+    <string name="speed_volume_adds_volume_inside_head_units">Adds the volume inside the head unit\'s sound driver, in steps too small to hear. The volume number then stays where you set it.\n\nIt needs the AK7739 sound chip and FYT++ active in the Vector (LSPosed) manager for com.syu.ms. Without them, the volume changes in whole steps.</string>
+    <string name="speed_volume_loudness_compensation">With loudness compensation</string>
+    <string name="speed_volume_bass_treble_lift_follows_volume">The bass and treble lift follows the volume you chose, not the steps added for speed.</string>
+    <string name="speed_volume_connecting_sound_driver_whole_steps">Connecting to the sound driver. Whole steps until then.</string>
+    <string name="speed_volume_until_then_volume_changes_whole">Until then the volume changes in whole steps.</string>
+    <string name="speed_volume_this_firmware_or_sound_chip">This firmware or sound chip can\'t do it. The volume changes in whole steps.</string>
+    <string name="speed_volume_ready_starts_next_time_volume">Ready. Starts the next time the volume changes.</string>
+    <string name="speed_volume_active">Active.</string>
+    <string name="speed_volume_car">the car</string>
+    <string name="speed_volume_rises_early">rises early</string>
+    <string name="speed_volume_rises_late">rises late</string>
+    <string name="speed_volume_rises_evenly">rises evenly</string>
+
+    <!-- SystemEffectControls -->
+    <string name="system_effect_use">Use %1$s?</string>
+    <string name="system_effect_fyt_plus_plus_loads_own">FYT++ loads its own effect into the head unit\'s audio system.\n\n• Sound cuts out for a few seconds while it loads.\n• A fault in it can stop all sound or, at worst, restart the head unit.\n• A reboot always takes it out again.\n\nDon\'t switch it on during navigation or a call.</string>
+    <string name="system_effect_use_2">Use it</string>
+    <string name="system_effect_using_simple_now">Using Simple for now</string>
+    <string name="system_effect_loading_audio_restarts_few_seconds">Loading, audio restarts for a few seconds…</string>
+    <string name="system_effect_running">Running.</string>
+    <string name="system_effect_unload_system_effect">Unload system effect</string>
+    <string name="system_effect_unloading_audio_restarting">Unloading, audio is restarting…</string>
+    <string name="system_effect_restarts_audio_goes_back_simple">Restarts audio. The %1$s goes back to Simple too.</string>
+
+    <!-- BatteryHistoryCharts -->
+    <string name="battery_history_charts_lowest_highest_voltage_each_day">Lowest to highest voltage of each day. Tap a day to see more.</string>
+    <string name="battery_history_charts_battery_voltage_by_day">Battery voltage by day. %1$s</string>
+    <string name="battery_history_charts_at">%1$s at %2$s</string>
+    <string name="battery_history_charts_lowest_at">Lowest: %1$s at %2$s</string>
+    <string name="battery_history_charts_battery_voltage_over_day">Battery voltage over the day, %1$s</string>
+    <string name="battery_history_charts_nothing_noted">nothing noted</string>
+    <string name="battery_history_charts_to">%1$s to %2$s</string>
+
+    <!-- LowBatteryFeature -->
+    <string name="low_battery_low_battery_warning">Low battery warning</string>
+    <string name="low_battery_warns_you_when_car_battery">Warns you when the car battery is getting empty, before the engine won\'t start anymore.</string>
+    <string name="low_battery_low">%1$s, low</string>
+    <string name="low_battery_voltage_not_available">Voltage not available</string>
+    <string name="low_battery_reading_voltage">Reading the voltage...</string>
+    <string name="low_battery_this_head_unit_doesnt_report">This head unit doesn\'t report it, so there can\'t be a warning.</string>
+    <string name="low_battery_only_when_car_running">Only when car is running</string>
+    <string name="low_battery_no_warning_while_engine_off">No warning while the engine is off.</string>
+    <string name="low_battery_last_7_days">Last 7 days</string>
+    <string name="low_battery_keep_history">Keep a history</string>
+    <string name="low_battery_notes_voltage_every_5_minutes">Notes the voltage every 5 minutes while the car is on.</string>
+    <string name="low_battery_only_while_low_battery_warning">Only while the low battery warning is on.</string>
+    <string name="low_battery_nothing_noted_yet_first_entry">Nothing noted yet. The first entry comes about a minute after the start.</string>
+    <string name="low_battery_when_warns">When it warns</string>
+    <string name="low_battery_if_voltage_stays_below_your">If the voltage stays below your limit for half a minute, a warning is shown above whatever is on the screen: a minute after the start at the earliest, and once per drive. Short dips, like those from the starter, don\'t count.\n\nSwipe the warning away or tap OK, which is on the driver\'s side.</string>
+    <string name="low_battery_what_normal">What is normal</string>
+    <string name="low_battery_engine_off_about_12_7">• Engine off: about 12.7 V when full, 11.8 V when almost empty.\n• Engine on: usually 13.5 to 14.5 V. If it stays low during a drive, the alternator may be the problem.\n• The head unit often shows 0.1 to 0.3 V less than there is at the battery. If yours is further off, choose a limit that fits what is shown here.</string>
+    <string name="low_battery_you_arent_warned_engine_off">You aren\'t warned with the engine off, e.g. while you listen to music. If your canbox doesn\'t report the engine speed, the car only counts as running while it drives.</string>
+    <string name="low_battery_does_use_battery">Does it use the battery?</string>
+    <string name="low_battery_no_while_car_off_nothing">No. While the car is off, nothing is measured and nothing wakes the head unit up.</string>
+    <string name="low_battery_below_your_limit">Below your limit of %1$s.</string>
+    <string name="low_battery_battery_being_charged">The battery is being charged.</string>
+    <string name="low_battery_above_your_limit">Above your limit of %1$s.</string>
+    <string name="low_battery_allow_display_over_other_apps">Allow display over other apps</string>
+    <string name="low_battery_this_firmware_has_no_setting">This firmware has no setting for it. Set up access in Settings, then FYT++ can allow it itself.</string>
+    <string name="low_battery_until_then_warning_only_short">Until then the warning is only a short message.</string>
+    <string name="low_battery_warn_below">Warn below</string>
+    <string name="low_battery_show_test_warning">Show a test warning</string>
+    <string name="low_battery_reset">Reset to %1$s</string>
+
+    <!-- CanboxFeature -->
+    <string name="canbox_canbox_extras_raise_hyundai_i30">Canbox extras (Raise, Hyundai i30 PD)</string>
+    <string name="canbox_sends_car_what_your_original">Sends the car what your original head unit sent and the canbox leaves out. Needs the patched canbox firmware.</string>
+    <string name="canbox_of_on">%1$s of %2$s on</string>
+    <string name="canbox_wrong_car_profile">Wrong car profile</string>
+    <string name="canbox_canbox_doesnt_answer">Canbox doesn\'t answer</string>
+    <string name="canbox_canbox_firmware_outdated">Canbox firmware outdated</string>
+    <string name="canbox_only_raise_canbox_hyundai_i30">Only for a Raise canbox in a Hyundai i30 PD</string>
+    <string name="canbox_any_other_car_or_canbox">With any other car or canbox, leave everything here off. It may do nothing or confuse the cluster.</string>
+    <string name="canbox_connection_check_tests">Connection check and tests</string>
+    <string name="canbox_titles_navigation_need_only_media">Titles and navigation need it. Only media and navigation apps are read.</string>
+    <string name="canbox_count_distance_down_when_update">Count the distance down when an update is late</string>
+    <string name="canbox_uses_cars_speed_when_navigation">Uses the car\'s speed when the navigation app takes longer than 1.5 seconds, for up to 3 seconds.</string>
+    <string name="canbox_round_distance_turn">Round the distance to the turn</string>
+    <string name="canbox_steps_100_m_above_1">Steps of 100 m above 1 km, 50 m above 300 m, else 10 m.</string>
+    <string name="canbox_car_bus">Car bus</string>
+    <string name="canbox_pause_when_car_goes_sleep">Pause when the car goes to sleep</string>
+    <string name="canbox_stops_sending_so_canbox_doesnt">Stops sending, so the canbox doesn\'t keep the car awake. Untick it if something misbehaves.</string>
+    <string name="canbox_how_start">How to start</string>
+    <string name="canbox_this_has_been_tested_only">This has been tested only in an emulator, and only for a Raise canbox in a Hyundai i30 PD. Try one box at a time, with the car parked.\n\nIt needs the patched canbox firmware and a Raise Hyundai/Kia profile of protocol 362, such as Sorento 2018.</string>
+    <string name="canbox_what_box_does">What a box does</string>
+    <string name="canbox_each_one_sends_one_thing">Each one sends one thing your original head unit put on the car\'s bus, in place of the canbox\'s own version. Unticked, or a few seconds after FYT++ stops, the canbox behaves as before.</string>
+    <string name="canbox_where_data_comes_from">Where the data comes from</string>
+    <string name="canbox_titles_music_radio_video_apps">• Titles: music, radio and video apps, and the head unit for music over Bluetooth.\n• Navigation: Driveby Auto while Maps runs on its car screen, otherwise Google Maps\' own screen and the notification of Google Maps or OsmAnd. Waze shows too little to rely on.\n• Speed cameras: Blitzer.de PRO on the head unit. Through Android Auto its warnings are only a picture.</string>
+    <string name="canbox_other_apps">For other apps</string>
+    <string name="canbox_speed_limit_broadcast_de_marcely">• Speed limit: broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh or mph.\n• Destination: broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text.</string>
+    <string name="canbox_system_language">System language</string>
+    <string name="canbox_unconfirmed">%1$s (unconfirmed)</string>
+    <string name="canbox_cluster_language">Cluster language</string>
+    <string name="canbox_languages_cluster_isnt_known_have">Languages the cluster isn\'t known to have are sent as English.</string>
+    <string name="canbox_unconfirmed_cluster_may_show_another">Unconfirmed: the cluster may show another language.</string>
+    <string name="canbox_ids">%1$s IDs</string>
+    <string name="canbox_canbox_answers">The canbox answers.</string>
+    <string name="canbox_canbox_connected_but_car_asleep">The canbox is connected, but the car is asleep or about to be.</string>
+    <string name="canbox_pick_raise_hyundai_kia_profile">Pick a Raise Hyundai/Kia profile of protocol 362 in the head unit\'s settings, such as Sorento 2018.</string>
+    <string name="canbox_flash_current_file_patched_firmware">Flash the current file of the patched firmware.</string>
+    <string name="canbox_canbox_doesnt_answer_2">The canbox doesn\'t answer</string>
+    <string name="canbox_needs_patched_firmware_nothing_else">It needs the patched firmware. Nothing else is sent until it answers.</string>
+    <string name="canbox_navigation_speed_cameras_come_from">Navigation and speed cameras come from these. The first one that guides is used.</string>
+    <string name="canbox_allow">Allow %1$s</string>
+    <string name="canbox_which_sources_audio_view_may">Which sources the audio view may show. Apps appear here once they have played something.</string>
+    <string name="canbox_head_units_own_fm_am">The head unit\'s own FM and AM radio.</string>
+    <string name="canbox_bluetooth_audio">Bluetooth audio</string>
+    <string name="canbox_music_from_phone_over_bluetooth">Music from a phone over Bluetooth.</string>
+    <string name="canbox_allow_location_heading">Allow location for the heading</string>
+
+    <!-- CanboxTestScreen -->
+    <string name="canbox_test_canbox_connection_tests">Canbox connection and tests</string>
+    <string name="canbox_test_connection">Connection</string>
+    <string name="canbox_test_simulated_head_unit">Simulated head unit</string>
+    <string name="canbox_test_arrow_codes">Arrow codes</string>
+    <string name="canbox_test_what_head_unit_reports">What the head unit reports</string>
+    <string name="canbox_test_custom_frames">Custom frames</string>
+    <string name="canbox_test_frames_given_canbox">Frames given to the canbox</string>
+    <string name="canbox_test_1_head_unit_service">1. Head unit service</string>
+    <string name="canbox_test_not_reachable">not reachable</string>
+    <string name="canbox_test_connected">connected</string>
+    <string name="canbox_test_waiting">waiting</string>
+    <string name="canbox_test_2_car_profile_protocol">2. Car profile (protocol %1$s)</string>
+    <string name="canbox_test_car_protocol">car %1$s, protocol %2$s</string>
+    <string name="canbox_test_3_patched_firmware_answers">3. Patched firmware answers</string>
+    <string name="canbox_test_no_answer">no answer</string>
+    <string name="canbox_test_version_flash_current_file">version %1$s: flash the current file</string>
+    <string name="canbox_test_version_ago">version %1$s, %2$s s ago</string>
+    <string name="canbox_test_4_car_bus">4. Car bus</string>
+    <string name="canbox_test_ready">ready</string>
+    <string name="canbox_test_asleep">asleep</string>
+    <string name="canbox_test_kbit">%1$s kbit/s, %2$s</string>
+    <string name="canbox_test_5_commands_arriving">5. Commands arriving</string>
+    <string name="canbox_test_of">%1$s of %2$s</string>
+    <string name="canbox_test_6_frames_car_bus">6. Frames on the car bus</string>
+    <string name="canbox_test_sent_failed">%1$s sent, %2$s failed</string>
+    <string name="canbox_test_7_frames_box_repeats_now">7. Frames the box repeats now</string>
+    <string name="canbox_test_none">none</string>
+    <string name="canbox_test_counters_are_boxs_own_since">The counters are the box\'s own since it got power. Nothing needs to be ticked for this check.</string>
+    <string name="canbox_test_audio_source">Audio source</string>
+    <string name="canbox_test_audio_titles">Audio titles</string>
+    <string name="canbox_test_phone_call">Phone call</string>
+    <string name="canbox_test_turn_arrows">Turn arrows</string>
+    <string name="canbox_test_trip_destination">Trip and destination</string>
+    <string name="canbox_test_speed_limit_cameras">Speed limit and cameras</string>
+    <string name="canbox_test_compass_heading">Compass heading</string>
+    <string name="canbox_test_head_unit_identity">Head unit identity</string>
+    <string name="canbox_test_network_management_replay">Network management replay</string>
+    <string name="canbox_test_each_switch_keeps_frames_group">Each switch keeps the frames of its group on the car\'s bus like the real head unit does, and follows the options below it. Test with the car parked.</string>
+    <string name="canbox_test_steps_1_4_above_have">Steps 1 to 4 above have to work first.</string>
+    <string name="canbox_test_also_sends_oem_unit_sends">Also sends: %1$s (the OEM unit sends these along).</string>
+    <string name="canbox_test_lab_tries_turn_frames_other">The lab tries the turn frame\'s other fields (side streets, units, tenths), frames the bench recordings never had, the Android Auto, CarPlay and turn-by-turn text channels, and call states.</string>
+    <string name="canbox_test_open_turn_by_turn_lab">Open the turn-by-turn lab</string>
+    <string name="canbox_test_fm_10_khz">FM (10 kHz)</string>
+    <string name="canbox_test_am_khz">AM (kHz)</string>
+    <string name="canbox_test_station_button">Station button</string>
+    <string name="canbox_test_station_name_fm">Station name (FM)</string>
+    <string name="canbox_test_title_dab_bluetooth_usb">Title (DAB, Bluetooth, USB)</string>
+    <string name="canbox_test_which_one_shows_follows_source">Which one shows follows the source chosen under Audio source.</string>
+    <string name="canbox_test_metres_turn">Metres to turn</string>
+    <string name="canbox_test_road_destination">Road (destination)</string>
+    <string name="canbox_test_metres_left">Metres left</string>
+    <string name="canbox_test_minutes_left">Minutes left</string>
+    <string name="canbox_test_heading_deg">Heading: %1$s deg</string>
+    <string name="canbox_test_volume_35">Volume: %1$s of 35</string>
+    <string name="canbox_test_by_hand">By hand</string>
+    <string name="canbox_test_text_utf_16_set_by">Text, UTF-16 (set by its option)</string>
+    <string name="canbox_test_display_type_0d_shows_arrows">Display type 0D shows arrows (direction 0 forward, 3-15 right, 1B-2D left in 22.5 deg steps, 18 none). Other types: 19 split, 20/21 roundabout, 2B-2E highways, 40+ highway view (see CanboxFrames). Types 11-14, 17 and 18 show a crossing: direction 0-2 forward, 0C-0E right and 24-26 left into it. Side streets and the other fields: see the turn-by-turn lab.</string>
+    <string name="canbox_test_direction_code_each_maneuver_sends">The direction code each maneuver sends (byte 3 of 0x115, display type 0D). Right turns are 3 per 22.5 deg (3 to 15), left turns 2D down to 1B, 0 is forward and 18 no arrow; other values are not saved. Roundabouts, forks and arrival pick their own display type.</string>
+    <string name="canbox_test_code">Code</string>
+    <string name="canbox_test_play_something_tune_radio_or">Play something, tune the radio or make a call, and check that it shows up here.</string>
+    <string name="canbox_test_media_titles_navigation_cant_be">Media titles and navigation can\'t be read without it.</string>
+    <string name="canbox_test_active_app_fyt_id">Active app (FYT id)</string>
+    <string name="canbox_test_media_app">Media app</string>
+    <string name="canbox_test_nothing_playing">nothing playing</string>
+    <string name="canbox_test_media_title">Media title</string>
+    <string name="canbox_test_bluetooth_music_title">Bluetooth music title</string>
+    <string name="canbox_test_phone_state">Phone state</string>
+    <string name="canbox_test_caller">Caller</string>
+    <string name="canbox_test_volume">Volume</string>
+    <string name="canbox_test_heading">Heading</string>
+    <string name="canbox_test_deg">%1$s deg</string>
+    <string name="canbox_test_speed_limit_from_another_app">Speed limit from another app</string>
+    <string name="canbox_test_disconnected">disconnected</string>
+    <string name="canbox_test_linking">linking</string>
+    <string name="canbox_test_dialing">dialing</string>
+    <string name="canbox_test_ringing">ringing</string>
+    <string name="canbox_test_talking_2">talking</string>
+    <string name="canbox_test_pairing">pairing</string>
+    <string name="canbox_test_what_car_given_from_all">What the car is given, from all of them together:</string>
+    <string name="canbox_test_turn">Turn in</string>
+    <string name="canbox_test_maneuver">Maneuver</string>
+    <string name="canbox_test_road">Road</string>
+    <string name="canbox_test_left">Left</string>
+    <string name="canbox_test_m_min">%1$s m, %2$s min</string>
+    <string name="canbox_test_destination">Destination</string>
+    <string name="canbox_test_speed_camera">Speed camera</string>
+    <string name="canbox_test_no_notification_seen_yet_start">No notification seen yet. Start guidance in Google Maps (also the patched one) or OsmAnd.</string>
+    <string name="canbox_test_app">App</string>
+    <string name="canbox_test_title">Title</string>
+    <string name="canbox_test_text">Text</string>
+    <string name="canbox_test_header">Header</string>
+    <string name="canbox_test_guidance_has_ended_or_no">Guidance has ended, or no distance could be read from it.</string>
+    <string name="canbox_test_read_next_turn">Read: to next turn</string>
+    <string name="canbox_test_read_maneuver">Read: maneuver</string>
+    <string name="canbox_test_read_road">Read: road</string>
+    <string name="canbox_test_read_left">Read: left</string>
+    <string name="canbox_test_arrow_pictures_are_learned_from">Arrow pictures are learned from steps whose text names the maneuver. If this one is missing or wrong, choose what it means.</string>
+    <string name="canbox_test_arrow_picture">Arrow picture</string>
+    <string name="canbox_test_nothing_being_sent_nothing_ticked">Nothing is being sent: nothing is ticked or tested.</string>
+    <string name="canbox_test_add_your_own_can_frames">Add your own CAN frames with any ID (0x000 to 0x7FF) and 8 bytes. While switched on they are sent every 200 ms, as long as the canbox features or this screen run. IDs the box has a slot for (see the frame list) replace what that slot sends; at most %1$s other IDs can be sent at once. Needs the current canbox firmware.</string>
+    <string name="canbox_test_no_custom_frames_added_yet">No custom frames added yet.</string>
+    <string name="canbox_test_id_above_0x7ff">" (ID above 0x7FF)"</string>
+    <string name="canbox_test_more_than_custom_ids_not">" (more than %1$s custom IDs on: not sent)"</string>
+    <string name="canbox_test_replaces_boxs_slot">" (replaces the box\'s slot)"</string>
+    <string name="canbox_test_your_data">your data</string>
+    <string name="canbox_test_add_custom_frame">Add custom frame</string>
+
+    <!-- CanboxUpdateFeature -->
+    <string name="canbox_update_canbox_update_retry_experimental">Canbox update retry (experimental)</string>
+    <string name="canbox_update_when_canbox_update_keeps_failing">For when a canbox update keeps failing. Needs the Vector module active for com.syu.ms.</string>
+    <string name="canbox_update_keep_asking_canbox">Keep asking the canbox</string>
+    <string name="canbox_update_no_repeated_resets_during_canbox">No repeated resets during a canbox update, and no automatic restart after a failure.</string>
+    <string name="canbox_update_firmwares_canbus_update_screen_resets">The firmware\'s \"CANBUS UPDATE\" screen resets the canbox every few seconds. With this on, it keeps asking the canbox to enter its upgrade mode instead.\n\n• Leave it off unless an update keeps failing.\n• A change applies to the next update attempt.\n• Restart the head unit after updating FYT++.\n• Only tested with firmware 26.1113D. On other versions it stays inactive.</string>
+
+    <!-- DeepSleepFeature -->
+    <string name="deep_sleep_real_sleep_experimental">Real sleep (experimental)</string>
+    <string name="deep_sleep_saves_car_battery_lets_head">Saves the car battery: lets the head unit really sleep while the car is parked.</string>
+    <string name="deep_sleep_on">On: %1$s</string>
+    <string name="deep_sleep_off">Off: %1$s</string>
+    <string name="deep_sleep_checking_this_unit">Checking this unit</string>
+    <string name="deep_sleep_let_unit_really_sleep">Let the unit really sleep</string>
+    <string name="deep_sleep_starts_one_minute_after_unit">Starts one minute after the unit goes to sleep and ends when the display turns on.</string>
+    <string name="deep_sleep_asleep_while_parked">Asleep while parked</string>
+    <string name="deep_sleep_without_real_sleep">Without real sleep</string>
+    <string name="deep_sleep_real_sleep">With real sleep</string>
+    <string name="deep_sleep_since_last_start_ago_processor">Since the last start %1$s ago, the processor slept %2$s in total.</string>
+    <string name="deep_sleep_recently_parked">Recently parked</string>
+    <string name="deep_sleep_nothing_measured_yet_every_time">Nothing measured yet. Every time the unit is off for 10 minutes or more is listed here.</string>
+    <string name="deep_sleep_why_units_stay_awake">Why units stay awake</string>
+    <string name="deep_sleep_when_you_switch_car_off">When you switch the car off, the display, Wi-Fi, Bluetooth and GPS go off. But the firmware\'s main service (com.syu.ms) keeps the processor awake until the power is cut after about 3 days.</string>
+    <string name="deep_sleep_releases_exactly_lock_while_unit">It releases exactly that lock while the unit is parked. Nothing is changed permanently: switched off, the firmware behaves as before. It needs FYT++ active in the Vector (LSPosed) manager for com.syu.ms.</string>
+    <string name="deep_sleep_percentages">The percentages</string>
+    <string name="deep_sleep_they_are_measured_show_how">They are measured and show how long the processor slept, not how much current the unit draws.</string>
+    <string name="deep_sleep_if_doesnt_wake_up">If it doesn\'t wake up</string>
+    <string name="deep_sleep_if_unit_has_start_anew">If the unit has to start anew within a day of being parked, real sleep switches itself off. A full start after about 3 days is normal and can\'t be avoided this way.</string>
+    <string name="deep_sleep_switch_real_sleep">Switch on real sleep?</string>
+    <string name="deep_sleep_this_new_depends_hardware_waking">This is new and depends on the hardware waking up properly. Please try it at home first: switch the car off for 15 minutes, then on again.\n\nIf the display stays black, restart the unit with its reset button. Real sleep then switches itself off.</string>
+    <string name="deep_sleep_switch">Switch on</string>
+    <string name="deep_sleep_has_been_held_now">" It has been held for %1$s now."</string>
+    <string name="deep_sleep_this_unit_has_problem">this unit has the problem</string>
+    <string name="deep_sleep_this_unit_has_problem_2">This unit has the problem</string>
+    <string name="deep_sleep_firmware_keeps_processor_awake_also">The firmware keeps the processor awake, also while parked.%1$s</string>
+    <string name="deep_sleep_stays_awake_while_parked">stays awake while parked</string>
+    <string name="deep_sleep_stays_awake_while_parked_2">It stays awake while parked</string>
+    <string name="deep_sleep_because_firmware_keeps_awake">%1$s, because the firmware keeps it awake.%2$s</string>
+    <string name="deep_sleep_something_else_keeps_awake">something else keeps it awake</string>
+    <string name="deep_sleep_something_else_keeps_awake_2">Something else keeps it awake</string>
+    <string name="deep_sleep_firmwares_lock_isnt_reason_so">%1$s. The firmware\'s lock isn\'t the reason, so real sleep won\'t help.</string>
+    <string name="deep_sleep_not_needed">not needed</string>
+    <string name="deep_sleep_you_dont_need_this">You don\'t need this</string>
+    <string name="deep_sleep_this_unit_sleeps_by_itself">This unit sleeps by itself. %1$s.</string>
+    <string name="deep_sleep_firmware_doesnt_hold_lock_keeps">The firmware doesn\'t hold the lock that keeps other units awake.</string>
+    <string name="deep_sleep_couldnt_check">couldn\'t check</string>
+    <string name="deep_sleep_couldnt_check_this_unit">Couldn\'t check this unit</string>
+    <string name="deep_sleep_fyt_plus_plus_needs_root">FYT++ needs root access to see what keeps the processor awake.</string>
+    <string name="deep_sleep_switched_off_safety">switched off for safety</string>
+    <string name="deep_sleep_switched_off_safety_2">Switched off for safety</string>
+    <string name="deep_sleep_unit_started_anew_instead_waking">The unit started anew instead of waking up. You can try again, but if it happens twice, please leave this off.</string>
+    <string name="deep_sleep_not_active_yet">not active yet</string>
+    <string name="deep_sleep_part_fyt_plus_plus_runs">Part of FYT++ runs inside the firmware and has to be set up once:</string>
+    <string name="deep_sleep_not_supported">not supported</string>
+    <string name="deep_sleep_this_firmware_works_differently_so">This firmware works differently, so there is nothing to do here. You can switch this off again.</string>
+    <string name="deep_sleep_park_once_see_result">park once to see the result</string>
+    <string name="deep_sleep_ready_park_once">Ready: park it once</string>
+    <string name="deep_sleep_switch_car_off_15_minutes">Switch the car off for 15 minutes or more. The result is shown here afterwards.</string>
+    <string name="deep_sleep_works">it works</string>
+    <string name="deep_sleep_works_2">It works</string>
+    <string name="deep_sleep_without_real_sleep_was">" Without real sleep it was %1$s."</string>
+    <string name="deep_sleep_helps_little">helps a little</string>
+    <string name="deep_sleep_helps_little_2">It helps a little</string>
+    <string name="deep_sleep_something_else_wakes_up_at">%1$s. Something else wakes it up at times.</string>
+    <string name="deep_sleep_doesnt_help_yet">doesn\'t help yet</string>
+    <string name="deep_sleep_doesnt_help_yet_2">It doesn\'t help yet</string>
+    <string name="deep_sleep_something_else_kept_processor_awake">Something else kept the processor awake. %1$s.</string>
+    <string name="deep_sleep_had_no_effect_last_time">had no effect last time</string>
+    <string name="deep_sleep_no_effect_last_time">No effect last time</string>
+    <string name="deep_sleep_normal_if_only_display_was">That is normal if only the display was off while the car was still on.</string>
+    <string name="deep_sleep_last_time_was_parked_slept">Last time it was parked for %1$s and slept %2$s of it</string>
+    <string name="deep_sleep_also_held">" Also held: %1$s."</string>
+    <string name="deep_sleep_not_measured_yet">Not measured yet</string>
+    <string name="deep_sleep_asleep_parked">%1$s asleep of %2$s parked</string>
+    <string name="deep_sleep_full_start_after">Full start after %1$s</string>
+    <string name="deep_sleep_normal_after_about_3_days">Normal after about 3 days</string>
+    <string name="deep_sleep_lost_power_or_didnt_wake">It lost its power or didn\'t wake up</string>
+    <string name="deep_sleep_earlier_than_usual_3_days">Earlier than the usual 3 days</string>
+    <string name="deep_sleep_slept">Slept %1$s of %2$s</string>
+    <string name="deep_sleep_d_h">%1$s d %2$s h</string>
+    <string name="deep_sleep_d">%1$s d</string>
+    <string name="deep_sleep_h_min">%1$s h %2$s min</string>
+    <string name="deep_sleep_h">%1$s h</string>
+    <string name="deep_sleep_min">%1$s min</string>
+
+    <!-- CallDiagnosticsFeature -->
+    <string name="call_diagnostics_call_diagnostics">Call diagnostics</string>
+    <string name="call_diagnostics_records_what_audio_system_does">Records what the audio system does during a phone call, for finding out why loud speech or laughing sounds harsh. Saved to Downloads.</string>
+    <string name="call_diagnostics_recording">Recording, %1$s of %2$s s</string>
+    <string name="call_diagnostics_finishing_report">Finishing the report…</string>
+    <string name="call_diagnostics_recording_failed">Recording failed</string>
+    <string name="call_diagnostics_record_during_call">Record during a call</string>
+    <string name="call_diagnostics_start_call">Start a call.</string>
+    <string name="call_diagnostics_press_record">Press Record.</string>
+    <string name="call_diagnostics_talk_until_other_side_gets">Talk until the other side gets loud or laughs. Press Mark the moment it sounds wrong.</string>
+    <string name="call_diagnostics_length">Length</string>
+    <string name="call_diagnostics_mark_now">Mark now (%1$s)</string>
+    <string name="call_diagnostics_record">Record</string>
+    <string name="call_diagnostics_collecting_log_masking_numbers">Collecting the log and masking numbers…</string>
+    <string name="call_diagnostics_recording_2">Recording: %1$s of %2$s s.</string>
+    <string name="call_diagnostics_samples">Samples</string>
+    <string name="call_diagnostics_looks_at_audio_state_every">Looks at the audio state every 3 seconds, and fully at the start, at every mark and at the end. Per look: Android\'s audio mode (MODE_IN_CALL or MODE_IN_COMMUNICATION means Android carries the call), the Bluetooth SCO state, the volume of the call streams, every running ALSA stream with its sample rate (8000 Hz is narrowband CVSD, 16000 Hz is mSBC), and the head unit\'s sound properties (persist.btmic.gain, dsp gains, sys.lsec.*). Each full snapshot adds the AudioFlinger threads, tracks and effects, the audio policy, the mixer controls and the Bluetooth and Telecom audio lines. At the end the log since the start is added, with the head unit\'s own sound module (volume writes, mic and reference gain, noise-reduction setting).\n\nThe sample list shows two things quickly. No ALSA stream running while the call is on means the Bluetooth module feeds the DSP directly and Android never sees the voice, so no Android audio effect can shape it. A running stream at 8000 or 16000 Hz means Android does carry it.\n\nPhone numbers (7 or more digits) in the Bluetooth, Telecom and log parts and all Bluetooth addresses are masked, and the Bluetooth and Telecom dumps are cut down to their audio lines, so contact names stay out. Everything else in the file is device and audio state. Needs a shell or root access mode (set under Access); root also reads the ALSA parameters that are otherwise permission-locked.</string>
+
+    <!-- CallDiagnosticsViewModel -->
+    <string name="call_diagnostics_nothing_could_be_written_shell">Nothing could be written. Is a shell or root access mode granted?</string>
+
+    <!-- DiagnosticsFeature -->
+    <string name="diagnostics_generic_diagnostics">Generic diagnostics</string>
+    <string name="diagnostics_one_off_snapshot_audio_pipeline">One-off snapshot of the audio pipeline (AudioFlinger, ALSA, props) and system info, saved to Downloads. For a call problem use Call diagnostics instead.</string>
+    <string name="diagnostics_collecting">Collecting…</string>
+    <string name="diagnostics_export_failed">Export failed</string>
+    <string name="diagnostics_save_audio_system_info">Save audio &amp; system info</string>
+    <string name="diagnostics_export_downloads">Export to Downloads</string>
+    <string name="diagnostics_running_dumpsys_reading_proc_asound">Running dumpsys and reading /proc/asound…</string>
+    <string name="diagnostics_no_sample_rate_lines_found">No sample-rate lines found.</string>
+    <string name="diagnostics_collects_everything_needed_reason_about">Collects everything needed to reason about the audio path without a laptop plugged in: `dumpsys media.audio_flinger` (the live primary mixer thread\'s sample rate and format — this is what proves whether output runs at 96 kHz/32-bit or 48 kHz), `dumpsys media.audio_policy`, every ALSA `hw_params`, `/proc/asound/cards` + `pcm`, and the audio `getprop`s. The summary above pulls out the sample-rate/format lines for a quick glance; the full report is the file.\n\nIt writes to /sdcard/Download/fytplusplus-diag-&lt;timestamp&gt;.txt, which you can open in a file manager on the unit or pull over adb/USB. Needs a shell or root access mode (set under Access), because dumpsys requires the DUMP permission a plain app doesn\'t have; root also lets it read the hw_params that are otherwise permission-locked.</string>
+
+    <!-- EasyRoot -->
+    <string name="easy_root_developer_adb_reachable">Developer adb reachable</string>
+    <string name="easy_root_no_answer_127_0_0">no answer on 127.0.0.1:5555</string>
+    <string name="easy_root_cant_reach_units_adb_open">Can\'t reach the unit\'s adb. Open the Android developer settings (PIN 7870), turn on the first option at the top (the one about host/USB debugging), then run the check again.</string>
+    <string name="easy_root_fyt_head_unit">FYT head unit</string>
+    <string name="easy_root_secure_boot_relaxed">Secure boot relaxed</string>
+    <string name="easy_root_adb_root_allowed">adb root allowed</string>
+    <string name="easy_root_unsigned_adb_allowed">Unsigned adb allowed</string>
+    <string name="easy_root_boot_partition_found">Boot partition found</string>
+    <string name="easy_root_magisk_already_installed">Magisk is already installed</string>
+    <string name="easy_root_this_doesnt_look_like_fyt">This doesn\'t look like a FYT head unit (no /odm/app/fyt.prop). Easy Root only supports FYT units.</string>
+    <string name="easy_root_secure_boot_ro_secure_boot">Secure boot is on (ro.secure_boot.state=%1$s). Flashing a patched boot would be rejected, so rooting is blocked on this unit.</string>
+    <string name="easy_root_unit_isnt_debuggable_ro_debuggable">The unit isn\'t debuggable (ro.debuggable=%1$s), so adb can\'t become root. Rooting is blocked.</string>
+    <string name="easy_root_adb_requires_signed_keys_here">adb requires signed keys here (ro.adb.secure=1), which isn\'t supported. Rooting is blocked.</string>
+    <string name="easy_root_couldnt_find_boot_partition_at">Couldn\'t find the boot partition at %1$s. Rooting is blocked to stay safe.</string>
+    <string name="easy_root_this_unit_already_rooted_nothing">This unit is already rooted — nothing to do.</string>
+    <string name="easy_root_this_unit_cant_be_rooted">This unit can\'t be rooted.</string>
+    <string name="easy_root_no_boot_partition">No boot partition.</string>
+    <string name="easy_root_downloading_magisk">Downloading Magisk</string>
+    <string name="easy_root_couldnt_get_magisk_connect_unit">Couldn\'t get Magisk: %1$s. Connect the unit to the internet and try again. Nothing was changed.</string>
+    <string name="easy_root_switching_adb_root">Switching adb to root</string>
+    <string name="easy_root_couldnt_get_root_shell_over">Couldn\'t get a root shell over adb. Nothing was changed.</string>
+    <string name="easy_root_reading_current_boot_image">Reading the current boot image</string>
+    <string name="easy_root_couldnt_read_boot_partition_nothing">Couldn\'t read the boot partition. Nothing was changed.</string>
+    <string name="easy_root_backing_up_stock_boot_image">Backing up the stock boot image</string>
+    <string name="easy_root_couldnt_make_backup_stock_boot">Couldn\'t make a backup of the stock boot. Nothing was changed.</string>
+    <string name="easy_root_preparing_magisk">Preparing Magisk</string>
+    <string name="easy_root_couldnt_unpack_magisk_nothing_was">Couldn\'t unpack Magisk: %1$s. Nothing was flashed.</string>
+    <string name="easy_root_couldnt_stage_magisk_unit_nothing">Couldn\'t stage Magisk on the unit. Nothing was flashed.</string>
+    <string name="easy_root_patching_boot_image">Patching the boot image</string>
+    <string name="easy_root_patching_failed_so_nothing_was">Patching failed, so nothing was flashed. The stock backup is safe.</string>
+    <string name="easy_root_writing_patched_boot_image">Writing the patched boot image</string>
+    <string name="easy_root_writing_boot_image_failed_use">Writing the boot image failed: %1$s. Use \"Restore stock boot\" to put the backup back, then try again.</string>
+    <string name="easy_root_installing_magisk_app">Installing the Magisk app</string>
+    <string name="easy_root_no_stock_boot_backup_was">No stock-boot backup was found on the unit.</string>
+    <string name="easy_root_backup_doesnt_look_like_boot">The backup doesn\'t look like a boot image, so it wasn\'t written.</string>
+    <string name="easy_root_restoring_stock_boot_image">Restoring the stock boot image</string>
+    <string name="easy_root_restore_failed">Restore failed: %1$s</string>
+    <string name="easy_root_download_wasnt_signed_by_magisk">the download wasn\'t signed by Magisk</string>
+    <string name="easy_root_couldnt_store_download">couldn\'t store the download</string>
+    <string name="easy_root_server_answered">server answered %1$s</string>
+    <string name="easy_root_download_answered">download answered %1$s</string>
+    <string name="easy_root_download_was_too_small">the download was too small</string>
+    <string name="easy_root_refusing_non_https_link">refusing a non-HTTPS link</string>
+    <string name="easy_root_redirect_had_no_target">a redirect had no target</string>
+    <string name="easy_root_too_many_redirects">too many redirects</string>
+    <string name="easy_root_missing">missing %1$s</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_roots_this_fyt_head_unit">Roots this FYT head unit with Magisk, with no PC. It patches the unit\'s own boot image, backs the stock one up first, and never touches a unit it isn\'t sure about.</string>
+    <string name="easy_root_rooted">Rooted</string>
+    <string name="easy_root_not_rooted">Not rooted</string>
+    <string name="easy_root_open_check">Open to check</string>
+    <string name="easy_root_how_works_easy_root_downloads">How it works: Easy Root downloads the official Magisk app (so it\'s always the current version, never a stale bundled one), checks it is really signed by Magisk, then reads the boot image already on your unit, has Magisk patch that exact image, and writes it back to the same slot. Because the patch is built from your own firmware, it can\'t be the \"wrong version\" that causes a root bootloop. The unit needs internet the first time; the verified download is kept for later.\n\nWhat it protects: before writing anything it saves your stock boot image to the unit and to internal storage (/sdcard/FytPlusPlus), and it refuses to flash if that backup didn\'t work. The patched image is checked to be a real boot image first. Only the active slot is changed; the other slot keeps its stock boot.\n\nIf a boot ever hangs: hold \"volume down\" on the steering wheel right as the DUDU logo appears to get into Magisk\'s safe mode, or come back here and use \"Restore stock boot\".\n\nAfter rooting: install updates from a USB stick, not the in-app updater — the updater can bootloop a rooted unit. You will need to root again after every firmware update.</string>
+    <string name="easy_root_what_does_safety_net">What it does, and the safety net</string>
+    <string name="easy_root_this_head_unit_rooted">This head unit is rooted</string>
+    <string name="easy_root_run_safety_check_then_install">Run the safety check, then install Magisk. A backup is made before anything is written.</string>
+    <string name="easy_root_checking">Checking…</string>
+    <string name="easy_root_root_status_unknown">Root status unknown</string>
+    <string name="easy_root_reading_unit">Reading the unit.</string>
+    <string name="easy_root_couldnt_reach_units_adb_yet">Couldn\'t reach the unit\'s adb yet. Run the check below.</string>
+    <string name="easy_root_1_can_this_unit_be">1. Can this unit be rooted?</string>
+    <string name="easy_root_safety_check_only_reads_unit">A safety check. It only reads the unit and changes nothing.</string>
+    <string name="easy_root_run_check">Run check</string>
+    <string name="easy_root_check_again">Check again</string>
+    <string name="easy_root_ready_root">Ready to root</string>
+    <string name="easy_root_every_check_passed">Every check passed.</string>
+    <string name="easy_root_2_install_magisk">2. Install Magisk</string>
+    <string name="easy_root_almost_done_reboot_finish">Almost done — reboot to finish</string>
+    <string name="easy_root_reboot_now">Reboot now</string>
+    <string name="easy_root_root_this_head_unit_now">Root this head unit now?</string>
+    <string name="easy_root_this_takes_minute_or_two">This takes a minute or two, and needs the unit online to fetch Magisk. Don\'t switch the car off while it runs.</string>
+    <string name="easy_root_download_verify_official_magisk_app">Download and verify the official Magisk app.</string>
+    <string name="easy_root_back_up_your_current_stock">Back up your current (stock) boot image to the unit.</string>
+    <string name="easy_root_patch_image_magisk_write_back">Patch that image with Magisk and write it back.</string>
+    <string name="easy_root_install_magisk_app_then_you">Install the Magisk app, then you reboot.</string>
+    <string name="easy_root_yes_root">Yes, root it</string>
+    <string name="easy_root_run_check_above_first">Run the check above first.</string>
+    <string name="easy_root_clear_check_above_before_you">Clear the check above before you can root.</string>
+    <string name="easy_root_root_device">Root device</string>
+    <string name="easy_root_didnt_work">It didn\'t work</string>
+    <string name="easy_root_undo">Undo</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">A stock boot backup is saved on the unit, so you can put things back if a boot ever fails.</string>
+    <string name="easy_root_restore_stock_boot_image">Restore the stock boot image?</string>
+    <string name="easy_root_this_writes_your_backed_up">This writes your backed-up stock boot back and removes Magisk after a reboot.</string>
+    <string name="easy_root_yes_restore">Yes, restore</string>
+    <string name="easy_root_restore_stock_boot">Restore stock boot</string>
+    <string name="easy_root_details">Details</string>
+
+    <!-- EasyRootViewModel -->
+    <string name="easy_root_starting">Starting</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk is flashed. Reboot to finish.</string>
+    <string name="easy_root_install_magisk_app_by_hand">" Install the Magisk app by hand afterwards."</string>
+    <string name="easy_root_didnt_work_2">It didn\'t work.</string>
+    <string name="easy_root_rebooting">Rebooting</string>
+    <string name="easy_root_restoring">Restoring</string>
+    <string name="easy_root_stock_boot_restored_reboot_finish">Stock boot restored. Reboot to finish.</string>
+    <string name="easy_root_restore_failed_2">Restore failed.</string>
+
+    <!-- ExtraDimFeature -->
+    <string name="extra_dim_extra_dim_fix">Extra Dim fix</string>
+    <string name="extra_dim_when_extra_dim_says_while">For when Extra Dim says on while the screen stays bright, or off while it stays dim.</string>
+    <string name="extra_dim_this_unit_doesnt_have_extra">This unit doesn\'t have Extra Dim.</string>
+    <string name="extra_dim_re_apply_now">Re-apply now</string>
+    <string name="extra_dim_androids_default_extra_dim_kept">Android\'s default. Extra Dim is kept across reboots and nothing is corrected.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept">Extra Dim is no longer kept on after a reboot. This only changes one system setting and runs nothing in the background. It doesn\'t help after sleep, where the display itself loses the dimming.</string>
+    <string name="extra_dim_like_basic_fyt_plus_plus">Like Basic, and FYT++ also sends the current state to the display 4 seconds after every ACC ON or boot. This fixes a mismatch after sleep and works with apps that switch Extra Dim by time of day.</string>
+    <string name="extra_dim_androids_default_nothing_corrected">Android\'s default, nothing is corrected.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept_2">Extra Dim is no longer kept on after a reboot.</string>
+    <string name="extra_dim_basic_re_applied_after_every">Basic, and re-applied after every ACC ON or boot.</string>
+
+    <!-- ExtraDimResync -->
+    <string name="extra_dim_resync_wake_up">wake-up</string>
+    <string name="extra_dim_resync_manual_re_apply">manual re-apply</string>
+    <string name="extra_dim_resync_re_applying_extra_dim">Re-applying Extra Dim (%1$s)...</string>
+    <string name="extra_dim_resync_extra_dim_re_applied">Extra Dim re-applied</string>
+    <string name="extra_dim_resync_extra_dim_left_as">Extra Dim left as it is</string>
+    <string name="extra_dim_resync_extra_dim_not_re_applied">Extra Dim not re-applied</string>
+    <string name="extra_dim_resync_skipped_display_did_not_come">Skipped: the display did not come on.</string>
+    <string name="extra_dim_resync_skipped_car_was_switched_off">Skipped: the car was switched off.</string>
+    <string name="extra_dim_resync_not_re_applied_fyt_plus">Not re-applied: FYT++ needs shell access (Root, Shizuku or ADB in Settings &gt; Access).</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim">Could not read the Extra Dim setting.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim_2">Could not read the Extra Dim intensity.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dims">Could not read Extra Dim\'s state (dumpsys color_display).</string>
+    <string name="extra_dim_resync_extra_dim_not_available_this">Extra Dim is not available on this device.</string>
+    <string name="extra_dim_resync_extra_dim_off_as_was">Extra Dim is off, as it was when the car was switched off: nothing to re-apply.</string>
+    <string name="extra_dim_resync_after">" %1$s s after the %2$s"</string>
+    <string name="extra_dim_resync_extra_dim_was_changed_by">Extra Dim was changed by another app meanwhile; FYT++ left that app\'s values as they are.</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_but">Re-sent Extra Dim, but Android did not take it within %1$s s.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_android">Extra Dim re-applied (%1$s; Android had missed the last change)</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_intensity">Extra Dim re-applied (on, intensity %1$s)</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_off">Re-sent Extra Dim (off), but Android did not take it within %1$s s.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_off">Extra Dim re-applied (off)</string>
+
+    <!-- ExtraDimViewModel -->
+    <string name="extra_dim_active_shell_access_root_shizuku">Active shell access (Root, Shizuku, or ADB) is required to change this.</string>
+    <string name="extra_dim_could_not_change_extra_dim">Could not change the Extra Dim setting (exit code %1$s).</string>
+
+    <!-- Feature -->
+    <string name="feature_stability">Stability</string>
+
+    <!-- FeaturesScreen -->
+    <string name="features_most_features_need">Most features need it.</string>
+
+    <!-- KeepAliveFeature -->
+    <string name="keep_alive_keep_alive_during_sleep">Keep alive during sleep</string>
+    <string name="keep_alive_keeps_fyt_plus_plus_working">Keeps FYT++ working after the car was switched off.</string>
+    <string name="keep_alive_reading_firmware_state">Reading firmware state...</string>
+    <string name="keep_alive_not_needed_this_firmware">Not needed on this firmware</string>
+    <string name="keep_alive_state_unknown">State unknown</string>
+    <string name="keep_alive_entry_missing">Entry is missing</string>
+    <string name="keep_alive_default">Default</string>
+    <string name="keep_alive_notification_access_missing">Notification access is missing</string>
+    <string name="keep_alive_keyboard_service_protects_fyt_plus">The keyboard service protects FYT++ until then.</string>
+    <string name="keep_alive_fyt_plus_plus_adds_by">FYT++ adds it by itself while root access is active.</string>
+    <string name="keep_alive_when_car_switched_off_firmware">When the car is switched off, the firmware force-stops running apps; a stopped FYT++ misses ACC ON. The choice above is how FYT++ gets through that.\n\nFYT++ always adds itself to the firmware\'s sleep cleanup exemption list (%1$s), which requires root. On the DUDU7 firmware that was checked, the force-stop does not look at this list.</string>
+    <string name="keep_alive_this_firmware_has_no_sleep">This firmware has no sleep cleanup list, so no exemption is needed.</string>
+    <string name="keep_alive_current_state_could_not_be">Current state could not be read (unexpected format of %1$s).</string>
+    <string name="keep_alive_current_state_unknown_grant_access">Current state unknown: grant access in Settings &gt; Access to read it.</string>
+    <string name="keep_alive_yes">yes</string>
+    <string name="keep_alive_no">no</string>
+    <string name="keep_alive_firmware_sleep_cleanup_fyt_plus">Firmware sleep cleanup: %1$s\nFYT++ exempt: %2$s</string>
+
+    <!-- DuduCoexistSection -->
+    <string name="dudu_coexist_keep_dudu_usable_experimental">Keep DUDU usable (experimental)</string>
+    <string name="dudu_coexist_dudu_stays_system_home_your">DUDU stays the system home, your launcher is shown on top of it.</string>
+    <string name="dudu_coexist_shown_top">Shown on top: %1$s</string>
+    <string name="dudu_coexist_choose_launcher_show_above_first">Choose the launcher to show above first.</string>
+    <string name="dudu_coexist_about_dudu_coexistence">About DUDU coexistence</string>
+    <string name="dudu_coexist_when_another_launcher_replaces_dudu">When another launcher replaces DUDU, DUDU\'s settings turn white and its system info stays blank. This keeps DUDU as the system home, so that keeps working, and shows your launcher on top.\n\n• Choose your launcher above first.\n• DUDU may flash briefly when you press HOME, before your launcher is back.\n• DUDU\'s own settings and system info stay reachable.\n• Needs root. Survives sleep and reboot.\n• \"Reset default launcher\" above undoes it.</string>
+    <string name="dudu_coexist_no_activity_yet_turn_keep">No activity yet. Turn on \"Keep DUDU usable\" to keep DUDU as HOME and overlay your launcher; what the daemon does shows up here.</string>
+
+    <!-- DuduCoexistViewModel -->
+    <string name="dudu_coexist_active_root_access_required_dudu">Active Root access is required for DUDU coexistence.</string>
+
+    <!-- DuduSettingsSection -->
+    <string name="dudu_settings_dudu_settings_app">DUDU settings app</string>
+    <string name="dudu_settings_opens_dudus_settings_from_any">Opens DUDU\'s settings from any launcher.</string>
+    <string name="dudu_settings_update">Update</string>
+    <string name="dudu_settings_uninstall">Uninstall</string>
+    <string name="dudu_settings_about_dudu_settings_app">About the DUDU settings app</string>
+    <string name="dudu_settings_installs_dudu_settings_which_shows">Installs \"DUDU Settings\", which shows up among your apps and can be put on your launcher\'s home screen. It opens DUDU\'s settings directly (FYT\'s on a unit without DUDU).\n\nIf DUDU\'s settings look all white or lack the system info, turn on \"Keep DUDU usable\" above.</string>
+
+    <!-- DuduSettingsViewModel -->
+    <string name="dudu_settings_could_not_install">Could not install</string>
+    <string name="dudu_settings_could_not_uninstall">Could not uninstall</string>
+    <string name="dudu_settings_could_not_open">Could not open it: %1$s</string>
+
+    <!-- LauncherFeature -->
+    <string name="launcher_default_launcher">Default launcher</string>
+    <string name="launcher_choose_which_home_app_head">Choose which home app the head unit starts.</string>
+    <string name="launcher_firmware_default">Firmware default</string>
+
+    <!-- MicFeature -->
+    <string name="mic_microphone">Microphone</string>
+    <string name="mic_see_which_app_uses_microphone">See which app uses the microphone, test which one picks you up, and turn on USB mics.</string>
+    <string name="mic_which_mic">Which mic</string>
+    <string name="mic_internal">Internal</string>
+    <string name="mic_mic_built_into_unit">Mic built into the unit</string>
+    <string name="mic_external">External</string>
+    <string name="mic_mic_plugged_into_unit">Mic plugged into the unit</string>
+    <string name="mic_mic_cant_be_switched_here">The mic can\'t be switched here.</string>
+    <string name="mic_current_mic_unknown">Current mic unknown</string>
+    <string name="mic_if_switching_does_nothing_this">If switching does nothing, this model has no switchable mic.</string>
+    <string name="mic_this_unit_records_both_mics">This unit records both mics</string>
+    <string name="mic_switch_may_change_nothing_test">The switch may change nothing. Test in both positions to compare.</string>
+    <string name="mic_not_every_unit_reacts_this">Not every unit reacts to this switch. Test below in both positions to compare.</string>
+    <string name="mic_support_usb_mics">Support USB mics</string>
+    <string name="mic_fyt_firmware_ignores_usb_sound">FYT firmware ignores USB sound devices unless this is on.</string>
+    <string name="mic_reading_current_setting">Reading the current setting...</string>
+    <string name="mic_usb_mic_connected_android_prefers">A USB mic is connected. Android prefers it over the built-in mic.</string>
+    <string name="mic_no_usb_mic_detected_yet">No USB mic detected yet.</string>
+    <string name="mic_test">Test</string>
+    <string name="mic_internal_external">Internal and external</string>
+    <string name="mic_head_unit_has_internal_mic">The head unit has an internal mic and an input for an external one on the back. The switch is the same as \"Back MIC switch\" in the stock settings. Some units confirm the change but always record both.</string>
+    <string name="mic_which_bar_which_mic">Which bar is which mic</string>
+    <string name="mic_record_tap_one_mics_finger">Record and tap one of the mics with a finger. Its bar jumps.</string>
+    <string name="mic_why_app_hears_nothing">Why an app hears nothing</string>
+    <string name="mic_android_lets_only_one_app">Android lets only one app really record at a time; the others get silence. Voice assistants that listen all the time are the usual reason. \"Recording now\" shows who has the mic.\n\nNaming the apps needs access (Settings &gt; Access).</string>
+    <string name="mic_app">An app</string>
+    <string name="mic_another_app">another app</string>
+    <string name="mic_blocked">Blocked</string>
+    <string name="mic_hears_silence_because_has_mic">%1$s hears silence because %2$s has the mic.</string>
+    <string name="mic_app_2">an app</string>
+    <string name="mic_use">In use: %1$s</string>
+    <string name="mic_recording_from">Recording from %1$s.</string>
+    <string name="mic_free">Free</string>
+    <string name="mic_apps_will_record_from">Apps will record from %1$s.</string>
+    <string name="mic_units_two_mics_at_once">the unit\'s two mics at once</string>
+    <string name="mic_units_mic_set_external">the unit\'s mic (set to external)</string>
+    <string name="mic_units_mic_set_internal">the unit\'s mic (set to internal)</string>
+    <string name="mic_units_mic">the unit\'s mic</string>
+    <string name="mic_wired_headset_mic">the wired headset mic</string>
+    <string name="mic_usb_mic">the USB mic</string>
+    <string name="mic_bluetooth_mic">the Bluetooth mic</string>
+    <string name="mic_other_input">the other input</string>
+    <string name="mic_and">" and "</string>
+    <string name="mic_recording_now">Recording now</string>
+    <string name="mic_grant_shell_access_settings_access">Grant shell access in Settings &gt; Access to see the app names.</string>
+    <string name="mic_unknown_app">Unknown app</string>
+    <string name="mic_silenced">Silenced</string>
+    <string name="mic_has_mic">Has the mic</string>
+    <string name="mic_listen">Listen to</string>
+    <string name="mic_what_apps_get">What apps get</string>
+    <string name="mic_listening">Listening...</string>
+    <string name="mic_record_4">Record 4 s</string>
+    <string name="mic_say_something">Say something.</string>
+    <string name="mic_records_what_you_say_shows">Records what you say and shows which mic picks it up.</string>
+    <string name="mic_allow_fyt_plus_plus_run">Allow it for FYT++ to run the test.</string>
+    <string name="mic_couldnt_play_back">Couldn\'t play it back</string>
+    <string name="mic_try_again_moment">Try again in a moment.</string>
+    <string name="mic_mic">Mic %1$s</string>
+    <string name="mic_mic_2">Mic</string>
+    <string name="mic_heard_you_loudest_point_db">Heard you. Loudest point %1$s dB.</string>
+    <string name="mic_only_very_quiet_sound_db">Only very quiet sound (%1$s dB). Speak up or get closer.</string>
+    <string name="mic_heard_nothing_db_not_connected">Heard nothing (%1$s dB). Not connected, or not used by this unit.</string>
+    <string name="mic_play_back">Play back</string>
+    <string name="mic_test_failed">The test failed</string>
+    <string name="mic_another_app_2">Another app</string>
+    <string name="mic_has_mic_so_test_only">%1$s has the mic, so the test only got silence.</string>
+
+    <!-- MicViewModel -->
+    <string name="mic_head_unit_cant_be_reached">The head unit can\'t be reached.</string>
+    <string name="mic_head_unit_didnt_confirm_change">The head unit didn\'t confirm the change. This model may not have a switchable mic.</string>
+    <string name="mic_unplug_replug_usb_mic_if">On. Unplug and replug the USB mic. If it still doesn\'t show up, restart the head unit.</string>
+    <string name="mic_off_usb_mics_are_ignored">Off. USB mics are ignored again after the next replug or restart.</string>
+
+    <!-- PrivacyFeature -->
+    <string name="privacy_privacy">Privacy</string>
+    <string name="privacy_what_unit_sends_out_opens">What the unit sends out and opens up by itself: GPS assistance, the internet check and file sharing.</string>
+    <string name="privacy_reading_status">Reading status...</string>
+    <string name="privacy_full">Full</string>
+    <string name="privacy_partly">Partly</string>
+    <string name="privacy_gps_assistance_gnss">GPS assistance (A-GNSS)</string>
+    <string name="privacy_asks_server_china_often_fails">Asks a server in China. Often fails in other countries</string>
+    <string name="privacy_gps_may_be_slow_start">GPS may be slow on start</string>
+    <string name="privacy_public_station_near_you">Public station near you</string>
+    <string name="privacy_check_update_now">Check and update now</string>
+    <string name="privacy_check_now">Check now</string>
+    <string name="privacy_internet_check">Internet check</string>
+    <string name="privacy_huawei_google">Huawei and Google</string>
+    <string name="privacy_like_most_phones">Like most phones</string>
+    <string name="privacy_change_applies_from_next_time">A change applies from the next time a network connects.</string>
+    <string name="privacy_file_manager_sharing">File Manager sharing</string>
+    <string name="privacy_anyone_same_wi_fi_no">Anyone on the same Wi-Fi, no password</string>
+    <string name="privacy_only_this_unit">Only this unit</string>
+    <string name="privacy_couldnt_apply_everything">Couldn\'t apply everything</string>
+    <string name="privacy_applied_at_every_boot_by">Applied at every boot by the root manager, before FYT++ starts.</string>
+    <string name="privacy_not_yet_saved_next_boot">Not yet saved for the next boot: tap Check now.</string>
+    <string name="privacy_applied_again_whenever_fyt_plus">Applied again whenever FYT++ starts (the root manager has no boot scripts).</string>
+    <string name="privacy_gps_assistance">GPS assistance</string>
+    <string name="privacy_find_position_gps_chip_needs">To find its position, the GPS chip needs the orbit of each satellite. Reading it from the satellites takes 30 seconds or more each, so units get it from a server.\n\nThe firmware asks Rx Networks in China, but waits only 0.1 s for an answer that takes about 0.3 s. So it never gets it and asks again every second.</string>
+    <string name="privacy_firewall_rule_sends_these_requests">A firewall rule sends these requests to FYT++ on the unit instead. It answers at once with orbits that public stations received in the last hour. They are published by BKG, Germany\'s federal agency for cartography and geodesy.\n\nThe station doesn\'t have to be close: stations in your region see the same satellites. Nothing about the unit or its position is sent. If FYT++ isn\'t running, GPS works without assistance.</string>
+    <string name="privacy_android_asks_server_whether_network">Android asks a server whether a network really has internet. This firmware adds a Huawei server to Google\'s. \"Google only\" removes it.</string>
+    <string name="privacy_dudu_file_manager_can_share">The DUDU File Manager can share the unit\'s files over Wi-Fi (port 4571). Anyone on the same network can then download, upload and delete files, without a password. \"Block\" refuses every connection from outside the unit.</string>
+    <string name="privacy_going_back">Going back</string>
+    <string name="privacy_stock_undoes_every_change">Stock undoes every change.</string>
+    <string name="privacy_automatic">%1$s %2$s (automatic)</string>
+    <string name="privacy_worldwide">Worldwide</string>
+    <string name="privacy_stations">Stations in</string>
+    <string name="privacy_choose">Choose</string>
+    <string name="privacy_where_unit">Where the unit is: %1$s %2$s</string>
+    <string name="privacy_other">Other</string>
+    <string name="privacy_all_stations_merged_up_1">All stations merged. Up to 1.5 MB per hour, so only if no country fits.</string>
+
+    <!-- SoundChipFeature -->
+    <string name="sound_chip_dead_sound_fix">Dead sound fix</string>
+    <string name="sound_chip_brings_sound_back_by_itself">Brings the sound back by itself when it disappears, for example after starting the engine.</string>
+    <string name="sound_chip_sound_chip_works">Sound chip works</string>
+    <string name="sound_chip_sound_chip_stopped">Sound chip stopped</string>
+    <string name="sound_chip_bringing_sound_back">Bringing the sound back...</string>
+    <string name="sound_chip_cant_read_sound_chip">Can\'t read the sound chip</string>
+    <string name="sound_chip_not_seen_working_yet">Not seen working yet</string>
+    <string name="sound_chip_answer">Answer: %1$s</string>
+    <string name="sound_chip_recent">Recent</string>
+    <string name="sound_chip_nothing_happened_so_far">Nothing happened so far.</string>
+    <string name="sound_chip_nothing_recorded_while_this_off">Nothing is recorded while this is off.</string>
+    <string name="sound_chip_why_sound_disappears">Why the sound disappears</string>
+    <string name="sound_chip_everything_you_hear_passes_one">Everything you hear passes one chip in the head unit. When the power dips for a moment, typically while the engine starts, this chip can lose its settings. The firmware doesn\'t notice, so it stays silent until the next restart.</string>
+    <string name="sound_chip_fyt_plus_plus_looks_at">FYT++ looks at the chip every 3 seconds while the car is on. If its settings are gone for more than 4 seconds, it tells the firmware to set the chip up again. About 10 seconds later the sound is back, with your volume and sound settings as they were.</string>
+    <string name="sound_chip_limits">Limits</string>
+    <string name="sound_chip_only_units_ak7739_sound_chip">• Only for units with the AK7739 sound chip.\n• It has to see the chip working once first, and again after a firmware update.\n• After 3 repairs within 10 minutes it stops until the next start of the car.\n• It can\'t notice when only the amplifier loses the optical signal.\n• FYT++ only reads from the chip and never changes it itself.</string>
+    <string name="sound_chip_checking_sound_chip">Checking the sound chip</string>
+    <string name="sound_chip_sound_chip_works_2">The sound chip works</string>
+    <string name="sound_chip_was_repaired_sound_back_few">It was repaired. The sound is back in a few seconds.</string>
+    <string name="sound_chip_has_all_settings">It has all its settings.</string>
+    <string name="sound_chip_something_off">Something is off</string>
+    <string name="sound_chip_making_sure_before_doing_anything">Making sure before doing anything.</string>
+    <string name="sound_chip_sound_chip_stopped_2">The sound chip stopped</string>
+    <string name="sound_chip_there_no_sound_now_switch">There is no sound now. Switch this on to bring it back.</string>
+    <string name="sound_chip_repairing_didnt_last_restart_head">Repairing it didn\'t last. Restart the head unit to get the sound back.</string>
+    <string name="sound_chip_repaired_moment">It is repaired in a moment.</string>
+    <string name="sound_chip_bringing_sound_back_2">Bringing the sound back</string>
+    <string name="sound_chip_this_takes_about_10_seconds">This takes about 10 seconds.</string>
+    <string name="sound_chip_waiting">Waiting</string>
+    <string name="sound_chip_chip_only_checked_while_car">The chip is only checked while the car and the display are on.</string>
+    <string name="sound_chip_keeps_trying_check_root_access">It keeps trying. Check that root access is still granted.</string>
+    <string name="sound_chip_if_there_no_sound_restart">If there is no sound, restart the head unit once. If there is sound, this firmware uses other settings and can\'t be watched.</string>
+    <string name="sound_chip_this_unit_doesnt_have_ak7739">This unit doesn\'t have an AK7739 sound chip.</string>
+    <string name="sound_chip_ago">%1$s s ago</string>
+    <string name="sound_chip_optical_output_khz">Optical output %1$s kHz</string>
+    <string name="sound_chip_checked">checked %1$s</string>
+
+    <!-- SpeedFusionFeature -->
+    <string name="speed_fusion_tunnel_positioning">Tunnel positioning</string>
+    <string name="speed_fusion_keeps_your_position_moving_every">Keeps your position moving in every navigation app when GPS is lost, using the car\'s speed.</string>
+    <string name="speed_fusion_needs_setup">Needs setup</string>
+    <string name="speed_fusion_canbox_has_no_speed">Canbox has no speed</string>
+    <string name="speed_fusion_waiting_speed">Waiting for speed</string>
+    <string name="speed_fusion_canbox_speed_inaccurate">Canbox speed inaccurate</string>
+    <string name="speed_fusion_bridging_gps_gap">Bridging a GPS gap</string>
+    <string name="speed_fusion_blending_into_gps">Blending into GPS</string>
+    <string name="speed_fusion_basic_mode_vector_module_off">Basic mode (Vector module off)</string>
+    <string name="speed_fusion_check_speed_first">Check the speed first</string>
+    <string name="speed_fusion_compare_dial_gps_mark_your">Compare the dial with the GPS mark and your speedometer. A wrong speed makes the position worse.</string>
+    <string name="speed_fusion_how_much_helps">How much it helps</string>
+    <string name="speed_fusion_real_gps_gaps">Real GPS gaps</string>
+    <string name="speed_fusion_none_bridged_yet_switch_this">None bridged yet. Switch this on and drive through a tunnel.</string>
+    <string name="speed_fusion_test_runs_30_each_while">Test runs (30 s each, while GPS works)</string>
+    <string name="speed_fusion_keep_this_page_open_while">Keep this page open while driving; nothing changes for other apps.</string>
+    <string name="speed_fusion_reset_statistics">Reset statistics</string>
+    <string name="speed_fusion_basic_mode">Basic mode</string>
+    <string name="speed_fusion_while_gps_works_nothing_touched">While GPS works, nothing is touched. When it goes silent while you drive, FYT++ moves your last position on with the car\'s speed and hands that to all apps.\n\nMeanwhile it can\'t hear the GPS receiver. So it steps aside for %1$s, first after 15 seconds and then every 20, to see whether GPS is back. The position pauses during these checks.\n\nApps may notice that this is a \"mock location\"; a few refuse those.</string>
+    <string name="speed_fusion_advanced_mode">Advanced mode</string>
+    <string name="speed_fusion_fyt_plus_plus_works_inside">FYT++ works inside Android\'s location service, through a Vector module, and GPS keeps running. A gap ends the moment GPS is back, short gaps under bridges are bridged too, and GPS is steadied with the car\'s speed.\n\nApps see ordinary GPS. Should FYT++ stop, GPS goes on unchanged within 3 seconds.</string>
+    <string name="speed_fusion_turns">Turns</string>
+    <string name="speed_fusion_has">it has</string>
+    <string name="speed_fusion_not_yet">not yet</string>
+    <string name="speed_fusion_they_are_followed_only_once">They are followed only once the head unit\'s gyroscope has proven to agree with GPS (%1$s). Until then a gap is assumed to go straight on. Bridging stops after 5 minutes.</string>
+    <string name="speed_fusion_good_know">Good to know</string>
+    <string name="speed_fusion_works_every_canbox_whose_profile">• Works with every canbox whose profile reports the car\'s speed; many do.\n• Navigation apps with their own tunnel estimate may gain little.\n• \"Without\" in the statistics is the last GPS position before the gap, where the map would have stayed.</string>
+    <string name="speed_fusion_blends_speed_into_androids_own">Blends the speed into Android\'s own GPS. Needs root and the Vector module.</string>
+    <string name="speed_fusion_bridging_gps_gap_2">Bridging a GPS gap.</string>
+    <string name="speed_fusion_steadying_gps_cars_speed">Steadying GPS with the car\'s speed.</string>
+    <string name="speed_fusion_gps_passes_unchanged_until_you">GPS passes unchanged until you drive and the gyroscope agrees with it.</string>
+    <string name="speed_fusion_until_then_basic_mode_used">Until then the basic mode is used.</string>
+    <string name="speed_fusion_time_find_gps_again">Time to find GPS again: %1$s</string>
+    <string name="speed_fusion_raise_if_your_position_lags">Raise it if your position lags after leaving a tunnel. Lower it if the position pauses too long inside.</string>
+    <string name="speed_fusion_1f_seconds">%.1f seconds</string>
+    <string name="speed_fusion_no_correction_needed">no correction needed</string>
+    <string name="speed_fusion_corrected_by">corrected by %1$s%2$s %%</string>
+    <string name="speed_fusion_still_comparing_gps">Still comparing with GPS</string>
+    <string name="speed_fusion_drive_faster_than_30_km">Drive faster than 30 km/h for a minute.</string>
+    <string name="speed_fusion_accurate">Accurate</string>
+    <string name="speed_fusion_within_km_h_gps">Within %1$s km/h of GPS, %2$s.</string>
+    <string name="speed_fusion_too_inaccurate">Too inaccurate</string>
+    <string name="speed_fusion_km_h_off_gps_even">%1$s km/h off GPS even after correction. It isn\'t used until this improves.</string>
+    <string name="speed_fusion_average_off_without">%1$s × %2$s on average: %3$s off, without %4$s.</string>
+    <string name="speed_fusion_1f_km">%.1f km</string>
+    <string name="speed_fusion_id">" (ID %1$s)"</string>
+    <string name="speed_fusion_waiting_head_unit">Waiting for the head unit</string>
+    <string name="speed_fusion_hasnt_reported_canbox_profile_yet">It hasn\'t reported its canbox profile yet.</string>
+    <string name="speed_fusion_no_speed_from_your_canbox">No speed from your canbox</string>
+    <string name="speed_fusion_gps_saw_you_driving_but">GPS saw you driving, but the canbox sent no speed. This feature stays inactive.</string>
+    <string name="speed_fusion_canbox_profile">Canbox profile%1$s</string>
+    <string name="speed_fusion_drive_off_check">Drive off to check</string>
+    <string name="speed_fusion_this_becomes_active_once_your">This becomes active once your canbox%1$s reports a speed. Some never do.</string>
+    <string name="speed_fusion_your_canbox_reports_speed">Your canbox reports the speed</string>
+    <string name="speed_fusion_tunnel_positioning_can_use">Tunnel positioning can use it%1$s.</string>
+    <string name="speed_fusion_setup_needed">Setup needed</string>
+    <string name="speed_fusion_fyt_plus_plus_can_allow">FYT++ can allow everything it needs itself.</string>
+    <string name="speed_fusion_set_up_me">Set up for me</string>
+    <string name="speed_fusion_choose_mock_location_app">Choose the mock location app</string>
+    <string name="speed_fusion_pick_fyt_plus_plus_developer">Pick FYT++ for it in the Developer options.</string>
+    <string name="speed_fusion_developer_options">Developer options</string>
+
+    <!-- Speedometer -->
+    <string name="speedometer_km_h_from_canbox">km/h from the canbox</string>
+    <string name="speedometer_gps_km_h">GPS %1$s km/h</string>
+    <string name="speedometer_no_gps">No GPS</string>
+
+    <!-- WifiLab -->
+    <string name="wifi_lab_another_measurement_running">Another measurement is running.</string>
+    <string name="wifi_lab_fast_connect_searching_right_now">Fast connect is searching right now. Try again in a moment.</string>
+    <string name="wifi_lab_car_off">The car is off.</string>
+    <string name="wifi_lab_pick_hotspot_first">Pick a hotspot first.</string>
+
+    <!-- WifiLabFeature -->
+    <string name="wifi_lab_wi_fi_lab">Wi-Fi lab</string>
+    <string name="wifi_lab_measures_how_fast_this_unit">Measures how fast this unit scans for and joins your hotspot, and saves the numbers to Downloads. Nothing it does is permanent.</string>
+    <string name="wifi_lab_results_ready">Results ready</string>
+    <string name="wifi_lab_benchmark_scans_connects">Benchmark scans and connects</string>
+    <string name="wifi_lab_nothing_here_permanent">Nothing here is permanent</string>
+    <string name="wifi_lab_steps_1_2_only_read">Steps 1 and 2 only read and scan. Step 3 switches Wi-Fi off and on, asks first and always puts it back on.</string>
+    <string name="wifi_lab_hotspot">Hotspot</string>
+    <string name="wifi_lab_no_hotspot_yet">No hotspot yet</string>
+    <string name="wifi_lab_add_one_under_features_wi">Add one under Features &gt; Wi-Fi with Bluetooth first.</string>
+    <string name="wifi_lab_turn_hotspot_at_phone_before">Turn the hotspot on at the phone before step 2 and 3.</string>
+    <string name="wifi_lab_1_what_can_this_unit">1. What can this unit do</string>
+    <string name="wifi_lab_looks_tools_iw_wpa_cli">Looks for tools (iw, wpa_cli), the cmd wifi commands and Wi-Fi settings. Only reads.</string>
+    <string name="wifi_lab_run_checks">Run checks</string>
+    <string name="wifi_lab_2_scan_speed">2. Scan speed</string>
+    <string name="wifi_lab_how_long_one_full_scan">How long one full scan takes, and whether your hotspot is in it. Runs:</string>
+    <string name="wifi_lab_also_try_one_channel_scan">Also try a one-channel scan (iw)</string>
+    <string name="wifi_lab_experimental_only_if_checks_found">Experimental. Only if the checks found iw. May just answer with an error.</string>
+    <string name="wifi_lab_measure_scans">Measure scans</string>
+    <string name="wifi_lab_3_connect_speed">3. Connect speed</string>
+    <string name="wifi_lab_switches_wi_fi_off_then">Switches Wi-Fi off, then on, and times how long until the hotspot is joined: once with only Android\'s own search (STOCK) and once with FYT++\'s scans (DRIVEN). Runs per mode:</string>
+    <string name="wifi_lab_switch_wi_fi_off_times">Switch Wi-Fi off and on %1$s times?</string>
+    <string name="wifi_lab_this_takes_about_minutes_your">This takes about %1$s minutes. Your hotspot connection drops each time.</string>
+    <string name="wifi_lab_yes_run">Yes, run it</string>
+    <string name="wifi_lab_no">No</string>
+    <string name="wifi_lab_measure_connects">Measure connects</string>
+    <string name="wifi_lab_progress">Progress</string>
+    <string name="wifi_lab_stop_wi_fi_restored">Stop (Wi-Fi is restored)</string>
+    <string name="wifi_lab_results">Results</string>
+    <string name="wifi_lab_save_downloads">Save to Downloads</string>
+    <string name="wifi_lab_couldnt_save">Couldn\'t save it</string>
+    <string name="wifi_lab_preview">Preview</string>
+    <string name="wifi_lab_why_these_numbers_connect_phones">Why these numbers: a connect is the phone\'s hotspot coming up, then one scan that catches it, then association and DHCP. Step 2 shows how long that scan takes (the part that can be shortened) and how strongly and on which band the hotspot shows up. Step 3 compares Android alone with FYT++\'s dense scans from a clean Wi-Fi start, which is the best test of the current approach.\n\nWhat it touches: only `cmd wifi start-scan` and `cmd wifi set-wifi-enabled`, which fast connect already uses. Every command has a time limit, and it stops by itself when the car is switched off. Bluetooth triggered fast connect stands aside while it runs. The report holds timings and device info; hardware addresses are masked and other networks\' names are not recorded.</string>
+
+    <!-- WifiLabViewModel -->
+    <string name="wifi_lab_measuring_scans">Measuring scans</string>
+    <string name="wifi_lab_measuring_connects">Measuring connects</string>
+    <string name="wifi_lab_done">%1$s: done.</string>
+    <string name="wifi_lab_stopped">%1$s: stopped.</string>
+    <string name="wifi_lab_failed">%1$s failed: %2$s</string>
+    <string name="wifi_lab_nothing_measured_yet">Nothing measured yet.</string>
+    <string name="wifi_lab_could_not_save">Could not save.</string>
+    <string name="wifi_lab_copy_failed">copy failed</string>
+
+    <!-- WifiBluetoothFeature -->
+    <string name="wifi_bluetooth_wi_fi_bluetooth">Wi-Fi with Bluetooth</string>
+    <string name="wifi_bluetooth_connects_your_hotspot_as_soon">Connects to your hotspot as soon as a phone connects via Bluetooth.</string>
+    <string name="wifi_bluetooth_add_hotspot">Add a hotspot</string>
+    <string name="wifi_bluetooth_works_better_access">Works better with access</string>
+    <string name="wifi_bluetooth_without_fyt_plus_plus_cant">Without it, FYT++ can\'t switch Wi-Fi on and finds your hotspot later. Set it up in Settings &gt; Access.</string>
+    <string name="wifi_bluetooth_connect_now">Connect now</string>
+    <string name="wifi_bluetooth_switches_wi_fi_connects_one">Switches Wi-Fi on and connects to one of your hotspots. Also speeds up the reconnect after ACC ON.\n\nConnect to each hotspot once by hand, so that it is saved in Android\'s Wi-Fi settings.\n\nAndroid alone looks for networks only every 20 to 160 seconds. With access, FYT++ doesn\'t have to wait for that. If Android keeps ignoring a visible hotspot after failed attempts, FYT++ resets Wi-Fi once.</string>
+    <string name="wifi_bluetooth_hotspots">Hotspots</string>
+    <string name="wifi_bluetooth_no_hotspots_added_yet">No hotspots added yet.</string>
+    <string name="wifi_bluetooth_remove">Remove %1$s</string>
+    <string name="wifi_bluetooth_wi_fi_ssid">Wi-Fi SSID</string>
+    <string name="wifi_bluetooth_e_g_myhotspot">e.g. MyHotspot</string>
+    <string name="wifi_bluetooth_add_ssid">Add SSID</string>
+    <string name="wifi_bluetooth_add_current_network">Add current network \"%1$s\"</string>
+    <string name="wifi_bluetooth_wi_fi_connected_reading_name">Wi-Fi is connected. Reading its name needs access (Settings &gt; Access).</string>
+
+    <!-- WifiFastConnect -->
+    <string name="wifi_fast_connect_bluetooth_event">Bluetooth event</string>
+    <string name="wifi_fast_connect_wake_up_acc_boot">wake-up (ACC ON / boot)</string>
+    <string name="wifi_fast_connect_manual_start">manual start</string>
+    <string name="wifi_fast_connect_or">" or "</string>
+    <string name="wifi_fast_connect_looking">Looking for %1$s (%2$s)...</string>
+    <string name="wifi_fast_connect_stopped_car_was_switched_off">Stopped: the car was switched off.</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_connected">Wi-Fi with Bluetooth: connected</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_not_connected">Wi-Fi with Bluetooth: not connected</string>
+    <string name="wifi_fast_connect_already_connected_wi_fi">Already connected to Wi-Fi.</string>
+    <string name="wifi_fast_connect_not_saved_androids_wi_fi">%1$s is not saved in Android\'s Wi-Fi settings, so Android can\'t join it automatically. Connect to it once by hand (with the password); after that FYT++ speeds up every connection.</string>
+    <string name="wifi_fast_connect_stopped_wi_fi_was_switched">Stopped: Wi-Fi was switched off.</string>
+    <string name="wifi_fast_connect_searching_scan">Searching for %1$s (scan %2$s)...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_come">Wi-Fi did not come back after the reset.</string>
+    <string name="wifi_fast_connect_even_after_wi_fi_reset">, even after a Wi-Fi reset</string>
+    <string name="wifi_fast_connect_wi_fi_reset_skipped_last">" (Wi-Fi reset skipped: the last one was less than 10 minutes ago)"</string>
+    <string name="wifi_fast_connect_was_visible_but_android_did">\"%1$s\" was visible but Android did not join it%2$s. Check the password and that auto-connect is on for this network in Android\'s Wi-Fi settings.</string>
+    <string name="wifi_fast_connect_was_not_found_scans_hotspot">%1$s was not found (%2$s scans in %3$s s). Is the hotspot on? Head units find 2.4 GHz hotspots faster and more reliably than 5 GHz ones.</string>
+    <string name="wifi_fast_connect_waiting_android_join">Waiting for Android to join %1$s...</string>
+    <string name="wifi_fast_connect_not_connected_yet_without_shell">Not connected yet. Without shell access FYT++ can only request one Android scan, and Android throttles those (this one was %1$s). Grant Root, Shizuku or ADB in Settings &gt; Access for fast connect.</string>
+    <string name="wifi_fast_connect_wi_fi_off_after_wake">Wi-Fi is off after the wake-up; FYT++ switches it on when the phone connects via Bluetooth.</string>
+    <string name="wifi_fast_connect_wi_fi_off_airplane_mode">Wi-Fi is off and airplane mode is on (the firmware uses it while sleeping); not overriding it.</string>
+    <string name="wifi_fast_connect_wi_fi_off_fyt_plus">Wi-Fi is off and FYT++ has no shell access to switch it on. Grant Root, Shizuku or ADB in Settings &gt; Access.</string>
+    <string name="wifi_fast_connect_switching_wi_fi">Switching Wi-Fi on...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_switch">Wi-Fi did not switch on within %1$s s.</string>
+    <string name="wifi_fast_connect_visible_but_not_joined_resetting">\"%1$s\" is visible but not joined: resetting Wi-Fi...</string>
+    <string name="wifi_fast_connect_wi_fi_switched">Wi-Fi switched on</string>
+    <string name="wifi_fast_connect_after_wi_fi_reset">after a Wi-Fi reset</string>
+    <string name="wifi_fast_connect_connected_wi_fi_after">Connected to Wi-Fi %1$s s after the %2$s%3$s</string>
+
+    <!-- DefaultLauncherScreen -->
+    <string name="default_launcher_another_launcher_some_original_features">With another launcher, some original features may be limited, such as DUDU\'s system settings. You can always go back.</string>
+    <string name="default_launcher_reset_default_launcher">Reset default launcher</string>
+    <string name="default_launcher_done">Done</string>
+    <string name="default_launcher_installed_home_apps">Installed home apps (%1$s)</string>
+    <string name="default_launcher_no_launcher_applications_found">No launcher applications found.</string>
+
+    <!-- DuduCoexist -->
+    <string name="dudu_coexist_needs_root_settings_access_keep">Needs Root (Settings &gt; Access) to keep DUDU as HOME and overlay your launcher.</string>
+    <string name="dudu_coexist_could_not_write_coexistence_script">Could not write the coexistence script: %1$s</string>
+    <string name="dudu_coexist_could_not_start_coexistence_exit">Could not start coexistence (exit %1$s).</string>
+    <string name="dudu_coexist_could_not_stop_coexistence_exit">Could not stop coexistence (exit %1$s).</string>
+
+    <!-- LauncherViewModel -->
+    <string name="launcher_now_default_launcher">%1$s is now the default launcher.</string>
+    <string name="launcher_command_failed_exit_code">The command failed (exit code %1$s).</string>
+    <string name="launcher_may_not_survive_sleep_or">It may not survive sleep or a restart, because that part needs root.</string>
+    <string name="launcher_reset_default_launcher_configuration">Reset default launcher configuration.</string>
+
+    <!-- AppNavigation -->
+    <string name="app_navigation_access_required">Access Required</string>
+
+    <!-- MainScreen -->
+    <string name="main_access_was_lost_set_up">Access was lost. Set it up again here.</string>
+    <string name="main_set_up_access_settings_first">Set up access in Settings first</string>
+
+    <!-- DeveloperTools -->
+    <string name="developer_tools_tools">Tools</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_access">Access</string>
+    <string name="settings_how_fyt_plus_plus_runs">How FYT++ runs shell commands on the head unit.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_look_this_app">The look of this app.</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_newer_versions_fyt">Newer versions of FYT++.</string>
+    <string name="settings_tools_finding_out_what_unit">Tools for finding out what the unit does.</string>
+    <string name="settings_version_available">Version %1$s available</string>
+    <string name="settings_command_test_logger_diagnostics_canbox">Command test, logger, diagnostics, canbox extras</string>
+
+    <!-- Theme -->
+    <string name="theme_system_default">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- UpdateCard -->
+    <string name="update_card_check_when_i_open_app">Check when I open the app</string>
+    <string name="update_card_asks_github_newer_release_never">Asks GitHub for a newer release. Never in the background.</string>
+    <string name="update_card_update">Update to %1$s</string>
+    <string name="update_card_check_updates">Check for updates</string>
+    <string name="update_card_youre_up_date">You\'re up to date</string>
+    <string name="update_card_couldnt_check_updates">Couldn\'t check for updates</string>
+    <string name="update_card_are_you_online">Are you online?</string>
+
+    <!-- UpdateDialog -->
+    <string name="update_dialog_downloading_update">Downloading update</string>
+    <string name="update_dialog_installing_update">Installing update</string>
+    <string name="update_dialog_one_more_step">One more step</string>
+    <string name="update_dialog_update_available">Update available</string>
+    <string name="update_dialog_fyt_plus_plus_closes_while">FYT++ closes while it is being replaced.</string>
+    <string name="update_dialog_android_needs_your_permission_before">Android needs your permission before FYT++ can install updates. Allow it in the settings, come back and tap Install.</string>
+    <string name="update_dialog_version">Version %1$s → %2$s%3$s</string>
+    <string name="update_dialog_open_settings">Open settings</string>
+    <string name="update_dialog_try_again">Try again</string>
+    <string name="update_dialog_update_now">Update now</string>
+    <string name="update_dialog_later">Later</string>
+
+    <!-- UpdateInstaller -->
+    <string name="update_installer_downloaded_file_damaged">The downloaded file is damaged</string>
+    <string name="update_installer_installing_update">Installing update %1$s</string>
+    <string name="update_installer_installation_took_too_long">The installation took too long</string>
+
+    <!-- UpdateReceiver -->
+    <string name="update_androids_installer_could_not_be">Android\'s installer could not be opened.</string>
+    <string name="update_updated_version">Updated to version %1$s</string>
+    <string name="update_update_doesnt_fit_installed_app">The update doesn\'t fit the installed app (for example a differently signed build).</string>
+    <string name="update_there_not_enough_free_storage">There is not enough free storage.</string>
+    <string name="update_system_blocked_installation">The system blocked the installation.</string>
+
+    <!-- UpdateViewModel -->
+    <string name="update_download_failed_check_your_internet">The download failed. Check your internet connection and try again.</string>
+
+    <!-- AccListenerService -->
+    <string name="acc_listener_service_could_not_stay_running_background">Could not stay running in the background</string>
+    <string name="acc_listener_service_acc_may_be_missed_until">ACC ON may be missed until FYT++ is opened.</string>
+
+    <!-- KeepAliveListener -->
+    <string name="keep_alive_listener_notification_access_granted">Notification access granted</string>
+    <string name="keep_alive_listener_helps_android_keep_fyt_plus">Helps Android keep FYT++ running. Notifications are not read.</string>
+
+    <!-- SleepCleanupExemption -->
+    <string name="sleep_cleanup_exemption_sleep_protection_added">Sleep protection added</string>
+    <string name="sleep_cleanup_exemption_fyt_plus_plus_was_missing">FYT++ was missing from the firmware\'s sleep cleanup exemptions and was added.</string>
+
+    <!-- SleepProtection -->
+    <string name="sleep_protection_notification_listener">Notification listener</string>
+    <string name="sleep_protection_fyt_plus_plus_stopped_android">FYT++ is stopped, and Android starts it again right away. Needs access once, to grant itself notification access; notifications are not read.</string>
+    <string name="sleep_protection_keyboard_service">Keyboard service</string>
+    <string name="sleep_protection_cleanup_spares_apps_look_like">The cleanup spares apps that look like a keyboard, so FYT++ is never stopped. Needs nothing.</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_bootloop_protection">Bootloop protection</string>
+    <string name="easy_root_bootloop_needs_root">Available once this unit is rooted.</string>
+    <string name="easy_root_bootloop_off_title">Bootloop protection is off</string>
+    <string name="easy_root_bootloop_off_text">The in-app auto-updater can bootloop a rooted unit. Protection isn\'t active yet — update from a USB stick, not dudu\'s updater.</string>
+    <string name="easy_root_bootloop_on_title">Bootloop protection is active</string>
+    <string name="easy_root_bootloop_on_text">Active and working. If the in-app updater ever triggers a bootloop, there\'s a good chance it\'s caught and recovered automatically.</string>
+    <string name="easy_root_bootloop_turn_on">Turn on protection</string>
+    <string name="easy_root_bootloop_turn_off">Turn off protection</string>
+    <string name="easy_root_bootloop_enabling">Turning on bootloop protection…</string>
+    <string name="easy_root_bootloop_disabling">Turning off bootloop protection…</string>
+    <string name="easy_root_bootloop_reboot_to_start">Protection is set up. Reboot to start it.</string>
+    <string name="easy_root_bootloop_turned_off">Bootloop protection turned off.</string>
+    <string name="easy_root_bootloop_no_backup">No stock boot backup on the unit — root again first so a backup exists, then turn this on.</string>
+    <string name="easy_root_bootloop_failed">Couldn\'t turn on protection: %1$s</string>
+    <string name="easy_root_if_wont_boot">If the unit won\'t boot</string>
+    <string name="easy_root_recovery_help">This unit has two boot slots, so most bootloops fix themselves. Try these in order:\n\n• Power-cycle a few times (ignition off/on, or pull power ~30 s). After several failed boots the unit falls back to the other slot on its own.\n• At the DUDU logo, hold volume-down on the steering wheel to start Magisk with all modules disabled — then remove the one that caused it.\n• If adb still answers, use \"Restore stock boot\" above to write your stock boot backup back.\n• Surest fix: flash the official full firmware from a USB stick. A full image overwrites boot completely, so it revives the unit to stock from any state.\n\nKeep a firmware USB stick in the car, and keep a recovery note off the unit — when it\'s bootlooping the app can\'t help you. A full cheat-sheet is in the fytroot folder (RECOVERY.md).</string>
+
+    <plurals name="privacy_days_ago">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
+    <plurals name="auto_start_waiting_wi_fi_items_not">
+        <item quantity="one">Waiting for Wi-Fi: %1$s item not started</item>
+        <item quantity="other">Waiting for Wi-Fi: %1$s items not started</item>
+    </plurals>
+    <plurals name="auto_start_started_items">
+        <item quantity="one">Started %1$s item</item>
+        <item quantity="other">Started %1$s items</item>
+    </plurals>
+    <plurals name="auto_start_restarted_killed_apps">
+        <item quantity="one">Restarted %1$s killed app</item>
+        <item quantity="other">Restarted %1$s killed apps</item>
+    </plurals>
+    <plurals name="auto_start_could_not_start_items">
+        <item quantity="one">Could not start %1$s item</item>
+        <item quantity="other">Could not start %1$s items</item>
+    </plurals>
+    <plurals name="events_events">
+        <item quantity="one">%1$s event</item>
+        <item quantity="other">%1$s events</item>
+    </plurals>
+    <plurals name="sound_chip_times">
+        <item quantity="one">" (%1$s time)"</item>
+        <item quantity="other">" (%1$s times)"</item>
+    </plurals>
+    <plurals name="wifi_bluetooth_hotspots_2">
+        <item quantity="one">On, %1$s hotspot</item>
+        <item quantity="other">On, %1$s hotspots</item>
+    </plurals>
+    <plurals name="wifi_fast_connect_scans">
+        <item quantity="one">%1$s scan</item>
+        <item quantity="other">%1$s scans</item>
+    </plurals>
 </resources>

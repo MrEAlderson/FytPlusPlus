@@ -1,5 +1,8 @@
 package de.marcely.fytplusplus.privacy.gnss
 
+import androidx.annotation.StringRes
+import de.marcely.fytplusplus.R
+import de.marcely.fytplusplus.util.str
 import java.util.Locale
 
 /**
@@ -13,12 +16,14 @@ import java.util.Locale
  * then to BKG's worldwide merged file.
  */
 object StationCatalog {
-    enum class Region(val title: String) {
-        EUROPE("Europe"),
-        AMERICAS("Americas"),
-        AFRICA("Africa"),
-        ASIA("Asia"),
-        OCEANIA("Oceania")
+    enum class Region(@param:StringRes private val titleRes: Int) {
+        EUROPE(R.string.station_catalog_europe),
+        AMERICAS(R.string.station_catalog_americas),
+        AFRICA(R.string.station_catalog_africa),
+        ASIA(R.string.station_catalog_asia),
+        OCEANIA(R.string.station_catalog_oceania);
+
+        val title: String get() = str(titleRes)
     }
 
     /** One country of the list. Stations as "NETWORK/NAME00ISO", best first. */

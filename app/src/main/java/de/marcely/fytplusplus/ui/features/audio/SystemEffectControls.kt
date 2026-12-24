@@ -16,8 +16,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.audio.EngineState
 import de.marcely.fytplusplus.ui.audio.EngineWork
 import de.marcely.fytplusplus.ui.components.Note
@@ -30,18 +32,14 @@ import kotlin.math.roundToInt
 fun SystemEffectDialog(name: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Use $name?") },
+        title = { Text(stringResource(R.string.system_effect_use, name)) },
         text = {
             Text(
-                "FYT++ loads its own effect into the head unit's audio system.\n\n" +
-                    "• Sound cuts out for a few seconds while it loads.\n" +
-                    "• A fault in it can stop all sound or, at worst, restart the head unit.\n" +
-                    "• A reboot always takes it out again.\n\n" +
-                    "Don't switch it on during navigation or a call."
+                stringResource(R.string.system_effect_fyt_plus_plus_loads_own)
             )
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Use it") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.system_effect_use_2)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.common_cancel)) } }
     )
 }
 
@@ -63,20 +61,20 @@ fun SystemEffectStatus(
 ) {
     when {
         engine is EngineState.Failed && isConcerned ->
-            Notice(title = "Using Simple for now", text = engine.reason, tone = StatusTone.ERROR)
+            Notice(title = stringResource(R.string.system_effect_using_simple_now), text = engine.reason, tone = StatusTone.ERROR)
         engine == EngineState.Loading && isUsed && isEnabled -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(modifier = Modifier.width(8.dp))
-            Note("Loading, audio restarts for a few seconds…")
+            Note(stringResource(R.string.system_effect_loading_audio_restarts_few_seconds))
         }
         message != null -> Notice(
-            title = "Couldn't change the sound",
-            text = "This firmware may not allow it.",
+            title = stringResource(R.string.common_couldnt_change_sound),
+            text = stringResource(R.string.common_this_firmware_may_not_allow),
             tone = StatusTone.ERROR,
             detail = message
         )
         !isEnabled -> Note(offHint)
-        engine == EngineState.Running && isUsed -> Note("Running.", tone = StatusTone.ACTIVE)
+        engine == EngineState.Running && isUsed -> Note(stringResource(R.string.system_effect_running), tone = StatusTone.ACTIVE)
     }
 }
 
@@ -91,7 +89,7 @@ fun UnloadSystemEffect(isLoaded: Boolean, work: EngineWork?, other: String, onUn
     if (!isLoaded && !isUnloading) return
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(onClick = onUnload, enabled = work == null) {
-            Text("Unload system effect")
+            Text(stringResource(R.string.system_effect_unload_system_effect))
         }
         Spacer(modifier = Modifier.width(12.dp))
         if (isUnloading) {
@@ -100,8 +98,8 @@ fun UnloadSystemEffect(isLoaded: Boolean, work: EngineWork?, other: String, onUn
         }
         Column(modifier = Modifier.weight(1f)) {
             Note(
-                if (isUnloading) "Unloading, audio is restarting…"
-                else "Restarts audio. The $other goes back to Simple too."
+                if (isUnloading) stringResource(R.string.system_effect_unloading_audio_restarting)
+                else stringResource(R.string.system_effect_restarts_audio_goes_back_simple, other)
             )
         }
     }

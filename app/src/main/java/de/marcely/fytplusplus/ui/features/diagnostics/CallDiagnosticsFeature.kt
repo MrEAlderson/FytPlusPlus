@@ -15,11 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.ActionButton
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.ExpandableSection
@@ -34,14 +36,14 @@ import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.util.str
 
 /** Records the audio state during a phone call, to find out why loud speech distorts. */
 object CallDiagnosticsFeature : Feature {
     override val id = "call_diagnostics"
-    override val title = "Call diagnostics"
-    override val description =
-        "Records what the audio system does during a phone call, for finding out why loud speech or " +
-            "laughing sounds harsh. Saved to Downloads."
+    override val title: String get() = str(R.string.call_diagnostics_call_diagnostics)
+    override val description: String get() =
+        str(R.string.call_diagnostics_records_what_audio_system_does)
     override val icon: ImageVector = Icons.Rounded.Call
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.SHELL
@@ -55,12 +57,12 @@ object CallDiagnosticsFeature : Feature {
         val result = uiState.lastResult
         return when {
             uiState.isRecording -> FeatureState(
-                "Recording, ${uiState.elapsedSeconds} of ${uiState.durationSeconds} s", StatusTone.ACTIVE
+                stringResource(R.string.call_diagnostics_recording, uiState.elapsedSeconds, uiState.durationSeconds), StatusTone.ACTIVE
             )
-            uiState.isFinishing -> FeatureState("Finishing the report…")
-            result?.success == true -> FeatureState("Saved to Downloads", StatusTone.ACTIVE)
-            result != null -> FeatureState("Recording failed", StatusTone.ERROR)
-            else -> FeatureState("Record during a call")
+            uiState.isFinishing -> FeatureState(stringResource(R.string.call_diagnostics_finishing_report))
+            result?.success == true -> FeatureState(stringResource(R.string.common_saved_downloads), StatusTone.ACTIVE)
+            result != null -> FeatureState(stringResource(R.string.call_diagnostics_recording_failed), StatusTone.ERROR)
+            else -> FeatureState(stringResource(R.string.call_diagnostics_record_during_call))
         }
     }
 
@@ -74,16 +76,16 @@ object CallDiagnosticsFeature : Feature {
         SettingsCard {
             Steps(
                 listOf(
-                    "Start a call.",
-                    "Press Record.",
-                    "Talk until the other side gets loud or laughs. Press Mark the moment it sounds wrong."
+                    stringResource(R.string.call_diagnostics_start_call),
+                    stringResource(R.string.call_diagnostics_press_record),
+                    stringResource(R.string.call_diagnostics_talk_until_other_side_gets)
                 )
             )
-            SectionLabel("Length")
+            SectionLabel(stringResource(R.string.call_diagnostics_length))
             Column(modifier = Modifier.selectableGroup()) {
                 DURATIONS.forEach { seconds ->
                     OptionRow(
-                        title = "$seconds seconds",
+                        title = stringResource(R.string.common_seconds, seconds),
                         isSelected = uiState.durationSeconds == seconds,
                         onClick = { viewModel.setDuration(seconds) },
                         isEnabled = isUnlocked && !isBusy
@@ -92,35 +94,35 @@ object CallDiagnosticsFeature : Feature {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 if (uiState.isRecording) {
-                    Button(onClick = viewModel::mark) { Text("Mark now (${uiState.marks})") }
-                    OutlinedButton(onClick = viewModel::stop) { Text("Stop") }
+                    Button(onClick = viewModel::mark) { Text(stringResource(R.string.call_diagnostics_mark_now, uiState.marks)) }
+                    OutlinedButton(onClick = viewModel::stop) { Text(stringResource(R.string.common_stop)) }
                 }
             }
             if (!uiState.isRecording) {
                 ActionButton(
-                    text = "Record",
+                    text = stringResource(R.string.call_diagnostics_record),
                     onClick = viewModel::start,
                     isRunning = uiState.isFinishing,
                     isEnabled = isUnlocked,
-                    status = if (uiState.isFinishing) "Collecting the log and masking numbers…" else null
+                    status = if (uiState.isFinishing) stringResource(R.string.call_diagnostics_collecting_log_masking_numbers) else null
                 )
             }
             if (uiState.isRecording) {
-                Note("Recording: ${uiState.elapsedSeconds} of ${uiState.durationSeconds} s.", tone = StatusTone.ACTIVE)
+                Note(stringResource(R.string.call_diagnostics_recording_2, uiState.elapsedSeconds, uiState.durationSeconds), tone = StatusTone.ACTIVE)
             }
             if (result != null && !isBusy) {
                 if (result.success) {
                     val sizeText = result.sizeBytes?.let { " · ${(it + 1023) / 1024} KB" } ?: ""
-                    Notice("Saved to Downloads", null, tone = StatusTone.ACTIVE, detail = "${result.filePath}$sizeText")
+                    Notice(stringResource(R.string.common_saved_downloads), null, tone = StatusTone.ACTIVE, detail = "${result.filePath}$sizeText")
                 } else {
-                    Notice("Recording failed", result.error, tone = StatusTone.ERROR)
+                    Notice(stringResource(R.string.call_diagnostics_recording_failed), result.error, tone = StatusTone.ERROR)
                 }
             }
         }
 
         val shown = if (isBusy) uiState.samples.joinToString("\n") { it.toLine() } else result?.summary
         if (!shown.isNullOrBlank()) {
-            ExpandableSection(title = "Samples") {
+            ExpandableSection(title = stringResource(R.string.call_diagnostics_samples)) {
                 Text(
                     text = shown,
                     fontSize = 11.sp,
@@ -131,21 +133,7 @@ object CallDiagnosticsFeature : Feature {
         }
 
         HelpSection(
-            "Looks at the audio state every 3 seconds, and fully at the start, at every mark and at the end. " +
-                "Per look: Android's audio mode (MODE_IN_CALL or MODE_IN_COMMUNICATION means Android carries the call), " +
-                "the Bluetooth SCO state, the volume of the call streams, every running ALSA stream with its sample " +
-                "rate (8000 Hz is narrowband CVSD, 16000 Hz is mSBC), and the head unit's sound properties " +
-                "(persist.btmic.gain, dsp gains, sys.lsec.*). Each full snapshot adds the AudioFlinger threads, tracks " +
-                "and effects, the audio policy, the mixer controls and the Bluetooth and Telecom audio lines. At the " +
-                "end the log since the start is added, with the head unit's own sound module (volume writes, mic and " +
-                "reference gain, noise-reduction setting).\n\n" +
-                "The sample list shows two things quickly. No ALSA stream running while the call is on means the " +
-                "Bluetooth module feeds the DSP directly and Android never sees the voice, so no Android audio effect " +
-                "can shape it. A running stream at 8000 or 16000 Hz means Android does carry it.\n\n" +
-                "Phone numbers (7 or more digits) in the Bluetooth, Telecom and log parts and all Bluetooth addresses are masked, and the Bluetooth " +
-                "and Telecom dumps are cut down to their audio lines, so contact names stay out. Everything else in " +
-                "the file is device and audio state. Needs a shell or root access mode (set under Access); root " +
-                "also reads the ALSA parameters that are otherwise permission-locked."
+            stringResource(R.string.call_diagnostics_looks_at_audio_state_every)
         )
     }
 }

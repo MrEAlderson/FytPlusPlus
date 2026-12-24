@@ -6,12 +6,14 @@ import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.CommandResult
 import de.marcely.fytplusplus.shell.SUExecutor
 import de.marcely.fytplusplus.shell.shellQuote
 import de.marcely.fytplusplus.ui.features.wifi.WifiFastConnect
 import de.marcely.fytplusplus.ui.features.wifi.WifiShellOutput
 import de.marcely.fytplusplus.util.DeviceState
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -59,12 +61,12 @@ object WifiLab {
 
     /** Whether a measurement may start now. */
     fun check(context: Context, needsHotspot: Boolean, ssid: String?): Precondition {
-        if (isBusy) return Precondition.Blocked("Another measurement is running.")
+        if (isBusy) return Precondition.Blocked(str(R.string.wifi_lab_another_measurement_running))
         if (WifiFastConnect.status.value?.isRunning == true) {
-            return Precondition.Blocked("Fast connect is searching right now. Try again in a moment.")
+            return Precondition.Blocked(str(R.string.wifi_lab_fast_connect_searching_right_now))
         }
-        if (!DeviceState.isCarOn(context)) return Precondition.Blocked("The car is off.")
-        if (needsHotspot && ssid.isNullOrBlank()) return Precondition.Blocked("Pick a hotspot first.")
+        if (!DeviceState.isCarOn(context)) return Precondition.Blocked(str(R.string.wifi_lab_car_off))
+        if (needsHotspot && ssid.isNullOrBlank()) return Precondition.Blocked(str(R.string.wifi_lab_pick_hotspot_first))
         return Precondition.Ok
     }
 

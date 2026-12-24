@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.SystemClock
 import android.util.Log
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.canbus.SyuLink
 import de.marcely.fytplusplus.events.EventCategory
 import de.marcely.fytplusplus.events.EventLevel
@@ -13,6 +14,7 @@ import de.marcely.fytplusplus.events.EventLog
 import de.marcely.fytplusplus.util.AppScope
 import de.marcely.fytplusplus.util.DeviceState
 import de.marcely.fytplusplus.util.PreferenceManager
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -264,8 +266,8 @@ object BatteryMonitor {
     private suspend fun warn(context: Context, tenths: Int, limit: Int) {
         Log.i(TAG, "Low: $tenths, limit $limit")
         EventLog.add(
-            EventCategory.CAR, EventLevel.WARNING, "Car battery is low",
-            "${CarBattery.format(tenths)}, your limit is ${CarBattery.format(limit)}"
+            EventCategory.CAR, EventLevel.WARNING, str(R.string.battery_monitor_car_battery_low),
+            str(R.string.battery_monitor_your_limit, CarBattery.format(tenths), CarBattery.format(limit))
         )
         withContext(Dispatchers.Main) { LowBatteryOverlay.show(context, tenths) }
     }

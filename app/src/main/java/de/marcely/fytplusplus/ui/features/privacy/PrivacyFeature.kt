@@ -38,10 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.privacy.AgnssMode
 import de.marcely.fytplusplus.privacy.Check
 import de.marcely.fytplusplus.privacy.FileServerMode
@@ -61,6 +63,7 @@ import de.marcely.fytplusplus.ui.features.Feature
 import de.marcely.fytplusplus.ui.features.FeatureCategory
 import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
+import de.marcely.fytplusplus.util.str
 import kotlinx.coroutines.delay
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -71,8 +74,8 @@ import de.marcely.fytplusplus.ui.components.icon
 
 object PrivacyFeature : Feature {
     override val id = "privacy"
-    override val title = "Privacy"
-    override val description = "What the unit sends out and opens up by itself: GPS assistance, the internet check and file sharing."
+    override val title: String get() = str(R.string.privacy_privacy)
+    override val description: String get() = str(R.string.privacy_what_unit_sends_out_opens)
     override val icon: ImageVector = Icons.Rounded.Shield
     override val category = FeatureCategory.SYSTEM
     override val requires = Privilege.ROOT
@@ -93,11 +96,11 @@ object PrivacyFeature : Feature {
         val viewModel: PrivacyViewModel = viewModel()
         val ui by viewModel.uiState.collectAsStateWithLifecycle()
         if (ui.agnssMode == AgnssMode.STOCK && ui.probeMode == ProbeMode.STOCK && ui.fileServerMode == FileServerMode.STOCK) {
-            return FeatureState("Stock")
+            return FeatureState(stringResource(R.string.common_stock))
         }
-        if (ui.device == null) return FeatureState("Reading status...")
+        if (ui.device == null) return FeatureState(stringResource(R.string.privacy_reading_status))
         fun Verdict.shown() = if (ui.isApplying) whileApplying() else this
-        val own = ui.own ?: return FeatureState("Reading status...")
+        val own = ui.own ?: return FeatureState(stringResource(R.string.privacy_reading_status))
         val verdicts = listOf(
             PrivacyVerdict.agnss(ui.agnssMode, ui.device, own, ui.nowMillis).shown(),
             PrivacyVerdict.probe(ui.probeMode, ui.device).shown(),
@@ -110,7 +113,7 @@ object PrivacyFeature : Feature {
             ui.fileServerMode != FileServerMode.STOCK
         ).count { it }
         val tone = if (verdicts.any { it.level == Verdict.Level.PROBLEM }) StatusTone.ERROR else StatusTone.ACTIVE
-        return FeatureState(if (changed == 3) "Full" else "Partly", tone)
+        return FeatureState(if (changed == 3) stringResource(R.string.privacy_full) else stringResource(R.string.privacy_partly), tone)
     }
 
     @Composable
@@ -133,7 +136,7 @@ object PrivacyFeature : Feature {
 
         val own = ui.own
         fun Verdict.shown() = when {
-            ui.device == null && ui.isAccessActive -> Verdict("Reading status...", Verdict.Level.WAITING)
+            ui.device == null && ui.isAccessActive -> Verdict(str(R.string.privacy_reading_status), Verdict.Level.WAITING)
             ui.isApplying -> whileApplying()
             else -> this
         }
@@ -142,28 +145,28 @@ object PrivacyFeature : Feature {
         // Back to stock is always possible.
         val hasAgnss = ui.device?.serviceExists != false
 
-        SectionLabel("GPS assistance (A-GNSS)")
+        SectionLabel(stringResource(R.string.privacy_gps_assistance_gnss))
         SettingsCard {
             agnssVerdict?.let { VerdictNotice(it) }
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
-                    title = "Stock",
-                    description = "Asks a server in China. Often fails in other countries",
+                    title = stringResource(R.string.common_stock),
+                    description = stringResource(R.string.privacy_asks_server_china_often_fails),
                     isSelected = ui.agnssMode == AgnssMode.STOCK,
                     isEnabled = isUnlocked && !ui.isApplying,
                     onClick = { viewModel.setAgnssMode(AgnssMode.STOCK) }
                 )
                 OptionRow(
-                    title = "Off",
-                    description = "GPS may be slow on start",
+                    title = stringResource(R.string.common_off),
+                    description = stringResource(R.string.privacy_gps_may_be_slow_start),
                     isSelected = ui.agnssMode == AgnssMode.OFF,
                     isEnabled = isUnlocked && !ui.isApplying && hasAgnss,
                     onClick = { viewModel.setAgnssMode(AgnssMode.OFF) }
                 )
                 OptionRow(
-                    title = "Own provider",
-                    tag = "Recommended",
-                    description = "Public station near you",
+                    title = stringResource(R.string.common_own_provider),
+                    tag = stringResource(R.string.common_recommended),
+                    description = stringResource(R.string.privacy_public_station_near_you),
                     isSelected = ui.agnssMode == AgnssMode.OWN,
                     isEnabled = isUnlocked && !ui.isApplying && hasAgnss,
                     onClick = { viewModel.setAgnssMode(AgnssMode.OWN) }
@@ -183,7 +186,7 @@ object PrivacyFeature : Feature {
             SettingsCard {
                 agnssVerdict.checks.forEach { CheckRow(it) }
                 ActionButton(
-                    text = if (ui.agnssMode == AgnssMode.OWN) "Check and update now" else "Check now",
+                    text = if (ui.agnssMode == AgnssMode.OWN) stringResource(R.string.privacy_check_update_now) else stringResource(R.string.privacy_check_now),
                     onClick = { viewModel.checkNow() },
                     isRunning = ui.isApplying || own.isDownloading,
                     isEnabled = isUnlocked
@@ -191,44 +194,44 @@ object PrivacyFeature : Feature {
             }
         }
 
-        SectionLabel("Internet check")
+        SectionLabel(stringResource(R.string.privacy_internet_check))
         SettingsCard {
             VerdictNotice(PrivacyVerdict.probe(ui.probeMode, ui.device).shown())
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
-                    title = "Stock",
-                    description = "Huawei and Google",
+                    title = stringResource(R.string.common_stock),
+                    description = stringResource(R.string.privacy_huawei_google),
                     isSelected = ui.probeMode == ProbeMode.STOCK,
                     isEnabled = isUnlocked && !ui.isApplying,
                     onClick = { viewModel.setProbeMode(ProbeMode.STOCK) }
                 )
                 OptionRow(
-                    title = "Google only",
-                    tag = "Recommended",
-                    description = "Like most phones",
+                    title = stringResource(R.string.common_google_only),
+                    tag = stringResource(R.string.common_recommended),
+                    description = stringResource(R.string.privacy_like_most_phones),
                     isSelected = ui.probeMode == ProbeMode.GOOGLE,
                     isEnabled = isUnlocked && !ui.isApplying,
                     onClick = { viewModel.setProbeMode(ProbeMode.GOOGLE) }
                 )
             }
-            Note("A change applies from the next time a network connects.")
+            Note(stringResource(R.string.privacy_change_applies_from_next_time))
         }
 
-        SectionLabel("File Manager sharing")
+        SectionLabel(stringResource(R.string.privacy_file_manager_sharing))
         SettingsCard {
             VerdictNotice(PrivacyVerdict.fileServer(ui.fileServerMode, ui.device).shown())
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
-                    title = "Stock",
-                    description = "Anyone on the same Wi-Fi, no password",
+                    title = stringResource(R.string.common_stock),
+                    description = stringResource(R.string.privacy_anyone_same_wi_fi_no),
                     isSelected = ui.fileServerMode == FileServerMode.STOCK,
                     isEnabled = isUnlocked && !ui.isApplying,
                     onClick = { viewModel.setFileServerMode(FileServerMode.STOCK) }
                 )
                 OptionRow(
-                    title = "Block",
-                    tag = "Recommended",
-                    description = "Only this unit",
+                    title = stringResource(R.string.common_block),
+                    tag = stringResource(R.string.common_recommended),
+                    description = stringResource(R.string.privacy_only_this_unit),
                     isSelected = ui.fileServerMode == FileServerMode.BLOCK,
                     isEnabled = isUnlocked && !ui.isApplying,
                     onClick = { viewModel.setFileServerMode(FileServerMode.BLOCK) }
@@ -236,39 +239,29 @@ object PrivacyFeature : Feature {
             }
         }
 
-        ui.applyProblem?.let { NoticeCard("Couldn't apply everything", it, tone = StatusTone.ERROR) }
+        ui.applyProblem?.let { NoticeCard(stringResource(R.string.privacy_couldnt_apply_everything), it, tone = StatusTone.ERROR) }
         ui.device?.let { device ->
             if (ui.agnssMode != AgnssMode.STOCK || ui.probeMode != ProbeMode.STOCK || ui.fileServerMode != FileServerMode.STOCK) {
                 Note(
                     when {
-                        device.hasBootScript -> "Applied at every boot by the root manager, before FYT++ starts."
-                        device.canUseBootScripts -> "Not yet saved for the next boot: tap Check now."
-                        else -> "Applied again whenever FYT++ starts (the root manager has no boot scripts)."
+                        device.hasBootScript -> stringResource(R.string.privacy_applied_at_every_boot_by)
+                        device.canUseBootScripts -> stringResource(R.string.privacy_not_yet_saved_next_boot)
+                        else -> stringResource(R.string.privacy_applied_again_whenever_fyt_plus)
                     }
                 )
             }
         }
 
         HelpSection(
-            "GPS assistance" to
-                "To find its position, the GPS chip needs the orbit of each satellite. Reading it from the satellites " +
-                "takes 30 seconds or more each, so units get it from a server.\n\n" +
-                "The firmware asks Rx Networks in China, but waits only 0.1 s for an answer that takes about 0.3 s. So " +
-                "it never gets it and asks again every second.",
-            "Own provider" to
-                "A firewall rule sends these requests to FYT++ on the unit instead. It answers at once with orbits " +
-                "that public stations received in the last hour. They are published by BKG, Germany's federal agency " +
-                "for cartography and geodesy.\n\n" +
-                "The station doesn't have to be close: stations in your region see the same satellites. Nothing about " +
-                "the unit or its position is sent. If FYT++ isn't running, GPS works without assistance.",
-            "Internet check" to
-                "Android asks a server whether a network really has internet. This firmware adds a Huawei server to " +
-                "Google's. \"Google only\" removes it.",
-            "File Manager sharing" to
-                "The DUDU File Manager can share the unit's files over Wi-Fi (port 4571). Anyone on the same network " +
-                "can then download, upload and delete files, without a password. \"Block\" refuses every connection " +
-                "from outside the unit.",
-            "Going back" to "Stock undoes every change."
+            stringResource(R.string.privacy_gps_assistance) to
+                stringResource(R.string.privacy_find_position_gps_chip_needs),
+            stringResource(R.string.common_own_provider) to
+                stringResource(R.string.privacy_firewall_rule_sends_these_requests),
+            stringResource(R.string.privacy_internet_check) to
+                stringResource(R.string.privacy_android_asks_server_whether_network),
+            stringResource(R.string.privacy_file_manager_sharing) to
+                stringResource(R.string.privacy_dudu_file_manager_can_share),
+            stringResource(R.string.privacy_going_back) to stringResource(R.string.privacy_stock_undoes_every_change)
         )
 
         if (isPickingCountry) {
@@ -285,8 +278,8 @@ object PrivacyFeature : Feature {
     }
 
     private fun countryLabel(country: String?, auto: StationCatalog.Country?): String = when (country) {
-        null -> auto?.let { "${it.flag} ${it.displayName} (automatic)" } ?: "Automatic"
-        StationCatalog.WORLDWIDE -> "Worldwide"
+        null -> auto?.let { str(R.string.privacy_automatic, it.flag, it.displayName) } ?: str(R.string.common_automatic)
+        StationCatalog.WORLDWIDE -> str(R.string.privacy_worldwide)
         else -> StationCatalog.byIso3(country)?.let { "${it.flag} ${it.displayName}" } ?: country
     }
 }
@@ -338,10 +331,10 @@ private fun CountryRow(label: String, isEnabled: Boolean, onClick: () -> Unit) {
         Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text("Stations in", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.privacy_stations), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(label, style = MaterialTheme.typography.titleSmall)
         }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Choose", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(R.string.privacy_choose), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -357,13 +350,13 @@ private fun CountryDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Stations in") },
+        title = { Text(stringResource(R.string.privacy_stations)) },
         text = {
             LazyColumn(modifier = Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 item {
                     OptionRow(
-                        title = "Automatic",
-                        description = autoCountry?.let { "Where the unit is: ${it.flag} ${it.displayName}" },
+                        title = stringResource(R.string.common_automatic),
+                        description = autoCountry?.let { stringResource(R.string.privacy_where_unit, it.flag, it.displayName) },
                         isSelected = selected == null,
                         onClick = { onSelect(null) }
                     )
@@ -380,17 +373,17 @@ private fun CountryDialog(
                         )
                     }
                 }
-                item { SectionLabel("Other") }
+                item { SectionLabel(stringResource(R.string.privacy_other)) }
                 item {
                     OptionRow(
-                        title = "Worldwide",
-                        description = "All stations merged. Up to 1.5 MB per hour, so only if no country fits.",
+                        title = stringResource(R.string.privacy_worldwide),
+                        description = stringResource(R.string.privacy_all_stations_merged_up_1),
                         isSelected = selected == StationCatalog.WORLDWIDE,
                         onClick = { onSelect(StationCatalog.WORLDWIDE) }
                     )
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } }
     )
 }

@@ -1,0 +1,1792 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acc_listener_channel">Dịch vụ nền</string>
+    <string name="acc_listener_title">Đang chạy trong nền</string>
+    <string name="assistant_button_label">Nút trợ lý FYT++</string>
+    <string name="maps_screen_service_label">FYT++ canbox: Google Maps</string>
+    <string name="maps_screen_service_description">Đọc màn hình Google Maps cho cụm đồng hồ của xe: chỗ rẽ tiếp theo, điểm đến và biển giới hạn tốc độ. Không xem ứng dụng nào khác và không lưu gì.</string>
+    <string name="canbox_notification_listener_label">Dữ liệu canbox</string>
+
+    <!-- Used in several places -->
+    <string name="common_needs_notification_access">Cần quyền truy cập thông báo</string>
+    <string name="common_km_h">, %1$s km/h</string>
+    <string name="common_m">, còn %1$s m</string>
+    <string name="common_caller_number">Số người gọi</string>
+    <string name="common_caller_name">Tên người gọi</string>
+    <string name="common_speed_limit">Giới hạn tốc độ</string>
+    <string name="common_language_volume">Ngôn ngữ và âm lượng</string>
+    <string name="common_unused_oem_frames">Khung nguyên bản không dùng</string>
+    <string name="common_navigation">Dẫn đường</string>
+    <string name="common_off">Tắt</string>
+    <string name="common_not_connected">Chưa kết nối</string>
+    <string name="common_navigation_notification">Thông báo dẫn đường</string>
+    <string name="common_exit_code">mã thoát %1$s</string>
+    <string name="common_couldnt_change">Không thay đổi được: %1$s</string>
+    <string name="common_unit_didnt_keep_change">Đầu Android không giữ thay đổi.</string>
+    <string name="common_usb_mic">Mic USB</string>
+    <string name="common_stock">Nguyên bản</string>
+    <string name="common_own_provider">Nhà cung cấp riêng</string>
+    <string name="common_google_only">Chỉ Google</string>
+    <string name="common_block">Chặn</string>
+    <string name="common_applying">Đang áp dụng...</string>
+    <string name="common_checking">Đang kiểm tra...</string>
+    <string name="common_unknown">không rõ</string>
+    <string name="common_active">Đang hoạt động</string>
+    <string name="common_not_working">Không hoạt động</string>
+    <string name="common_working">Hoạt động</string>
+    <string name="common_ready">Sẵn sàng</string>
+    <string name="common_just_now">vừa xong</string>
+    <string name="common_connected">Đã kết nối</string>
+    <string name="common_couldnt_connect">Không kết nối được</string>
+    <string name="common_connecting">Đang kết nối...</string>
+    <string name="common_access_isnt_set_up">Chưa thiết lập quyền truy cập</string>
+    <string name="common_recommended">Khuyên dùng</string>
+    <string name="common_not_set_up">Chưa thiết lập</string>
+    <string name="common_not_available">Không có sẵn</string>
+    <string name="common_simple">Đơn giản</string>
+    <string name="common_automatic">Tự động</string>
+    <string name="common_boot">khởi động</string>
+    <string name="common_delete">Xóa</string>
+    <string name="common_cancel">Hủy</string>
+    <string name="common_canbox_logger">Nhật ký canbox</string>
+    <string name="common_open">Mở</string>
+    <string name="common_back">Quay lại</string>
+    <string name="common_clear">Xóa hết</string>
+    <string name="common_connecting_2">Đang kết nối</string>
+    <string name="common_one_moment">Chờ một chút.</string>
+    <string name="common_head_unit_not_reachable">Không liên lạc được với đầu Android</string>
+    <string name="common_unknown_error">lỗi không rõ</string>
+    <string name="common_failed">Thất bại: %1$s</string>
+    <string name="common_close">Đóng</string>
+    <string name="common_settings">Cài đặt</string>
+    <string name="common_stop">Dừng</string>
+    <string name="common_collapse">Thu gọn</string>
+    <string name="common_expand">Mở rộng</string>
+    <string name="common_auto_start">Tự khởi động</string>
+    <string name="common_sound">Âm thanh</string>
+    <string name="common_system">Hệ thống</string>
+    <string name="common_events">Sự kiện</string>
+    <string name="common_reset">Đặt lại</string>
+    <string name="common_today">Hôm nay</string>
+    <string name="common_needs_root_access">Cần quyền root</string>
+    <string name="common_needs_access">Cần quyền truy cập</string>
+    <string name="common_set_up">Thiết lập</string>
+    <string name="common_problem_see_details">Có sự cố, xem chi tiết</string>
+    <string name="common_on">Bật</string>
+    <string name="common_didnt_work">Không thành công</string>
+    <string name="common_on_2">Bật · %1$s</string>
+    <string name="common_method">Phương pháp</string>
+    <string name="common_system_effect">Hiệu ứng hệ thống</string>
+    <string name="common_needs_root">Cần root</string>
+    <string name="common_fine_tuning">Tinh chỉnh</string>
+    <string name="common_strength">Độ mạnh</string>
+    <string name="common_couldnt_change_sound">Không đổi được âm thanh</string>
+    <string name="common_this_firmware_may_not_allow">Firmware này có thể không cho phép.</string>
+    <string name="common_microphone_not_allowed">Chưa cho phép mic</string>
+    <string name="common_what_does">Tính năng này làm gì</string>
+    <string name="common_not_active_yet">Chưa hoạt động</string>
+    <string name="common_not_supported">Không hỗ trợ</string>
+    <string name="common_allow">Cho phép</string>
+    <string name="common_waiting_car">Đang chờ xe</string>
+    <string name="common_allow_notification_access">Cho phép truy cập thông báo</string>
+    <string name="common_radio">Radio</string>
+    <string name="common_choose_allow_all_time">Chọn “Luôn cho phép”.</string>
+    <string name="common_allow_location">Cho phép vị trí</string>
+    <string name="common_app_settings">Cài đặt ứng dụng</string>
+    <string name="common_not_ready">Chưa sẵn sàng</string>
+    <string name="common_m_2">%1$s m</string>
+    <string name="common_what_this_does">Tính năng này làm gì</string>
+    <string name="common_saved_downloads">Đã lưu vào Tải xuống</string>
+    <string name="common_seconds">%1$s giây</string>
+    <string name="common_not_rooted_yet">Chưa root</string>
+    <string name="common_checking_unit">Đang kiểm tra đầu Android</string>
+    <string name="common_basic">Cơ bản</string>
+    <string name="common_advanced">Nâng cao</string>
+    <string name="common_stopped">Đã dừng: %1$s.</string>
+    <string name="common_stopped_2">Đã dừng.</string>
+    <string name="common_trigger">%1$s (kích hoạt: %2$s)</string>
+    <string name="common_on_3">bật</string>
+    <string name="common_off_2">tắt</string>
+    <string name="common_developer">Nhà phát triển</string>
+    <string name="common_features">Tính năng</string>
+    <string name="common_pick_launcher_use_first">Trước tiên hãy chọn launcher muốn dùng.</string>
+    <string name="common_install">Cài</string>
+    <string name="common_installed_version">Phiên bản đã cài: %1$s</string>
+    <string name="common_update_failed">Cập nhật thất bại</string>
+    <string name="common_update_could_not_be_installed">Không cài được bản cập nhật.</string>
+
+    <!-- AssistantButtonActivity -->
+    <string name="assistant_button_activity_fyt_plus_plus_could_not">FYT++ không mở được trợ lý đã chọn.</string>
+
+    <!-- BatteryMonitor -->
+    <string name="battery_monitor_car_battery_low">Ắc quy xe yếu</string>
+    <string name="battery_monitor_your_limit">%1$s, giới hạn của bạn là %2$s</string>
+
+    <!-- LowBatteryOverlay -->
+    <string name="low_battery_overlay_car_battery_low">Ắc quy xe yếu: %1$s</string>
+
+    <!-- BlitzerDeSource -->
+    <string name="blitzer_de_speed_cameras_hazards_cameras_limit">Camera tốc độ và nguy hiểm kèm giới hạn của camera, lấy từ thông báo cảnh báo của ứng dụng.</string>
+    <string name="blitzer_de_not_installed_head_unit">Chưa cài trên đầu Android</string>
+    <string name="blitzer_de_warning_cant_be_read">Không đọc được cảnh báo “%1$s”</string>
+    <string name="blitzer_de_waiting_warning_blitzer_de_shows">Đang chờ cảnh báo. Blitzer.de chỉ hiển thị cảnh báo dưới dạng thông báo khi chạy nền và khi bật cài đặt thông báo cảnh báo.</string>
+
+    <!-- CanboxExtra -->
+    <string name="canbox_extra_audio_source_frequency">Nguồn âm thanh và tần số</string>
+    <string name="canbox_extra_radio_band_frequency_bluetooth_media">Băng tần và tần số radio, Bluetooth, trạng thái đa phương tiện và cuộc gọi trên cụm đồng hồ. Ứng dụng đa phương tiện hiển thị là âm thanh Bluetooth.</string>
+    <string name="canbox_extra_radio_preset_number">Số nút nhớ kênh radio</string>
+    <string name="canbox_extra_station_button_use">Nút kênh đang dùng.</string>
+    <string name="canbox_extra_fm_station_name">Tên kênh FM</string>
+    <string name="canbox_extra_rds_name_station">Tên RDS của kênh.</string>
+    <string name="canbox_extra_dab_station_name">Tên kênh DAB</string>
+    <string name="canbox_extra_what_dab_app_reports_as">Nội dung ứng dụng DAB báo làm tiêu đề.</string>
+    <string name="canbox_extra_track_title">Tên bài hát</string>
+    <string name="canbox_extra_title_what_playing">Tiêu đề của nội dung đang phát.</string>
+    <string name="canbox_extra_usb_media_title">Tiêu đề phương tiện USB</string>
+    <string name="canbox_extra_title_again_id_usb_media">Cũng là tiêu đề đó, trên ID dành cho phương tiện USB, khi trình phát riêng của đầu Android đang ở phía trước.</string>
+    <string name="canbox_extra_phone_call_status">Trạng thái cuộc gọi</string>
+    <string name="canbox_extra_tells_car_bluetooth_call_running">Báo cho xe biết đang có cuộc gọi Bluetooth.</string>
+    <string name="canbox_extra_number_current_call">Số của cuộc gọi hiện tại.</string>
+    <string name="canbox_extra_contact_name_current_call">Tên liên hệ của cuộc gọi hiện tại.</string>
+    <string name="canbox_extra_turn_by_turn_arrows">Mũi tên chỉ đường</string>
+    <string name="canbox_extra_distance_next_turn_bar_arrows">Khoảng cách đến chỗ rẽ tiếp theo, thanh của nó và các mũi tên bạn gán bên dưới. Từ Driveby Auto, nếu không thì từ thông báo của ứng dụng dẫn đường.</string>
+    <string name="canbox_extra_distance_time_destination">Khoảng cách và thời gian đến đích</string>
+    <string name="canbox_extra_from_driveby_auto_else_navigation">Từ Driveby Auto, nếu không thì từ thông báo của ứng dụng dẫn đường.</string>
+    <string name="canbox_extra_destination_name">Tên điểm đến</string>
+    <string name="canbox_extra_where_route_goes_as_driveby">Nơi tuyến đường dẫn tới theo Driveby Auto; nếu không thì là con đường tiếp theo, hoặc điểm đến do ứng dụng khác gửi cho FYT++.</string>
+    <string name="canbox_extra_limit_maps_sign_from_driveby">Giới hạn trên biển của Maps, từ Driveby Auto, hoặc do ứng dụng khác gửi cho FYT++. Trên màn hình riêng, Maps chỉ hiển thị khi bật cài đặt giới hạn tốc độ.</string>
+    <string name="canbox_extra_speed_cameras">Camera tốc độ</string>
+    <string name="canbox_extra_camera_warner_app_warns_limit">Camera mà ứng dụng cảnh báo đang báo, kèm giới hạn (từ các nguồn ở trên). Chưa xác nhận: cụm đồng hồ có thể không hiển thị gì.</string>
+    <string name="canbox_extra_gps_heading">Hướng GPS</string>
+    <string name="canbox_extra_driving_direction_clusters_compass_while">Hướng di chuyển: cho la bàn của cụm đồng hồ khi không hiển thị tuyến đường, và cho bộ viễn thông. Bản thân vị trí không được gửi. Gửi kèm mã nhận dạng đầu Android vì cụm đồng hồ cần nó.</string>
+    <string name="canbox_extra_cluster_language_systems_or_one">Ngôn ngữ cụm đồng hồ (của hệ thống hoặc do bạn chọn) và nấc âm lượng của đầu Android.</string>
+    <string name="canbox_extra_head_unit_identity_boot_message">Mã nhận dạng đầu Android và thông điệp khởi động</string>
+    <string name="canbox_extra_unit_type_as_oem_head">Loại thiết bị như đầu nguyên bản báo, và thông điệp của nó sau khi khởi động.</string>
+    <string name="canbox_extra_frames_oem_unit_sends_fixed">Các khung mà đầu nguyên bản gửi với nội dung cố định. Chỉ thử nếu xe thiếu thứ gì đó.</string>
+    <string name="canbox_extra_network_management">Quản lý mạng</string>
+    <string name="canbox_extra_replays_what_oem_unit_says">Phát lại những gì đầu nguyên bản gửi khi nó ở một mình trên bus (“limp home”). Đây không phải quản lý mạng thực sự: trong nhật ký xe, cụm đồng hồ và gateway giữ vòng riêng mà không có đầu Android. Có thể khiến các mô-đun không ngủ: hãy để ý ắc quy.</string>
+    <string name="canbox_extra_audio">Âm thanh</string>
+    <string name="canbox_extra_phone">Điện thoại</string>
+    <string name="canbox_extra_car_head_unit">Xe và đầu Android</string>
+
+    <!-- CanboxTest -->
+    <string name="canbox_test_incoming_ringing">Gọi đến, đang đổ chuông</string>
+    <string name="canbox_test_outgoing_dialing">Gọi đi, đang quay số</string>
+    <string name="canbox_test_talking">Đang nói chuyện</string>
+    <string name="canbox_test_just_hung_up">Vừa gác máy</string>
+    <string name="canbox_test_audio_view_shows_fm_mhz">Màn hình âm thanh hiển thị FM %1$s MHz.</string>
+    <string name="canbox_test_audio_view_shows_station_button">Màn hình âm thanh hiển thị nút kênh %1$s.</string>
+    <string name="canbox_test_audio_view_shows">Màn hình âm thanh hiển thị “%1$s”.</string>
+    <string name="canbox_test_car_treats_this_as_running">Xe coi đây là cuộc gọi đang diễn ra.</string>
+    <string name="canbox_test_phone_view_shows">Màn hình điện thoại hiển thị %1$s.</string>
+    <string name="canbox_test_navigation_view_shows_u_turn">Màn hình dẫn đường hiển thị quay đầu sau %1$s m kèm thanh khoảng cách.</string>
+    <string name="canbox_test_navigation_view_shows_km_min">Màn hình dẫn đường hiển thị còn %1$s km và %2$s phút.</string>
+    <string name="canbox_test_navigation_view_shows">Màn hình dẫn đường hiển thị “%1$s”.</string>
+    <string name="canbox_test_km_h_sign">Biển báo %1$s km/h.</string>
+    <string name="canbox_test_fixed_camera_warning_at_km">Cảnh báo camera cố định ở %1$s km/h (chưa xác nhận).</string>
+    <string name="canbox_test_compass_points_degrees_90_east">La bàn chỉ %1$s độ (90 là hướng đông).</string>
+    <string name="canbox_test_cluster_shows_system_language_volume">Cụm đồng hồ hiển thị ngôn ngữ hệ thống; có thể hiện thanh âm lượng.</string>
+    <string name="canbox_test_no_visible_change_expected">Không có thay đổi nhìn thấy được.</string>
+    <string name="canbox_test_no_visible_change_expected_watch">Không có thay đổi nhìn thấy được. Hãy để ý các cảnh báo.</string>
+    <string name="canbox_test_no_visible_change_expected_car">Không có thay đổi nhìn thấy được. Xe có thể thức lâu hơn.</string>
+
+    <!-- DrivebyNavigation -->
+    <string name="driveby_navigation_everything_android_auto_gets_kind">Mọi thứ Android Auto nhận được: kiểu rẽ, lối ra vòng xuyến, khoảng cách, thời gian, điểm đến, giới hạn tốc độ. Khi Maps chạy trên màn hình xe của Driveby Auto.</string>
+    <string name="driveby_navigation_data_cant_be_read_update">Không đọc được dữ liệu: cập nhật FYT++?</string>
+    <string name="driveby_navigation_not_installed_or_too_old">Chưa cài hoặc quá cũ</string>
+    <string name="driveby_navigation_needs_route_guidance_permission">Cần quyền dẫn đường</string>
+    <string name="driveby_navigation_reading_maps_car_screen">Đang đọc Maps trên màn hình xe</string>
+    <string name="driveby_navigation_waiting_maps_car_screen">Đang chờ Maps trên màn hình xe</string>
+    <string name="driveby_navigation_couldnt_connect">Không kết nối được: %1$s</string>
+
+    <!-- MapsScreenSource -->
+    <string name="maps_screen_google_maps_screen">Màn hình Google Maps</string>
+    <string name="maps_screen_kind_turn_destination_name_speed">Kiểu rẽ, tên điểm đến, giới hạn tốc độ (khi bật cài đặt giới hạn tốc độ của Maps). Khi Maps đang trên màn hình.</string>
+    <string name="maps_screen_google_maps_isnt_installed">Chưa cài Google Maps</string>
+    <string name="maps_screen_needs_be_allowed_as_accessibility">Cần được cho phép làm dịch vụ hỗ trợ tiếp cận</string>
+    <string name="maps_screen_reading_maps">Đang đọc Maps</string>
+    <string name="maps_screen_waiting_maps_be_screen">Đang chờ Maps lên màn hình</string>
+    <string name="maps_screen_reading_maps_failed">Đọc Maps thất bại: %1$s</string>
+    <string name="maps_screen_mph">mph</string>
+    <string name="maps_screen_this_maps_versions_screen_cant">Không đọc được màn hình của phiên bản Maps này</string>
+
+    <!-- NavigationParser -->
+    <string name="navigation_parser_u_turn_left">Quay đầu bên trái</string>
+    <string name="navigation_parser_u_turn_right">Quay đầu bên phải</string>
+    <string name="navigation_parser_sharp_left">Rẽ ngoặt trái</string>
+    <string name="navigation_parser_sharp_right">Rẽ ngoặt phải</string>
+    <string name="navigation_parser_slight_left">Chếch trái</string>
+    <string name="navigation_parser_slight_right">Chếch phải</string>
+    <string name="navigation_parser_roundabout">Vòng xuyến</string>
+    <string name="navigation_parser_left">Trái</string>
+    <string name="navigation_parser_right">Phải</string>
+    <string name="navigation_parser_straight">Đi thẳng</string>
+    <string name="navigation_parser_arrival">Đến nơi</string>
+    <string name="navigation_parser_arrival_left_road">Đến nơi, bên trái đường</string>
+    <string name="navigation_parser_arrival_right_road">Đến nơi, bên phải đường</string>
+    <string name="navigation_parser_fork_keep_left">Ngã rẽ, đi bên trái</string>
+    <string name="navigation_parser_fork_keep_right">Ngã rẽ, đi bên phải</string>
+    <string name="navigation_parser_exit_left">Lối ra bên trái</string>
+    <string name="navigation_parser_exit_right">Lối ra bên phải</string>
+    <string name="navigation_parser_ferry">Phà</string>
+    <string name="navigation_parser_ramp_or_merge">Đường dẫn hoặc nhập làn</string>
+    <string name="navigation_parser_fixed_camera">Camera cố định</string>
+    <string name="navigation_parser_mobile_camera">Camera di động</string>
+    <string name="navigation_parser_red_light_camera">Camera đèn đỏ</string>
+    <string name="navigation_parser_section_control">Đo tốc độ theo đoạn</string>
+    <string name="navigation_parser_other_warning">Cảnh báo khác</string>
+
+    <!-- NavigationSource -->
+    <string name="navigation_couldnt_be_checked">Không kiểm tra được</string>
+    <string name="navigation_distance_turn_road_distance_time">Khoảng cách đến chỗ rẽ, đường, quãng đường và thời gian còn lại; mũi tên được học từ hình ảnh. Google Maps, OsmAnd, Waze.</string>
+    <string name="navigation_app">ứng dụng</string>
+    <string name="navigation_reading">Đang đọc %1$s</string>
+    <string name="navigation_notification_cant_be_read">Không đọc được thông báo của %1$s</string>
+    <string name="navigation_waiting_navigation_app_guide">Đang chờ ứng dụng dẫn đường bắt đầu</string>
+
+    <!-- SleepMonitor -->
+    <string name="sleep_monitor_unit_was_restarted_right_after">Đầu Android đã khởi động lại ngay sau khi thức dậy.</string>
+    <string name="sleep_monitor_unit_started_anew_instead_waking">Sau khi đỗ xe, đầu Android khởi động lại từ đầu thay vì thức dậy.</string>
+    <string name="sleep_monitor_real_sleep_switched_itself_off">Ngủ thật đã tự tắt</string>
+
+    <!-- CallDiagnosticsDumper -->
+    <string name="call_diagnostics_dumper_hz">" (%1$s Hz)"</string>
+    <string name="call_diagnostics_dumper_report_could_not_be_finished">Không hoàn tất được báo cáo.</string>
+
+    <!-- DiagnosticsDumper -->
+    <string name="diagnostics_dumper_no_output_shell_root_access">Không có kết quả — đã cấp quyền shell hoặc root chưa?</string>
+
+    <!-- FytCompatibility -->
+    <string name="fyt_compatibility_device_not_supported">Thiết bị không được hỗ trợ</string>
+    <string name="fyt_compatibility_this_application_designed_fyt_based">Ứng dụng này dành cho đầu Android ô tô nền tảng FYT và dựa vào các thuộc tính hệ thống như “ro.fyt.platform” hoặc “syu.fyt.platform”.\n\nKhông tìm thấy thuộc tính nào trên thiết bị này, nghĩa là nó không được nhận diện chính thức là đầu FYT. Bạn có thể tự chịu rủi ro và tiếp tục, nhưng một số tính năng gắn với phần cứng có thể hoạt động không đúng.</string>
+    <string name="fyt_compatibility_i_understand">Tôi hiểu</string>
+
+    <!-- MicMonitor -->
+    <string name="mic_monitor_built_mic">Mic tích hợp</string>
+    <string name="mic_monitor_wired_headset_mic">Mic tai nghe có dây</string>
+    <string name="mic_monitor_bluetooth_mic">Mic Bluetooth</string>
+    <string name="mic_monitor_other_input">Đầu vào khác</string>
+    <string name="mic_monitor_microphone">mic</string>
+    <string name="mic_monitor_camcorder">máy quay</string>
+    <string name="mic_monitor_voice_recognition">nhận dạng giọng nói</string>
+    <string name="mic_monitor_call_voice_chat">cuộc gọi / trò chuyện thoại</string>
+    <string name="mic_monitor_raw_microphone">mic thô</string>
+    <string name="mic_monitor_performance">biểu diễn</string>
+    <string name="mic_monitor_audio">âm thanh</string>
+
+    <!-- MicTester -->
+    <string name="mic_tester_microphone_couldnt_be_opened_another">Không mở được mic. Có ứng dụng khác đang dùng độc quyền không?</string>
+    <string name="mic_tester_system_refused_route">Hệ thống từ chối chuyển sang %1$s.</string>
+    <string name="mic_tester_microphone_refused_start">Mic không chịu khởi động.</string>
+    <string name="mic_tester_reading_from_microphone_failed">Đọc từ mic thất bại (%1$s).</string>
+    <string name="mic_tester_recording_failed">Ghi âm thất bại: %1$s</string>
+
+    <!-- EphemerisStore -->
+    <string name="ephemeris_store_no_connection_bkg">Không kết nối được với BKG (%1$s)</string>
+    <string name="ephemeris_store_bkg_has_no_data_right">BKG hiện không có dữ liệu</string>
+    <string name="ephemeris_store_bkg_sent_something_unexpected">BKG gửi nội dung không mong đợi</string>
+    <string name="ephemeris_store_cant_store">Không lưu được %1$s</string>
+    <string name="ephemeris_store_too_large">Quá lớn</string>
+
+    <!-- StationCatalog -->
+    <string name="station_catalog_europe">Châu Âu</string>
+    <string name="station_catalog_americas">Châu Mỹ</string>
+    <string name="station_catalog_africa">Châu Phi</string>
+    <string name="station_catalog_asia">Châu Á</string>
+    <string name="station_catalog_oceania">Châu Đại Dương</string>
+
+    <!-- PrivacyController -->
+    <string name="privacy_no_free_local_port_provider">Không còn cổng cục bộ trống cho nhà cung cấp</string>
+    <string name="privacy_exit">mã %1$s</string>
+    <string name="privacy_redirect_could_not_be_set">Không thiết lập được chuyển hướng (%1$s)</string>
+    <string name="privacy_changing_connectivity_check_needs_magisk">Đổi kiểm tra kết nối cần Magisk, KernelSU hoặc APatch</string>
+    <string name="privacy_connectivity_check_could_not_be">Không đổi được kiểm tra kết nối</string>
+    <string name="privacy_file_managers_server_could_not">Không chặn được máy chủ của trình quản lý tệp (%1$s)</string>
+
+    <!-- PrivacySettings -->
+    <string name="privacy_stock_huawei_plus_google">Nguyên bản (Huawei + Google)</string>
+
+    <!-- PrivacyVerdict -->
+    <string name="privacy_status_unknown">Không rõ trạng thái</string>
+    <string name="privacy_needs_root_access">Cần quyền root.</string>
+    <string name="privacy_nothing_change">Không có gì để thay đổi</string>
+    <string name="privacy_this_unit_has_no_gps">Đầu Android này không có dịch vụ hỗ trợ GPS (unicore_service).</string>
+    <string name="privacy_firmwares_provider_answered_recently">Nhà cung cấp của firmware vừa phản hồi gần đây.</string>
+    <string name="privacy_failed_attempts_recent_log_no">%1$s lần thử thất bại trong nhật ký gần đây và không lần nào thành công: nhà cung cấp ở Trung Quốc phản hồi quá chậm với đầu Android này.</string>
+    <string name="privacy_no_recent_attempts_log">Không có lần thử gần đây trong nhật ký.</string>
+    <string name="privacy_uses_rx_networks_china">Dùng Rx Networks (Trung Quốc)</string>
+    <string name="privacy_assistance_service">Dịch vụ hỗ trợ</string>
+    <string name="privacy_running">Đang chạy</string>
+    <string name="privacy_not_running">Không chạy</string>
+    <string name="privacy_downloads">Tải xuống</string>
+    <string name="privacy_not_off_yet">Chưa tắt</string>
+    <string name="privacy_stopped_gps_works_own_first">Đã dừng. GPS tự hoạt động; lần định vị đầu sau khi đỗ lâu có thể mất nhiều thời gian hơn.</string>
+    <string name="privacy_still_running">Vẫn đang chạy</string>
+    <string name="privacy_nothing_downloaded">Không tải gì xuống.</string>
+    <string name="privacy_service_still_running">Dịch vụ vẫn đang chạy.</string>
+    <string name="privacy_not_running_2">Không chạy (%1$s)</string>
+    <string name="privacy_redirect_fyt">Chuyển hướng tới FYT++</string>
+    <string name="privacy_missing">Thiếu</string>
+    <string name="privacy_points_at_port_fyt_plus">Trỏ tới cổng %1$s, còn FYT++ lắng nghe ở %2$s</string>
+    <string name="privacy_fyt_plus_plus_provider">Nhà cung cấp FYT++</string>
+    <string name="privacy_listening_127_0_0_1">Đang lắng nghe (127.0.0.1:%1$s)</string>
+    <string name="privacy_satellite_data">Dữ liệu vệ tinh</string>
+    <string name="privacy_satellites">%1$s vệ tinh (%2$s)</string>
+    <string name="privacy_from">" từ %1$s"</string>
+    <string name="privacy_downloaded">, tải xuống %1$s</string>
+    <string name="privacy_last_update_failed">. Lần cập nhật gần nhất thất bại: %1$s</string>
+    <string name="privacy_downloading">Đang tải xuống...</string>
+    <string name="privacy_downloaded_first_request">Tải xuống khi có yêu cầu đầu tiên</string>
+    <string name="privacy_requests_from_gps">Yêu cầu từ GPS</string>
+    <string name="privacy_last_one">Lần gần nhất %1$s</string>
+    <string name="privacy_none_yet_gps_asks_when">Chưa có. GPS sẽ hỏi khi một ứng dụng cần vị trí.</string>
+    <string name="privacy_accepted_by_gps_service">Được dịch vụ GPS chấp nhận</string>
+    <string name="privacy_confirmed_satellites">Đã xác nhận %1$s (%2$s vệ tinh)</string>
+    <string name="privacy_data_sent_no_confirmation_yet">Đã gửi dữ liệu %1$s; chưa có xác nhận</string>
+    <string name="privacy_nothing_sent_yet">Chưa gửi gì</string>
+    <string name="privacy_gps_got_satellites">GPS đã nhận %1$s vệ tinh %2$s.</string>
+    <string name="privacy_waiting_confirmation">Đang chờ xác nhận</string>
+    <string name="privacy_data_was_sent_gps">Dữ liệu đã được gửi tới GPS %1$s.</string>
+    <string name="privacy_waiting_satellite_data">Đang chờ dữ liệu vệ tinh</string>
+    <string name="privacy_gps_has_already_asked">GPS đã yêu cầu rồi.</string>
+    <string name="privacy_waiting_gps_ask">Đang chờ GPS yêu cầu.</string>
+    <string name="privacy_asks">Hỏi %1$s</string>
+    <string name="privacy_only_google_asked">Chỉ hỏi Google.</string>
+    <string name="privacy_needs_magisk_kernelsu_or_apatch">Cần Magisk, KernelSU hoặc APatch (resetprop).</string>
+    <string name="privacy_not_applied_yet">Chưa áp dụng</string>
+    <string name="privacy_still_asks">Vẫn hỏi %1$s.</string>
+    <string name="privacy_running_2">đang chạy</string>
+    <string name="privacy_not_running_3">không chạy</string>
+    <string name="privacy_open_network">Mở cho mạng</string>
+    <string name="privacy_open_when_started">Mở khi được khởi động</string>
+    <string name="privacy_server_right_now">Máy chủ hiện %1$s.</string>
+    <string name="privacy_blocked_from_network_server">Đã chặn từ mạng. Máy chủ %1$s.</string>
+    <string name="privacy_block_rule_missing">Thiếu quy tắc chặn.</string>
+    <string name="privacy_worldwide_file">tệp toàn cầu</string>
+    <string name="privacy_station">trạm %1$s</string>
+    <string name="privacy_min_ago">%1$s phút trước</string>
+    <string name="privacy_h_ago">%1$s giờ trước</string>
+
+    <!-- SUExecutor -->
+    <string name="su_root_command_interrupted">Lệnh root bị gián đoạn</string>
+    <string name="su_root_execution_error">Lỗi thực thi root</string>
+    <string name="su_root_shell_busy">Shell root đang bận</string>
+    <string name="su_root_access_not_available">Không có quyền root</string>
+    <string name="su_root_shell_died">Shell root đã dừng</string>
+    <string name="su_root_command_timed_out_after">Lệnh root hết thời gian sau %1$s ms</string>
+    <string name="su_shizuku_permission_not_granted">Chưa cấp quyền Shizuku</string>
+    <string name="su_shizuku_command_timed_out_after">Lệnh Shizuku hết thời gian sau %1$s ms</string>
+    <string name="su_shizuku_execution_failed">Thực thi qua Shizuku thất bại</string>
+    <string name="su_adb_shell_probe_failed">Kiểm tra shell ADB thất bại</string>
+    <string name="su_adb_authorization_required_ro_adb">Cần ủy quyền ADB (ro.adb.secure=1). Không hỗ trợ xác thực bằng khóa RSA.</string>
+    <string name="su_unexpected_adb_handshake_reply_0x">Phản hồi bắt tay ADB không mong đợi 0x%1$s</string>
+    <string name="su_adb_protocol_error">Lỗi giao thức ADB</string>
+    <string name="su_connection_refused">Kết nối bị từ chối</string>
+    <string name="su_adb_authorization_required_ro_adb_2">Cần ủy quyền ADB (ro.adb.secure=1).</string>
+    <string name="su_unexpected_adb_handshake_reply">Phản hồi bắt tay ADB không mong đợi</string>
+    <string name="su_adb_command_timed_out_after">Lệnh ADB hết thời gian sau %1$s ms</string>
+    <string name="su_adb_shell_closed_without_reporting">Shell ADB đóng mà không báo mã thoát</string>
+    <string name="su_invalid_adb_payload_length">Độ dài dữ liệu ADB không hợp lệ %1$s</string>
+    <string name="su_no_active_access_mode_selected">Chưa chọn chế độ truy cập nào</string>
+
+    <!-- SoundChipMonitor -->
+    <string name="sound_chip_monitor_sound_chip_works_again">Chip âm thanh hoạt động trở lại</string>
+    <string name="sound_chip_monitor_firmware_set_up_itself">Firmware đã tự thiết lập nó.</string>
+    <string name="sound_chip_monitor_doesnt_answer">Nó không phản hồi.</string>
+    <string name="sound_chip_monitor_lost_settings">Nó bị mất cài đặt.</string>
+    <string name="sound_chip_monitor_sound_chip_stopped_working">Chip âm thanh ngừng hoạt động</string>
+    <string name="sound_chip_monitor_sound_chip_cant_be_repaired">Không sửa được chip âm thanh</string>
+    <string name="sound_chip_monitor_repairs_didnt_last_next_try">%1$s lần sửa không giữ được lâu. Lần thử tiếp theo là sau lần nổ máy tiếp theo.</string>
+    <string name="sound_chip_monitor_sound_chip_repaired">Đã sửa chip âm thanh</string>
+    <string name="sound_chip_monitor_sound_chip_didnt_come_back">Chip âm thanh không trở lại</string>
+    <string name="sound_chip_monitor_firmware_didnt_set_up_within">Firmware không thiết lập nó trong %1$s giây.</string>
+    <string name="sound_chip_monitor_sound_chip_not_repaired">Chưa sửa được chip âm thanh</string>
+    <string name="sound_chip_monitor_firmware_could_not_be_told">Không yêu cầu được firmware thiết lập nó.</string>
+
+    <!-- SpeedFusionEngine -->
+    <string name="speed_fusion_engine_bridged_gps_gap">Đã lấp khoảng mất GPS</string>
+    <string name="speed_fusion_engine_m_driven_canbox_speed">Đã đi %1$s m theo tốc độ từ canbox.</string>
+
+    <!-- AccessScreen -->
+    <string name="access_choose_one">Chọn một</string>
+    <string name="access_unlocks_every_feature_works_magisk">Mở khóa mọi tính năng. Dùng được với Magisk, KernelSU hoặc SuperSU.</string>
+    <string name="access_test_root_access">Kiểm tra quyền root</string>
+    <string name="access_units_without_root_needs_shizuku">Cho đầu Android không có root. Cần ứng dụng Shizuku.</string>
+    <string name="access_allow_shizuku">Cho phép trong Shizuku</string>
+    <string name="access_local_adb">ADB cục bộ</string>
+    <string name="access_units_without_root_uses_androids">Cho đầu Android không có root. Dùng gỡ lỗi không dây của Android.</string>
+    <string name="access_ip_address">Địa chỉ IP</string>
+    <string name="access_port">Cổng</string>
+    <string name="access_connect_adb">Kết nối ADB</string>
+    <string name="access_access_set_up">Đã thiết lập quyền truy cập</string>
+    <string name="access_fyt_plus_plus_uses">FYT++ dùng %1$s.</string>
+    <string name="access_most_features_need_choose_one">Hầu hết tính năng cần quyền này. Chọn một trong các cách dưới đây.</string>
+    <string name="access_granted">Đã cấp</string>
+    <string name="access_denied">Bị từ chối</string>
+    <string name="access_command_execution_test">Kiểm tra chạy lệnh</string>
+    <string name="access_shell_command">Lệnh shell</string>
+    <string name="access_e_g_getprop_ro_fyt">vd. getprop ro.fyt.platform</string>
+    <string name="access_running">Đang chạy...</string>
+    <string name="access_run_command">Chạy lệnh</string>
+    <string name="access_exit_code">Mã thoát: %1$s</string>
+
+    <!-- AccessViewModel -->
+    <string name="access_connected_adb_at">Đã kết nối ADB tại %1$s:%2$s</string>
+    <string name="access_failed_connect_adb_at">Không kết nối được ADB tại %1$s:%2$s</string>
+
+    <!-- AudioDsp -->
+    <string name="audio_dsp_light">Nhẹ</string>
+    <string name="audio_dsp_takes_edge_off_big_jumps">Làm dịu các bước nhảy lớn. Giữ phần lớn độ động.</string>
+    <string name="audio_dsp_medium">Vừa</string>
+    <string name="audio_dsp_noticeably_steadier_level_driving">Mức âm ổn định hơn rõ rệt khi lái xe.</string>
+    <string name="audio_dsp_strong">Mạnh</string>
+    <string name="audio_dsp_nearly_constant_level_loud_roads">Mức âm gần như không đổi, cho đường ồn và lời nói.</string>
+
+    <!-- DeEsserMethod -->
+    <string name="de_esser_turns_range_down_when_gets">Giảm dải tần khi nó to lên. Hoạt động không cần root.</string>
+    <string name="de_esser_adaptive">Thích ứng</string>
+    <string name="de_esser_compares_rest_song_so_loud">So sánh âm “s” với phần còn lại của bài hát, nên bài to cũng dùng được.</string>
+    <string name="de_esser_airwindows_de_esser_reacts_how">Bộ khử âm xì của Airwindows. Phản ứng theo độ gắt của âm thanh, không theo dải tần.</string>
+
+    <!-- LevelerMethod -->
+    <string name="leveler_turns_loud_parts_down_lifts">Giảm đoạn to và nâng mọi thứ lên một mức cố định. Hoạt động không cần root.</string>
+    <string name="leveler_look_ahead">Nhìn trước</string>
+    <string name="leveler_catches_peaks_before_they_play">Bắt các đỉnh trước khi phát, và đánh giá độ to mà không bị âm trầm mạnh đánh lừa.</string>
+
+    <!-- SystemEffect -->
+    <string name="system_effect_could_not_unload_reboot_does">Không gỡ được. Khởi động lại sẽ gỡ.</string>
+    <string name="system_effect_root_access_not_available">Không có quyền root.</string>
+    <string name="system_effect_unit_went_down_while_was">Đầu Android bị tắt khi đang dùng nên hiệu ứng đã được tắt.</string>
+    <string name="system_effect_audio_service_kept_restarting_so">Dịch vụ âm thanh liên tục khởi động lại nên hiệu ứng đã được tắt.</string>
+    <string name="system_effect_not_this_device">Không dành cho thiết bị này: %1$s.</string>
+    <string name="system_effect_could_not_load">Không nạp được: %1$s.</string>
+    <string name="system_effect_loading_took_too_long">Nạp quá lâu.</string>
+    <string name="system_effect_root_command_failed">Lệnh root thất bại: %1$s</string>
+    <string name="system_effect_could_not_attach_effect">Không gắn được hiệu ứng.</string>
+    <string name="system_effect_tap_method_again_retry">Chạm lại vào phương pháp để thử lại.</string>
+
+    <!-- AppHealth -->
+    <string name="app_health_had_been_closed">đã bị đóng</string>
+    <string name="app_health_had_been_killed_only_process">đã bị dừng; chỉ tiến trình của nó được đưa trở lại</string>
+    <string name="app_health_only_background_process_was_running">chỉ có một tiến trình nền đang chạy</string>
+    <string name="app_health_background_service_or_overlay_had">dịch vụ nền hoặc lớp phủ của nó đã dừng</string>
+
+    <!-- AutoStartCoordinator -->
+    <string name="auto_start_coordinator_periodic_check">kiểm tra định kỳ</string>
+    <string name="auto_start_coordinator_settings_change">thay đổi cài đặt</string>
+    <string name="auto_start_coordinator_app_opened">mở ứng dụng</string>
+    <string name="auto_start_coordinator_update">cập nhật</string>
+
+    <!-- AutoStartExecutor -->
+    <string name="auto_start_no_wi_fi_internet_within">Không có Wi-Fi có internet trong %1$s giây (kích hoạt: %2$s)</string>
+    <string name="auto_start_trigger">Kích hoạt: %1$s</string>
+    <string name="auto_start_restarted_killed_app">Đã khởi động lại một ứng dụng bị dừng</string>
+    <string name="auto_start_force_killed_configured_apps">Đã buộc dừng các ứng dụng đã cấu hình</string>
+    <string name="auto_start_started_by_hand_auto_start">Được bấm thủ công trong thẻ Tự khởi động</string>
+    <string name="auto_start_could_not_be_stopped">không dừng được</string>
+
+    <!-- AutoStartReceiver -->
+    <string name="auto_start_car_switched_off">Xe đã tắt</string>
+    <string name="auto_start_acc_off_received">Đã nhận ACC OFF</string>
+    <string name="auto_start_car_switched">Xe đã bật</string>
+    <string name="auto_start_display_turned_again_no_acc">Màn hình bật lại (chưa nhận ACC ON)</string>
+    <string name="auto_start_wake_up_detected_by_periodic">Phát hiện thức dậy nhờ kiểm tra định kỳ (không nhận ACC ON)</string>
+    <string name="auto_start_acc_received">Đã nhận ACC ON</string>
+    <string name="auto_start_head_unit_booted">Đầu Android đã khởi động</string>
+
+    <!-- AutoStartScreen -->
+    <string name="auto_start_add_auto_start_item">Thêm mục tự khởi động</string>
+    <string name="auto_start_auto_start_manager">Quản lý tự khởi động</string>
+    <string name="auto_start_configure_apps_activities_services_launch">Cấu hình ứng dụng, activity và dịch vụ chạy trong nền. Hỗ trợ cả khởi động thường và khởi động nhanh</string>
+    <string name="auto_start_advanced_settings">Cài đặt nâng cao</string>
+    <string name="auto_start_hidden_screen_periodic_checks_testing">Màn hình ẩn, kiểm tra định kỳ và chạy thử</string>
+    <string name="auto_start_collapse_advanced">Thu gọn nâng cao</string>
+    <string name="auto_start_expand_advanced">Mở rộng nâng cao</string>
+    <string name="auto_start_start_apps_hidden_screen_experimental">Khởi động ứng dụng trên màn hình ẩn (thử nghiệm)</string>
+    <string name="auto_start_apps_activities_are_first_started">Ứng dụng và activity được khởi động trước trên một màn hình ảo vô hình, để màn hình khởi động của chúng không che thứ bạn đang dùng. Sau khoảng %1$s giây, chúng được chuyển sang màn hình thật và ứng dụng trước đó được đưa lên lại, việc này vẫn có thể gây nháy ngắn. Cần root (có thể không dùng được với Shizuku/ADB) và firmware cho phép ứng dụng trên màn hình phụ. Nếu không khởi động được ở đó, ứng dụng sẽ được mở bình thường.</string>
+    <string name="auto_start_periodic_auto_start_checks">Kiểm tra tự khởi động định kỳ</string>
+    <string name="auto_start_starts_missing_items_again_including">Khởi động lại các mục còn thiếu, kể cả ứng dụng bị firmware dừng mà Android chỉ đưa trở lại dưới dạng tiến trình rỗng</string>
+    <string name="auto_start_periodic_interval">Chu kỳ kiểm tra</string>
+    <string name="auto_start_s">giây</string>
+    <string name="auto_start_test_auto_start_force_kill">Thử tự khởi động và buộc dừng</string>
+    <string name="auto_start_stops_everything_auto_start_list">Dừng mọi thứ trong danh sách tự khởi động để thử xem chúng có chạy lại không.</string>
+    <string name="auto_start_killing_configured_apps">Đang dừng các ứng dụng đã cấu hình...</string>
+    <string name="auto_start_force_kill_configured_apps">Buộc dừng ứng dụng đã cấu hình</string>
+    <string name="auto_start_nothing_starts_automatically_yet">Chưa có gì tự khởi động</string>
+    <string name="auto_start_tap_plus_add_app_activity">Chạm + để thêm ứng dụng, activity hoặc dịch vụ.</string>
+    <string name="auto_start_apps">Ứng dụng</string>
+    <string name="auto_start_activities">Activity</string>
+    <string name="auto_start_services">Dịch vụ</string>
+    <string name="auto_start_delete_auto_start_item">Xóa mục tự khởi động</string>
+    <string name="auto_start_are_you_sure_you_want">Bạn có chắc muốn bỏ “%1$s” khỏi tự khởi động?</string>
+    <string name="auto_start_advanced_item_options">Tùy chọn nâng cao của mục</string>
+    <string name="auto_start_delete_item">Xóa mục</string>
+    <string name="auto_start_wi_fi">Khi có Wi-Fi</string>
+    <string name="auto_start_only_launch_when_wi_fi">Chỉ khởi động khi có Wi-Fi và internet</string>
+    <string name="auto_start_add_auto_start_item_2">Thêm mục tự khởi động</string>
+    <string name="auto_start_1_choose_type">1. Chọn loại</string>
+    <string name="auto_start_system_apps">Ứng dụng hệ thống</string>
+    <string name="auto_start_2_select_application">2. Chọn ứng dụng</string>
+    <string name="auto_start_search_apps">Tìm ứng dụng...</string>
+    <string name="auto_start_3_select_service">3. Chọn DỊCH VỤ</string>
+    <string name="auto_start_3_select_activity">3. Chọn ACTIVITY</string>
+    <string name="auto_start_change_app">Đổi ứng dụng</string>
+    <string name="auto_start_app">Ứng dụng: %1$s</string>
+    <string name="auto_start_no_services_found_package">Không tìm thấy dịch vụ nào trong gói.</string>
+    <string name="auto_start_no_activities_found_package">Không tìm thấy activity nào trong gói.</string>
+    <string name="auto_start_summary">Tóm tắt</string>
+    <string name="auto_start_summary_tap_reconfigure">Tóm tắt (chạm để đổi)</string>
+    <string name="auto_start_reconfigure">Cấu hình lại</string>
+    <string name="auto_start_type">Loại: %1$s</string>
+    <string name="auto_start_component">Thành phần: %1$s</string>
+    <string name="auto_start_selected_app">Ứng dụng đã chọn</string>
+    <string name="auto_start_change">Đổi</string>
+    <string name="auto_start_add">Thêm</string>
+    <string name="auto_start_force_kill_results">Kết quả buộc dừng</string>
+    <string name="auto_start_auto_start_apps_kill_operation">Tóm tắt việc dừng các ứng dụng tự khởi động</string>
+    <string name="auto_start_nothing_stop">Không có gì để dừng</string>
+    <string name="auto_start_no_auto_start_items_are">Chưa thiết lập mục tự khởi động nào.</string>
+    <string name="auto_start_stopped_already_not_running">Đã dừng: %1$s. Vốn không chạy: %2$s.</string>
+    <string name="auto_start_couldnt_be_stopped">" Không dừng được: %1$s."</string>
+    <string name="auto_start_killed_apps">Ứng dụng đã dừng (%1$s)</string>
+    <string name="auto_start_killed">Đã dừng</string>
+    <string name="auto_start_failed">Thất bại</string>
+    <string name="auto_start_already_not_running">Vốn không chạy (%1$s)</string>
+    <string name="auto_start_not_running">Không chạy</string>
+    <string name="auto_start_app_2">ỨNG DỤNG</string>
+    <string name="auto_start_activity">ACTIVITY</string>
+    <string name="auto_start_service">DỊCH VỤ</string>
+
+    <!-- CanbusLoggerCard -->
+    <string name="canbus_logger_card_shows_data_canbox_sends_head">Hiển thị dữ liệu canbox gửi tới đầu Android, dạng thô hoặc đã giải mã (giao thức Raise Hyundai/Kia). Chỉ đọc; không cần root.</string>
+
+    <!-- CanbusLoggerScreen -->
+    <string name="canbus_logger_retry">Thử lại</string>
+    <string name="canbus_logger_known_commands">Các lệnh đã biết</string>
+    <string name="canbus_logger_info">Thông tin</string>
+    <string name="canbus_logger_continue">Tiếp tục</string>
+    <string name="canbus_logger_pause">Tạm dừng</string>
+    <string name="canbus_logger_save">Lưu</string>
+    <string name="canbus_logger_readable">Dễ đọc</string>
+    <string name="canbus_logger_raw">Thô</string>
+    <string name="canbus_logger_raw_sniffer">Bộ dò thô</string>
+    <string name="canbus_logger_only_changes">Chỉ thay đổi</string>
+    <string name="canbus_logger_keep_logging_background">Tiếp tục ghi trong nền</string>
+    <string name="canbus_logger_decoder">Bộ giải mã: %1$s</string>
+    <string name="canbus_logger_written_newest_files">Ghi vào %1$s (%2$s tệp mới nhất)</string>
+    <string name="canbus_logger_paused_new_frames_are_not">Tạm dừng: không ghi các khung mới</string>
+    <string name="canbus_logger_skipped">" (bỏ qua %1$s)"</string>
+    <string name="canbus_logger_waiting_canbox">Đang chờ canbox</string>
+    <string name="canbus_logger_switch_ignition_press_steering_wheel">Bật khóa điện, nhấn một phím trên vô lăng hoặc mở cửa.</string>
+    <string name="canbus_logger_head_units_service_didnt_accept">Dịch vụ của đầu Android không chấp nhận kết nối.</string>
+    <string name="canbus_logger_sniffer_no_answer_from_patched">Bộ dò: canbox đã vá không phản hồi (cần firmware tunnel và giao thức canbus 362)</string>
+    <string name="canbus_logger_sniffer_canbox_firmware_too_old">Bộ dò: firmware canbox quá cũ (phiên bản %1$s), hãy nạp tệp hiện tại</string>
+    <string name="canbus_logger_sniffer_switching">Bộ dò: đang bật…</string>
+    <string name="canbus_logger_sniffer_car_frames_passed_left">Bộ dò đang bật: đã chuyển %1$s khung của xe, bỏ %2$s (đường truyền bận)</string>
+    <string name="canbus_logger_connecting">Đang kết nối…</string>
+    <string name="canbus_logger_disconnected">Đã ngắt kết nối</string>
+    <string name="canbus_logger_canbus_id_protocol">" · ID canbus %1$s (giao thức %2$s)"</string>
+    <string name="canbus_logger_frames">%1$s%2$s · %3$s khung</string>
+    <string name="canbus_logger_about_canbox_logger">Giới thiệu nhật ký canbox</string>
+    <string name="canbus_logger_shows_what_canbox_sends_head">Hiển thị những gì canbox gửi tới đầu Android. Dùng được với mọi canbox kết nối qua MCU, tức là mọi ID canbus Raise Hyundai/Kia. Đây không phải khung CAN thô: canbox chuyển bus CAN của xe sang giao thức nối tiếp riêng và chỉ báo những gì firmware của nó biết, trừ khi bật bộ dò thô.</string>
+    <string name="canbus_logger_raw_sniffer_canbox_fyts_tunnel">Bộ dò thô: canbox có firmware tunnel của FYT++ (giao thức canbus 362) cũng chuyển các khung CAN nhận từ xe, hiển thị là “Car bus 0x…”. Nó gửi tối đa 200 khung mỗi giây và chỉ khi đường truyền tới đầu Android còn chỗ, nên khi bus bận một số khung bị bỏ; số lượng được hiển thị. “Chỉ thay đổi” bỏ các khung có dữ liệu giống khung gần nhất cùng ID hoặc lệnh, nhưng lặp lại một khung mỗi %1$s giây để bạn thấy bus vẫn đang gửi gì (khi đó canbox chuyển mọi khung và ứng dụng này lọc). Khung có ID đã biết được giải thích, vd. tốc độ, nhiệt độ ngoài trời và động cơ.</string>
+    <string name="canbus_logger_logger_records_while_this_screen">Nhật ký ghi khi màn hình này đang mở. “Tiếp tục ghi trong nền” cho phép ghi tiếp sau khi bạn đóng, kèm thông báo để dừng. Màn hình giữ %1$s mục gần nhất (“Lưu” sẽ ghi chúng), nhưng mọi thứ cũng được ghi ngay vào tệp: giữ %2$s tệp tối đa %3$s MB, tệp cũ nhất bị xóa. Các mục “Sent by FYT++” là những gì ứng dụng đã đưa cho canbox.</string>
+    <string name="canbus_logger_path_car_can_canbox_mcu">Đường đi: CAN của xe → canbox → MCU → com.syu.ms. FYT++ đăng ký với com.syu.ms (dịch vụ com.syu.ms.toolkit, mô-đun canbus 7, cập nhật 1019), sau đó nó chuyển tiếp mọi khung. Không cần root. Sau lần đăng ký đầu, com.syu.ms tiếp tục chuyển cho đến khi khởi động lại.</string>
+    <string name="canbus_logger_decoding_depends_canbus_id_selected">Việc giải mã phụ thuộc vào ID canbus chọn trong đầu Android (16 bit thấp là giao thức). Giao thức 447 (Sonata 9 E và xe khác) và 362 (Tucson, Sportage, Sorento và xe khác) có quy tắc riêng. Các giao thức khác được giải mã theo quy tắc của 447 và mọi trường được đánh dấu là chưa kiểm chứng, vì firmware canbox của chúng có thể dùng cùng số lệnh theo cách khác.</string>
+    <string name="canbus_logger_raw_bytes_are_len_cmd">Byte thô có dạng [len, cmd, data…]. len là độ dài khung trên đường truyền (dữ liệu + 4); MCU đã bỏ phần đầu và mã kiểm tra. Trong chế độ dễ đọc, d0, d1, … là các byte dữ liệu.</string>
+    <string name="canbus_logger_only_frames_from_canbox_are">Chỉ thấy các khung từ canbox. Những gì đầu Android gửi cho canbox (đồng hồ, cài đặt, nguồn âm thanh, …) không được hiển thị; xem “Các lệnh đã biết” cho chiều đó.</string>
+    <string name="canbus_logger_readable_view_red_cards_are">Chế độ dễ đọc: thẻ đỏ là lệnh mà firmware nguyên bản không xử lý. Dòng có dấu ? là phỏng đoán hoặc chưa rõ (không có nhãn trong giao diện nguyên bản), và mọi byte dữ liệu bộ giải mã không dùng được liệt kê là không rõ. Ý nghĩa lấy từ com.syu.ms và com.syu.canbus đã dịch ngược.</string>
+    <string name="canbus_logger_save_writes_entries_screen_as">“Lưu” ghi các mục trên màn hình dưới dạng văn bản, thô và đã giải mã, kèm số lượng mọi khung mà nhật ký đã nhận.</string>
+    <string name="canbus_logger_protocol">" (giao thức %1$s)"</string>
+    <string name="canbus_logger_canbox_hu">Canbox → đầu Android</string>
+    <string name="canbus_logger_hu_canbox">Đầu Android → canbox</string>
+    <string name="canbus_logger_no_own_list_this_protocol">Không có danh sách riêng cho giao thức này; đang hiển thị danh sách của giao thức 447.</string>
+    <string name="canbus_logger_sent_by_com_syu_ms">Do com.syu.ms gửi cho giao thức 447 (362 gần như giống hệt); không thấy trong nhật ký.</string>
+    <string name="canbus_logger_reported_0x52_id_value_written">Báo bằng 0x52 [id, value], ghi bằng 0x83 [id, value]. Mục có dấu ? không có nhãn trong giao diện nguyên bản.</string>
+
+    <!-- CanbusLoggerService -->
+    <string name="canbus_logger_service_canbox_logger_recording">Nhật ký canbox đang ghi</string>
+    <string name="canbus_logger_service_open_logger_see_or_save">Mở nhật ký để xem hoặc lưu các khung.</string>
+
+    <!-- CanbusLoggerViewModel -->
+    <string name="canbus_logger_could_not_open_file">Không mở được tệp</string>
+    <string name="canbus_logger_saved_frames">Đã lưu %1$s khung</string>
+    <string name="canbus_logger_saved_frames_2">Đã lưu %1$s khung vào %2$s</string>
+    <string name="canbus_logger_saving_failed">Lưu thất bại: %1$s</string>
+
+    <!-- Components -->
+    <string name="components_how_works">Cách hoạt động</string>
+    <string name="components_activity_log">Nhật ký hoạt động</string>
+    <string name="components_refresh_log">Làm mới nhật ký</string>
+
+    <!-- Notices -->
+    <string name="notices_dismiss">Bỏ qua</string>
+    <string name="notices_system_service_doesnt_answer_this">Dịch vụ hệ thống của nó không phản hồi. Chỉ hoạt động trên đầu FYT.</string>
+    <string name="notices_open_vector_lsposed_manager_enable">Mở trình quản lý Vector (LSPosed) và bật FYT++ cho %1$s.</string>
+    <string name="notices_open_vector_lsposed_manager_enable_2">Mở trình quản lý Vector (LSPosed) và bật FYT++.</string>
+    <string name="notices_restart_head_unit_this_also">Khởi động lại đầu Android. Cũng cần làm sau mỗi lần cập nhật FYT++.</string>
+
+    <!-- EventsScreen -->
+    <string name="events_car">Xe</string>
+    <string name="events_what_fyt_plus_plus_did">FYT++ đã làm gì, mới nhất trước</string>
+    <string name="events_clear_events">Xóa sự kiện</string>
+    <string name="events_no_events_yet">Chưa có sự kiện</string>
+    <string name="events_acc_off_started_apps_extra">Bật/tắt ACC, ứng dụng đã khởi động, thao tác Extra Dim và Wi-Fi sẽ hiện ở đây.</string>
+    <string name="events_no_matching_events">Không có sự kiện phù hợp</string>
+    <string name="events_try_another_search_or_fewer">Thử tìm từ khác hoặc bớt bộ lọc.</string>
+    <string name="events_reset_filters">Đặt lại bộ lọc</string>
+    <string name="events_clear_all_events">Xóa tất cả sự kiện?</string>
+    <string name="events_whole_history_deleted_this_cant">Toàn bộ lịch sử sẽ bị xóa. Không thể hoàn tác.</string>
+    <string name="events_search_events_or_apps">Tìm sự kiện hoặc ứng dụng</string>
+    <string name="events_clear_search">Xóa tìm kiếm</string>
+    <string name="events_problems">Sự cố</string>
+    <string name="events_problem">Sự cố</string>
+    <string name="events_since">từ %1$s</string>
+    <string name="events_yesterday">Hôm qua</string>
+
+    <!-- AccessNotice -->
+    <string name="access_notice_set_up_root_once_use">Thiết lập root một lần để dùng tính năng này.</string>
+    <string name="access_notice_set_up_root_shizuku_or">Thiết lập Root, Shizuku hoặc ADB một lần để dùng tính năng này.</string>
+    <string name="access_notice_set_up_settings_access">Thiết lập trong Cài đặt &gt; Quyền truy cập.</string>
+
+    <!-- AndroidAutoFeature -->
+    <string name="android_auto_android_auto_popup_fix">Sửa thông báo Android Auto</string>
+    <string name="android_auto_stops_phones_stuck_connecting_android">Dừng thông báo “Đang kết nối với Android Auto” bị kẹt trên điện thoại.</string>
+    <string name="android_auto_capture_only">Bật, chỉ ghi lại</string>
+    <string name="android_auto_capture_only_dont_respond">Chỉ ghi lại (không trả lời)</string>
+    <string name="android_auto_diagnosis_only_logs_what_phone">Để chẩn đoán: chỉ ghi lại những gì điện thoại gửi.</string>
+    <string name="android_auto_bluetooth_module_advertises_wireless_android">Mô-đun Bluetooth tự quảng bá Android Auto không dây, nên điện thoại liên tục cố kết nối. Tính năng này trả lời “không” để điện thoại dừng lại, không cần kết nối lại.\n\nĐể chỉ ghi lại, hãy kết nối điện thoại một lần khi đang bật, rồi đọc nhật ký hoạt động: nó cho thấy chính xác các thông điệp để có thể tinh chỉnh việc từ chối. Khi đó CarLink cũng bị đóng băng.</string>
+    <string name="android_auto_limitations">Hạn chế</string>
+    <string name="android_auto_carlink_frozen_while_this_so">• CarLink bị đóng băng khi tính năng này bật, nên Android Auto có dây cũng không hoạt động. Tắt đi sẽ khôi phục hoàn toàn CarLink.\n• Điện thoại có thể vẫn thử lại trong chốc lát.\n• Cần root, để mở thiết bị Bluetooth và đóng băng CarLink.\n• Vẫn giữ sau khi ngủ và khởi động lại. Không ghi gì vào firmware.</string>
+    <string name="android_auto_no_activity_yet_turn_this">Chưa có hoạt động. Bật tính năng này khi điện thoại đang kết nối; nội dung mô-đun gửi và câu trả lời của FYT++ sẽ hiện ở đây.</string>
+
+    <!-- AndroidAutoReject -->
+    <string name="android_auto_reject_needs_root_settings_access_open">Cần Root (Cài đặt &gt; Quyền truy cập) để mở %1$s và đóng băng CarLink.</string>
+    <string name="android_auto_reject_could_not_write_responder_script">Không ghi được tập lệnh trả lời: %1$s</string>
+    <string name="android_auto_reject_could_not_start_responder_exit">Không khởi động được tập lệnh trả lời (mã %1$s).</string>
+    <string name="android_auto_reject_could_not_stop_responder_exit">Không dừng được tập lệnh trả lời (mã %1$s).</string>
+
+    <!-- AndroidAutoViewModel -->
+    <string name="android_auto_active_root_access_required_android">Tập lệnh trả lời Android Auto cần quyền root đang hoạt động.</string>
+
+    <!-- AssistantDetails -->
+    <string name="assistant_no_assistant_chosen">Chưa chọn trợ lý</string>
+    <string name="assistant_choose_assistant">Chọn trợ lý</string>
+    <string name="assistant_has_no_overlay_so_opens">%1$s không có lớp phủ nên mở toàn màn hình.</string>
+    <string name="assistant_overlay_not_ready_yet">Lớp phủ chưa sẵn sàng</string>
+    <string name="assistant_make_androids_digital_assistant_access">Đặt %1$s làm trợ lý kỹ thuật số của Android. Khi đã thiết lập quyền truy cập, FYT++ sẽ làm việc này cho bạn.</string>
+    <string name="assistant_open_assistant_settings">Mở cài đặt trợ lý</string>
+    <string name="assistant_hide_screen_flash">Ẩn chớp màn hình</string>
+    <string name="assistant_no_flash_around_edges_return">Không chớp quanh viền. Đổi lại, trợ lý không thể trả lời câu hỏi về nội dung trên màn hình. Cần quyền truy cập.</string>
+    <string name="assistant_assistant_button_set_up">Nút trợ lý đã được thiết lập</string>
+    <string name="assistant_one_step_left">Còn một bước</string>
+    <string name="assistant_access_set_up_fyt_plus">Khi đã thiết lập quyền truy cập, FYT++ sẽ làm việc này cho bạn.</string>
+    <string name="assistant_tap_test_below">Chạm “Thử” bên dưới.</string>
+    <string name="assistant_choose_fyt_plus_plus_assistant">Chọn “Nút trợ lý FYT++”, rồi “Luôn chọn”.</string>
+    <string name="assistant_another_app_has_button">Ứng dụng khác đang giữ nút</string>
+    <string name="assistant_open_apps_info_clear_defaults">Mở thông tin của ứng dụng đó và xóa mặc định trong “Mở theo mặc định”.</string>
+    <string name="assistant_come_back_tap_test">Quay lại và chạm “Thử”.</string>
+    <string name="assistant_open_app_info">Mở thông tin ứng dụng</string>
+    <string name="assistant_test">Thử</string>
+    <string name="assistant_no_assistant_app_installed">Chưa cài ứng dụng trợ lý nào.</string>
+    <string name="assistant_overlay">Lớp phủ</string>
+    <string name="assistant_full_screen">Toàn màn hình</string>
+
+    <!-- AssistantFeature -->
+    <string name="assistant_assistant_button_fix">Sửa nút trợ lý</string>
+    <string name="assistant_when_assistant_button_always_asks">Dùng khi nút trợ lý luôn hỏi mở ứng dụng nào, hoặc không mở đúng trợ lý của bạn.</string>
+    <string name="assistant_choose_assistant_2">Hãy chọn trợ lý</string>
+    <string name="assistant_on">Bật, %1$s</string>
+    <string name="assistant_setup_not_finished">Chưa thiết lập xong</string>
+
+    <!-- DeEsserFeature -->
+    <string name="de_esser_de_esser">Khử âm xì</string>
+    <string name="de_esser_softens_harsh_sounds_your_music">Làm dịu các âm “s” gắt trong nhạc của bạn.</string>
+    <string name="de_esser_doesnt_reach_optical_output">Không tác động tới ngõ ra quang</string>
+    <string name="de_esser_full_bypass_change_set_dudus">Ngõ này đang ở chế độ bỏ qua hoàn toàn. Để đổi, hãy đặt “SPDIF Pass-through” của DUDU sang chế độ đi qua DSP với hiệu ứng âm thanh tắt.</string>
+    <string name="de_esser_switch_de_esser_hear">Bật khử âm xì để nghe thử.</string>
+    <string name="de_esser_hear_only_whats_removed">Chỉ nghe phần bị loại bỏ</string>
+    <string name="de_esser_testing_switches_off_when_you">Để thử. Tự tắt khi bạn rời màn hình này.</string>
+    <string name="de_esser_adaptive_leveler">Cân bằng thích ứng</string>
+    <string name="de_esser_higher_catches_more">Cao hơn thì bắt được nhiều hơn.</string>
+    <string name="de_esser_higher_catches_more_but_also">Cao hơn thì bắt được nhiều hơn, nhưng cũng làm nhịp trống kém rõ.</string>
+    <string name="de_esser_largest_cut">Mức giảm tối đa</string>
+    <string name="de_esser_most_ever_takes_away">Mức nhiều nhất mà nó giảm.</string>
+    <string name="de_esser_intensity">Cường độ</string>
+    <string name="de_esser_how_readily_reacts">Mức độ dễ phản ứng.</string>
+    <string name="de_esser_sharpness">Độ sắc</string>
+    <string name="de_esser_how_picky_about_what_counts">Mức độ khắt khe khi xét thế nào là âm “s”.</string>
+    <string name="de_esser_depth">Độ sâu</string>
+    <string name="de_esser_lower_cuts_more">Thấp hơn thì giảm nhiều hơn.</string>
+    <string name="de_esser_filter">Bộ lọc</string>
+    <string name="de_esser_lower_cuts_deeper_into_sound">Thấp hơn thì tác động sâu hơn vào âm thanh. Hãy thử mục này trước.</string>
+    <string name="de_esser_no_method_removes_every_without">\n\nKhông phương pháp nào loại bỏ mọi âm “s” mà không để lại dấu vết: hi-hat và các âm sắc khác cũng bị giảm theo. Tắt rồi bật khử âm xì để so sánh.</string>
+    <string name="de_esser_this_method_runs_as_effect">\n\nPhương pháp này chạy như hiệu ứng riêng của FYT++ bên trong dịch vụ âm thanh của đầu Android. Khởi động lại sẽ gỡ nó, sau đó ứng dụng nạp lại. Nó cũng bị gỡ nếu bạn gỡ cài đặt ứng dụng hoặc nếu dịch vụ âm thanh bắt đầu gặp sự cố.</string>
+    <string name="de_esser_androids_own_compressor_working_your">Bộ nén của chính Android, chỉ hoạt động trong dải tần của bạn. Nó tác động khi vượt một mức cố định, nên bài rất to hoặc rất nhỏ được xử lý khác nhau.</string>
+    <string name="de_esser_cuts_when_your_range_gets">Giảm khi dải tần của bạn mạnh hơn nhiều so với vài giây vừa qua. Âm thanh bị trễ khoảng 20 ms.</string>
+    <string name="de_esser_debess_by_chris_johnson_airwindows">DeBess của Chris Johnson (Airwindows, giấy phép MIT). Nó theo dõi dạng sóng thay đổi đột ngột đến mức nào. Nó không có độ trễ và không có dải tần, và phản ứng khác đi ở mức âm lượng khác.</string>
+    <string name="de_esser_where">Vị trí của âm “s”</string>
+
+    <!-- LevelerFeature -->
+    <string name="leveler_adaptive_leveler">Cân bằng thích ứng</string>
+    <string name="leveler_evens_out_loud_quiet_passages">Làm đều đoạn to và đoạn nhỏ, để bạn nghe được cả hai trong khoang xe ồn.</string>
+    <string name="leveler_switch_leveler_hear">Bật cân bằng để nghe thử.</string>
+    <string name="leveler_evening_out">Độ đều</string>
+    <string name="leveler_how_close_loud_quiet_songs">Mức độ kéo bài to và bài nhỏ lại gần nhau.</string>
+    <string name="leveler_loudness">Độ to</string>
+    <string name="leveler_how_loud_should_end_up">Độ to mong muốn. Càng gần 0 càng to.</string>
+    <string name="leveler_largest_boost">Mức tăng tối đa</string>
+    <string name="leveler_most_quiet_passage_ever_turned">Mức nhiều nhất mà đoạn nhỏ được nâng lên.</string>
+    <string name="leveler_reaction_time">Thời gian phản ứng</string>
+    <string name="leveler_s">" giây"</string>
+    <string name="leveler_longer_keeps_swings_within_song">Dài hơn thì giữ được độ to nhỏ trong bài.</string>
+    <string name="leveler_shapes_head_units_speakers_optical">\n\nTác động lên loa của đầu Android (và ngõ ra quang, trừ khi bỏ qua hoàn toàn).</string>
+    <string name="leveler_car_cabin_has_high_changing">Khoang xe có tiếng ồn nền cao và luôn thay đổi, nên đoạn nhỏ biến mất còn đoạn to nổi lên. Tính năng này giảm đoạn to và nâng mọi thứ lên một mức cố định để đoạn nhỏ rõ hơn. Các đỉnh ngắn trong bản thu rất động vẫn có thể bị vỡ tiếng.</string>
+    <string name="leveler_follows_loudness_over_last_moments">Nó theo dõi độ to của những khoảnh khắc vừa qua và đưa âm lượng về mức bạn đặt, đánh giá với âm trầm được giảm để nhịp mạnh không làm âm lượng dập dềnh. Bộ giới hạn thấy các đỉnh sớm 5 ms nên chúng không bị vỡ. Khoảng lặng không được nâng lên.\n\nNó chạy như hiệu ứng riêng của FYT++ bên trong dịch vụ âm thanh của đầu Android, dùng chung với khử âm xì. Khởi động lại sẽ gỡ nó, sau đó ứng dụng nạp lại.</string>
+
+    <!-- LoudnessFeature -->
+    <string name="loudness_loudness_compensation">Bù độ to</string>
+    <string name="loudness_keeps_bass_treble_full_at">Giữ âm trầm và âm cao đầy đặn ở âm lượng nhỏ, nơi tai bạn nghe kém chúng.</string>
+    <string name="loudness_on">Bật · %1$s%%</string>
+    <string name="loudness_amount">Mức bù</string>
+    <string name="loudness_normal_volume">Âm lượng bình thường</string>
+    <string name="loudness_bass_treble_are_lifted_below">Dưới mức này, âm trầm và âm cao được nâng lên. Chỉnh âm lượng tới mức nhạc nghe đầy đặn rồi nhấn nút.</string>
+    <string name="loudness_volume_now">\nÂm lượng hiện tại: %1$s%%</string>
+    <string name="loudness_this_volume_sounds_full">Âm lượng này nghe đầy đặn</string>
+    <string name="loudness_human_hearing_loses_bass_lesser">Khi âm thanh nhỏ dần, tai người nghe kém âm trầm và (ở mức ít hơn) âm cao. Tính năng này nâng cả hai, âm lượng càng thấp hơn mức bình thường của bạn thì nâng càng nhiều. Để không bị méo, việc nâng được thực hiện bằng cách giảm mọi thứ còn lại, nên mức tổng thể giảm một chút khi nó hoạt động.\n\nNó theo âm lượng do núm xoay vật lý đặt, đọc từ bộ khuếch đại của đầu Android, hoặc âm lượng đa phương tiện của Android nếu không có.</string>
+    <string name="loudness_off_no_compensation">Tắt — không bù.</string>
+    <string name="loudness_light_subtle_lift_at_low">Nhẹ — nâng nhẹ ở âm lượng nhỏ.</string>
+    <string name="loudness_medium_noticeably_fuller_when_listening">Vừa — đầy đặn hơn rõ rệt khi nghe nhỏ.</string>
+    <string name="loudness_strong_maximum_low_volume_bass">Mạnh — nâng tối đa âm trầm/âm cao ở âm lượng nhỏ.</string>
+
+    <!-- SibilanceSpectrum -->
+    <string name="sibilance_spectrum_spectrum_open_as_overlay">Phổ âm đang mở dưới dạng lớp phủ.</string>
+    <string name="sibilance_spectrum_close_overlay">Đóng lớp phủ</string>
+    <string name="sibilance_spectrum_see_where_sounds_your_music">Xem các âm “s” trong nhạc của bạn nằm ở đâu. Android hỏi quyền mic, nhưng chỉ đọc những gì đầu Android phát. Không ghi âm gì cả.</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_androids">Hãy cho phép FYT++ trong cài đặt ứng dụng của Android.</string>
+    <string name="sibilance_spectrum_show_live_spectrum">Hiện phổ âm trực tiếp</string>
+    <string name="sibilance_spectrum_hide_spectrum">Ẩn phổ âm</string>
+    <string name="sibilance_spectrum_allow_fyt_plus_plus_display">Cho phép FYT++ hiển thị trên ứng dụng khác, quay lại và chạm lần nữa.</string>
+    <string name="sibilance_spectrum_this_firmware_has_no_setting">Firmware này không có cài đặt cho ứng dụng hiển thị trên ứng dụng khác.</string>
+    <string name="sibilance_spectrum_couldnt_open_overlay">Không mở được lớp phủ.</string>
+    <string name="sibilance_spectrum_show_as_overlay">Hiện dưới dạng lớp phủ</string>
+    <string name="sibilance_spectrum_overlay_not_shown">Lớp phủ không hiển thị</string>
+    <string name="sibilance_spectrum_cant_show_spectrum">Không hiển thị được phổ âm</string>
+    <string name="sibilance_spectrum_this_firmware_doesnt_let_apps">Firmware này không cho ứng dụng đọc ngõ ra âm thanh.</string>
+    <string name="sibilance_spectrum_play_some_music">Hãy phát nhạc</string>
+    <string name="sibilance_spectrum_loudest_treble_below_your_range">âm cao to nhất · thấp hơn dải của bạn</string>
+    <string name="sibilance_spectrum_loudest_treble_above_your_range">âm cao to nhất · cao hơn dải của bạn</string>
+    <string name="sibilance_spectrum_loudest_treble_your_range">âm cao to nhất · trong dải của bạn</string>
+    <string name="sibilance_spectrum_spectrum_treble_playing">Phổ của các âm cao đang phát</string>
+
+    <!-- SpectrumOverlay -->
+    <string name="spectrum_overlay_drag_move">Kéo để di chuyển</string>
+    <string name="spectrum_overlay_close_overlay">Đóng lớp phủ</string>
+
+    <!-- SpeedVolumeFeature -->
+    <string name="speed_volume_speed_adaptive_volume">Âm lượng theo tốc độ</string>
+    <string name="speed_volume_turns_volume_up_as_you">Tăng âm lượng khi bạn chạy nhanh hơn và giảm lại khi chạy chậm.</string>
+    <string name="speed_volume_up_plus_at_km_h">Bật · tối đa +%1$s ở %2$s km/h</string>
+    <string name="speed_volume_speed_source">Nguồn tốc độ</string>
+    <string name="speed_volume_using_gps_instead">Đang dùng GPS thay thế</string>
+    <string name="speed_volume_speed_your_canbox_reports_doesnt">Tốc độ canbox báo không khớp với GPS.</string>
+    <string name="speed_volume_enhanced_smoothness">Mượt mà hơn</string>
+    <string name="speed_volume_glides_between_volume_steps_instead">Lướt giữa các nấc âm lượng thay vì nhảy bậc.</string>
+    <string name="speed_volume_drag_ends_set_where_starts">Kéo hai đầu để đặt điểm bắt đầu và mức cộng thêm. Kéo phần giữa để đổi kiểu tăng (hiện tại: %1$s).</string>
+    <string name="speed_volume_km_h_from_plus_volume">%1$s km/h (nguồn: %2$s) · âm lượng +%3$s</string>
+    <string name="speed_volume_no_speed_from_your_canbox">Chưa có tốc độ từ canbox. Không cộng thêm gì.</string>
+    <string name="speed_volume_waiting_speed_gps_needs_moment">Đang chờ tốc độ. GPS cần một lúc ở ngoài trời.</string>
+    <string name="speed_volume_reset_curve">Đặt lại đường cong</string>
+    <string name="speed_volume_head_units_own_speed_compensation">Tính năng bù theo tốc độ riêng của đầu Android tạm dừng khi mục này bật, để chúng không cộng dồn.</string>
+    <string name="speed_volume_road_wind_noise_grow_speed">Tiếng ồn mặt đường và gió tăng theo tốc độ, nên tính năng này nâng âm lượng thật của đầu Android theo từng nấc. Dùng được với mọi nguồn: ứng dụng, radio và Bluetooth.\n\nCứ xoay núm bất cứ lúc nào. Thay đổi của bạn được giữ, tốc độ chỉ cộng thêm vào hoặc lấy lại các nấc của chính nó. Khi tắt tiếng thì không thay đổi gì.</string>
+    <string name="speed_volume_cars_speed_reacts_faster_than">Tốc độ của xe phản ứng nhanh hơn GPS và dùng được cả trong hầm, nhưng không phải canbox nào cũng báo. “Tự động” dùng nó khi có và khớp với GPS.</string>
+    <string name="speed_volume_adds_volume_inside_head_units">Cộng âm lượng bên trong trình điều khiển âm thanh của đầu Android, theo các bước nhỏ đến mức không nghe thấy. Số âm lượng vẫn giữ như bạn đặt.\n\nCần chip âm thanh AK7739 và FYT++ được bật trong trình quản lý Vector (LSPosed) cho com.syu.ms. Nếu thiếu, âm lượng thay đổi theo nấc nguyên.</string>
+    <string name="speed_volume_loudness_compensation">Dùng cùng bù độ to</string>
+    <string name="speed_volume_bass_treble_lift_follows_volume">Việc nâng âm trầm và âm cao theo âm lượng bạn chọn, không theo các nấc cộng thêm do tốc độ.</string>
+    <string name="speed_volume_connecting_sound_driver_whole_steps">Đang kết nối với trình điều khiển âm thanh. Trong lúc đó dùng nấc nguyên.</string>
+    <string name="speed_volume_until_then_volume_changes_whole">Cho đến lúc đó, âm lượng thay đổi theo nấc nguyên.</string>
+    <string name="speed_volume_this_firmware_or_sound_chip">Firmware hoặc chip âm thanh này không làm được. Âm lượng thay đổi theo nấc nguyên.</string>
+    <string name="speed_volume_ready_starts_next_time_volume">Sẵn sàng. Bắt đầu ở lần thay đổi âm lượng tiếp theo.</string>
+    <string name="speed_volume_active">Đang hoạt động.</string>
+    <string name="speed_volume_car">xe</string>
+    <string name="speed_volume_rises_early">tăng sớm</string>
+    <string name="speed_volume_rises_late">tăng muộn</string>
+    <string name="speed_volume_rises_evenly">tăng đều</string>
+
+    <!-- SystemEffectControls -->
+    <string name="system_effect_use">Dùng “%1$s”?</string>
+    <string name="system_effect_fyt_plus_plus_loads_own">FYT++ nạp hiệu ứng riêng vào hệ thống âm thanh của đầu Android.\n\n• Âm thanh mất vài giây trong khi nạp.\n• Lỗi trong hiệu ứng có thể làm mất toàn bộ âm thanh hoặc, tệ nhất, khởi động lại đầu Android.\n• Khởi động lại luôn gỡ nó ra.\n\nĐừng bật trong khi dẫn đường hoặc đang gọi.</string>
+    <string name="system_effect_use_2">Dùng</string>
+    <string name="system_effect_using_simple_now">Tạm thời dùng “Đơn giản”</string>
+    <string name="system_effect_loading_audio_restarts_few_seconds">Đang nạp, âm thanh khởi động lại trong vài giây…</string>
+    <string name="system_effect_running">Đang chạy.</string>
+    <string name="system_effect_unload_system_effect">Gỡ hiệu ứng hệ thống</string>
+    <string name="system_effect_unloading_audio_restarting">Đang gỡ, âm thanh đang khởi động lại…</string>
+    <string name="system_effect_restarts_audio_goes_back_simple">Khởi động lại âm thanh. “%1$s” cũng trở về “Đơn giản”.</string>
+
+    <!-- BatteryHistoryCharts -->
+    <string name="battery_history_charts_lowest_highest_voltage_each_day">Điện áp thấp nhất đến cao nhất của mỗi ngày. Chạm vào một ngày để xem thêm.</string>
+    <string name="battery_history_charts_battery_voltage_by_day">Điện áp ắc quy theo ngày. %1$s</string>
+    <string name="battery_history_charts_at">%1$s lúc %2$s</string>
+    <string name="battery_history_charts_lowest_at">Thấp nhất: %1$s lúc %2$s</string>
+    <string name="battery_history_charts_battery_voltage_over_day">Điện áp ắc quy trong ngày, %1$s</string>
+    <string name="battery_history_charts_nothing_noted">chưa ghi gì</string>
+    <string name="battery_history_charts_to">%1$s đến %2$s</string>
+
+    <!-- LowBatteryFeature -->
+    <string name="low_battery_low_battery_warning">Cảnh báo ắc quy yếu</string>
+    <string name="low_battery_warns_you_when_car_battery">Cảnh báo khi ắc quy xe sắp cạn, trước khi động cơ không nổ được nữa.</string>
+    <string name="low_battery_low">%1$s, yếu</string>
+    <string name="low_battery_voltage_not_available">Không có thông tin điện áp</string>
+    <string name="low_battery_reading_voltage">Đang đọc điện áp...</string>
+    <string name="low_battery_this_head_unit_doesnt_report">Đầu Android này không báo điện áp nên không thể cảnh báo.</string>
+    <string name="low_battery_only_when_car_running">Chỉ khi xe đang nổ máy</string>
+    <string name="low_battery_no_warning_while_engine_off">Không cảnh báo khi động cơ tắt.</string>
+    <string name="low_battery_last_7_days">7 ngày qua</string>
+    <string name="low_battery_keep_history">Lưu lịch sử</string>
+    <string name="low_battery_notes_voltage_every_5_minutes">Ghi điện áp mỗi 5 phút khi xe đang bật.</string>
+    <string name="low_battery_only_while_low_battery_warning">Chỉ khi cảnh báo ắc quy yếu đang bật.</string>
+    <string name="low_battery_nothing_noted_yet_first_entry">Chưa ghi gì. Mục đầu tiên xuất hiện khoảng một phút sau khi khởi động.</string>
+    <string name="low_battery_when_warns">Khi nào cảnh báo</string>
+    <string name="low_battery_if_voltage_stays_below_your">Nếu điện áp ở dưới giới hạn của bạn trong nửa phút, một cảnh báo sẽ hiện trên mọi thứ đang có trên màn hình: sớm nhất là một phút sau khi khởi động, và mỗi chuyến một lần. Các lần sụt ngắn, như khi đề máy, không được tính.\n\nVuốt cảnh báo đi hoặc chạm OK, nằm ở phía người lái.</string>
+    <string name="low_battery_what_normal">Mức bình thường</string>
+    <string name="low_battery_engine_off_about_12_7">• Tắt máy: khoảng 12,7 V khi đầy, 11,8 V khi gần cạn.\n• Nổ máy: thường từ 13,5 đến 14,5 V. Nếu vẫn thấp trong khi chạy, có thể do máy phát.\n• Đầu Android thường hiển thị thấp hơn điện áp tại ắc quy 0,1 đến 0,3 V. Nếu của bạn lệch nhiều hơn, hãy chọn giới hạn phù hợp với số hiển thị ở đây.</string>
+    <string name="low_battery_you_arent_warned_engine_off">Bạn không được cảnh báo khi tắt máy, vd. khi đang nghe nhạc. Nếu canbox không báo vòng tua động cơ, xe chỉ được tính là đang nổ máy khi đang chạy.</string>
+    <string name="low_battery_does_use_battery">Có tốn ắc quy không?</string>
+    <string name="low_battery_no_while_car_off_nothing">Không. Khi xe tắt, không có gì được đo và không có gì đánh thức đầu Android.</string>
+    <string name="low_battery_below_your_limit">Dưới giới hạn %1$s của bạn.</string>
+    <string name="low_battery_battery_being_charged">Ắc quy đang được sạc.</string>
+    <string name="low_battery_above_your_limit">Trên giới hạn %1$s của bạn.</string>
+    <string name="low_battery_allow_display_over_other_apps">Cho phép hiển thị trên ứng dụng khác</string>
+    <string name="low_battery_this_firmware_has_no_setting">Firmware này không có cài đặt đó. Hãy thiết lập quyền truy cập trong Cài đặt, sau đó FYT++ có thể tự cho phép.</string>
+    <string name="low_battery_until_then_warning_only_short">Cho đến lúc đó, cảnh báo chỉ là một tin nhắn ngắn.</string>
+    <string name="low_battery_warn_below">Cảnh báo khi dưới</string>
+    <string name="low_battery_show_test_warning">Hiện cảnh báo thử</string>
+    <string name="low_battery_reset">Đặt lại về %1$s</string>
+
+    <!-- CanboxFeature -->
+    <string name="canbox_canbox_extras_raise_hyundai_i30">Bổ sung canbox (Raise, Hyundai i30 PD)</string>
+    <string name="canbox_sends_car_what_your_original">Gửi cho xe những gì đầu nguyên bản từng gửi mà canbox bỏ qua. Cần firmware canbox đã vá.</string>
+    <string name="canbox_of_on">Bật %1$s/%2$s</string>
+    <string name="canbox_wrong_car_profile">Sai cấu hình xe</string>
+    <string name="canbox_canbox_doesnt_answer">Canbox không phản hồi</string>
+    <string name="canbox_canbox_firmware_outdated">Firmware canbox lỗi thời</string>
+    <string name="canbox_only_raise_canbox_hyundai_i30">Chỉ dành cho canbox Raise trên Hyundai i30 PD</string>
+    <string name="canbox_any_other_car_or_canbox">Với xe hoặc canbox khác, hãy tắt mọi thứ ở đây. Có thể không có tác dụng gì hoặc làm cụm đồng hồ hiển thị sai.</string>
+    <string name="canbox_connection_check_tests">Kiểm tra kết nối và chạy thử</string>
+    <string name="canbox_titles_navigation_need_only_media">Tiêu đề và dẫn đường cần quyền này. Chỉ đọc ứng dụng đa phương tiện và dẫn đường.</string>
+    <string name="canbox_count_distance_down_when_update">Đếm lùi khoảng cách khi cập nhật bị trễ</string>
+    <string name="canbox_uses_cars_speed_when_navigation">Dùng tốc độ của xe khi ứng dụng dẫn đường mất hơn 1,5 giây, tối đa 3 giây.</string>
+    <string name="canbox_round_distance_turn">Làm tròn khoảng cách đến chỗ rẽ</string>
+    <string name="canbox_steps_100_m_above_1">Bước 100 m khi trên 1 km, 50 m khi trên 300 m, còn lại 10 m.</string>
+    <string name="canbox_car_bus">Bus của xe</string>
+    <string name="canbox_pause_when_car_goes_sleep">Tạm dừng khi xe ngủ</string>
+    <string name="canbox_stops_sending_so_canbox_doesnt">Ngừng gửi để canbox không giữ xe thức. Bỏ chọn nếu có gì đó hoạt động sai.</string>
+    <string name="canbox_how_start">Cách bắt đầu</string>
+    <string name="canbox_this_has_been_tested_only">Tính năng này mới chỉ được thử trong trình giả lập, và chỉ cho canbox Raise trên Hyundai i30 PD. Hãy thử từng ô một, khi xe đang đỗ.\n\nCần firmware canbox đã vá và cấu hình Raise Hyundai/Kia của giao thức 362, chẳng hạn Sorento 2018.</string>
+    <string name="canbox_what_box_does">Mỗi ô làm gì</string>
+    <string name="canbox_each_one_sends_one_thing">Mỗi ô gửi một thứ mà đầu nguyên bản từng đưa lên bus của xe, thay cho phiên bản riêng của canbox. Khi bỏ chọn, hoặc vài giây sau khi FYT++ dừng, canbox hoạt động như trước.</string>
+    <string name="canbox_where_data_comes_from">Dữ liệu đến từ đâu</string>
+    <string name="canbox_titles_music_radio_video_apps">• Tiêu đề: ứng dụng nhạc, radio và video, và đầu Android đối với nhạc qua Bluetooth.\n• Dẫn đường: Driveby Auto khi Maps chạy trên màn hình xe của nó, nếu không thì màn hình riêng của Google Maps và thông báo của Google Maps hoặc OsmAnd. Waze hiển thị quá ít để tin cậy.\n• Camera tốc độ: Blitzer.de PRO trên đầu Android. Qua Android Auto, cảnh báo của nó chỉ là hình ảnh.</string>
+    <string name="canbox_other_apps">Dành cho ứng dụng khác</string>
+    <string name="canbox_speed_limit_broadcast_de_marcely">• Giới hạn tốc độ: broadcast de.marcely.fytplusplus.CANBOX_SPEED_LIMIT, extra kmh hoặc mph.\n• Điểm đến: broadcast de.marcely.fytplusplus.CANBOX_DESTINATION, extra text.</string>
+    <string name="canbox_system_language">Ngôn ngữ hệ thống</string>
+    <string name="canbox_unconfirmed">%1$s (chưa xác nhận)</string>
+    <string name="canbox_cluster_language">Ngôn ngữ cụm đồng hồ</string>
+    <string name="canbox_languages_cluster_isnt_known_have">Các ngôn ngữ chưa rõ cụm đồng hồ có hay không sẽ được gửi là tiếng Anh.</string>
+    <string name="canbox_unconfirmed_cluster_may_show_another">Chưa xác nhận: cụm đồng hồ có thể hiển thị ngôn ngữ khác.</string>
+    <string name="canbox_ids">%1$s ID</string>
+    <string name="canbox_canbox_answers">Canbox phản hồi.</string>
+    <string name="canbox_canbox_connected_but_car_asleep">Canbox đã kết nối, nhưng xe đang ngủ hoặc sắp ngủ.</string>
+    <string name="canbox_pick_raise_hyundai_kia_profile">Chọn cấu hình Raise Hyundai/Kia của giao thức 362 trong cài đặt đầu Android, chẳng hạn Sorento 2018.</string>
+    <string name="canbox_flash_current_file_patched_firmware">Nạp tệp hiện tại của firmware đã vá.</string>
+    <string name="canbox_canbox_doesnt_answer_2">Canbox không phản hồi</string>
+    <string name="canbox_needs_patched_firmware_nothing_else">Nó cần firmware đã vá. Không gửi gì khác cho đến khi nó phản hồi.</string>
+    <string name="canbox_navigation_speed_cameras_come_from">Dẫn đường và camera tốc độ lấy từ đây. Nguồn đầu tiên đang dẫn đường sẽ được dùng.</string>
+    <string name="canbox_allow">Cho phép %1$s</string>
+    <string name="canbox_which_sources_audio_view_may">Các nguồn mà màn hình âm thanh có thể hiển thị. Ứng dụng xuất hiện ở đây sau khi đã phát gì đó.</string>
+    <string name="canbox_head_units_own_fm_am">Radio FM và AM của chính đầu Android.</string>
+    <string name="canbox_bluetooth_audio">Âm thanh Bluetooth</string>
+    <string name="canbox_music_from_phone_over_bluetooth">Nhạc từ điện thoại qua Bluetooth.</string>
+    <string name="canbox_allow_location_heading">Cho phép vị trí để lấy hướng</string>
+
+    <!-- CanboxTestScreen -->
+    <string name="canbox_test_canbox_connection_tests">Kết nối và chạy thử canbox</string>
+    <string name="canbox_test_connection">Kết nối</string>
+    <string name="canbox_test_simulated_head_unit">Đầu Android mô phỏng</string>
+    <string name="canbox_test_arrow_codes">Mã mũi tên</string>
+    <string name="canbox_test_what_head_unit_reports">Thông tin đầu Android báo</string>
+    <string name="canbox_test_custom_frames">Khung tùy chỉnh</string>
+    <string name="canbox_test_frames_given_canbox">Khung đã đưa cho canbox</string>
+    <string name="canbox_test_1_head_unit_service">1. Dịch vụ đầu Android</string>
+    <string name="canbox_test_not_reachable">không liên lạc được</string>
+    <string name="canbox_test_connected">đã kết nối</string>
+    <string name="canbox_test_waiting">đang chờ</string>
+    <string name="canbox_test_2_car_profile_protocol">2. Cấu hình xe (giao thức %1$s)</string>
+    <string name="canbox_test_car_protocol">xe %1$s, giao thức %2$s</string>
+    <string name="canbox_test_3_patched_firmware_answers">3. Firmware đã vá phản hồi</string>
+    <string name="canbox_test_no_answer">không phản hồi</string>
+    <string name="canbox_test_version_flash_current_file">phiên bản %1$s: hãy nạp tệp hiện tại</string>
+    <string name="canbox_test_version_ago">phiên bản %1$s, %2$s giây trước</string>
+    <string name="canbox_test_4_car_bus">4. Bus của xe</string>
+    <string name="canbox_test_ready">sẵn sàng</string>
+    <string name="canbox_test_asleep">đang ngủ</string>
+    <string name="canbox_test_kbit">%1$s kbit/s, %2$s</string>
+    <string name="canbox_test_5_commands_arriving">5. Lệnh đến được</string>
+    <string name="canbox_test_of">%1$s/%2$s</string>
+    <string name="canbox_test_6_frames_car_bus">6. Khung trên bus của xe</string>
+    <string name="canbox_test_sent_failed">đã gửi %1$s, thất bại %2$s</string>
+    <string name="canbox_test_7_frames_box_repeats_now">7. Khung canbox đang lặp lại</string>
+    <string name="canbox_test_none">không có</string>
+    <string name="canbox_test_counters_are_boxs_own_since">Các bộ đếm là của chính canbox kể từ khi có điện. Không cần chọn gì cho lần kiểm tra này.</string>
+    <string name="canbox_test_audio_source">Nguồn âm thanh</string>
+    <string name="canbox_test_audio_titles">Tiêu đề âm thanh</string>
+    <string name="canbox_test_phone_call">Cuộc gọi điện thoại</string>
+    <string name="canbox_test_turn_arrows">Mũi tên rẽ</string>
+    <string name="canbox_test_trip_destination">Hành trình và điểm đến</string>
+    <string name="canbox_test_speed_limit_cameras">Giới hạn tốc độ và camera</string>
+    <string name="canbox_test_compass_heading">Hướng la bàn</string>
+    <string name="canbox_test_head_unit_identity">Mã nhận dạng đầu Android</string>
+    <string name="canbox_test_network_management_replay">Phát lại quản lý mạng</string>
+    <string name="canbox_test_each_switch_keeps_frames_group">Mỗi công tắc giữ các khung của nhóm trên bus của xe như đầu thật vẫn làm, và theo các tùy chọn bên dưới. Hãy thử khi xe đang đỗ.</string>
+    <string name="canbox_test_steps_1_4_above_have">Các bước 1 đến 4 ở trên phải hoạt động trước.</string>
+    <string name="canbox_test_also_sends_oem_unit_sends">Gửi kèm: %1$s (đầu nguyên bản gửi chúng cùng lúc).</string>
+    <string name="canbox_test_lab_tries_turn_frames_other">Phòng thử thử các trường khác của khung rẽ (đường nhánh, đơn vị, phần mười), các khung chưa từng có trong bản ghi trên bàn thử, các kênh văn bản của Android Auto, CarPlay và chỉ đường từng chặng, cùng các trạng thái cuộc gọi.</string>
+    <string name="canbox_test_open_turn_by_turn_lab">Mở phòng thử chỉ đường</string>
+    <string name="canbox_test_fm_10_khz">FM (10 kHz)</string>
+    <string name="canbox_test_am_khz">AM (kHz)</string>
+    <string name="canbox_test_station_button">Nút kênh</string>
+    <string name="canbox_test_station_name_fm">Tên kênh (FM)</string>
+    <string name="canbox_test_title_dab_bluetooth_usb">Tiêu đề (DAB, Bluetooth, USB)</string>
+    <string name="canbox_test_which_one_shows_follows_source">Mục nào hiển thị tùy theo nguồn chọn trong “Nguồn âm thanh”.</string>
+    <string name="canbox_test_metres_turn">Số mét đến chỗ rẽ</string>
+    <string name="canbox_test_road_destination">Đường (điểm đến)</string>
+    <string name="canbox_test_metres_left">Số mét còn lại</string>
+    <string name="canbox_test_minutes_left">Số phút còn lại</string>
+    <string name="canbox_test_heading_deg">Hướng: %1$s°</string>
+    <string name="canbox_test_volume_35">Âm lượng: %1$s/35</string>
+    <string name="canbox_test_by_hand">Thủ công</string>
+    <string name="canbox_test_text_utf_16_set_by">Văn bản, UTF-16 (đặt bằng tùy chọn của nó)</string>
+    <string name="canbox_test_display_type_0d_shows_arrows">Kiểu hiển thị 0D hiện mũi tên (hướng 0 thẳng, 3-15 phải, 1B-2D trái theo bước 22,5 độ, 18 không có). Kiểu khác: 19 ngã rẽ, 20/21 vòng xuyến, 2B-2E cao tốc, 40+ màn hình cao tốc (xem CanboxFrames). Các kiểu 11-14, 17 và 18 hiện giao lộ: hướng 0-2 thẳng, 0C-0E vào bên phải và 24-26 vào bên trái. Đường nhánh và các trường khác: xem phòng thử chỉ đường.</string>
+    <string name="canbox_test_direction_code_each_maneuver_sends">Mã hướng mà mỗi thao tác gửi (byte 3 của 0x115, kiểu hiển thị 0D). Rẽ phải là 3 cho mỗi 22,5 độ (3 đến 15), rẽ trái từ 2D xuống 1B, 0 là thẳng và 18 là không có mũi tên; các giá trị khác không được lưu. Vòng xuyến, ngã rẽ và điểm đến tự chọn kiểu hiển thị riêng.</string>
+    <string name="canbox_test_code">Mã</string>
+    <string name="canbox_test_play_something_tune_radio_or">Hãy phát gì đó, dò radio hoặc gọi điện, rồi kiểm tra xem nó có hiện ở đây không.</string>
+    <string name="canbox_test_media_titles_navigation_cant_be">Không có quyền này thì không đọc được tiêu đề và dẫn đường.</string>
+    <string name="canbox_test_active_app_fyt_id">Ứng dụng đang dùng (ID FYT)</string>
+    <string name="canbox_test_media_app">Ứng dụng đa phương tiện</string>
+    <string name="canbox_test_nothing_playing">không phát gì</string>
+    <string name="canbox_test_media_title">Tiêu đề đa phương tiện</string>
+    <string name="canbox_test_bluetooth_music_title">Tiêu đề nhạc Bluetooth</string>
+    <string name="canbox_test_phone_state">Trạng thái điện thoại</string>
+    <string name="canbox_test_caller">Người gọi</string>
+    <string name="canbox_test_volume">Âm lượng</string>
+    <string name="canbox_test_heading">Hướng</string>
+    <string name="canbox_test_deg">%1$s°</string>
+    <string name="canbox_test_speed_limit_from_another_app">Giới hạn tốc độ từ ứng dụng khác</string>
+    <string name="canbox_test_disconnected">đã ngắt kết nối</string>
+    <string name="canbox_test_linking">đang liên kết</string>
+    <string name="canbox_test_dialing">đang quay số</string>
+    <string name="canbox_test_ringing">đang đổ chuông</string>
+    <string name="canbox_test_talking_2">đang nói chuyện</string>
+    <string name="canbox_test_pairing">đang ghép đôi</string>
+    <string name="canbox_test_what_car_given_from_all">Những gì xe nhận được, gộp từ tất cả:</string>
+    <string name="canbox_test_turn">Rẽ sau</string>
+    <string name="canbox_test_maneuver">Thao tác</string>
+    <string name="canbox_test_road">Đường</string>
+    <string name="canbox_test_left">Còn lại</string>
+    <string name="canbox_test_m_min">%1$s m, %2$s phút</string>
+    <string name="canbox_test_destination">Điểm đến</string>
+    <string name="canbox_test_speed_camera">Camera tốc độ</string>
+    <string name="canbox_test_no_notification_seen_yet_start">Chưa thấy thông báo nào. Hãy bắt đầu dẫn đường trong Google Maps (cả bản đã vá) hoặc OsmAnd.</string>
+    <string name="canbox_test_app">Ứng dụng</string>
+    <string name="canbox_test_title">Tiêu đề</string>
+    <string name="canbox_test_text">Văn bản</string>
+    <string name="canbox_test_header">Phần đầu</string>
+    <string name="canbox_test_guidance_has_ended_or_no">Đã kết thúc dẫn đường, hoặc không đọc được khoảng cách từ đó.</string>
+    <string name="canbox_test_read_next_turn">Đã đọc: đến chỗ rẽ tiếp theo</string>
+    <string name="canbox_test_read_maneuver">Đã đọc: thao tác</string>
+    <string name="canbox_test_read_road">Đã đọc: đường</string>
+    <string name="canbox_test_read_left">Đã đọc: còn lại</string>
+    <string name="canbox_test_arrow_pictures_are_learned_from">Hình mũi tên được học từ các bước có văn bản nêu tên thao tác. Nếu hình này còn thiếu hoặc sai, hãy chọn ý nghĩa của nó.</string>
+    <string name="canbox_test_arrow_picture">Hình mũi tên</string>
+    <string name="canbox_test_nothing_being_sent_nothing_ticked">Không gửi gì: không có mục nào được chọn hoặc đang thử.</string>
+    <string name="canbox_test_add_your_own_can_frames">Thêm khung CAN của riêng bạn với ID bất kỳ (0x000 đến 0x7FF) và 8 byte. Khi bật, chúng được gửi mỗi 200 ms, miễn là các tính năng canbox hoặc màn hình này đang chạy. ID mà canbox có sẵn chỗ (xem danh sách khung) sẽ thay thế nội dung chỗ đó gửi; cùng lúc gửi được tối đa %1$s ID khác. Cần firmware canbox hiện tại.</string>
+    <string name="canbox_test_no_custom_frames_added_yet">Chưa thêm khung tùy chỉnh nào.</string>
+    <string name="canbox_test_id_above_0x7ff">" (ID lớn hơn 0x7FF)"</string>
+    <string name="canbox_test_more_than_custom_ids_not">" (bật hơn %1$s ID tùy chỉnh: không gửi)"</string>
+    <string name="canbox_test_replaces_boxs_slot">" (thay thế chỗ của canbox)"</string>
+    <string name="canbox_test_your_data">dữ liệu của bạn</string>
+    <string name="canbox_test_add_custom_frame">Thêm khung tùy chỉnh</string>
+
+    <!-- CanboxUpdateFeature -->
+    <string name="canbox_update_canbox_update_retry_experimental">Thử lại cập nhật canbox (thử nghiệm)</string>
+    <string name="canbox_update_when_canbox_update_keeps_failing">Dùng khi cập nhật canbox liên tục thất bại. Cần mô-đun Vector được bật cho com.syu.ms.</string>
+    <string name="canbox_update_keep_asking_canbox">Tiếp tục hỏi canbox</string>
+    <string name="canbox_update_no_repeated_resets_during_canbox">Không đặt lại nhiều lần trong khi cập nhật canbox, và không tự khởi động lại sau khi thất bại.</string>
+    <string name="canbox_update_firmwares_canbus_update_screen_resets">Màn hình “CANBUS UPDATE” của firmware đặt lại canbox vài giây một lần. Khi bật tính năng này, nó sẽ tiếp tục yêu cầu canbox vào chế độ nâng cấp thay vì vậy.\n\n• Hãy để tắt trừ khi cập nhật liên tục thất bại.\n• Thay đổi áp dụng cho lần thử cập nhật tiếp theo.\n• Khởi động lại đầu Android sau khi cập nhật FYT++.\n• Chỉ thử với firmware 26.1113D. Trên phiên bản khác, nó không hoạt động.</string>
+
+    <!-- DeepSleepFeature -->
+    <string name="deep_sleep_real_sleep_experimental">Ngủ thật (thử nghiệm)</string>
+    <string name="deep_sleep_saves_car_battery_lets_head">Tiết kiệm ắc quy xe: cho đầu Android thực sự ngủ khi xe đang đỗ.</string>
+    <string name="deep_sleep_on">Bật: %1$s</string>
+    <string name="deep_sleep_off">Tắt: %1$s</string>
+    <string name="deep_sleep_checking_this_unit">Đang kiểm tra đầu Android này</string>
+    <string name="deep_sleep_let_unit_really_sleep">Cho đầu Android thực sự ngủ</string>
+    <string name="deep_sleep_starts_one_minute_after_unit">Bắt đầu một phút sau khi đầu Android đi ngủ và kết thúc khi màn hình bật.</string>
+    <string name="deep_sleep_asleep_while_parked">Ngủ khi đỗ xe</string>
+    <string name="deep_sleep_without_real_sleep">Không có ngủ thật</string>
+    <string name="deep_sleep_real_sleep">Có ngủ thật</string>
+    <string name="deep_sleep_since_last_start_ago_processor">Từ lần khởi động gần nhất %1$s trước, bộ xử lý đã ngủ tổng cộng %2$s.</string>
+    <string name="deep_sleep_recently_parked">Các lần đỗ gần đây</string>
+    <string name="deep_sleep_nothing_measured_yet_every_time">Chưa đo được gì. Mỗi lần đầu Android tắt từ 10 phút trở lên sẽ được liệt kê ở đây.</string>
+    <string name="deep_sleep_why_units_stay_awake">Vì sao đầu Android không ngủ</string>
+    <string name="deep_sleep_when_you_switch_car_off">Khi bạn tắt xe, màn hình, Wi-Fi, Bluetooth và GPS đều tắt. Nhưng dịch vụ chính của firmware (com.syu.ms) giữ bộ xử lý thức cho đến khi nguồn bị cắt sau khoảng 3 ngày.</string>
+    <string name="deep_sleep_releases_exactly_lock_while_unit">Nó nhả đúng khóa đó trong khi xe đỗ. Không có gì bị thay đổi vĩnh viễn: khi tắt, firmware hoạt động như trước. Cần FYT++ được bật trong trình quản lý Vector (LSPosed) cho com.syu.ms.</string>
+    <string name="deep_sleep_percentages">Các tỷ lệ phần trăm</string>
+    <string name="deep_sleep_they_are_measured_show_how">Đây là số đo được, cho biết bộ xử lý ngủ bao lâu, không phải đầu Android tiêu thụ bao nhiêu dòng điện.</string>
+    <string name="deep_sleep_if_doesnt_wake_up">Nếu nó không thức dậy</string>
+    <string name="deep_sleep_if_unit_has_start_anew">Nếu đầu Android phải khởi động lại từ đầu trong vòng một ngày sau khi đỗ, ngủ thật sẽ tự tắt. Khởi động đầy đủ sau khoảng 3 ngày là bình thường và không thể tránh bằng cách này.</string>
+    <string name="deep_sleep_switch_real_sleep">Bật ngủ thật?</string>
+    <string name="deep_sleep_this_new_depends_hardware_waking">Đây là tính năng mới và phụ thuộc vào việc phần cứng thức dậy đúng cách. Hãy thử ở nhà trước: tắt xe 15 phút rồi bật lại.\n\nNếu màn hình vẫn đen, hãy khởi động lại đầu Android bằng nút reset. Khi đó ngủ thật sẽ tự tắt.</string>
+    <string name="deep_sleep_switch">Bật</string>
+    <string name="deep_sleep_has_been_held_now">" Nó đã được giữ %1$s rồi."</string>
+    <string name="deep_sleep_this_unit_has_problem">đầu Android này gặp vấn đề đó</string>
+    <string name="deep_sleep_this_unit_has_problem_2">Đầu Android này gặp vấn đề đó</string>
+    <string name="deep_sleep_firmware_keeps_processor_awake_also">Firmware giữ bộ xử lý thức, cả khi đỗ xe.%1$s</string>
+    <string name="deep_sleep_stays_awake_while_parked">vẫn thức khi đỗ xe</string>
+    <string name="deep_sleep_stays_awake_while_parked_2">Nó vẫn thức khi đỗ xe</string>
+    <string name="deep_sleep_because_firmware_keeps_awake">%1$s, vì firmware giữ nó thức.%2$s</string>
+    <string name="deep_sleep_something_else_keeps_awake">có thứ khác giữ nó thức</string>
+    <string name="deep_sleep_something_else_keeps_awake_2">Có thứ khác giữ nó thức</string>
+    <string name="deep_sleep_firmwares_lock_isnt_reason_so">%1$s. Nguyên nhân không phải khóa của firmware, nên ngủ thật sẽ không giúp được.</string>
+    <string name="deep_sleep_not_needed">không cần thiết</string>
+    <string name="deep_sleep_you_dont_need_this">Bạn không cần tính năng này</string>
+    <string name="deep_sleep_this_unit_sleeps_by_itself">Đầu Android này tự ngủ. %1$s.</string>
+    <string name="deep_sleep_firmware_doesnt_hold_lock_keeps">Firmware không giữ khóa khiến các đầu Android khác không ngủ.</string>
+    <string name="deep_sleep_couldnt_check">không kiểm tra được</string>
+    <string name="deep_sleep_couldnt_check_this_unit">Không kiểm tra được đầu Android này</string>
+    <string name="deep_sleep_fyt_plus_plus_needs_root">FYT++ cần quyền root để xem điều gì giữ bộ xử lý thức.</string>
+    <string name="deep_sleep_switched_off_safety">đã tắt để an toàn</string>
+    <string name="deep_sleep_switched_off_safety_2">Đã tắt để an toàn</string>
+    <string name="deep_sleep_unit_started_anew_instead_waking">Đầu Android khởi động lại từ đầu thay vì thức dậy. Bạn có thể thử lại, nhưng nếu xảy ra hai lần, hãy để tắt.</string>
+    <string name="deep_sleep_not_active_yet">chưa hoạt động</string>
+    <string name="deep_sleep_part_fyt_plus_plus_runs">Một phần của FYT++ chạy bên trong firmware và cần được thiết lập một lần:</string>
+    <string name="deep_sleep_not_supported">không hỗ trợ</string>
+    <string name="deep_sleep_this_firmware_works_differently_so">Firmware này hoạt động khác nên không có gì để làm ở đây. Bạn có thể tắt lại.</string>
+    <string name="deep_sleep_park_once_see_result">đỗ xe một lần để xem kết quả</string>
+    <string name="deep_sleep_ready_park_once">Sẵn sàng: hãy đỗ xe một lần</string>
+    <string name="deep_sleep_switch_car_off_15_minutes">Tắt xe từ 15 phút trở lên. Sau đó kết quả sẽ hiện ở đây.</string>
+    <string name="deep_sleep_works">hoạt động tốt</string>
+    <string name="deep_sleep_works_2">Hoạt động tốt</string>
+    <string name="deep_sleep_without_real_sleep_was">" Khi không có ngủ thật là %1$s."</string>
+    <string name="deep_sleep_helps_little">giúp được một chút</string>
+    <string name="deep_sleep_helps_little_2">Giúp được một chút</string>
+    <string name="deep_sleep_something_else_wakes_up_at">%1$s. Đôi khi có thứ khác đánh thức nó.</string>
+    <string name="deep_sleep_doesnt_help_yet">chưa giúp được</string>
+    <string name="deep_sleep_doesnt_help_yet_2">Chưa giúp được</string>
+    <string name="deep_sleep_something_else_kept_processor_awake">Có thứ khác đã giữ bộ xử lý thức. %1$s.</string>
+    <string name="deep_sleep_had_no_effect_last_time">lần trước không có tác dụng</string>
+    <string name="deep_sleep_no_effect_last_time">Lần trước không có tác dụng</string>
+    <string name="deep_sleep_normal_if_only_display_was">Điều này bình thường nếu chỉ màn hình tắt trong khi xe vẫn bật.</string>
+    <string name="deep_sleep_last_time_was_parked_slept">Lần gần nhất xe đỗ %1$s và đầu Android ngủ %2$s thời gian đó</string>
+    <string name="deep_sleep_also_held">" Cũng bị giữ: %1$s."</string>
+    <string name="deep_sleep_not_measured_yet">Chưa đo</string>
+    <string name="deep_sleep_asleep_parked">Ngủ %1$s trong %2$s đỗ xe</string>
+    <string name="deep_sleep_full_start_after">Khởi động đầy đủ sau %1$s</string>
+    <string name="deep_sleep_normal_after_about_3_days">Bình thường sau khoảng 3 ngày</string>
+    <string name="deep_sleep_lost_power_or_didnt_wake">Bị mất nguồn hoặc không thức dậy</string>
+    <string name="deep_sleep_earlier_than_usual_3_days">Sớm hơn 3 ngày thông thường</string>
+    <string name="deep_sleep_slept">Ngủ %1$s trong %2$s</string>
+    <string name="deep_sleep_d_h">%1$s ngày %2$s giờ</string>
+    <string name="deep_sleep_d">%1$s ngày</string>
+    <string name="deep_sleep_h_min">%1$s giờ %2$s phút</string>
+    <string name="deep_sleep_h">%1$s giờ</string>
+    <string name="deep_sleep_min">%1$s phút</string>
+
+    <!-- CallDiagnosticsFeature -->
+    <string name="call_diagnostics_call_diagnostics">Chẩn đoán cuộc gọi</string>
+    <string name="call_diagnostics_records_what_audio_system_does">Ghi lại hoạt động của hệ thống âm thanh trong cuộc gọi, để tìm hiểu vì sao giọng nói to hoặc tiếng cười nghe chói. Lưu vào Tải xuống.</string>
+    <string name="call_diagnostics_recording">Đang ghi, %1$s/%2$s giây</string>
+    <string name="call_diagnostics_finishing_report">Đang hoàn tất báo cáo…</string>
+    <string name="call_diagnostics_recording_failed">Ghi thất bại</string>
+    <string name="call_diagnostics_record_during_call">Ghi trong khi gọi</string>
+    <string name="call_diagnostics_start_call">Bắt đầu một cuộc gọi.</string>
+    <string name="call_diagnostics_press_record">Nhấn “Ghi”.</string>
+    <string name="call_diagnostics_talk_until_other_side_gets">Nói chuyện cho đến khi bên kia nói to hoặc cười. Nhấn “Đánh dấu” ngay lúc âm thanh nghe không đúng.</string>
+    <string name="call_diagnostics_length">Thời lượng</string>
+    <string name="call_diagnostics_mark_now">Đánh dấu (%1$s)</string>
+    <string name="call_diagnostics_record">Ghi</string>
+    <string name="call_diagnostics_collecting_log_masking_numbers">Đang thu thập nhật ký và che số điện thoại…</string>
+    <string name="call_diagnostics_recording_2">Đang ghi: %1$s/%2$s giây.</string>
+    <string name="call_diagnostics_samples">Mẫu đo</string>
+    <string name="call_diagnostics_looks_at_audio_state_every">Xem trạng thái âm thanh mỗi 3 giây, và xem đầy đủ lúc bắt đầu, tại mỗi lần đánh dấu và lúc kết thúc. Mỗi lần xem: chế độ âm thanh của Android (MODE_IN_CALL hoặc MODE_IN_COMMUNICATION nghĩa là Android xử lý cuộc gọi), trạng thái Bluetooth SCO, âm lượng các luồng cuộc gọi, mọi luồng ALSA đang chạy kèm tần số lấy mẫu (8000 Hz là CVSD băng hẹp, 16000 Hz là mSBC), và các thuộc tính âm thanh của đầu Android (persist.btmic.gain, dsp gains, sys.lsec.*). Mỗi bản chụp đầy đủ thêm các luồng xử lý, track và hiệu ứng của AudioFlinger, chính sách âm thanh, các điều khiển bộ trộn, cùng các dòng âm thanh của Bluetooth và Telecom. Cuối cùng, nhật ký từ lúc bắt đầu được thêm vào, gồm mô-đun âm thanh riêng của đầu Android (ghi âm lượng, độ khuếch đại mic và tham chiếu, cài đặt giảm ồn).\n\nDanh sách mẫu cho thấy nhanh hai điều. Nếu không có luồng ALSA nào chạy khi đang gọi, mô-đun Bluetooth cấp thẳng vào DSP và Android không bao giờ thấy giọng nói, nên không hiệu ứng âm thanh Android nào chỉnh được. Nếu có luồng chạy ở 8000 hoặc 16000 Hz thì Android có xử lý.\n\nSố điện thoại (từ 7 chữ số trở lên) trong các phần Bluetooth, Telecom và nhật ký, cùng mọi địa chỉ Bluetooth đều bị che; phần trích Bluetooth và Telecom được rút gọn còn các dòng âm thanh, nên tên liên hệ không bị lộ. Mọi thứ khác trong tệp là trạng thái thiết bị và âm thanh. Cần chế độ truy cập shell hoặc root (thiết lập trong “Quyền truy cập”); root còn đọc được các tham số ALSA vốn bị khóa quyền.</string>
+
+    <!-- CallDiagnosticsViewModel -->
+    <string name="call_diagnostics_nothing_could_be_written_shell">Không ghi được gì. Đã cấp chế độ truy cập shell hoặc root chưa?</string>
+
+    <!-- DiagnosticsFeature -->
+    <string name="diagnostics_generic_diagnostics">Chẩn đoán chung</string>
+    <string name="diagnostics_one_off_snapshot_audio_pipeline">Bản chụp một lần đường xử lý âm thanh (AudioFlinger, ALSA, thuộc tính) và thông tin hệ thống, lưu vào Tải xuống. Với sự cố cuộc gọi, hãy dùng “Chẩn đoán cuộc gọi”.</string>
+    <string name="diagnostics_collecting">Đang thu thập…</string>
+    <string name="diagnostics_export_failed">Xuất thất bại</string>
+    <string name="diagnostics_save_audio_system_info">Lưu thông tin âm thanh và hệ thống</string>
+    <string name="diagnostics_export_downloads">Xuất vào Tải xuống</string>
+    <string name="diagnostics_running_dumpsys_reading_proc_asound">Đang chạy dumpsys và đọc /proc/asound…</string>
+    <string name="diagnostics_no_sample_rate_lines_found">Không tìm thấy dòng tần số lấy mẫu.</string>
+    <string name="diagnostics_collects_everything_needed_reason_about">Thu thập mọi thứ cần để phân tích đường âm thanh mà không cần cắm laptop: `dumpsys media.audio_flinger` (tần số lấy mẫu và định dạng của luồng trộn chính đang chạy — đây là bằng chứng ngõ ra chạy ở 96 kHz/32 bit hay 48 kHz), `dumpsys media.audio_policy`, mọi `hw_params` ALSA, `/proc/asound/cards` + `pcm`, và các `getprop` âm thanh. Phần tóm tắt ở trên rút ra các dòng tần số/định dạng để xem nhanh; báo cáo đầy đủ nằm trong tệp.\n\nGhi vào /sdcard/Download/fytplusplus-diag-&lt;timestamp&gt;.txt; bạn có thể mở bằng trình quản lý tệp trên đầu Android hoặc lấy qua adb/USB. Cần chế độ truy cập shell hoặc root (thiết lập trong “Quyền truy cập”), vì dumpsys đòi quyền DUMP mà ứng dụng thường không có; root còn cho phép đọc hw_params vốn bị khóa quyền.</string>
+
+    <!-- EasyRoot -->
+    <string name="easy_root_developer_adb_reachable">Kết nối được adb nhà phát triển</string>
+    <string name="easy_root_no_answer_127_0_0">không có phản hồi ở 127.0.0.1:5555</string>
+    <string name="easy_root_cant_reach_units_adb_open">Không kết nối được adb của đầu Android. Mở cài đặt nhà phát triển Android (PIN 7870), bật tùy chọn đầu tiên ở trên cùng (mục về host/gỡ lỗi USB), rồi chạy lại kiểm tra.</string>
+    <string name="easy_root_fyt_head_unit">Đầu FYT</string>
+    <string name="easy_root_secure_boot_relaxed">Secure boot đã nới lỏng</string>
+    <string name="easy_root_adb_root_allowed">Cho phép adb root</string>
+    <string name="easy_root_unsigned_adb_allowed">Cho phép adb không ký</string>
+    <string name="easy_root_boot_partition_found">Tìm thấy phân vùng boot</string>
+    <string name="easy_root_magisk_already_installed">Đã cài Magisk</string>
+    <string name="easy_root_this_doesnt_look_like_fyt">Đây có vẻ không phải đầu FYT (không có /odm/app/fyt.prop). Easy Root chỉ hỗ trợ đầu FYT.</string>
+    <string name="easy_root_secure_boot_ro_secure_boot">Secure boot đang bật (ro.secure_boot.state=%1$s). Boot đã vá sẽ bị từ chối, nên việc root bị chặn trên đầu Android này.</string>
+    <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Đầu Android không cho gỡ lỗi (ro.debuggable=%1$s) nên adb không thể thành root. Việc root bị chặn.</string>
+    <string name="easy_root_adb_requires_signed_keys_here">adb ở đây đòi khóa đã ký (ro.adb.secure=1), điều này không được hỗ trợ. Việc root bị chặn.</string>
+    <string name="easy_root_couldnt_find_boot_partition_at">Không tìm thấy phân vùng boot tại %1$s. Việc root bị chặn để an toàn.</string>
+    <string name="easy_root_this_unit_already_rooted_nothing">Đầu Android này đã root — không cần làm gì.</string>
+    <string name="easy_root_this_unit_cant_be_rooted">Không thể root đầu Android này.</string>
+    <string name="easy_root_no_boot_partition">Không có phân vùng boot.</string>
+    <string name="easy_root_downloading_magisk">Đang tải Magisk</string>
+    <string name="easy_root_couldnt_get_magisk_connect_unit">Không lấy được Magisk: %1$s. Hãy kết nối đầu Android với internet và thử lại. Chưa có gì bị thay đổi.</string>
+    <string name="easy_root_switching_adb_root">Đang chuyển adb sang root</string>
+    <string name="easy_root_couldnt_get_root_shell_over">Không có được shell root qua adb. Chưa có gì bị thay đổi.</string>
+    <string name="easy_root_reading_current_boot_image">Đang đọc ảnh boot hiện tại</string>
+    <string name="easy_root_couldnt_read_boot_partition_nothing">Không đọc được phân vùng boot. Chưa có gì bị thay đổi.</string>
+    <string name="easy_root_backing_up_stock_boot_image">Đang sao lưu ảnh boot nguyên bản</string>
+    <string name="easy_root_couldnt_make_backup_stock_boot">Không sao lưu được boot nguyên bản. Chưa có gì bị thay đổi.</string>
+    <string name="easy_root_preparing_magisk">Đang chuẩn bị Magisk</string>
+    <string name="easy_root_couldnt_unpack_magisk_nothing_was">Không giải nén được Magisk: %1$s. Chưa nạp gì.</string>
+    <string name="easy_root_couldnt_stage_magisk_unit_nothing">Không đặt được Magisk lên đầu Android. Chưa nạp gì.</string>
+    <string name="easy_root_patching_boot_image">Đang vá ảnh boot</string>
+    <string name="easy_root_patching_failed_so_nothing_was">Vá thất bại nên chưa nạp gì. Bản sao lưu nguyên bản vẫn an toàn.</string>
+    <string name="easy_root_writing_patched_boot_image">Đang ghi ảnh boot đã vá</string>
+    <string name="easy_root_writing_boot_image_failed_use">Ghi ảnh boot thất bại: %1$s. Dùng “Khôi phục boot nguyên bản” để đưa bản sao lưu trở lại, rồi thử lại.</string>
+    <string name="easy_root_installing_magisk_app">Đang cài ứng dụng Magisk</string>
+    <string name="easy_root_no_stock_boot_backup_was">Không tìm thấy bản sao lưu boot nguyên bản trên đầu Android.</string>
+    <string name="easy_root_backup_doesnt_look_like_boot">Bản sao lưu không giống ảnh boot nên không được ghi.</string>
+    <string name="easy_root_restoring_stock_boot_image">Đang khôi phục ảnh boot nguyên bản</string>
+    <string name="easy_root_restore_failed">Khôi phục thất bại: %1$s</string>
+    <string name="easy_root_download_wasnt_signed_by_magisk">tệp tải xuống không được Magisk ký</string>
+    <string name="easy_root_couldnt_store_download">không lưu được tệp tải xuống</string>
+    <string name="easy_root_server_answered">máy chủ trả về %1$s</string>
+    <string name="easy_root_download_answered">việc tải trả về %1$s</string>
+    <string name="easy_root_download_was_too_small">tệp tải xuống quá nhỏ</string>
+    <string name="easy_root_refusing_non_https_link">từ chối liên kết không phải HTTPS</string>
+    <string name="easy_root_redirect_had_no_target">một chuyển hướng không có đích</string>
+    <string name="easy_root_too_many_redirects">quá nhiều chuyển hướng</string>
+    <string name="easy_root_missing">thiếu %1$s</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_roots_this_fyt_head_unit">Root đầu FYT này bằng Magisk mà không cần PC. Nó vá chính ảnh boot của đầu Android, sao lưu ảnh nguyên bản trước, và không bao giờ đụng vào đầu mà nó không chắc chắn.</string>
+    <string name="easy_root_rooted">Đã root</string>
+    <string name="easy_root_not_rooted">Chưa root</string>
+    <string name="easy_root_open_check">Mở để kiểm tra</string>
+    <string name="easy_root_how_works_easy_root_downloads">Cách hoạt động: Easy Root tải ứng dụng Magisk chính thức (nên luôn là phiên bản hiện tại, không bao giờ là bản cũ đính kèm), kiểm tra nó thực sự do Magisk ký, rồi đọc ảnh boot đã có trên đầu Android của bạn, để Magisk vá đúng ảnh đó và ghi lại vào cùng slot. Vì bản vá được tạo từ chính firmware của bạn, nó không thể là “sai phiên bản” gây lặp khởi động khi root. Lần đầu đầu Android cần internet; tệp đã kiểm tra được giữ lại cho sau này.\n\nNhững gì nó bảo vệ: trước khi ghi bất cứ thứ gì, nó lưu ảnh boot nguyên bản của bạn lên đầu Android và vào bộ nhớ trong (/sdcard/FytPlusPlus), và từ chối nạp nếu việc sao lưu không thành công. Ảnh đã vá được kiểm tra trước để chắc là ảnh boot thật. Chỉ slot đang dùng bị thay đổi; slot kia giữ boot nguyên bản.\n\nNếu khởi động bị treo: giữ nút “giảm âm lượng” trên vô lăng ngay khi logo DUDU xuất hiện để vào chế độ an toàn của Magisk, hoặc quay lại đây và dùng “Khôi phục boot nguyên bản”.\n\nSau khi root: hãy cài bản cập nhật từ USB, không dùng trình cập nhật trong ứng dụng — nó có thể khiến đầu đã root bị lặp khởi động. Bạn sẽ cần root lại sau mỗi lần cập nhật firmware.</string>
+    <string name="easy_root_what_does_safety_net">Tính năng này làm gì, và lưới an toàn</string>
+    <string name="easy_root_this_head_unit_rooted">Đầu Android này đã root</string>
+    <string name="easy_root_run_safety_check_then_install">Chạy kiểm tra an toàn, rồi cài Magisk. Luôn sao lưu trước khi ghi bất cứ thứ gì.</string>
+    <string name="easy_root_checking">Đang kiểm tra…</string>
+    <string name="easy_root_root_status_unknown">Không rõ trạng thái root</string>
+    <string name="easy_root_reading_unit">Đang đọc đầu Android.</string>
+    <string name="easy_root_couldnt_reach_units_adb_yet">Chưa kết nối được adb của đầu Android. Hãy chạy kiểm tra bên dưới.</string>
+    <string name="easy_root_1_can_this_unit_be">1. Có thể root đầu Android này không?</string>
+    <string name="easy_root_safety_check_only_reads_unit">Kiểm tra an toàn. Chỉ đọc đầu Android và không thay đổi gì.</string>
+    <string name="easy_root_run_check">Chạy kiểm tra</string>
+    <string name="easy_root_check_again">Kiểm tra lại</string>
+    <string name="easy_root_ready_root">Sẵn sàng root</string>
+    <string name="easy_root_every_check_passed">Mọi kiểm tra đều đạt.</string>
+    <string name="easy_root_2_install_magisk">2. Cài Magisk</string>
+    <string name="easy_root_almost_done_reboot_finish">Sắp xong — khởi động lại để hoàn tất</string>
+    <string name="easy_root_reboot_now">Khởi động lại ngay</string>
+    <string name="easy_root_root_this_head_unit_now">Root đầu Android này ngay?</string>
+    <string name="easy_root_this_takes_minute_or_two">Mất một hai phút, và đầu Android cần có mạng để tải Magisk. Đừng tắt xe khi đang chạy.</string>
+    <string name="easy_root_download_verify_official_magisk_app">Tải và xác minh ứng dụng Magisk chính thức.</string>
+    <string name="easy_root_back_up_your_current_stock">Sao lưu ảnh boot hiện tại (nguyên bản) lên đầu Android.</string>
+    <string name="easy_root_patch_image_magisk_write_back">Vá ảnh đó bằng Magisk và ghi lại.</string>
+    <string name="easy_root_install_magisk_app_then_you">Cài ứng dụng Magisk, sau đó bạn khởi động lại.</string>
+    <string name="easy_root_yes_root">Có, root đi</string>
+    <string name="easy_root_run_check_above_first">Hãy chạy kiểm tra ở trên trước.</string>
+    <string name="easy_root_clear_check_above_before_you">Phải đạt kiểm tra ở trên thì mới root được.</string>
+    <string name="easy_root_root_device">Root thiết bị</string>
+    <string name="easy_root_didnt_work">Không thành công</string>
+    <string name="easy_root_undo">Hoàn tác</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">Bản sao lưu boot nguyên bản được lưu trên đầu Android, để bạn có thể khôi phục nếu khởi động thất bại.</string>
+    <string name="easy_root_restore_stock_boot_image">Khôi phục ảnh boot nguyên bản?</string>
+    <string name="easy_root_this_writes_your_backed_up">Ghi lại boot nguyên bản đã sao lưu và gỡ Magisk sau khi khởi động lại.</string>
+    <string name="easy_root_yes_restore">Có, khôi phục</string>
+    <string name="easy_root_restore_stock_boot">Khôi phục boot nguyên bản</string>
+    <string name="easy_root_details">Chi tiết</string>
+
+    <!-- EasyRootViewModel -->
+    <string name="easy_root_starting">Đang bắt đầu</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Đã nạp Magisk. Khởi động lại để hoàn tất.</string>
+    <string name="easy_root_install_magisk_app_by_hand">" Sau đó hãy tự cài ứng dụng Magisk."</string>
+    <string name="easy_root_didnt_work_2">Không thành công.</string>
+    <string name="easy_root_rebooting">Đang khởi động lại</string>
+    <string name="easy_root_restoring">Đang khôi phục</string>
+    <string name="easy_root_stock_boot_restored_reboot_finish">Đã khôi phục boot nguyên bản. Khởi động lại để hoàn tất.</string>
+    <string name="easy_root_restore_failed_2">Khôi phục thất bại.</string>
+
+    <!-- ExtraDimFeature -->
+    <string name="extra_dim_extra_dim_fix">Sửa Extra Dim</string>
+    <string name="extra_dim_when_extra_dim_says_while">Dùng khi Extra Dim báo bật mà màn hình vẫn sáng, hoặc báo tắt mà vẫn tối.</string>
+    <string name="extra_dim_this_unit_doesnt_have_extra">Đầu Android này không có Extra Dim.</string>
+    <string name="extra_dim_re_apply_now">Áp dụng lại ngay</string>
+    <string name="extra_dim_androids_default_extra_dim_kept">Mặc định của Android. Extra Dim được giữ sau khi khởi động lại và không sửa gì.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept">Extra Dim không còn giữ trạng thái bật sau khi khởi động lại. Chỉ đổi một cài đặt hệ thống và không chạy gì trong nền. Không giúp được sau khi ngủ, khi chính màn hình mất hiệu ứng làm tối.</string>
+    <string name="extra_dim_like_basic_fyt_plus_plus">Như “Cơ bản”, và FYT++ còn gửi trạng thái hiện tại tới màn hình 4 giây sau mỗi lần ACC ON hoặc khởi động. Điều này sửa sai lệch sau khi ngủ và dùng được với các ứng dụng chuyển Extra Dim theo giờ trong ngày.</string>
+    <string name="extra_dim_androids_default_nothing_corrected">Mặc định của Android, không sửa gì.</string>
+    <string name="extra_dim_extra_dim_no_longer_kept_2">Extra Dim không còn giữ trạng thái bật sau khi khởi động lại.</string>
+    <string name="extra_dim_basic_re_applied_after_every">“Cơ bản”, và áp dụng lại sau mỗi lần ACC ON hoặc khởi động.</string>
+
+    <!-- ExtraDimResync -->
+    <string name="extra_dim_resync_wake_up">thức dậy</string>
+    <string name="extra_dim_resync_manual_re_apply">áp dụng lại thủ công</string>
+    <string name="extra_dim_resync_re_applying_extra_dim">Đang áp dụng lại Extra Dim (%1$s)...</string>
+    <string name="extra_dim_resync_extra_dim_re_applied">Đã áp dụng lại Extra Dim</string>
+    <string name="extra_dim_resync_extra_dim_left_as">Giữ nguyên Extra Dim</string>
+    <string name="extra_dim_resync_extra_dim_not_re_applied">Chưa áp dụng lại Extra Dim</string>
+    <string name="extra_dim_resync_skipped_display_did_not_come">Bỏ qua: màn hình không bật.</string>
+    <string name="extra_dim_resync_skipped_car_was_switched_off">Bỏ qua: xe đã tắt.</string>
+    <string name="extra_dim_resync_not_re_applied_fyt_plus">Chưa áp dụng lại: FYT++ cần quyền shell (Root, Shizuku hoặc ADB trong Cài đặt &gt; Quyền truy cập).</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim">Không đọc được cài đặt Extra Dim.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dim_2">Không đọc được cường độ Extra Dim.</string>
+    <string name="extra_dim_resync_could_not_read_extra_dims">Không đọc được trạng thái Extra Dim (dumpsys color_display).</string>
+    <string name="extra_dim_resync_extra_dim_not_available_this">Thiết bị này không có Extra Dim.</string>
+    <string name="extra_dim_resync_extra_dim_off_as_was">Extra Dim đang tắt, giống lúc tắt xe: không có gì để áp dụng lại.</string>
+    <string name="extra_dim_resync_after">" (%1$s giây sau: %2$s)"</string>
+    <string name="extra_dim_resync_extra_dim_was_changed_by">Trong lúc đó Extra Dim bị ứng dụng khác thay đổi; FYT++ giữ nguyên giá trị của ứng dụng đó.</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_but">Đã gửi lại Extra Dim, nhưng Android không nhận trong %1$s giây.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_android">Đã áp dụng lại Extra Dim (%1$s; Android đã bỏ lỡ thay đổi gần nhất)</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_intensity">Đã áp dụng lại Extra Dim (bật, cường độ %1$s)</string>
+    <string name="extra_dim_resync_re_sent_extra_dim_off">Đã gửi lại Extra Dim (tắt), nhưng Android không nhận trong %1$s giây.</string>
+    <string name="extra_dim_resync_extra_dim_re_applied_off">Đã áp dụng lại Extra Dim (tắt)</string>
+
+    <!-- ExtraDimViewModel -->
+    <string name="extra_dim_active_shell_access_root_shizuku">Cần quyền shell đang hoạt động (Root, Shizuku hoặc ADB) để thay đổi mục này.</string>
+    <string name="extra_dim_could_not_change_extra_dim">Không đổi được cài đặt Extra Dim (mã thoát %1$s).</string>
+
+    <!-- Feature -->
+    <string name="feature_stability">Ổn định</string>
+
+    <!-- FeaturesScreen -->
+    <string name="features_most_features_need">Hầu hết tính năng cần quyền này.</string>
+
+    <!-- KeepAliveFeature -->
+    <string name="keep_alive_keep_alive_during_sleep">Duy trì khi ngủ</string>
+    <string name="keep_alive_keeps_fyt_plus_plus_working">Giữ FYT++ hoạt động sau khi tắt xe.</string>
+    <string name="keep_alive_reading_firmware_state">Đang đọc trạng thái firmware...</string>
+    <string name="keep_alive_not_needed_this_firmware">Không cần trên firmware này</string>
+    <string name="keep_alive_state_unknown">Không rõ trạng thái</string>
+    <string name="keep_alive_entry_missing">Thiếu mục</string>
+    <string name="keep_alive_default">Mặc định</string>
+    <string name="keep_alive_notification_access_missing">Thiếu quyền truy cập thông báo</string>
+    <string name="keep_alive_keyboard_service_protects_fyt_plus">Cho đến lúc đó, dịch vụ bàn phím bảo vệ FYT++.</string>
+    <string name="keep_alive_fyt_plus_plus_adds_by">FYT++ tự thêm mục này khi quyền root đang hoạt động.</string>
+    <string name="keep_alive_when_car_switched_off_firmware">Khi tắt xe, firmware buộc dừng các ứng dụng đang chạy; FYT++ bị dừng sẽ bỏ lỡ ACC ON. Lựa chọn ở trên là cách FYT++ vượt qua điều đó.\n\nFYT++ luôn tự thêm mình vào danh sách miễn dọn dẹp khi ngủ của firmware (%1$s), việc này cần root. Trên firmware DUDU7 đã kiểm tra, việc buộc dừng không xét danh sách này.</string>
+    <string name="keep_alive_this_firmware_has_no_sleep">Firmware này không có danh sách dọn dẹp khi ngủ nên không cần miễn trừ.</string>
+    <string name="keep_alive_current_state_could_not_be">Không đọc được trạng thái hiện tại (định dạng không mong đợi của %1$s).</string>
+    <string name="keep_alive_current_state_unknown_grant_access">Không rõ trạng thái hiện tại: hãy cấp quyền trong Cài đặt &gt; Quyền truy cập để đọc.</string>
+    <string name="keep_alive_yes">có</string>
+    <string name="keep_alive_no">không</string>
+    <string name="keep_alive_firmware_sleep_cleanup_fyt_plus">Firmware dọn dẹp khi ngủ: %1$s\nFYT++ được miễn: %2$s</string>
+
+    <!-- DuduCoexistSection -->
+    <string name="dudu_coexist_keep_dudu_usable_experimental">Giữ DUDU dùng được (thử nghiệm)</string>
+    <string name="dudu_coexist_dudu_stays_system_home_your">DUDU vẫn là màn hình chính của hệ thống, launcher của bạn hiển thị bên trên.</string>
+    <string name="dudu_coexist_shown_top">Hiển thị bên trên: %1$s</string>
+    <string name="dudu_coexist_choose_launcher_show_above_first">Trước tiên hãy chọn launcher hiển thị bên trên.</string>
+    <string name="dudu_coexist_about_dudu_coexistence">Giới thiệu việc dùng chung với DUDU</string>
+    <string name="dudu_coexist_when_another_launcher_replaces_dudu">Khi một launcher khác thay DUDU, phần cài đặt của DUDU chuyển trắng và thông tin hệ thống bị trống. Tính năng này giữ DUDU làm màn hình chính của hệ thống để mọi thứ vẫn hoạt động, và hiển thị launcher của bạn bên trên.\n\n• Trước tiên hãy chọn launcher của bạn ở trên.\n• DUDU có thể thoáng hiện khi bạn nhấn HOME, trước khi launcher của bạn trở lại.\n• Cài đặt và thông tin hệ thống của DUDU vẫn truy cập được.\n• Cần root. Vẫn giữ sau khi ngủ và khởi động lại.\n• “Đặt lại launcher mặc định” ở trên sẽ hoàn tác.</string>
+    <string name="dudu_coexist_no_activity_yet_turn_keep">Chưa có hoạt động. Bật “Giữ DUDU dùng được” để giữ DUDU làm HOME và hiển thị launcher của bạn bên trên; hoạt động của tiến trình nền sẽ hiện ở đây.</string>
+
+    <!-- DuduCoexistViewModel -->
+    <string name="dudu_coexist_active_root_access_required_dudu">Dùng chung với DUDU cần quyền root đang hoạt động.</string>
+
+    <!-- DuduSettingsSection -->
+    <string name="dudu_settings_dudu_settings_app">Ứng dụng cài đặt DUDU</string>
+    <string name="dudu_settings_opens_dudus_settings_from_any">Mở cài đặt của DUDU từ bất kỳ launcher nào.</string>
+    <string name="dudu_settings_update">Cập nhật</string>
+    <string name="dudu_settings_uninstall">Gỡ cài đặt</string>
+    <string name="dudu_settings_about_dudu_settings_app">Giới thiệu ứng dụng cài đặt DUDU</string>
+    <string name="dudu_settings_installs_dudu_settings_which_shows">Cài “DUDU Settings”; ứng dụng xuất hiện trong danh sách ứng dụng của bạn và có thể đặt lên màn hình chính của launcher. Nó mở thẳng cài đặt của DUDU (của FYT trên đầu Android không có DUDU).\n\nNếu cài đặt của DUDU trắng toàn bộ hoặc thiếu thông tin hệ thống, hãy bật “Giữ DUDU dùng được” ở trên.</string>
+
+    <!-- DuduSettingsViewModel -->
+    <string name="dudu_settings_could_not_install">Không cài được</string>
+    <string name="dudu_settings_could_not_uninstall">Không gỡ được</string>
+    <string name="dudu_settings_could_not_open">Không mở được: %1$s</string>
+
+    <!-- LauncherFeature -->
+    <string name="launcher_default_launcher">Launcher mặc định</string>
+    <string name="launcher_choose_which_home_app_head">Chọn ứng dụng màn hình chính mà đầu Android khởi động.</string>
+    <string name="launcher_firmware_default">Mặc định của firmware</string>
+
+    <!-- MicFeature -->
+    <string name="mic_microphone">Micrô</string>
+    <string name="mic_see_which_app_uses_microphone">Xem ứng dụng nào dùng mic, thử xem mic nào thu được giọng bạn, và bật mic USB.</string>
+    <string name="mic_which_mic">Dùng mic nào</string>
+    <string name="mic_internal">Trong</string>
+    <string name="mic_mic_built_into_unit">Mic tích hợp trong đầu Android</string>
+    <string name="mic_external">Ngoài</string>
+    <string name="mic_mic_plugged_into_unit">Mic cắm vào đầu Android</string>
+    <string name="mic_mic_cant_be_switched_here">Không chuyển được mic ở đây.</string>
+    <string name="mic_current_mic_unknown">Không rõ mic hiện tại</string>
+    <string name="mic_if_switching_does_nothing_this">Nếu chuyển mà không có tác dụng, mẫu này không có mic chuyển được.</string>
+    <string name="mic_this_unit_records_both_mics">Đầu Android này thu cả hai mic</string>
+    <string name="mic_switch_may_change_nothing_test">Công tắc có thể không thay đổi gì. Hãy thử ở cả hai vị trí để so sánh.</string>
+    <string name="mic_not_every_unit_reacts_this">Không phải đầu Android nào cũng phản ứng với công tắc này. Hãy thử bên dưới ở cả hai vị trí để so sánh.</string>
+    <string name="mic_support_usb_mics">Hỗ trợ mic USB</string>
+    <string name="mic_fyt_firmware_ignores_usb_sound">Firmware FYT bỏ qua thiết bị âm thanh USB trừ khi bật mục này.</string>
+    <string name="mic_reading_current_setting">Đang đọc cài đặt hiện tại...</string>
+    <string name="mic_usb_mic_connected_android_prefers">Có mic USB đang kết nối. Android ưu tiên nó hơn mic tích hợp.</string>
+    <string name="mic_no_usb_mic_detected_yet">Chưa phát hiện mic USB.</string>
+    <string name="mic_test">Thử mic</string>
+    <string name="mic_internal_external">Trong và ngoài</string>
+    <string name="mic_head_unit_has_internal_mic">Đầu Android có một mic trong và một ngõ vào cho mic ngoài ở mặt sau. Công tắc này giống “Back MIC switch” trong cài đặt nguyên bản. Một số đầu xác nhận thay đổi nhưng luôn thu cả hai.</string>
+    <string name="mic_which_bar_which_mic">Thanh nào là mic nào</string>
+    <string name="mic_record_tap_one_mics_finger">Bắt đầu ghi và gõ ngón tay vào một mic. Thanh của nó sẽ nhảy.</string>
+    <string name="mic_why_app_hears_nothing">Vì sao ứng dụng không nghe thấy gì</string>
+    <string name="mic_android_lets_only_one_app">Mỗi lúc Android chỉ cho một ứng dụng thực sự ghi âm; các ứng dụng khác nhận im lặng. Nguyên nhân thường là trợ lý giọng nói luôn lắng nghe. “Đang ghi âm” cho biết ai đang giữ mic.\n\nĐể nêu tên ứng dụng cần quyền truy cập (Cài đặt &gt; Quyền truy cập).</string>
+    <string name="mic_app">Một ứng dụng</string>
+    <string name="mic_another_app">ứng dụng khác</string>
+    <string name="mic_blocked">Bị chặn</string>
+    <string name="mic_hears_silence_because_has_mic">%1$s chỉ nghe thấy im lặng vì %2$s đang giữ mic.</string>
+    <string name="mic_app_2">một ứng dụng</string>
+    <string name="mic_use">Đang dùng: %1$s</string>
+    <string name="mic_recording_from">Đang ghi từ %1$s.</string>
+    <string name="mic_free">Rảnh</string>
+    <string name="mic_apps_will_record_from">Ứng dụng sẽ ghi từ %1$s.</string>
+    <string name="mic_units_two_mics_at_once">cả hai mic của đầu Android cùng lúc</string>
+    <string name="mic_units_mic_set_external">mic của đầu Android (đặt là ngoài)</string>
+    <string name="mic_units_mic_set_internal">mic của đầu Android (đặt là trong)</string>
+    <string name="mic_units_mic">mic của đầu Android</string>
+    <string name="mic_wired_headset_mic">mic tai nghe có dây</string>
+    <string name="mic_usb_mic">mic USB</string>
+    <string name="mic_bluetooth_mic">mic Bluetooth</string>
+    <string name="mic_other_input">đầu vào khác</string>
+    <string name="mic_and">" và "</string>
+    <string name="mic_recording_now">Đang ghi âm</string>
+    <string name="mic_grant_shell_access_settings_access">Cấp quyền shell trong Cài đặt &gt; Quyền truy cập để xem tên ứng dụng.</string>
+    <string name="mic_unknown_app">Ứng dụng không rõ</string>
+    <string name="mic_silenced">Bị tắt tiếng</string>
+    <string name="mic_has_mic">Đang giữ mic</string>
+    <string name="mic_listen">Nghe</string>
+    <string name="mic_what_apps_get">Những gì ứng dụng nhận</string>
+    <string name="mic_listening">Đang nghe...</string>
+    <string name="mic_record_4">Ghi 4 giây</string>
+    <string name="mic_say_something">Hãy nói gì đó.</string>
+    <string name="mic_records_what_you_say_shows">Ghi lại lời bạn nói và cho biết mic nào thu được.</string>
+    <string name="mic_allow_fyt_plus_plus_run">Cho phép FYT++ dùng mic để chạy thử.</string>
+    <string name="mic_couldnt_play_back">Không phát lại được</string>
+    <string name="mic_try_again_moment">Thử lại sau giây lát.</string>
+    <string name="mic_mic">Mic %1$s</string>
+    <string name="mic_mic_2">Mic</string>
+    <string name="mic_heard_you_loudest_point_db">Đã nghe thấy bạn. Điểm to nhất %1$s dB.</string>
+    <string name="mic_only_very_quiet_sound_db">Chỉ có âm thanh rất nhỏ (%1$s dB). Hãy nói to hơn hoặc lại gần.</string>
+    <string name="mic_heard_nothing_db_not_connected">Không nghe thấy gì (%1$s dB). Chưa kết nối, hoặc đầu Android này không dùng.</string>
+    <string name="mic_play_back">Phát lại</string>
+    <string name="mic_test_failed">Chạy thử thất bại</string>
+    <string name="mic_another_app_2">Ứng dụng khác</string>
+    <string name="mic_has_mic_so_test_only">%1$s đang giữ mic nên lần thử chỉ nhận được im lặng.</string>
+
+    <!-- MicViewModel -->
+    <string name="mic_head_unit_cant_be_reached">Không liên lạc được với đầu Android.</string>
+    <string name="mic_head_unit_didnt_confirm_change">Đầu Android không xác nhận thay đổi. Mẫu này có thể không có mic chuyển được.</string>
+    <string name="mic_unplug_replug_usb_mic_if">Đã bật. Hãy rút và cắm lại mic USB. Nếu vẫn không thấy, hãy khởi động lại đầu Android.</string>
+    <string name="mic_off_usb_mics_are_ignored">Đã tắt. Mic USB sẽ lại bị bỏ qua sau lần cắm lại hoặc khởi động lại tiếp theo.</string>
+
+    <!-- PrivacyFeature -->
+    <string name="privacy_privacy">Quyền riêng tư</string>
+    <string name="privacy_what_unit_sends_out_opens">Những gì đầu Android tự gửi đi và mở ra: hỗ trợ GPS, kiểm tra internet và chia sẻ tệp.</string>
+    <string name="privacy_reading_status">Đang đọc trạng thái...</string>
+    <string name="privacy_full">Đầy đủ</string>
+    <string name="privacy_partly">Một phần</string>
+    <string name="privacy_gps_assistance_gnss">Hỗ trợ GPS (A-GNSS)</string>
+    <string name="privacy_asks_server_china_often_fails">Hỏi một máy chủ ở Trung Quốc. Thường thất bại ở các nước khác</string>
+    <string name="privacy_gps_may_be_slow_start">GPS có thể chậm lúc khởi động</string>
+    <string name="privacy_public_station_near_you">Trạm công cộng gần bạn</string>
+    <string name="privacy_check_update_now">Kiểm tra và cập nhật ngay</string>
+    <string name="privacy_check_now">Kiểm tra ngay</string>
+    <string name="privacy_internet_check">Kiểm tra internet</string>
+    <string name="privacy_huawei_google">Huawei và Google</string>
+    <string name="privacy_like_most_phones">Như hầu hết điện thoại</string>
+    <string name="privacy_change_applies_from_next_time">Thay đổi áp dụng từ lần kết nối mạng tiếp theo.</string>
+    <string name="privacy_file_manager_sharing">Chia sẻ của trình quản lý tệp</string>
+    <string name="privacy_anyone_same_wi_fi_no">Bất kỳ ai cùng Wi-Fi, không mật khẩu</string>
+    <string name="privacy_only_this_unit">Chỉ đầu Android này</string>
+    <string name="privacy_couldnt_apply_everything">Không áp dụng được tất cả</string>
+    <string name="privacy_applied_at_every_boot_by">Được trình quản lý root áp dụng mỗi lần khởi động, trước khi FYT++ chạy.</string>
+    <string name="privacy_not_yet_saved_next_boot">Chưa lưu cho lần khởi động sau: chạm “Kiểm tra ngay”.</string>
+    <string name="privacy_applied_again_whenever_fyt_plus">Áp dụng lại mỗi khi FYT++ khởi động (trình quản lý root không có tập lệnh khởi động).</string>
+    <string name="privacy_gps_assistance">Hỗ trợ GPS</string>
+    <string name="privacy_find_position_gps_chip_needs">Để tìm vị trí, chip GPS cần quỹ đạo của từng vệ tinh. Đọc từ vệ tinh mất 30 giây trở lên mỗi cái, nên đầu Android lấy từ máy chủ.\n\nFirmware hỏi Rx Networks ở Trung Quốc, nhưng chỉ chờ 0,1 giây cho câu trả lời mất khoảng 0,3 giây. Vì vậy nó không bao giờ nhận được và hỏi lại mỗi giây.</string>
+    <string name="privacy_firewall_rule_sends_these_requests">Một quy tắc tường lửa gửi các yêu cầu này tới FYT++ ngay trên đầu Android. Nó trả lời ngay bằng quỹ đạo mà các trạm công cộng nhận được trong một giờ qua. Chúng do BKG, cơ quan liên bang Đức về bản đồ và trắc địa, công bố.\n\nTrạm không cần ở gần: các trạm trong khu vực của bạn thấy cùng những vệ tinh. Không gửi gì về đầu Android hay vị trí của nó. Nếu FYT++ không chạy, GPS hoạt động mà không có hỗ trợ.</string>
+    <string name="privacy_android_asks_server_whether_network">Android hỏi một máy chủ xem mạng có thực sự có internet không. Firmware này thêm máy chủ Huawei bên cạnh của Google. “Chỉ Google” sẽ bỏ nó đi.</string>
+    <string name="privacy_dudu_file_manager_can_share">Trình quản lý tệp DUDU có thể chia sẻ tệp của đầu Android qua Wi-Fi (cổng 4571). Khi đó bất kỳ ai cùng mạng có thể tải xuống, tải lên và xóa tệp mà không cần mật khẩu. “Chặn” từ chối mọi kết nối từ bên ngoài đầu Android.</string>
+    <string name="privacy_going_back">Quay lại như cũ</string>
+    <string name="privacy_stock_undoes_every_change">“Nguyên bản” hoàn tác mọi thay đổi.</string>
+    <string name="privacy_automatic">%1$s %2$s (tự động)</string>
+    <string name="privacy_worldwide">Toàn cầu</string>
+    <string name="privacy_stations">Trạm tại</string>
+    <string name="privacy_choose">Chọn</string>
+    <string name="privacy_where_unit">Nơi đầu Android đang ở: %1$s %2$s</string>
+    <string name="privacy_other">Khác</string>
+    <string name="privacy_all_stations_merged_up_1">Gộp tất cả các trạm. Tối đa 1,5 MB mỗi giờ, nên chỉ dùng nếu không có quốc gia nào phù hợp.</string>
+
+    <!-- SoundChipFeature -->
+    <string name="sound_chip_dead_sound_fix">Sửa lỗi mất tiếng</string>
+    <string name="sound_chip_brings_sound_back_by_itself">Tự đưa âm thanh trở lại khi bị mất, ví dụ sau khi nổ máy.</string>
+    <string name="sound_chip_sound_chip_works">Chip âm thanh hoạt động</string>
+    <string name="sound_chip_sound_chip_stopped">Chip âm thanh đã dừng</string>
+    <string name="sound_chip_bringing_sound_back">Đang đưa âm thanh trở lại...</string>
+    <string name="sound_chip_cant_read_sound_chip">Không đọc được chip âm thanh</string>
+    <string name="sound_chip_not_seen_working_yet">Chưa thấy hoạt động</string>
+    <string name="sound_chip_answer">Trả lời: %1$s</string>
+    <string name="sound_chip_recent">Gần đây</string>
+    <string name="sound_chip_nothing_happened_so_far">Đến giờ chưa có gì xảy ra.</string>
+    <string name="sound_chip_nothing_recorded_while_this_off">Không ghi gì khi tính năng này tắt.</string>
+    <string name="sound_chip_why_sound_disappears">Vì sao mất tiếng</string>
+    <string name="sound_chip_everything_you_hear_passes_one">Mọi thứ bạn nghe đều đi qua một chip trong đầu Android. Khi nguồn sụt trong chốc lát, thường là lúc nổ máy, chip này có thể mất cài đặt. Firmware không nhận ra, nên nó im lặng cho đến lần khởi động lại tiếp theo.</string>
+    <string name="sound_chip_fyt_plus_plus_looks_at">FYT++ xem chip mỗi 3 giây khi xe đang bật. Nếu cài đặt của chip mất quá 4 giây, nó yêu cầu firmware thiết lập lại chip. Khoảng 10 giây sau âm thanh trở lại, với âm lượng và cài đặt âm thanh như trước.</string>
+    <string name="sound_chip_limits">Giới hạn</string>
+    <string name="sound_chip_only_units_ak7739_sound_chip">• Chỉ dành cho đầu Android có chip âm thanh AK7739.\n• Trước hết phải thấy chip hoạt động một lần, và thấy lại sau khi cập nhật firmware.\n• Sau 3 lần sửa trong 10 phút, nó dừng cho đến lần nổ máy tiếp theo.\n• Không nhận ra được khi chỉ bộ khuếch đại mất tín hiệu quang.\n• FYT++ chỉ đọc từ chip và không bao giờ tự thay đổi nó.</string>
+    <string name="sound_chip_checking_sound_chip">Đang kiểm tra chip âm thanh</string>
+    <string name="sound_chip_sound_chip_works_2">Chip âm thanh hoạt động</string>
+    <string name="sound_chip_was_repaired_sound_back_few">Đã được sửa. Âm thanh sẽ trở lại sau vài giây.</string>
+    <string name="sound_chip_has_all_settings">Nó có đủ mọi cài đặt.</string>
+    <string name="sound_chip_something_off">Có gì đó không ổn</string>
+    <string name="sound_chip_making_sure_before_doing_anything">Đang xác minh trước khi làm gì đó.</string>
+    <string name="sound_chip_sound_chip_stopped_2">Chip âm thanh đã dừng</string>
+    <string name="sound_chip_there_no_sound_now_switch">Hiện không có tiếng. Bật tính năng này để đưa âm thanh trở lại.</string>
+    <string name="sound_chip_repairing_didnt_last_restart_head">Lần sửa không giữ được lâu. Hãy khởi động lại đầu Android để có lại âm thanh.</string>
+    <string name="sound_chip_repaired_moment">Sẽ được sửa trong giây lát.</string>
+    <string name="sound_chip_bringing_sound_back_2">Đang đưa âm thanh trở lại</string>
+    <string name="sound_chip_this_takes_about_10_seconds">Việc này mất khoảng 10 giây.</string>
+    <string name="sound_chip_waiting">Đang chờ</string>
+    <string name="sound_chip_chip_only_checked_while_car">Chip chỉ được kiểm tra khi xe và màn hình đang bật.</string>
+    <string name="sound_chip_keeps_trying_check_root_access">Vẫn đang thử. Hãy kiểm tra xem quyền root còn được cấp không.</string>
+    <string name="sound_chip_if_there_no_sound_restart">Nếu không có tiếng, hãy khởi động lại đầu Android một lần. Nếu có tiếng, firmware này dùng cài đặt khác và không thể theo dõi.</string>
+    <string name="sound_chip_this_unit_doesnt_have_ak7739">Đầu Android này không có chip âm thanh AK7739.</string>
+    <string name="sound_chip_ago">%1$s giây trước</string>
+    <string name="sound_chip_optical_output_khz">Ngõ ra quang %1$s kHz</string>
+    <string name="sound_chip_checked">kiểm tra %1$s</string>
+
+    <!-- SpeedFusionFeature -->
+    <string name="speed_fusion_tunnel_positioning">Định vị trong hầm</string>
+    <string name="speed_fusion_keeps_your_position_moving_every">Giữ vị trí của bạn di chuyển trong mọi ứng dụng dẫn đường khi mất GPS, dựa vào tốc độ của xe.</string>
+    <string name="speed_fusion_needs_setup">Cần thiết lập</string>
+    <string name="speed_fusion_canbox_has_no_speed">Canbox không báo tốc độ</string>
+    <string name="speed_fusion_waiting_speed">Đang chờ tốc độ</string>
+    <string name="speed_fusion_canbox_speed_inaccurate">Tốc độ canbox không chính xác</string>
+    <string name="speed_fusion_bridging_gps_gap">Đang lấp khoảng mất GPS</string>
+    <string name="speed_fusion_blending_into_gps">Đang hòa vào GPS</string>
+    <string name="speed_fusion_basic_mode_vector_module_off">Chế độ cơ bản (mô-đun Vector tắt)</string>
+    <string name="speed_fusion_check_speed_first">Kiểm tra tốc độ trước</string>
+    <string name="speed_fusion_compare_dial_gps_mark_your">So sánh mặt đồng hồ với vạch GPS và đồng hồ tốc độ của xe. Tốc độ sai sẽ làm vị trí tệ hơn.</string>
+    <string name="speed_fusion_how_much_helps">Hiệu quả đến đâu</string>
+    <string name="speed_fusion_real_gps_gaps">Các lần mất GPS thật</string>
+    <string name="speed_fusion_none_bridged_yet_switch_this">Chưa lấp lần nào. Bật tính năng này và chạy qua một đường hầm.</string>
+    <string name="speed_fusion_test_runs_30_each_while">Chạy thử (mỗi lần 30 giây, khi GPS hoạt động)</string>
+    <string name="speed_fusion_keep_this_page_open_while">Giữ trang này mở khi lái xe; với các ứng dụng khác không có gì thay đổi.</string>
+    <string name="speed_fusion_reset_statistics">Đặt lại thống kê</string>
+    <string name="speed_fusion_basic_mode">Chế độ cơ bản</string>
+    <string name="speed_fusion_while_gps_works_nothing_touched">Khi GPS hoạt động thì không đụng tới gì. Khi GPS im lặng lúc đang chạy, FYT++ dịch chuyển vị trí cuối của bạn theo tốc độ xe và đưa cho mọi ứng dụng.\n\nTrong lúc đó nó không nghe được bộ thu GPS. Vì vậy nó nhường chỗ trong %1$s, lần đầu sau 15 giây rồi cứ mỗi 20 giây, để xem GPS đã trở lại chưa. Vị trí tạm dừng trong những lần kiểm tra này.\n\nỨng dụng có thể nhận ra đây là “vị trí mô phỏng”; một vài ứng dụng từ chối.</string>
+    <string name="speed_fusion_advanced_mode">Chế độ nâng cao</string>
+    <string name="speed_fusion_fyt_plus_plus_works_inside">FYT++ hoạt động bên trong dịch vụ vị trí của Android qua một mô-đun Vector, và GPS vẫn chạy. Khoảng mất kết thúc ngay khi GPS trở lại, các khoảng ngắn dưới gầm cầu cũng được lấp, và GPS được ổn định bằng tốc độ xe.\n\nỨng dụng thấy GPS bình thường. Nếu FYT++ dừng, GPS tiếp tục nguyên vẹn trong vòng 3 giây.</string>
+    <string name="speed_fusion_turns">Khúc cua</string>
+    <string name="speed_fusion_has">đã đạt</string>
+    <string name="speed_fusion_not_yet">chưa đạt</string>
+    <string name="speed_fusion_they_are_followed_only_once">Chỉ được theo khi con quay hồi chuyển của đầu Android đã chứng tỏ khớp với GPS (%1$s). Cho đến lúc đó, khoảng mất được coi là đi thẳng. Việc lấp dừng sau 5 phút.</string>
+    <string name="speed_fusion_good_know">Nên biết</string>
+    <string name="speed_fusion_works_every_canbox_whose_profile">• Dùng được với mọi canbox mà cấu hình có báo tốc độ xe; nhiều loại có.\n• Ứng dụng dẫn đường có ước tính riêng trong hầm có thể không lợi thêm nhiều.\n• “Nếu không” trong thống kê là vị trí GPS cuối cùng trước khoảng mất, nơi bản đồ sẽ đứng yên.</string>
+    <string name="speed_fusion_blends_speed_into_androids_own">Hòa tốc độ vào GPS của chính Android. Cần root và mô-đun Vector.</string>
+    <string name="speed_fusion_bridging_gps_gap_2">Đang lấp khoảng mất GPS.</string>
+    <string name="speed_fusion_steadying_gps_cars_speed">Đang ổn định GPS bằng tốc độ xe.</string>
+    <string name="speed_fusion_gps_passes_unchanged_until_you">GPS đi qua nguyên vẹn cho đến khi bạn chạy xe và con quay hồi chuyển khớp với nó.</string>
+    <string name="speed_fusion_until_then_basic_mode_used">Cho đến lúc đó, chế độ cơ bản được dùng.</string>
+    <string name="speed_fusion_time_find_gps_again">Thời gian để tìm lại GPS: %1$s</string>
+    <string name="speed_fusion_raise_if_your_position_lags">Tăng lên nếu vị trí bị chậm sau khi ra khỏi hầm. Giảm xuống nếu vị trí dừng quá lâu bên trong.</string>
+    <string name="speed_fusion_1f_seconds">%.1f giây</string>
+    <string name="speed_fusion_no_correction_needed">không cần hiệu chỉnh</string>
+    <string name="speed_fusion_corrected_by">hiệu chỉnh %1$s%2$s %%</string>
+    <string name="speed_fusion_still_comparing_gps">Vẫn đang so sánh với GPS</string>
+    <string name="speed_fusion_drive_faster_than_30_km">Hãy chạy nhanh hơn 30 km/h trong một phút.</string>
+    <string name="speed_fusion_accurate">Chính xác</string>
+    <string name="speed_fusion_within_km_h_gps">Lệch GPS không quá %1$s km/h, %2$s.</string>
+    <string name="speed_fusion_too_inaccurate">Quá không chính xác</string>
+    <string name="speed_fusion_km_h_off_gps_even">Lệch GPS %1$s km/h ngay cả sau khi hiệu chỉnh. Sẽ không được dùng cho đến khi tốt hơn.</string>
+    <string name="speed_fusion_average_off_without">%1$s × %2$s trung bình: lệch %3$s, nếu không thì %4$s.</string>
+    <string name="speed_fusion_1f_km">%.1f km</string>
+    <string name="speed_fusion_id">" (ID %1$s)"</string>
+    <string name="speed_fusion_waiting_head_unit">Đang chờ đầu Android</string>
+    <string name="speed_fusion_hasnt_reported_canbox_profile_yet">Nó chưa báo cấu hình canbox.</string>
+    <string name="speed_fusion_no_speed_from_your_canbox">Không có tốc độ từ canbox</string>
+    <string name="speed_fusion_gps_saw_you_driving_but">GPS thấy bạn đang chạy, nhưng canbox không gửi tốc độ. Tính năng này không hoạt động.</string>
+    <string name="speed_fusion_canbox_profile">Cấu hình canbox%1$s</string>
+    <string name="speed_fusion_drive_off_check">Hãy chạy xe để kiểm tra</string>
+    <string name="speed_fusion_this_becomes_active_once_your">Sẽ hoạt động ngay khi canbox%1$s của bạn báo tốc độ. Một số không bao giờ báo.</string>
+    <string name="speed_fusion_your_canbox_reports_speed">Canbox của bạn có báo tốc độ</string>
+    <string name="speed_fusion_tunnel_positioning_can_use">Định vị trong hầm có thể dùng nó%1$s.</string>
+    <string name="speed_fusion_setup_needed">Cần thiết lập</string>
+    <string name="speed_fusion_fyt_plus_plus_can_allow">FYT++ có thể tự cho phép mọi thứ nó cần.</string>
+    <string name="speed_fusion_set_up_me">Thiết lập giúp tôi</string>
+    <string name="speed_fusion_choose_mock_location_app">Chọn ứng dụng vị trí mô phỏng</string>
+    <string name="speed_fusion_pick_fyt_plus_plus_developer">Chọn FYT++ cho mục này trong Tùy chọn nhà phát triển.</string>
+    <string name="speed_fusion_developer_options">Tùy chọn nhà phát triển</string>
+
+    <!-- Speedometer -->
+    <string name="speedometer_km_h_from_canbox">km/h từ canbox</string>
+    <string name="speedometer_gps_km_h">GPS %1$s km/h</string>
+    <string name="speedometer_no_gps">Không có GPS</string>
+
+    <!-- WifiLab -->
+    <string name="wifi_lab_another_measurement_running">Đang chạy một phép đo khác.</string>
+    <string name="wifi_lab_fast_connect_searching_right_now">Kết nối nhanh đang tìm kiếm. Hãy thử lại sau giây lát.</string>
+    <string name="wifi_lab_car_off">Xe đang tắt.</string>
+    <string name="wifi_lab_pick_hotspot_first">Hãy chọn điểm phát sóng trước.</string>
+
+    <!-- WifiLabFeature -->
+    <string name="wifi_lab_wi_fi_lab">Phòng thử Wi-Fi</string>
+    <string name="wifi_lab_measures_how_fast_this_unit">Đo tốc độ đầu Android này tìm và kết nối điểm phát sóng của bạn, rồi lưu số liệu vào Tải xuống. Không có gì là vĩnh viễn.</string>
+    <string name="wifi_lab_results_ready">Đã có kết quả</string>
+    <string name="wifi_lab_benchmark_scans_connects">Đo tốc độ quét và kết nối</string>
+    <string name="wifi_lab_nothing_here_permanent">Không có gì ở đây là vĩnh viễn</string>
+    <string name="wifi_lab_steps_1_2_only_read">Bước 1 và 2 chỉ đọc và quét. Bước 3 tắt rồi bật Wi-Fi, luôn hỏi trước và luôn bật lại.</string>
+    <string name="wifi_lab_hotspot">Điểm phát sóng</string>
+    <string name="wifi_lab_no_hotspot_yet">Chưa có điểm phát sóng</string>
+    <string name="wifi_lab_add_one_under_features_wi">Trước tiên hãy thêm trong Tính năng &gt; Wi-Fi theo Bluetooth.</string>
+    <string name="wifi_lab_turn_hotspot_at_phone_before">Bật điểm phát sóng trên điện thoại trước bước 2 và 3.</string>
+    <string name="wifi_lab_1_what_can_this_unit">1. Đầu Android này làm được gì</string>
+    <string name="wifi_lab_looks_tools_iw_wpa_cli">Tìm công cụ (iw, wpa_cli), các lệnh cmd wifi và cài đặt Wi-Fi. Chỉ đọc.</string>
+    <string name="wifi_lab_run_checks">Chạy kiểm tra</string>
+    <string name="wifi_lab_2_scan_speed">2. Tốc độ quét</string>
+    <string name="wifi_lab_how_long_one_full_scan">Một lần quét đầy đủ mất bao lâu, và có thấy điểm phát sóng của bạn không. Số lần:</string>
+    <string name="wifi_lab_also_try_one_channel_scan">Thử cả quét một kênh (iw)</string>
+    <string name="wifi_lab_experimental_only_if_checks_found">Thử nghiệm. Chỉ khi kiểm tra tìm thấy iw. Có thể chỉ trả về lỗi.</string>
+    <string name="wifi_lab_measure_scans">Đo quét</string>
+    <string name="wifi_lab_3_connect_speed">3. Tốc độ kết nối</string>
+    <string name="wifi_lab_switches_wi_fi_off_then">Tắt Wi-Fi, bật lại và đo thời gian đến khi kết nối điểm phát sóng: một lần chỉ với tìm kiếm của Android (STOCK) và một lần với các lần quét của FYT++ (DRIVEN). Số lần mỗi chế độ:</string>
+    <string name="wifi_lab_switch_wi_fi_off_times">Tắt và bật Wi-Fi %1$s lần?</string>
+    <string name="wifi_lab_this_takes_about_minutes_your">Mất khoảng %1$s phút. Kết nối điểm phát sóng bị ngắt mỗi lần.</string>
+    <string name="wifi_lab_yes_run">Có, chạy đi</string>
+    <string name="wifi_lab_no">Không</string>
+    <string name="wifi_lab_measure_connects">Đo kết nối</string>
+    <string name="wifi_lab_progress">Tiến độ</string>
+    <string name="wifi_lab_stop_wi_fi_restored">Dừng (Wi-Fi được khôi phục)</string>
+    <string name="wifi_lab_results">Kết quả</string>
+    <string name="wifi_lab_save_downloads">Lưu vào Tải xuống</string>
+    <string name="wifi_lab_couldnt_save">Không lưu được</string>
+    <string name="wifi_lab_preview">Xem trước</string>
+    <string name="wifi_lab_why_these_numbers_connect_phones">Vì sao đo các số này: một lần kết nối gồm điểm phát sóng của điện thoại bật lên, rồi một lần quét bắt được nó, rồi liên kết và DHCP. Bước 2 cho biết lần quét đó mất bao lâu (phần có thể rút ngắn), điểm phát sóng mạnh đến đâu và ở băng tần nào. Bước 3 so sánh chỉ riêng Android với các lần quét dày của FYT++ từ lúc Wi-Fi mới bật, đây là phép thử tốt nhất cho cách làm hiện tại.\n\nNhững gì nó đụng tới: chỉ `cmd wifi start-scan` và `cmd wifi set-wifi-enabled`, vốn đã được kết nối nhanh dùng. Mỗi lệnh đều có giới hạn thời gian, và nó tự dừng khi xe tắt. Kết nối nhanh do Bluetooth kích hoạt sẽ nhường chỗ trong lúc chạy. Báo cáo chứa thời gian và thông tin thiết bị; địa chỉ phần cứng bị che và tên các mạng khác không được ghi lại.</string>
+
+    <!-- WifiLabViewModel -->
+    <string name="wifi_lab_measuring_scans">Đo quét</string>
+    <string name="wifi_lab_measuring_connects">Đo kết nối</string>
+    <string name="wifi_lab_done">%1$s: xong.</string>
+    <string name="wifi_lab_stopped">%1$s: đã dừng.</string>
+    <string name="wifi_lab_failed">%1$s: thất bại (%2$s)</string>
+    <string name="wifi_lab_nothing_measured_yet">Chưa đo gì.</string>
+    <string name="wifi_lab_could_not_save">Không lưu được.</string>
+    <string name="wifi_lab_copy_failed">sao chép thất bại</string>
+
+    <!-- WifiBluetoothFeature -->
+    <string name="wifi_bluetooth_wi_fi_bluetooth">Wi-Fi theo Bluetooth</string>
+    <string name="wifi_bluetooth_connects_your_hotspot_as_soon">Kết nối tới điểm phát sóng của bạn ngay khi điện thoại kết nối qua Bluetooth.</string>
+    <string name="wifi_bluetooth_add_hotspot">Hãy thêm điểm phát sóng</string>
+    <string name="wifi_bluetooth_works_better_access">Hoạt động tốt hơn khi có quyền truy cập</string>
+    <string name="wifi_bluetooth_without_fyt_plus_plus_cant">Nếu không có, FYT++ không bật được Wi-Fi và tìm thấy điểm phát sóng muộn hơn. Thiết lập trong Cài đặt &gt; Quyền truy cập.</string>
+    <string name="wifi_bluetooth_connect_now">Kết nối ngay</string>
+    <string name="wifi_bluetooth_switches_wi_fi_connects_one">Bật Wi-Fi và kết nối tới một trong các điểm phát sóng của bạn. Cũng tăng tốc kết nối lại sau ACC ON.\n\nHãy tự kết nối mỗi điểm phát sóng một lần để nó được lưu trong cài đặt Wi-Fi của Android.\n\nRiêng Android chỉ tìm mạng mỗi 20 đến 160 giây. Khi có quyền truy cập, FYT++ không phải chờ như vậy. Nếu Android vẫn bỏ qua điểm phát sóng đang thấy sau các lần thử thất bại, FYT++ sẽ đặt lại Wi-Fi một lần.</string>
+    <string name="wifi_bluetooth_hotspots">Điểm phát sóng</string>
+    <string name="wifi_bluetooth_no_hotspots_added_yet">Chưa thêm điểm phát sóng nào.</string>
+    <string name="wifi_bluetooth_remove">Bỏ %1$s</string>
+    <string name="wifi_bluetooth_wi_fi_ssid">SSID Wi-Fi</string>
+    <string name="wifi_bluetooth_e_g_myhotspot">vd. MyHotspot</string>
+    <string name="wifi_bluetooth_add_ssid">Thêm SSID</string>
+    <string name="wifi_bluetooth_add_current_network">Thêm mạng hiện tại “%1$s”</string>
+    <string name="wifi_bluetooth_wi_fi_connected_reading_name">Wi-Fi đã kết nối. Để đọc tên cần quyền truy cập (Cài đặt &gt; Quyền truy cập).</string>
+
+    <!-- WifiFastConnect -->
+    <string name="wifi_fast_connect_bluetooth_event">sự kiện Bluetooth</string>
+    <string name="wifi_fast_connect_wake_up_acc_boot">thức dậy (ACC ON / khởi động)</string>
+    <string name="wifi_fast_connect_manual_start">bấm thủ công</string>
+    <string name="wifi_fast_connect_or">" hoặc "</string>
+    <string name="wifi_fast_connect_looking">Đang tìm %1$s (%2$s)...</string>
+    <string name="wifi_fast_connect_stopped_car_was_switched_off">Đã dừng: xe đã tắt.</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_connected">Wi-Fi theo Bluetooth: đã kết nối</string>
+    <string name="wifi_fast_connect_wi_fi_bluetooth_not_connected">Wi-Fi theo Bluetooth: chưa kết nối</string>
+    <string name="wifi_fast_connect_already_connected_wi_fi">Đã kết nối Wi-Fi sẵn rồi.</string>
+    <string name="wifi_fast_connect_not_saved_androids_wi_fi">%1$s chưa được lưu trong cài đặt Wi-Fi của Android nên Android không thể tự kết nối. Hãy tự kết nối một lần (nhập mật khẩu); sau đó FYT++ sẽ tăng tốc mọi lần kết nối.</string>
+    <string name="wifi_fast_connect_stopped_wi_fi_was_switched">Đã dừng: Wi-Fi đã bị tắt.</string>
+    <string name="wifi_fast_connect_searching_scan">Đang tìm %1$s (lần quét %2$s)...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_come">Wi-Fi không bật trở lại sau khi đặt lại.</string>
+    <string name="wifi_fast_connect_even_after_wi_fi_reset">, kể cả sau khi đặt lại Wi-Fi</string>
+    <string name="wifi_fast_connect_wi_fi_reset_skipped_last">" (bỏ qua đặt lại Wi-Fi: lần gần nhất cách đây chưa đến 10 phút)"</string>
+    <string name="wifi_fast_connect_was_visible_but_android_did">Thấy “%1$s” nhưng Android không kết nối%2$s. Hãy kiểm tra mật khẩu và xem tự động kết nối có bật cho mạng này trong cài đặt Wi-Fi của Android không.</string>
+    <string name="wifi_fast_connect_was_not_found_scans_hotspot">Không tìm thấy %1$s (%2$s lần quét trong %3$s giây). Điểm phát sóng có bật không? Đầu Android tìm điểm phát sóng 2,4 GHz nhanh và ổn định hơn loại 5 GHz.</string>
+    <string name="wifi_fast_connect_waiting_android_join">Đang chờ Android kết nối %1$s...</string>
+    <string name="wifi_fast_connect_not_connected_yet_without_shell">Chưa kết nối. Không có quyền shell, FYT++ chỉ có thể yêu cầu một lần quét của Android, và Android giới hạn việc này (lần này: %1$s). Hãy cấp Root, Shizuku hoặc ADB trong Cài đặt &gt; Quyền truy cập để kết nối nhanh.</string>
+    <string name="wifi_fast_connect_wi_fi_off_after_wake">Wi-Fi tắt sau khi thức dậy; FYT++ sẽ bật khi điện thoại kết nối qua Bluetooth.</string>
+    <string name="wifi_fast_connect_wi_fi_off_airplane_mode">Wi-Fi tắt và chế độ máy bay bật (firmware dùng nó khi ngủ); không thay đổi việc này.</string>
+    <string name="wifi_fast_connect_wi_fi_off_fyt_plus">Wi-Fi tắt và FYT++ không có quyền shell để bật. Hãy cấp Root, Shizuku hoặc ADB trong Cài đặt &gt; Quyền truy cập.</string>
+    <string name="wifi_fast_connect_switching_wi_fi">Đang bật Wi-Fi...</string>
+    <string name="wifi_fast_connect_wi_fi_did_not_switch">Wi-Fi không bật trong %1$s giây.</string>
+    <string name="wifi_fast_connect_visible_but_not_joined_resetting">Thấy “%1$s” nhưng chưa kết nối: đang đặt lại Wi-Fi...</string>
+    <string name="wifi_fast_connect_wi_fi_switched">đã bật Wi-Fi</string>
+    <string name="wifi_fast_connect_after_wi_fi_reset">sau khi đặt lại Wi-Fi</string>
+    <string name="wifi_fast_connect_connected_wi_fi_after">Đã kết nối Wi-Fi sau %1$s giây, kích hoạt: %2$s%3$s</string>
+
+    <!-- DefaultLauncherScreen -->
+    <string name="default_launcher_another_launcher_some_original_features">Với launcher khác, một số tính năng gốc có thể bị hạn chế, như cài đặt hệ thống của DUDU. Bạn luôn có thể quay lại.</string>
+    <string name="default_launcher_reset_default_launcher">Đặt lại launcher mặc định</string>
+    <string name="default_launcher_done">Xong</string>
+    <string name="default_launcher_installed_home_apps">Ứng dụng màn hình chính đã cài (%1$s)</string>
+    <string name="default_launcher_no_launcher_applications_found">Không tìm thấy ứng dụng launcher.</string>
+
+    <!-- DuduCoexist -->
+    <string name="dudu_coexist_needs_root_settings_access_keep">Cần Root (Cài đặt &gt; Quyền truy cập) để giữ DUDU làm HOME và hiển thị launcher của bạn bên trên.</string>
+    <string name="dudu_coexist_could_not_write_coexistence_script">Không ghi được tập lệnh dùng chung: %1$s</string>
+    <string name="dudu_coexist_could_not_start_coexistence_exit">Không khởi động được chế độ dùng chung (mã %1$s).</string>
+    <string name="dudu_coexist_could_not_stop_coexistence_exit">Không dừng được chế độ dùng chung (mã %1$s).</string>
+
+    <!-- LauncherViewModel -->
+    <string name="launcher_now_default_launcher">%1$s giờ là launcher mặc định.</string>
+    <string name="launcher_command_failed_exit_code">Lệnh thất bại (mã thoát %1$s).</string>
+    <string name="launcher_may_not_survive_sleep_or">Có thể không giữ được sau khi ngủ hoặc khởi động lại, vì phần đó cần root.</string>
+    <string name="launcher_reset_default_launcher_configuration">Đã đặt lại launcher mặc định.</string>
+
+    <!-- AppNavigation -->
+    <string name="app_navigation_access_required">Cần quyền truy cập</string>
+
+    <!-- MainScreen -->
+    <string name="main_access_was_lost_set_up">Đã mất quyền truy cập. Hãy thiết lập lại tại đây.</string>
+    <string name="main_set_up_access_settings_first">Hãy thiết lập quyền truy cập trong Cài đặt trước</string>
+
+    <!-- DeveloperTools -->
+    <string name="developer_tools_tools">Công cụ</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_access">Quyền truy cập</string>
+    <string name="settings_how_fyt_plus_plus_runs">Cách FYT++ chạy lệnh shell trên đầu Android.</string>
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_look_this_app">Giao diện của ứng dụng này.</string>
+    <string name="settings_updates">Cập nhật</string>
+    <string name="settings_newer_versions_fyt">Phiên bản mới hơn của FYT++.</string>
+    <string name="settings_tools_finding_out_what_unit">Công cụ để tìm hiểu đầu Android đang làm gì.</string>
+    <string name="settings_version_available">Đã có phiên bản %1$s</string>
+    <string name="settings_command_test_logger_diagnostics_canbox">Thử lệnh, nhật ký, chẩn đoán, bổ sung canbox</string>
+
+    <!-- Theme -->
+    <string name="theme_system_default">Theo hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+
+    <!-- UpdateCard -->
+    <string name="update_card_check_when_i_open_app">Kiểm tra khi mở ứng dụng</string>
+    <string name="update_card_asks_github_newer_release_never">Hỏi GitHub xem có bản mới hơn không. Không bao giờ chạy nền.</string>
+    <string name="update_card_update">Cập nhật lên %1$s</string>
+    <string name="update_card_check_updates">Kiểm tra cập nhật</string>
+    <string name="update_card_youre_up_date">Bạn đang dùng bản mới nhất</string>
+    <string name="update_card_couldnt_check_updates">Không kiểm tra được cập nhật</string>
+    <string name="update_card_are_you_online">Bạn có đang trực tuyến không?</string>
+
+    <!-- UpdateDialog -->
+    <string name="update_dialog_downloading_update">Đang tải bản cập nhật</string>
+    <string name="update_dialog_installing_update">Đang cài bản cập nhật</string>
+    <string name="update_dialog_one_more_step">Thêm một bước nữa</string>
+    <string name="update_dialog_update_available">Có bản cập nhật</string>
+    <string name="update_dialog_fyt_plus_plus_closes_while">FYT++ sẽ đóng trong khi được thay thế.</string>
+    <string name="update_dialog_android_needs_your_permission_before">Android cần bạn cho phép trước khi FYT++ có thể cài bản cập nhật. Hãy cho phép trong cài đặt, quay lại và chạm “Cài”.</string>
+    <string name="update_dialog_version">Phiên bản %1$s → %2$s%3$s</string>
+    <string name="update_dialog_open_settings">Mở cài đặt</string>
+    <string name="update_dialog_try_again">Thử lại</string>
+    <string name="update_dialog_update_now">Cập nhật ngay</string>
+    <string name="update_dialog_later">Để sau</string>
+
+    <!-- UpdateInstaller -->
+    <string name="update_installer_downloaded_file_damaged">Tệp tải xuống bị hỏng</string>
+    <string name="update_installer_installing_update">Đang cài bản cập nhật %1$s</string>
+    <string name="update_installer_installation_took_too_long">Cài đặt mất quá nhiều thời gian</string>
+
+    <!-- UpdateReceiver -->
+    <string name="update_androids_installer_could_not_be">Không mở được trình cài đặt của Android.</string>
+    <string name="update_updated_version">Đã cập nhật lên phiên bản %1$s</string>
+    <string name="update_update_doesnt_fit_installed_app">Bản cập nhật không khớp với ứng dụng đã cài (ví dụ bản được ký khác).</string>
+    <string name="update_there_not_enough_free_storage">Không đủ dung lượng trống.</string>
+    <string name="update_system_blocked_installation">Hệ thống đã chặn việc cài đặt.</string>
+
+    <!-- UpdateViewModel -->
+    <string name="update_download_failed_check_your_internet">Tải xuống thất bại. Hãy kiểm tra kết nối internet và thử lại.</string>
+
+    <!-- AccListenerService -->
+    <string name="acc_listener_service_could_not_stay_running_background">Không thể tiếp tục chạy trong nền</string>
+    <string name="acc_listener_service_acc_may_be_missed_until">Có thể bỏ lỡ ACC ON cho đến khi mở FYT++.</string>
+
+    <!-- KeepAliveListener -->
+    <string name="keep_alive_listener_notification_access_granted">Đã cấp quyền truy cập thông báo</string>
+    <string name="keep_alive_listener_helps_android_keep_fyt_plus">Giúp Android giữ FYT++ chạy. Không đọc thông báo.</string>
+
+    <!-- SleepCleanupExemption -->
+    <string name="sleep_cleanup_exemption_sleep_protection_added">Đã thêm bảo vệ khi ngủ</string>
+    <string name="sleep_cleanup_exemption_fyt_plus_plus_was_missing">FYT++ còn thiếu trong danh sách miễn dọn dẹp khi ngủ của firmware và đã được thêm.</string>
+
+    <!-- SleepProtection -->
+    <string name="sleep_protection_notification_listener">Trình nghe thông báo</string>
+    <string name="sleep_protection_fyt_plus_plus_stopped_android">FYT++ bị dừng và Android khởi động lại ngay. Cần quyền truy cập một lần để tự cấp quyền truy cập thông báo; không đọc thông báo.</string>
+    <string name="sleep_protection_keyboard_service">Dịch vụ bàn phím</string>
+    <string name="sleep_protection_cleanup_spares_apps_look_like">Việc dọn dẹp bỏ qua các ứng dụng trông giống bàn phím nên FYT++ không bao giờ bị dừng. Không cần gì.</string>
+
+    <!-- EasyRootFeature -->
+    <string name="easy_root_bootloop_protection">Chống lặp khởi động</string>
+    <string name="easy_root_bootloop_needs_root">Dùng được sau khi root đầu Android này.</string>
+    <string name="easy_root_bootloop_off_title">Chống lặp khởi động đang tắt</string>
+    <string name="easy_root_bootloop_off_text">Trình tự động cập nhật trong ứng dụng có thể khiến đầu đã root bị lặp khởi động. Tính năng bảo vệ chưa hoạt động — hãy cập nhật từ USB, không dùng trình cập nhật của dudu.</string>
+    <string name="easy_root_bootloop_on_title">Chống lặp khởi động đang hoạt động</string>
+    <string name="easy_root_bootloop_on_text">Đang bật và hoạt động. Nếu trình cập nhật trong ứng dụng gây lặp khởi động, nhiều khả năng nó sẽ được phát hiện và tự động khắc phục.</string>
+    <string name="easy_root_bootloop_turn_on">Bật bảo vệ</string>
+    <string name="easy_root_bootloop_turn_off">Tắt bảo vệ</string>
+    <string name="easy_root_bootloop_enabling">Đang bật chống lặp khởi động…</string>
+    <string name="easy_root_bootloop_disabling">Đang tắt chống lặp khởi động…</string>
+    <string name="easy_root_bootloop_reboot_to_start">Đã thiết lập bảo vệ. Khởi động lại để bắt đầu.</string>
+    <string name="easy_root_bootloop_turned_off">Đã tắt chống lặp khởi động.</string>
+    <string name="easy_root_bootloop_no_backup">Không có bản sao lưu boot nguyên bản trên đầu Android — hãy root lại trước để có bản sao lưu, rồi bật tính năng này.</string>
+    <string name="easy_root_bootloop_failed">Không bật được bảo vệ: %1$s</string>
+    <string name="easy_root_if_wont_boot">Nếu đầu Android không khởi động được</string>
+    <string name="easy_root_recovery_help">Đầu Android này có hai slot khởi động nên hầu hết các lần lặp khởi động sẽ tự khắc phục. Hãy thử theo thứ tự:\n\n• Tắt bật nguồn vài lần (tắt/bật khóa điện, hoặc ngắt nguồn ~30 giây). Sau vài lần khởi động thất bại, đầu Android tự chuyển sang slot kia.\n• Khi hiện logo DUDU, giữ nút giảm âm lượng trên vô lăng để khởi động Magisk với mọi mô-đun bị tắt — rồi gỡ mô-đun gây ra lỗi.\n• Nếu adb vẫn phản hồi, dùng “Khôi phục boot nguyên bản” ở trên để ghi lại bản sao lưu boot nguyên bản.\n• Cách chắc chắn nhất: nạp firmware đầy đủ chính thức từ USB. Bản đầy đủ ghi đè toàn bộ boot nên đưa đầu Android về nguyên bản từ mọi tình trạng.\n\nHãy để sẵn USB chứa firmware trong xe, và giữ ghi chú khôi phục ở nơi khác ngoài đầu Android — khi đang lặp khởi động, ứng dụng không giúp được bạn. Bản hướng dẫn đầy đủ nằm trong thư mục fytroot (RECOVERY.md).</string>
+    <string name="common_unit_km_h">km/h</string>
+
+    <plurals name="privacy_days_ago">
+        <item quantity="other">%1$s ngày trước</item>
+    </plurals>
+    <plurals name="auto_start_waiting_wi_fi_items_not">
+        <item quantity="other">Đang chờ Wi-Fi: %1$s mục chưa khởi động</item>
+    </plurals>
+    <plurals name="auto_start_started_items">
+        <item quantity="other">Đã khởi động %1$s mục</item>
+    </plurals>
+    <plurals name="auto_start_restarted_killed_apps">
+        <item quantity="other">Đã khởi động lại %1$s ứng dụng bị dừng</item>
+    </plurals>
+    <plurals name="auto_start_could_not_start_items">
+        <item quantity="other">Không khởi động được %1$s mục</item>
+    </plurals>
+    <plurals name="events_events">
+        <item quantity="other">%1$s sự kiện</item>
+    </plurals>
+    <plurals name="sound_chip_times">
+        <item quantity="other">" (%1$s lần)"</item>
+    </plurals>
+    <plurals name="wifi_bluetooth_hotspots_2">
+        <item quantity="other">Bật, %1$s điểm phát sóng</item>
+    </plurals>
+    <plurals name="wifi_fast_connect_scans">
+        <item quantity="other">%1$s lần quét</item>
+    </plurals>
+</resources>

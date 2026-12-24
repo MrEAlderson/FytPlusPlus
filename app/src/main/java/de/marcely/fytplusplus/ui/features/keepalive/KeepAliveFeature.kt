@@ -8,9 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.ui.components.HelpSection
 import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.Notice
@@ -23,11 +25,12 @@ import de.marcely.fytplusplus.ui.features.FeatureState
 import de.marcely.fytplusplus.ui.features.Privilege
 import de.marcely.fytplusplus.util.SleepCleanupExemption
 import de.marcely.fytplusplus.util.SleepProtection
+import de.marcely.fytplusplus.util.str
 
 object KeepAliveFeature : Feature {
     override val id = "keep_alive"
-    override val title = "Keep alive during sleep"
-    override val description = "Keeps FYT++ working after the car was switched off."
+    override val title: String get() = str(R.string.keep_alive_keep_alive_during_sleep)
+    override val description: String get() = str(R.string.keep_alive_keeps_fyt_plus_plus_working)
     override val icon: ImageVector = Icons.Rounded.Shield
     override val category = FeatureCategory.DEVELOPER
     override val requires = Privilege.ROOT
@@ -47,13 +50,13 @@ object KeepAliveFeature : Feature {
     override fun state(): FeatureState {
         val viewModel: KeepAliveViewModel = viewModel()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-        val status = uiState.status ?: return FeatureState("Reading firmware state...")
-        if (status.isAvailable == false) return FeatureState("Not needed on this firmware")
-        val isExempt = status.isExempt ?: return FeatureState("State unknown", StatusTone.WARNING)
+        val status = uiState.status ?: return FeatureState(stringResource(R.string.keep_alive_reading_firmware_state))
+        if (status.isAvailable == false) return FeatureState(stringResource(R.string.keep_alive_not_needed_this_firmware))
+        val isExempt = status.isExempt ?: return FeatureState(stringResource(R.string.keep_alive_state_unknown), StatusTone.WARNING)
         return if (isExempt) {
-            FeatureState("On", StatusTone.ACTIVE)
+            FeatureState(stringResource(R.string.common_on), StatusTone.ACTIVE)
         } else {
-            FeatureState("Entry is missing", StatusTone.WARNING)
+            FeatureState(stringResource(R.string.keep_alive_entry_missing), StatusTone.WARNING)
         }
     }
 
@@ -69,7 +72,7 @@ object KeepAliveFeature : Feature {
                     OptionRow(
                         title = protection.title,
                         description = protection.description,
-                        tag = "Default".takeIf { protection == SleepProtection.DEFAULT },
+                        tag = stringResource(R.string.keep_alive_default).takeIf { protection == SleepProtection.DEFAULT },
                         isSelected = uiState.protection == protection,
                         isEnabled = protection == SleepProtection.KEYBOARD || uiState.isAccessActive,
                         onClick = { viewModel.setProtection(protection) }
@@ -77,42 +80,38 @@ object KeepAliveFeature : Feature {
                 }
             }
             if (uiState.protection == SleepProtection.LISTENER && uiState.activeProtection == SleepProtection.KEYBOARD) {
-                Notice("Notification access is missing", "The keyboard service protects FYT++ until then.")
+                Notice(stringResource(R.string.keep_alive_notification_access_missing), stringResource(R.string.keep_alive_keyboard_service_protects_fyt_plus))
             }
         }
         SettingsCard {
             Note(statusText(uiState))
             if (uiState.status?.isExempt == false && uiState.status?.isAvailable != false) {
-                Notice("Entry is missing", "FYT++ adds it by itself while root access is active.")
+                Notice(stringResource(R.string.keep_alive_entry_missing), stringResource(R.string.keep_alive_fyt_plus_plus_adds_by))
             }
         }
         HelpSection(
-            "When the car is switched off, the firmware force-stops running apps; a stopped FYT++ misses ACC ON. " +
-                "The choice above is how FYT++ gets through that.\n\n" +
-                "FYT++ always adds itself to the firmware's sleep cleanup exemption list " +
-                "(${SleepCleanupExemption.PROP_EXEMPT_LIST}), which requires root. On the DUDU7 firmware that was " +
-                "checked, the force-stop does not look at this list."
+            stringResource(R.string.keep_alive_when_car_switched_off_firmware, SleepCleanupExemption.PROP_EXEMPT_LIST)
         )
     }
 
     private fun statusText(uiState: KeepAliveUiState): String {
-        val status = uiState.status ?: return "Reading firmware state..."
+        val status = uiState.status ?: return str(R.string.keep_alive_reading_firmware_state)
         if (status.isAvailable == false) {
-            return "This firmware has no sleep cleanup list, so no exemption is needed."
+            return str(R.string.keep_alive_this_firmware_has_no_sleep)
         }
         if (status.isExempt == null) {
             return if (uiState.isAccessActive) {
-                "Current state could not be read (unexpected format of ${SleepCleanupExemption.PROP_EXEMPT_LIST})."
+                str(R.string.keep_alive_current_state_could_not_be, SleepCleanupExemption.PROP_EXEMPT_LIST)
             } else {
-                "Current state unknown: grant access in Settings > Access to read it."
+                str(R.string.keep_alive_current_state_unknown_grant_access)
             }
         }
         val cleanup = when (status.isCleanupEnabled) {
-            true -> "on"
-            false -> "off"
-            null -> "unknown"
+            true -> str(R.string.common_on_3)
+            false -> str(R.string.common_off_2)
+            null -> str(R.string.common_unknown)
         }
-        val exempt = if (status.isExempt) "yes" else "no"
-        return "Firmware sleep cleanup: $cleanup\nFYT++ exempt: $exempt"
+        val exempt = if (status.isExempt) str(R.string.keep_alive_yes) else str(R.string.keep_alive_no)
+        return str(R.string.keep_alive_firmware_sleep_cleanup_fyt_plus, cleanup, exempt)
     }
 }
