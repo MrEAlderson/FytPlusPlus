@@ -12,6 +12,7 @@ import de.marcely.fytplusplus.ui.features.canbox.CanboxUpdateFeature
 import de.marcely.fytplusplus.ui.features.deepsleep.DeepSleepFeature
 import de.marcely.fytplusplus.ui.features.diagnostics.CallDiagnosticsFeature
 import de.marcely.fytplusplus.ui.features.diagnostics.DiagnosticsFeature
+import de.marcely.fytplusplus.ui.features.easyroot.EasyRootFeature
 import de.marcely.fytplusplus.ui.features.extradim.ExtraDimFeature
 import de.marcely.fytplusplus.ui.features.keepalive.KeepAliveFeature
 import de.marcely.fytplusplus.ui.features.launcher.LauncherFeature
@@ -43,6 +44,7 @@ val FEATURES: List<Feature> = listOf(
  * Settings > Developer instead of the Features screen, and are built like any other [Feature].
  */
 val DEVELOPER_FEATURES: List<Feature> = listOf(
+    EasyRootFeature,
     DeepSleepFeature,
     KeepAliveFeature,
     CanboxFeature,

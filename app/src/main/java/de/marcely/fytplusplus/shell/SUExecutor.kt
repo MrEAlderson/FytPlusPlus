@@ -465,6 +465,64 @@ class AdbImpl(
         }
     }
 
+    /**
+     * Restarts adbd as root over the "root:" service, exactly as `adb root` does. Only succeeds where adbd
+     * is allowed to (a debuggable, `ro.adb.secure=0` unit); elsewhere adbd answers that it can't and nothing
+     * changes. adbd drops this connection while it restarts, so the caller must reconnect (a fresh [execute]
+     * does) and then confirm the new adbd is root, e.g. `id -u` returning 0. This writes nothing to storage
+     * and is undone by the next reboot.
+     *
+     * @return exit 0 with adbd's status line in [CommandResult.stdout] (e.g. "restarting adbd as root"), or an
+     *   error in [CommandResult.stderr]
+     */
+    fun restartAsRoot(handshakeTimeoutMs: Int = HANDSHAKE_TIMEOUT_EXEC_MS, timeoutMs: Long = 8_000L): CommandResult {
+        return try {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(host, port), handshakeTimeoutMs)
+                socket.soTimeout = handshakeTimeoutMs
+                val out = DataOutputStream(socket.getOutputStream())
+                val input = DataInputStream(socket.getInputStream())
+
+                writeMessage(out, A_CNXN, A_VERSION, MAX_PAYLOAD, "host::\u0000".toByteArray(Charsets.UTF_8))
+                val reply = readMessage(input)
+                when (reply.command) {
+                    A_CNXN -> Unit
+                    A_AUTH -> return CommandResult(-1, "", "ADB authorization required (ro.adb.secure=1).")
+                    else -> return CommandResult(-1, "", "Unexpected ADB handshake reply")
+                }
+
+                writeMessage(out, A_OPEN, LOCAL_ID, 0, "root:\u0000".toByteArray(Charsets.UTF_8))
+
+                val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+                val output = ByteArrayOutputStream()
+                // adbd prints one status line, then closes (and restarts); the close arrives as CLSE or EOF.
+                while (true) {
+                    val remainingMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+                    if (remainingMs <= 0) break
+                    socket.soTimeout = remainingMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                    val msg = try {
+                        readMessage(input)
+                    } catch (_: SocketTimeoutException) {
+                        break
+                    } catch (_: java.io.EOFException) {
+                        break
+                    }
+                    when (msg.command) {
+                        A_WRTE -> {
+                            output.write(msg.payload)
+                            try { writeMessage(out, A_OKAY, LOCAL_ID, msg.arg0, ByteArray(0)) } catch (_: Exception) {}
+                        }
+                        A_CLSE -> break
+                        else -> Unit
+                    }
+                }
+                CommandResult(0, output.toString(Charsets.UTF_8.name()).trim(), "")
+            }
+        } catch (e: Exception) {
+            CommandResult(-1, "", e.localizedMessage ?: "Connection refused")
+        }
+    }
+
     private fun adbTimeout(output: ByteArrayOutputStream, timeoutMs: Long) = CommandResult(
         -1, output.toString(Charsets.UTF_8.name()).trimEnd(), "ADB command timed out after ${timeoutMs}ms", isTimedOut = true
     )
