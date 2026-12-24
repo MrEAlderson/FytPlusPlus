@@ -187,8 +187,8 @@ object CanboxFrames {
         const val EXIT_RIGHT_BEFORE_TUNNEL = 0x54
         const val EXIT_LEFT_BEFORE_TUNNEL = 0x55
 
-        /** On-ramp or merge: Hyundai's own Android Auto and CarPlay apps draw it with this code. */
-        const val ON_RAMP = 0x56
+        /** An exit without a side: Hyundai's own Android Auto app sends it for off-ramps. Not for merges. */
+        const val EXIT_NO_SIDE = 0x56
 
         /** An exit on that side, but stay on the highway. */
         const val STAY_EXIT_LEFT = 0x57

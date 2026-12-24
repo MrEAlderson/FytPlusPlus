@@ -71,6 +71,8 @@ data class NavigationState(
     val waypoint: Int? = null,
     /** The navigation app shows miles (and feet or yards). */
     val isImperial: Boolean = false,
+    /** How the cluster shows the maneuver at this distance; see [TurnStages]. */
+    val stage: TurnStage = TurnStage.DETAIL,
 ) {
     val isPreparing: Boolean get() = progress == RouteProgress.PREPARING
     val isCalculating: Boolean get() = progress == RouteProgress.CALCULATING
@@ -78,9 +80,22 @@ data class NavigationState(
     val isLoading: Boolean get() = progress != RouteProgress.IDLE
 }
 
-/** The maneuver its arrow picture stands for, where known, instead of what the text suggested. */
-fun NavigationState.withIcon(icons: Map<Long, Maneuver>): NavigationState =
-    icons[icon]?.let { copy(maneuver = it) } ?: this
+/**
+ * The maneuver its arrow picture stands for: what the user [chosen] beats the text, what was [learned] only
+ * helps where the text names no maneuver.
+ */
+fun NavigationState.withIcon(chosen: Map<Long, Maneuver>, learned: Map<Long, Maneuver> = emptyMap()): NavigationState =
+    copy(maneuver = chosen[icon] ?: maneuver ?: learned[icon]?.let(::pictureMeaning))
+
+/**
+ * What a picture seen next to [maneuver] says by itself. Maps draws exits, on-ramps and forks with the same
+ * pictures, so those only tell the side.
+ */
+fun pictureMeaning(maneuver: Maneuver): Maneuver = when (maneuver) {
+    Maneuver.EXIT_LEFT, Maneuver.FORK_LEFT -> Maneuver.SLIGHT_LEFT
+    Maneuver.EXIT_RIGHT, Maneuver.FORK_RIGHT -> Maneuver.SLIGHT_RIGHT
+    else -> maneuver
+}
 
 /**
  * Reads the notification a navigation app shows while it guides. The texts are meant for people and

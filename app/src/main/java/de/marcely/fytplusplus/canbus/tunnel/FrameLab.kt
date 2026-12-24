@@ -73,7 +73,7 @@ object FrameLab {
         0x02 to "2 to destination", 0x03 to "3 arrived", 0x08 to "8 compass",
         0x09 to "9 calculating", 0x0A to "10 rerouting",
         0x41 to "65 straight", 0x42 to "66 slight right", 0x43 to "67 right", 0x44 to "68 sharp right",
-        0x51 to "81 keep right", 0x52 to "82 keep left", 0x56 to "86 middle road",
+        0x51 to "81 keep right", 0x52 to "82 keep left", 0x56 to "86 exit, no side",
         0x60 to "96 roundabout straight", 0x61 to "97 roundabout 45°",
         0x90 to "144 Y fork right", 0x91 to "145 Y fork left",
         0xA3 to "163 exit straight", 0xA4 to "164 exit right", 0xA5 to "165 exit left",

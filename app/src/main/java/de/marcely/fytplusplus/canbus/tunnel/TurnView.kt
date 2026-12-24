@@ -268,6 +268,42 @@ object TurnViews {
      * that is not an arrow position shows no arrow. Null where there is no turn to show yet.
      */
     fun of(navigation: NavigationState, arrows: Map<Maneuver, Int>, isLeftHand: Boolean): TurnView? {
+        val detailed = detailed(navigation, arrows, isLeftHand) ?: return null
+        if (navigation.isLoading) return detailed
+        return when (navigation.stage) {
+            TurnStage.FOLLOW -> TurnView.Highway.of(CanboxFrames.Display.HIGHWAY) ?: detailed
+            // The trip frame keeps the direction of the maneuver.
+            TurnStage.SYMBOL -> symbol(navigation, isLeftHand)
+                ?.let { TurnView.Highway.of(it, Bearing.ofCode(detailed.direction) ?: Bearing.AHEAD) } ?: detailed
+            TurnStage.DETAIL -> detailed
+        }
+    }
+
+    /** The display type of the maneuver's simple symbol; null where the detailed view is the only one. */
+    private fun symbol(navigation: NavigationState, isLeftHand: Boolean): Int? = when (navigation.maneuver) {
+        Maneuver.STRAIGHT -> CanboxFrames.Display.HIGHWAY_NEXT_FORWARD
+        Maneuver.SLIGHT_RIGHT -> CanboxFrames.HighwayNext.HALF_RIGHT
+        Maneuver.RIGHT -> CanboxFrames.HighwayNext.RIGHT
+        Maneuver.SHARP_RIGHT -> CanboxFrames.HighwayNext.EXTRA_RIGHT
+        Maneuver.SLIGHT_LEFT -> CanboxFrames.HighwayNext.HALF_LEFT
+        Maneuver.LEFT -> CanboxFrames.HighwayNext.LEFT
+        Maneuver.SHARP_LEFT -> CanboxFrames.HighwayNext.EXTRA_LEFT
+        Maneuver.U_TURN_LEFT -> CanboxFrames.HighwayNext.U_TURN_LEFT
+        Maneuver.U_TURN_RIGHT -> CanboxFrames.HighwayNext.U_TURN_RIGHT
+        Maneuver.FORK_LEFT -> CanboxFrames.HighwayNext.SPLIT_TAKE_LEFT
+        Maneuver.FORK_RIGHT -> CanboxFrames.HighwayNext.SPLIT_TAKE_RIGHT
+        Maneuver.ROUNDABOUT -> navigation.roundaboutExitAngle?.let { angle ->
+            val isClockwise = navigation.isRoundaboutClockwise ?: isLeftHand
+            // Twelve symbols, 30 degrees apart, clockwise from the exit straight ahead.
+            val fromAhead = if (isClockwise) angle - 180 else 180 - angle
+            val code = CanboxFrames.HighwayNext.ROUNDABOUT_FORWARD + Math.floorMod(Math.round(fromAhead / 30f), 12)
+            if (isClockwise) CanboxFrames.HighwayNext.clockwise(code) else code
+        }
+        // Exits, merges and ferries have no other view; the arrival has its own by distance.
+        else -> null
+    }
+
+    private fun detailed(navigation: NavigationState, arrows: Map<Maneuver, Int>, isLeftHand: Boolean): TurnView? {
         when (navigation.progress) {
             RouteProgress.PREPARING -> return TurnView.Loading.PREPARING
             RouteProgress.CALCULATING -> return TurnView.Loading.CALCULATING
@@ -292,7 +328,8 @@ object TurnViews {
             Maneuver.EXIT_RIGHT -> highway(CanboxFrames.HighwayNext.HIGHWAY_EXIT_CURVED_RIGHT, ArrowAngle.right(1))
             Maneuver.EXIT_LEFT -> highway(CanboxFrames.HighwayNext.HIGHWAY_EXIT_CURVED_LEFT, ArrowAngle.left(1))
             Maneuver.FERRY -> highway(CanboxFrames.HighwayNext.ENTER_FERRY, null)
-            Maneuver.MERGE -> highway(CanboxFrames.HighwayNext.ON_RAMP, null)
+            // No side is known, and no known view draws a merge: straight on, on the highway.
+            Maneuver.MERGE -> highway(CanboxFrames.Display.HIGHWAY_NEXT_FORWARD, null)
             null -> TurnView.Arrow(ArrowAngle.NONE)
             else -> TurnView.Arrow(arrows[maneuver]?.let { ArrowAngle.ofCode(it) } ?: ArrowAngle.NONE)
         }

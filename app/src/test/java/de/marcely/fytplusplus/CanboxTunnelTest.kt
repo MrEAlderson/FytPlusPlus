@@ -359,6 +359,21 @@ class CanboxTunnelTest {
     }
 
     @Test
+    fun learnedPictures_neverTurnAnOnRampIntoAnExitOrTheOtherWayRound() {
+        // Maps uses one picture for "keep right" on ramps, at exits and at forks.
+        val exit = NavigationState(300, Maneuver.EXIT_RIGHT, icon = 7L)
+        assertEquals(Maneuver.EXIT_RIGHT, exit.withIcon(emptyMap(), mapOf(7L to Maneuver.SLIGHT_RIGHT)).maneuver)
+        val ramp = NavigationState(300, Maneuver.MERGE, icon = 7L)
+        assertEquals(Maneuver.MERGE, ramp.withIcon(emptyMap(), mapOf(7L to Maneuver.EXIT_RIGHT)).maneuver)
+        // The text names nothing: only the side is known.
+        val unnamed = NavigationState(300, icon = 7L)
+        assertEquals(Maneuver.SLIGHT_RIGHT, unnamed.withIcon(emptyMap(), mapOf(7L to Maneuver.EXIT_RIGHT)).maneuver)
+        assertEquals(Maneuver.LEFT, unnamed.withIcon(emptyMap(), mapOf(7L to Maneuver.LEFT)).maneuver)
+        // What the user chose still beats everything.
+        assertEquals(Maneuver.FORK_RIGHT, exit.withIcon(mapOf(7L to Maneuver.FORK_RIGHT), mapOf(7L to Maneuver.LEFT)).maneuver)
+    }
+
+    @Test
     fun parser_ignoresOtherNotifications() {
         assertNull(NavigationParser.parse("Searching for GPS", "", ""))
     }
@@ -444,6 +459,17 @@ class CanboxTunnelTest {
         val nav = { m: Maneuver -> NavigationState(metersToTurn = 50, maneuver = m) }
         assertEquals(CanboxFrames.HighwayNext.HIGHWAY_EXIT_CURVED_LEFT, TurnViews.of(nav(Maneuver.EXIT_LEFT), emptyMap(), false)!!.displayType)
         assertEquals(CanboxFrames.Display.FORWARD_STREET, TurnViews.of(nav(Maneuver.LEFT), emptyMap(), false)!!.displayType)
+    }
+
+    @Test
+    fun mergeOntoAHighway_isDrawnStraightOnAndNotAsAnExit() {
+        // On-ramps (7) and merges (10) without a side (3).
+        for (event in listOf(7, 10)) {
+            val nav = drivebyState(mapOf("active" to true, "turnEvent" to event, "turnSide" to 3, "meters" to 400))!!
+            assertEquals(Maneuver.MERGE, nav.maneuver)
+            val turn = CanboxPlanner.plan(setOf(CanboxExtra.TURN_ARROWS), CarSnapshot(navigation = nav), emptyMap()).frames[slot(0x115)]!!
+            assertEquals(CanboxFrames.Display.HIGHWAY_NEXT_FORWARD, turn[0].toInt() and 0xFF)
+        }
     }
 
     @Test

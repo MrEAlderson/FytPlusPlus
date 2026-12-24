@@ -118,12 +118,14 @@ object CanboxEngine : SyuCarConnection.Listener {
     /** Media apps seen playing, which the settings list. */
     private var seenMedia: Set<String> = emptySet()
     private var icons: Map<Long, Maneuver> = emptyMap()
+    private var learnedIcons: Map<Long, Maneuver> = emptyMap()
     private val sender = CanboxSender()
     private val queue = ArrayDeque<CanboxProtocol.Command>()
     private var lastData: Map<Int, ByteArray> = emptyMap()
 
     private var car = CarSnapshot()
     private val countdown = DistanceCountdown()
+    private val stages = TurnStages()
     private var isCountingDown = true
     private var isRoundingDistance = true
     /** The last speed of the canbox and of GPS, each with when it came. */
@@ -322,7 +324,8 @@ object CanboxEngine : SyuCarConnection.Listener {
         disabledMedia = prefs.canboxDisabledMedia
         seenMedia = prefs.canboxSeenMedia
         // The user's names beat what was learned from the texts.
-        icons = prefs.canboxLearnedIcons + prefs.canboxIcons
+        icons = prefs.canboxIcons
+        learnedIcons = prefs.canboxLearnedIcons
         val wantedSniff = when {
             loggerSniffMode != 0 -> loggerSniffMode
             extras.isNotEmpty() || labWatch.isNotEmpty() -> WATCH_SNIFF_MODE
@@ -577,11 +580,13 @@ object CanboxEngine : SyuCarConnection.Listener {
         rememberMedia(context, sessions.map { it.second })
         val playing = sessions.firstOrNull { it.second !in disabledMedia }
         NotificationNavigationSource.icons = icons
+        NotificationNavigationSource.learnedIcons = learnedIcons
         DrivebyNavigation.isLeftHandTraffic = car.isLeftHandTraffic
         val received = NavigationSources.navigation()
         val estimated = if (isCountingDown) countdown.apply(received, metersPerSecond(now), now) else received
-        val navigation = if (!isRoundingDistance) estimated
-            else estimated?.copy(metersToTurn = estimated.metersToTurn?.let(::roundedTurnDistance))
+        val staged = stages.apply(estimated, metersPerSecond(now))
+        val navigation = if (!isRoundingDistance) staged
+            else staged?.copy(metersToTurn = staged.metersToTurn?.let(::roundedTurnDistance))
         // What another app sends beats Maps' sign.
         val limit = car.speedLimit?.let { it to car.isSpeedLimitMph } ?: NavigationSources.speedLimit()
         // A switched off source is as good as not there.

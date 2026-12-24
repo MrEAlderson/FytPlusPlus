@@ -62,7 +62,6 @@ import de.marcely.fytplusplus.canbus.tunnel.TurnViews
 import de.marcely.fytplusplus.canbus.tunnel.SeenNavigation
 import de.marcely.fytplusplus.canbus.tunnel.DrivebyNavigation
 import de.marcely.fytplusplus.canbus.tunnel.TestValues
-import de.marcely.fytplusplus.canbus.tunnel.withIcon
 import de.marcely.fytplusplus.ui.components.Note
 import de.marcely.fytplusplus.ui.components.SectionLabel
 import de.marcely.fytplusplus.ui.components.SettingsCard
@@ -532,7 +531,7 @@ private fun NavigationCard(
 ) {
     // Read on every refresh of the diagnostics.
     val seen: SeenNavigation? = diagnostics.let { CanboxNotificationListener.lastSeen }
-    val navigation = diagnostics.car.navigation?.withIcon(icons)
+    val navigation = diagnostics.car.navigation
     var sources by remember { mutableStateOf(emptyList<Pair<NavigationSource, SourceStatus>>()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {

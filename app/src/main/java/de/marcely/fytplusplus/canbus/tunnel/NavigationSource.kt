@@ -120,12 +120,15 @@ object NotificationNavigationSource : NavigationSource {
     override val provides = "Distance to the turn, road, distance and time left; arrows learned from the pictures. " +
         "Google Maps, OsmAnd, Waze."
 
-    /** What each arrow picture means; the engine keeps it in step with the settings. */
+    /** What each arrow picture means, as the user chose and as learned; the engine keeps them in step with the settings. */
     @Volatile
     var icons: Map<Long, Maneuver> = emptyMap()
 
+    @Volatile
+    var learnedIcons: Map<Long, Maneuver> = emptyMap()
+
     override val navigation: NavigationState?
-        get() = CanboxNotificationListener.navigation?.withIcon(icons)
+        get() = CanboxNotificationListener.navigation?.withIcon(icons, learnedIcons)
 
     override val speedLimit: Pair<Int, Boolean>? get() = null
 
