@@ -82,6 +82,8 @@ object EasyRootFeature : Feature {
             onStopOrDispose { }
         }
 
+        // Before everything else: whoever restarts now may end up with a unit that doesn't start.
+        ui.rebootProblem?.let { Notice(stringResource(R.string.easy_root_didnt_work), it, tone = StatusTone.ERROR) }
         BootloopProtectionTop(ui, vm)
         StatusTop(ui)
         if (ui.status != RootState.ROOTED) {
@@ -102,44 +104,34 @@ object EasyRootFeature : Feature {
 
 /**
  * Bootloop protection, shown at the very top. It only matters once the unit is rooted, so before that it's a
- * small neutral line; once rooted it's a full card — error-styled when protection is off, success-styled when
- * it's on — so a rooted user can tell at a glance whether the in-app updater is safe to touch.
+ * small neutral line. After that it's a full card, a success only while the watcher really runs, so a rooted
+ * user can tell at a glance whether the in-app updater is safe to touch.
  */
 @Composable
 private fun BootloopProtectionTop(ui: EasyRootUiState, vm: EasyRootViewModel) {
     when (ui.bootloopProtection) {
-        EasyRoot.BootloopProtection.ACTIVE -> StatusCard(
-            title = stringResource(R.string.easy_root_bootloop_on_title),
-            text = stringResource(R.string.easy_root_bootloop_on_text),
-            tone = StatusTone.ACTIVE
+        EasyRoot.BootloopProtection.ACTIVE -> ProtectionCard(
+            ui, stringResource(R.string.easy_root_bootloop_on_title), stringResource(R.string.easy_root_bootloop_on_text), StatusTone.ACTIVE
+        ) { TurnOffButton(ui, vm) }
+
+        EasyRoot.BootloopProtection.PENDING -> ProtectionCard(
+            ui, stringResource(R.string.easy_root_bootloop_protection), stringResource(R.string.easy_root_bootloop_reboot_to_start), StatusTone.WARNING
         ) {
-            when {
-                ui.step != null -> Note("${ui.step}…", tone = StatusTone.ACTIVE)
-                ui.protectionNeedsReboot -> {
-                    ui.protectionMessage?.let { Note(it) }
-                    Button(onClick = vm::reboot) {
-                        Text(stringResource(R.string.easy_root_reboot_now))
-                    }
-                }
-                else -> OutlinedButton(onClick = vm::disableBootloopProtection, enabled = !ui.isBusy) {
-                    Text(stringResource(R.string.easy_root_bootloop_turn_off))
-                }
-            }
+            Button(onClick = vm::reboot, enabled = !ui.isBusy && ui.rebootProblem == null) { Text(stringResource(R.string.easy_root_reboot_now)) }
+            TurnOffButton(ui, vm)
         }
-        EasyRoot.BootloopProtection.INACTIVE -> StatusCard(
-            title = stringResource(R.string.easy_root_bootloop_off_title),
-            text = stringResource(R.string.easy_root_bootloop_off_text),
-            tone = StatusTone.ERROR
+
+        EasyRoot.BootloopProtection.NOT_RUNNING -> ProtectionCard(
+            ui, stringResource(R.string.easy_root_bootloop_off_title), stringResource(R.string.easy_root_bootloop_not_running), StatusTone.ERROR
         ) {
-            if (ui.step != null) {
-                Note("${ui.step}…", tone = StatusTone.ACTIVE)
-            } else {
-                Button(onClick = vm::enableBootloopProtection, enabled = !ui.isBusy) {
-                    Text(stringResource(R.string.easy_root_bootloop_turn_on))
-                }
-            }
-            ui.protectionMessage?.let { Note(it) }
+            TurnOnButton(ui, vm)
+            TurnOffButton(ui, vm)
         }
+
+        EasyRoot.BootloopProtection.INACTIVE -> ProtectionCard(
+            ui, stringResource(R.string.easy_root_bootloop_off_title), stringResource(R.string.easy_root_bootloop_off_text), StatusTone.ERROR
+        ) { TurnOnButton(ui, vm) }
+
         EasyRoot.BootloopProtection.NOT_ROOTED,
         EasyRoot.BootloopProtection.UNKNOWN -> Notice(
             title = stringResource(R.string.easy_root_bootloop_protection),
@@ -147,6 +139,24 @@ private fun BootloopProtectionTop(ui: EasyRootUiState, vm: EasyRootViewModel) {
             tone = StatusTone.NEUTRAL
         )
     }
+}
+
+@Composable
+private fun ProtectionCard(ui: EasyRootUiState, title: String, text: String, tone: StatusTone, actions: @Composable () -> Unit) {
+    StatusCard(title = title, text = text, tone = tone) {
+        if (ui.step != null) Note("${ui.step}…", tone = StatusTone.ACTIVE) else actions()
+        ui.protectionMessage?.let { Note(it) }
+    }
+}
+
+@Composable
+private fun TurnOnButton(ui: EasyRootUiState, vm: EasyRootViewModel) {
+    Button(onClick = vm::enableBootloopProtection, enabled = !ui.isBusy) { Text(stringResource(R.string.easy_root_bootloop_turn_on)) }
+}
+
+@Composable
+private fun TurnOffButton(ui: EasyRootUiState, vm: EasyRootViewModel) {
+    OutlinedButton(onClick = vm::disableBootloopProtection, enabled = !ui.isBusy) { Text(stringResource(R.string.easy_root_bootloop_turn_off)) }
 }
 
 @Composable
@@ -217,7 +227,7 @@ private fun InstallCard(ui: EasyRootUiState, vm: EasyRootViewModel) {
     SettingsCard {
         SectionLabel(stringResource(R.string.easy_root_2_install_magisk))
         when {
-            ui.needsReboot -> Notice(
+            ui.needsReboot && ui.rebootProblem == null -> Notice(
                 title = stringResource(R.string.easy_root_almost_done_reboot_finish),
                 text = ui.successMessage,
                 tone = StatusTone.ACTIVE
@@ -244,7 +254,7 @@ private fun InstallCard(ui: EasyRootUiState, vm: EasyRootViewModel) {
 
             ui.rootability == null -> Note(stringResource(R.string.easy_root_run_check_above_first))
             !ui.rootability.canRoot -> Note(stringResource(R.string.easy_root_clear_check_above_before_you))
-            else -> Button(onClick = vm::askInstall, enabled = !ui.isBusy) { Text(stringResource(R.string.easy_root_root_device)) }
+            else -> Button(onClick = vm::askInstall, enabled = !ui.isBusy && ui.rebootProblem == null) { Text(stringResource(R.string.easy_root_root_device)) }
         }
         ui.errorMessage?.let { Notice(stringResource(R.string.easy_root_didnt_work), it, tone = StatusTone.ERROR) }
     }

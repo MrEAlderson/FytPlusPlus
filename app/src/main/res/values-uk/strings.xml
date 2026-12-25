@@ -1140,12 +1140,15 @@
     <string name="easy_root_no_answer_127_0_0">немає відповіді на 127.0.0.1:5555</string>
     <string name="easy_root_cant_reach_units_adb_open">adb магнітоли недоступний. Відкрийте налаштування розробника Android (PIN 7870), увімкніть перший пункт угорі (про host/налагодження через USB) і запустіть перевірку ще раз.</string>
     <string name="easy_root_fyt_head_unit">Магнітола FYT</string>
+    <string name="easy_root_supported_platform">Підтримуваний чип і версія Android</string>
     <string name="easy_root_secure_boot_relaxed">Secure boot послаблено</string>
     <string name="easy_root_adb_root_allowed">adb root дозволено</string>
     <string name="easy_root_unsigned_adb_allowed">Непідписаний adb дозволено</string>
     <string name="easy_root_boot_partition_found">Завантажувальний розділ знайдено</string>
     <string name="easy_root_magisk_already_installed">Magisk уже встановлено</string>
     <string name="easy_root_this_doesnt_look_like_fyt">Не схоже на магнітолу FYT (немає /odm/app/fyt.prop). Easy Root підтримує лише пристрої FYT.</string>
+    <string name="easy_root_platform_not_supported">Easy Root підтримує лише магнітоли з чипом UIS7870 та Android 13. Ця повідомляє %1$s та Android %2$s. Отримання root заблоковано задля безпеки.</string>
+    <string name="easy_root_couldnt_read_value">Не вдалося прочитати %1$s з магнітоли. Запустіть перевірку ще раз. До того часу отримання root заблоковано задля безпеки.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure boot увімкнено (ro.secure_boot.state=%1$s). Пропатчений завантажувальний образ було б відхилено, тому отримання root на цій магнітолі заблоковано.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Магнітола не допускає налагодження (ro.debuggable=%1$s), тому adb не може стати root. Отримання root заблоковано.</string>
     <string name="easy_root_adb_requires_signed_keys_here">Тут adb вимагає підписаних ключів (ro.adb.secure=1), це не підтримується. Отримання root заблоковано.</string>
@@ -1167,15 +1170,16 @@
     <string name="easy_root_patching_boot_image">Зміна завантажувального образу</string>
     <string name="easy_root_patching_failed_so_nothing_was">Змінити образ не вдалося, тому нічого не прошито. Резервна копія ціла.</string>
     <string name="easy_root_writing_patched_boot_image">Запис зміненого завантажувального образу</string>
-    <string name="easy_root_writing_boot_image_failed_use">Не вдалося записати завантажувальний образ: %1$s. Натисніть «Відновити штатний boot», щоб повернути резервну копію, потім спробуйте знову.</string>
+    <string name="easy_root_flash_running">Завантажувальний образ ще записується. Не вимикайте магнітолу.</string>
+    <string name="easy_root_flash_refused">Завантажувальний образ не записано (%1$s). Нічого не змінено.</string>
+    <string name="easy_root_flash_reverted">Новий завантажувальний образ записався з помилкою, тому повернуто штатний boot. Магнітола запускається як раніше.</string>
+    <string name="easy_root_flash_damaged">Розділ boot може бути пошкоджений. Не перезавантажуйте й не вимикайте магнітолу. Зараз же скористайтеся «Відновити штатний boot».</string>
+    <string name="easy_root_boot_not_stock">Завантажувальний образ на цій магнітолі не штатний, тому зробити його резервну копію не можна. Нічого не змінено.</string>
     <string name="easy_root_installing_magisk_app">Встановлення застосунку Magisk</string>
-    <string name="easy_root_no_stock_boot_backup_was">На магнітолі не знайдено резервної копії штатного boot.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">Резервна копія не схожа на завантажувальний образ, тому її не записано.</string>
+    <string name="easy_root_no_stock_boot_backup_was">На магнітолі не знайдено перевіреної резервної копії штатного boot для встановленої прошивки.</string>
     <string name="easy_root_restoring_stock_boot_image">Відновлення штатного завантажувального образу</string>
-    <string name="easy_root_restore_failed">Не вдалося відновити: %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">завантажений файл не підписано Magisk</string>
     <string name="easy_root_couldnt_store_download">не вдалося зберегти завантажений файл</string>
-    <string name="easy_root_server_answered">сервер відповів %1$s</string>
     <string name="easy_root_download_answered">під час завантаження отримано відповідь %1$s</string>
     <string name="easy_root_download_was_too_small">завантажений файл замалий</string>
     <string name="easy_root_refusing_non_https_link">посилання без HTTPS відхилено</string>
@@ -1188,7 +1192,7 @@
     <string name="easy_root_rooted">Є root</string>
     <string name="easy_root_not_rooted">Немає root</string>
     <string name="easy_root_open_check">Відкрийте, щоб перевірити</string>
-    <string name="easy_root_how_works_easy_root_downloads">Як це працює: Easy Root завантажує офіційний застосунок Magisk (тобто завжди актуальну версію, а не застарілу вбудовану), перевіряє, що його справді підписано Magisk, потім читає завантажувальний образ, який уже є на вашій магнітолі, доручає Magisk змінити саме його й записує назад у той самий слот. Оскільки зміна робиться на основі вашої власної прошивки, вона не може виявитися «не тією версією», через яку після отримання root магнітола зациклюється під час завантаження. Першого разу магнітолі потрібен інтернет; перевірений файл зберігається на майбутнє.\n\nЩо він захищає: перш ніж щось записати, він зберігає штатний завантажувальний образ на магнітолу та у внутрішню пам\'ять (/sdcard/FytPlusPlus) і відмовляється прошивати, якщо копія не вдалася. Спершу перевіряється, що змінений образ — справжній завантажувальний образ. Змінюється лише активний слот; інший зберігає штатний boot.\n\nЯкщо завантаження колись зависне: утримуйте на кермі «гучність униз» тієї миті, коли з\'являється логотип DUDU, щоб потрапити в безпечний режим Magisk, або поверніться сюди й натисніть «Відновити штатний boot».\n\nПісля отримання root: встановлюйте оновлення з USB-накопичувача, а не вбудованим оновленням — воно може зациклити завантаження магнітоли з root. Після кожного оновлення прошивки root доведеться отримувати заново.</string>
+    <string name="easy_root_how_works_easy_root_downloads">Як це працює: Easy Root завантажує офіційний застосунок Magisk (завжди ту версію, з якою перевірявся FYT++), перевіряє, що його справді підписано Magisk, потім читає завантажувальний образ, який уже є на вашій магнітолі, доручає Magisk змінити саме його й записує назад у той самий слот. Оскільки зміна робиться на основі вашої власної прошивки, вона не може виявитися «не тією версією», через яку після отримання root магнітола зациклюється під час завантаження. Першого разу магнітолі потрібен інтернет; перевірений файл зберігається на майбутнє.\n\nЩо він захищає: перш ніж щось записати, він зберігає штатний завантажувальний образ на магнітолу та у внутрішню пам\'ять (/sdcard/FytPlusPlus) і відмовляється прошивати, якщо копія не вдалася. Спершу перевіряється, що змінений образ — справжній завантажувальний образ. Змінюється лише активний слот.\n\nПерш ніж почати: підготуйте USB-накопичувач із повною офіційною прошивкою. Якщо магнітола перестане завантажуватися, це найнадійніший спосіб її відновити. Див. нижче «Якщо магнітола не завантажується».\n\nПісля отримання root: встановлюйте оновлення з USB-накопичувача, а не вбудованим оновленням — воно може зациклити завантаження магнітоли з root. Після кожного оновлення прошивки root доведеться отримувати заново.</string>
     <string name="easy_root_what_does_safety_net">Що він робить і як страхує</string>
     <string name="easy_root_this_head_unit_rooted">На цій магнітолі є root</string>
     <string name="easy_root_run_safety_check_then_install">Запустіть перевірку безпеки, потім встановіть Magisk. Перед будь-яким записом робиться резервна копія.</string>
@@ -1206,7 +1210,7 @@
     <string name="easy_root_almost_done_reboot_finish">Майже готово — перезавантажте для завершення</string>
     <string name="easy_root_reboot_now">Перезавантажити</string>
     <string name="easy_root_root_this_head_unit_now">Отримати root на цій магнітолі зараз?</string>
-    <string name="easy_root_this_takes_minute_or_two">Це триватиме хвилину-дві, і магнітолі потрібен інтернет для завантаження Magisk. Не вимикайте автомобіль, поки триває процес.</string>
+    <string name="easy_root_this_takes_minute_or_two">Це триватиме хвилину-дві, і магнітолі потрібен інтернет для завантаження Magisk. Не вимикайте автомобіль, поки триває процес. Спершу підготуйте USB-накопичувач із повною офіційною прошивкою: якщо магнітола потім не завантажиться, це найнадійніший спосіб її відновити.</string>
     <string name="easy_root_download_verify_official_magisk_app">Завантажити й перевірити офіційний застосунок Magisk.</string>
     <string name="easy_root_back_up_your_current_stock">Зберегти поточний (штатний) завантажувальний образ на магнітолу.</string>
     <string name="easy_root_patch_image_magisk_write_back">Змінити цей образ за допомогою Magisk і записати назад.</string>
@@ -1217,7 +1221,7 @@
     <string name="easy_root_root_device">Отримати root</string>
     <string name="easy_root_didnt_work">Не вийшло</string>
     <string name="easy_root_undo">Скасування змін</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">На магнітолі збережено копію штатного boot, щоб можна було все повернути, якщо завантаження колись не вдасться.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">На магнітолі збережено копію штатного boot. Її можна записати назад, поки магнітола ще завантажується.</string>
     <string name="easy_root_restore_stock_boot_image">Відновити штатний завантажувальний образ?</string>
     <string name="easy_root_this_writes_your_backed_up">Записує назад збережений штатний boot і видаляє Magisk після перезавантаження.</string>
     <string name="easy_root_yes_restore">Так, відновити</string>
@@ -1226,7 +1230,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Запуск</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Magisk прошито. Перезавантажте для завершення.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk прошито. Перезавантажте для завершення. Після цього один раз відкрийте застосунок Magisk і дайте йому завершити налаштування.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Потім встановіть застосунок Magisk вручну."</string>
     <string name="easy_root_didnt_work_2">Не вийшло.</string>
     <string name="easy_root_rebooting">Перезавантаження</string>
@@ -1749,17 +1753,21 @@
     <string name="easy_root_bootloop_off_title">Захист від зациклення завантаження вимкнено</string>
     <string name="easy_root_bootloop_off_text">Вбудоване автооновлення може зациклити завантаження магнітоли з root. Захист ще не активний — оновлюйтеся з USB-накопичувача, а не через оновлення dudu.</string>
     <string name="easy_root_bootloop_on_title">Захист від зациклення завантаження активний</string>
-    <string name="easy_root_bootloop_on_text">Активний і працює. Якщо вбудоване оновлення колись спричинить зациклення завантаження, з великою ймовірністю його буде помічено й автоматично виправлено.</string>
+    <string name="easy_root_bootloop_on_text">Працює. Коли оновлення dudu починається, спершу повертається ваш штатний boot, щоб воно могло встановитися. Після цього root зникає. Це експериментальна функція: оновлення з USB-флешки залишається найбезпечнішим способом.</string>
     <string name="easy_root_bootloop_turn_on">Увімкнути захист</string>
     <string name="easy_root_bootloop_turn_off">Вимкнути захист</string>
-    <string name="easy_root_bootloop_enabling">Увімкнення захисту від зациклення завантаження…</string>
-    <string name="easy_root_bootloop_disabling">Вимкнення захисту від зациклення завантаження…</string>
+    <string name="easy_root_bootloop_enabling">Увімкнення захисту від зациклення завантаження</string>
+    <string name="easy_root_bootloop_disabling">Вимкнення захисту від зациклення завантаження</string>
     <string name="easy_root_bootloop_reboot_to_start">Захист налаштовано. Перезавантажте, щоб він запрацював.</string>
     <string name="easy_root_bootloop_turned_off">Захист від зациклення завантаження вимкнено.</string>
-    <string name="easy_root_bootloop_no_backup">На магнітолі немає резервної копії штатного boot — спершу отримайте root заново, щоб вона з\'явилася, потім увімкніть це.</string>
+    <string name="easy_root_bootloop_no_backup">На магнітолі немає перевіреної резервної копії штатного boot для встановленої прошивки — спершу отримайте root заново, щоб вона з\'явилася, потім увімкніть це.</string>
     <string name="easy_root_bootloop_failed">Не вдалося ввімкнути захист: %1$s</string>
+    <string name="easy_root_bootloop_not_running">Захист налаштовано, але він не працює. Після запуску це може тривати хвилину. Якщо так і залишиться, відкрийте застосунок Magisk, дайте йому завершити налаштування, перевірте, що модуль увімкнено, і перезавантажте.</string>
+    <string name="easy_root_bootloop_magisk_setup">Спершу відкрийте застосунок Magisk і дайте йому завершити налаштування; магнітола при цьому перезавантажиться. Потім увімкніть це.</string>
+    <string name="easy_root_bootloop_off_failed">Не вдалося вимкнути захист: %1$s</string>
+    <string name="easy_root_reboot_failed">Магнітола не перезавантажилася. Перезавантажте її самі.</string>
     <string name="easy_root_if_wont_boot">Якщо магнітола не завантажується</string>
-    <string name="easy_root_recovery_help">Ця магнітола має два завантажувальні слоти, тому більшість зациклень завантаження виправляється сама. Пробуйте по черзі:\n\n• Кілька разів вимкніть і ввімкніть живлення (запалювання вимк./увімк. або від\'єднайте живлення на ~30 с). Після кількох невдалих завантажень магнітола сама перемикається на інший слот.\n• Коли з\'явиться логотип DUDU, утримуйте на кермі «гучність униз», щоб запустити Magisk з усіма вимкненими модулями — потім видаліть той, через який це сталося.\n• Якщо adb ще відповідає, натисніть вище «Відновити штатний boot», щоб записати назад резервну копію штатного boot.\n• Найнадійніший спосіб: прошийте офіційну повну прошивку з USB-накопичувача. Повний образ цілком перезаписує boot, тож повертає магнітолу до заводського стану з будь-якого положення.\n\nТримайте в авто USB-накопичувач із прошивкою, а пам\'ятку з відновлення зберігайте не на магнітолі — під час зациклення завантаження застосунок не зможе допомогти. Повна пам\'ятка лежить у папці fytroot (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">Якщо магнітола більше не завантажується, цей застосунок не допоможе. Пробуйте по черзі:\n\n• Якщо це почалося після встановлення модуля Magisk: коли з\'явиться логотип DUDU, утримуйте на кермі «гучність униз». Тоді Magisk запуститься з усіма вимкненими модулями, і ви зможете видалити той, через який це сталося. Якщо пошкоджено завантажувальний образ, це не допоможе.\n• Якщо FYT++ ще відкривається: натисніть вище «Відновити штатний boot».\n• Інакше прошийте офіційну повну прошивку з USB-накопичувача. Вона повністю замінює завантажувальний образ, і це найнадійніший спосіб повернутися до заводського стану.\n\nНе розраховуйте, що магнітола відновиться сама. Вона має два завантажувальні слоти, але після невдалого завантаження зазвичай не перемикається на інший.\n\nТримайте в авто USB-накопичувач із повною прошивкою, а ці кроки зберігайте не лише на магнітолі.</string>
     <string name="common_unit_km_h">км/год</string>
 
     <plurals name="privacy_days_ago">

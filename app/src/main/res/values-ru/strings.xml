@@ -1140,12 +1140,15 @@
     <string name="easy_root_no_answer_127_0_0">нет ответа на 127.0.0.1:5555</string>
     <string name="easy_root_cant_reach_units_adb_open">adb магнитолы недоступен. Откройте настройки разработчика Android (PIN 7870), включите первый пункт вверху (про host/отладку по USB) и запустите проверку ещё раз.</string>
     <string name="easy_root_fyt_head_unit">Магнитола FYT</string>
+    <string name="easy_root_supported_platform">Поддерживаемый чип и версия Android</string>
     <string name="easy_root_secure_boot_relaxed">Secure boot ослаблен</string>
     <string name="easy_root_adb_root_allowed">adb root разрешён</string>
     <string name="easy_root_unsigned_adb_allowed">Неподписанный adb разрешён</string>
     <string name="easy_root_boot_partition_found">Загрузочный раздел найден</string>
     <string name="easy_root_magisk_already_installed">Magisk уже установлен</string>
     <string name="easy_root_this_doesnt_look_like_fyt">Не похоже на магнитолу FYT (нет /odm/app/fyt.prop). Easy Root поддерживает только устройства FYT.</string>
+    <string name="easy_root_platform_not_supported">Easy Root поддерживает только магнитолы с чипом UIS7870 и Android 13. Эта сообщает %1$s и Android %2$s. Получение root заблокировано в целях безопасности.</string>
+    <string name="easy_root_couldnt_read_value">Не удалось прочитать %1$s с магнитолы. Запустите проверку ещё раз. До этого получение root заблокировано в целях безопасности.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure boot включён (ro.secure_boot.state=%1$s). Пропатченный загрузочный образ был бы отклонён, поэтому получение root на этой магнитоле заблокировано.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Магнитола не допускает отладку (ro.debuggable=%1$s), поэтому adb не может стать root. Получение root заблокировано.</string>
     <string name="easy_root_adb_requires_signed_keys_here">Здесь adb требует подписанных ключей (ro.adb.secure=1), это не поддерживается. Получение root заблокировано.</string>
@@ -1167,15 +1170,16 @@
     <string name="easy_root_patching_boot_image">Изменение загрузочного образа</string>
     <string name="easy_root_patching_failed_so_nothing_was">Изменить образ не удалось, поэтому ничего не прошито. Резервная копия цела.</string>
     <string name="easy_root_writing_patched_boot_image">Запись изменённого загрузочного образа</string>
-    <string name="easy_root_writing_boot_image_failed_use">Не удалось записать загрузочный образ: %1$s. Нажмите «Восстановить штатный boot», чтобы вернуть резервную копию, затем попробуйте снова.</string>
+    <string name="easy_root_flash_running">Загрузочный образ ещё записывается. Не выключайте магнитолу.</string>
+    <string name="easy_root_flash_refused">Загрузочный образ не записан (%1$s). Ничего не изменено.</string>
+    <string name="easy_root_flash_reverted">Новый загрузочный образ записался с ошибкой, поэтому возвращён штатный boot. Магнитола запускается как раньше.</string>
+    <string name="easy_root_flash_damaged">Раздел boot может быть повреждён. Не перезагружайте и не выключайте магнитолу. Сейчас же используйте «Восстановить штатный boot».</string>
+    <string name="easy_root_boot_not_stock">Загрузочный образ на этой магнитоле не штатный, поэтому сделать его резервную копию нельзя. Ничего не изменено.</string>
     <string name="easy_root_installing_magisk_app">Установка приложения Magisk</string>
-    <string name="easy_root_no_stock_boot_backup_was">На магнитоле не найдена резервная копия штатного boot.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">Резервная копия не похожа на загрузочный образ, поэтому она не записана.</string>
+    <string name="easy_root_no_stock_boot_backup_was">На магнитоле не найдена проверенная резервная копия штатного boot для установленной прошивки.</string>
     <string name="easy_root_restoring_stock_boot_image">Восстановление штатного загрузочного образа</string>
-    <string name="easy_root_restore_failed">Не удалось восстановить: %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">загруженный файл не подписан Magisk</string>
     <string name="easy_root_couldnt_store_download">не удалось сохранить загруженный файл</string>
-    <string name="easy_root_server_answered">сервер ответил %1$s</string>
     <string name="easy_root_download_answered">при загрузке получен ответ %1$s</string>
     <string name="easy_root_download_was_too_small">загруженный файл слишком мал</string>
     <string name="easy_root_refusing_non_https_link">ссылка без HTTPS отклонена</string>
@@ -1188,7 +1192,7 @@
     <string name="easy_root_rooted">Есть root</string>
     <string name="easy_root_not_rooted">Нет root</string>
     <string name="easy_root_open_check">Откройте, чтобы проверить</string>
-    <string name="easy_root_how_works_easy_root_downloads">Как это работает: Easy Root загружает официальное приложение Magisk (то есть всегда актуальную версию, а не устаревшую встроенную), проверяет, что оно действительно подписано Magisk, затем читает загрузочный образ, который уже есть на вашей магнитоле, поручает Magisk изменить именно его и записывает обратно в тот же слот. Поскольку изменение делается на основе вашей собственной прошивки, оно не может оказаться «не той версией», из-за которой после получения root магнитола зацикливается при загрузке. В первый раз магнитоле нужен интернет; проверенный файл сохраняется на будущее.\n\nЧто он защищает: прежде чем что-либо записать, он сохраняет штатный загрузочный образ на магнитолу и во внутреннюю память (/sdcard/FytPlusPlus) и отказывается прошивать, если копия не удалась. Сначала проверяется, что изменённый образ — настоящий загрузочный образ. Меняется только активный слот; другой сохраняет штатный boot.\n\nЕсли загрузка когда-нибудь зависнет: удерживайте на руле «громкость вниз» в тот момент, когда появляется логотип DUDU, чтобы попасть в безопасный режим Magisk, или вернитесь сюда и нажмите «Восстановить штатный boot».\n\nПосле получения root: устанавливайте обновления с USB-накопителя, а не встроенным обновлением — оно может зациклить загрузку магнитолы с root. После каждого обновления прошивки root придётся получать заново.</string>
+    <string name="easy_root_how_works_easy_root_downloads">Как это работает: Easy Root загружает официальное приложение Magisk (всегда ту версию, с которой проверялся FYT++), проверяет, что оно действительно подписано Magisk, затем читает загрузочный образ, который уже есть на вашей магнитоле, поручает Magisk изменить именно его и записывает обратно в тот же слот. Поскольку изменение делается на основе вашей собственной прошивки, оно не может оказаться «не той версией», из-за которой после получения root магнитола зацикливается при загрузке. В первый раз магнитоле нужен интернет; проверенный файл сохраняется на будущее.\n\nЧто он защищает: прежде чем что-либо записать, он сохраняет штатный загрузочный образ на магнитолу и во внутреннюю память (/sdcard/FytPlusPlus) и отказывается прошивать, если копия не удалась. Сначала проверяется, что изменённый образ — настоящий загрузочный образ. Меняется только активный слот.\n\nПрежде чем начать: подготовьте USB-накопитель с полной официальной прошивкой. Если магнитола перестанет загружаться, это самый надёжный способ её восстановить. См. ниже «Если магнитола не загружается».\n\nПосле получения root: устанавливайте обновления с USB-накопителя, а не встроенным обновлением — оно может зациклить загрузку магнитолы с root. После каждого обновления прошивки root придётся получать заново.</string>
     <string name="easy_root_what_does_safety_net">Что он делает и как страхует</string>
     <string name="easy_root_this_head_unit_rooted">На этой магнитоле есть root</string>
     <string name="easy_root_run_safety_check_then_install">Запустите проверку безопасности, затем установите Magisk. Перед любой записью делается резервная копия.</string>
@@ -1206,7 +1210,7 @@
     <string name="easy_root_almost_done_reboot_finish">Почти готово — перезагрузите для завершения</string>
     <string name="easy_root_reboot_now">Перезагрузить</string>
     <string name="easy_root_root_this_head_unit_now">Получить root на этой магнитоле сейчас?</string>
-    <string name="easy_root_this_takes_minute_or_two">Это займёт минуту-две, и магнитоле нужен интернет для загрузки Magisk. Не выключайте автомобиль, пока идёт процесс.</string>
+    <string name="easy_root_this_takes_minute_or_two">Это займёт минуту-две, и магнитоле нужен интернет для загрузки Magisk. Не выключайте автомобиль, пока идёт процесс. Сначала подготовьте USB-накопитель с полной официальной прошивкой: если магнитола потом не загрузится, это самый надёжный способ её восстановить.</string>
     <string name="easy_root_download_verify_official_magisk_app">Загрузить и проверить официальное приложение Magisk.</string>
     <string name="easy_root_back_up_your_current_stock">Сохранить текущий (штатный) загрузочный образ на магнитолу.</string>
     <string name="easy_root_patch_image_magisk_write_back">Изменить этот образ с помощью Magisk и записать обратно.</string>
@@ -1217,7 +1221,7 @@
     <string name="easy_root_root_device">Получить root</string>
     <string name="easy_root_didnt_work">Не получилось</string>
     <string name="easy_root_undo">Отмена изменений</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">На магнитоле сохранена копия штатного boot, чтобы можно было всё вернуть, если загрузка когда-нибудь не удастся.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">На магнитоле сохранена копия штатного boot. Её можно записать обратно, пока магнитола ещё загружается.</string>
     <string name="easy_root_restore_stock_boot_image">Восстановить штатный загрузочный образ?</string>
     <string name="easy_root_this_writes_your_backed_up">Записывает обратно сохранённый штатный boot и удаляет Magisk после перезагрузки.</string>
     <string name="easy_root_yes_restore">Да, восстановить</string>
@@ -1226,7 +1230,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Запуск</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Magisk прошит. Перезагрузите для завершения.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk прошит. Перезагрузите для завершения. После этого один раз откройте приложение Magisk и дайте ему завершить настройку.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Затем установите приложение Magisk вручную."</string>
     <string name="easy_root_didnt_work_2">Не получилось.</string>
     <string name="easy_root_rebooting">Перезагрузка</string>
@@ -1749,17 +1753,21 @@
     <string name="easy_root_bootloop_off_title">Защита от зацикливания загрузки выключена</string>
     <string name="easy_root_bootloop_off_text">Встроенное автообновление может зациклить загрузку магнитолы с root. Защита ещё не активна — обновляйтесь с USB-накопителя, а не через обновление dudu.</string>
     <string name="easy_root_bootloop_on_title">Защита от зацикливания загрузки активна</string>
-    <string name="easy_root_bootloop_on_text">Активна и работает. Если встроенное обновление когда-нибудь вызовет зацикливание загрузки, с большой вероятностью оно будет замечено и автоматически исправлено.</string>
+    <string name="easy_root_bootloop_on_text">Работает. Когда обновление dudu начинается, сначала возвращается ваш штатный boot, чтобы оно могло установиться. После этого root пропадает. Это экспериментальная функция: обновление с USB-флешки остаётся самым безопасным способом.</string>
     <string name="easy_root_bootloop_turn_on">Включить защиту</string>
     <string name="easy_root_bootloop_turn_off">Выключить защиту</string>
-    <string name="easy_root_bootloop_enabling">Включение защиты от зацикливания загрузки…</string>
-    <string name="easy_root_bootloop_disabling">Выключение защиты от зацикливания загрузки…</string>
+    <string name="easy_root_bootloop_enabling">Включение защиты от зацикливания загрузки</string>
+    <string name="easy_root_bootloop_disabling">Выключение защиты от зацикливания загрузки</string>
     <string name="easy_root_bootloop_reboot_to_start">Защита настроена. Перезагрузите, чтобы она заработала.</string>
     <string name="easy_root_bootloop_turned_off">Защита от зацикливания загрузки выключена.</string>
-    <string name="easy_root_bootloop_no_backup">На магнитоле нет резервной копии штатного boot — сначала получите root заново, чтобы она появилась, затем включите это.</string>
+    <string name="easy_root_bootloop_no_backup">На магнитоле нет проверенной резервной копии штатного boot для установленной прошивки — сначала получите root заново, чтобы она появилась, затем включите это.</string>
     <string name="easy_root_bootloop_failed">Не удалось включить защиту: %1$s</string>
+    <string name="easy_root_bootloop_not_running">Защита настроена, но не работает. После запуска это может занять минуту. Если так и останется, откройте приложение Magisk, дайте ему завершить настройку, проверьте, что модуль включён, и перезагрузите.</string>
+    <string name="easy_root_bootloop_magisk_setup">Сначала откройте приложение Magisk и дайте ему завершить настройку; магнитола при этом перезагрузится. Затем включите это.</string>
+    <string name="easy_root_bootloop_off_failed">Не удалось выключить защиту: %1$s</string>
+    <string name="easy_root_reboot_failed">Магнитола не перезагрузилась. Перезагрузите её сами.</string>
     <string name="easy_root_if_wont_boot">Если магнитола не загружается</string>
-    <string name="easy_root_recovery_help">У этой магнитолы два загрузочных слота, поэтому большинство зацикливаний загрузки исправляется само. Пробуйте по порядку:\n\n• Несколько раз выключите и включите питание (зажигание выкл./вкл. или отключите питание на ~30 с). После нескольких неудачных загрузок магнитола сама переключается на другой слот.\n• Когда появится логотип DUDU, удерживайте на руле «громкость вниз», чтобы запустить Magisk со всеми отключёнными модулями — затем удалите тот, из-за которого это произошло.\n• Если adb ещё отвечает, нажмите выше «Восстановить штатный boot», чтобы записать обратно резервную копию штатного boot.\n• Самый надёжный способ: прошейте официальную полную прошивку с USB-накопителя. Полный образ целиком перезаписывает boot, поэтому возвращает магнитолу к заводскому состоянию из любого положения.\n\nДержите в машине USB-накопитель с прошивкой, а памятку по восстановлению храните не на магнитоле — при зацикленной загрузке приложение помочь не сможет. Полная памятка лежит в папке fytroot (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">Если магнитола больше не загружается, это приложение не поможет. Пробуйте по порядку:\n\n• Если это началось после установки модуля Magisk: когда появится логотип DUDU, удерживайте на руле «громкость вниз». Тогда Magisk запустится со всеми отключёнными модулями, и вы сможете удалить тот, из-за которого это произошло. Если повреждён загрузочный образ, это не поможет.\n• Если FYT++ ещё открывается: нажмите выше «Восстановить штатный boot».\n• Иначе прошейте официальную полную прошивку с USB-накопителя. Она полностью заменяет загрузочный образ, и это самый надёжный способ вернуться к заводскому состоянию.\n\nНе рассчитывайте, что магнитола восстановится сама. У неё два загрузочных слота, но после неудачной загрузки она обычно не переключается на другой.\n\nДержите в машине USB-накопитель с полной прошивкой, а эти шаги храните не только на магнитоле.</string>
     <string name="common_unit_km_h">км/ч</string>
 
     <plurals name="privacy_days_ago">

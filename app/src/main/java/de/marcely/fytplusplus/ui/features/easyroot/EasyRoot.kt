@@ -2,11 +2,9 @@ package de.marcely.fytplusplus.ui.features.easyroot
 
 import android.content.Context
 import android.content.pm.PackageManager
-import android.util.Base64
 import de.marcely.fytplusplus.R
 import de.marcely.fytplusplus.shell.AdbImpl
 import de.marcely.fytplusplus.util.str
-import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -20,14 +18,18 @@ import javax.net.ssl.HttpsURLConnection
 /**
  * One-button Magisk root for FYT head units, done entirely on the unit (no PC).
  *
- * How it stays safe and never bootloops:
+ * How it stays safe:
  * - It patches the unit's **current** boot image, read straight off the partition, so the patch always
  *   matches the installed firmware. A boot image from the wrong firmware version is the usual cause of a
  *   root bootloop, and that can't happen here.
- * - The stock boot image is backed up to two places *before* anything is written, and the flash is refused
- *   if no good backup exists. [restore] writes that backup back.
- * - The patched image is verified to be a real Android boot image before it is flashed.
- * - Only the active slot is touched; the other slot keeps its stock boot as a fallback.
+ * - The stock boot image is backed up *before* anything is written: only if Magisk's own tool finds it
+ *   unmodified, compared with the partition by checksum, and marked with the firmware it is from. Without
+ *   such a backup nothing is flashed. [restore] writes it back, but never one of another firmware.
+ * - Writing runs on its own on the unit, so it is finished even if this app is stopped. What was written is
+ *   read back and compared; if it didn't arrive intact, the stock image is put back. See [BootImages].
+ * - Only the active slot is touched. The other slot is no safety net, though: as far as is known, the
+ *   bootloader keeps choosing a slot that has once started successfully, whatever its boot image is like now.
+ *   A unit that doesn't start needs the full firmware from a USB stick, which the user is asked to have ready.
  * - The root shell it needs comes from `adb root` (the unit is debuggable), which writes nothing and is
  *   undone by a reboot. If it can't get that shell, it stops before touching any partition.
  *
@@ -35,13 +37,27 @@ import javax.net.ssl.HttpsURLConnection
  * mode). The firmware exposes it because it is debuggable with `ro.adb.secure=0`; [checkRootability] verifies
  * that, and much more, before the install is allowed to start.
  *
- * Magisk itself is not shipped with the app: it is downloaded from the official release channel over HTTPS
- * at install time and only used once its APK is signed by the real Magisk key ([MAGISK_CERT_SHA256]). That
- * means the unit needs internet the first time it is rooted; the verified copy is then kept for later retries.
+ * Magisk itself is not shipped with the app: it is downloaded from its official releases over HTTPS at
+ * install time, always in the one version this was tested with ([MAGISK_URL]). Which files the patcher needs
+ * changes between versions. It is only used if it is exactly that file and signed by the real Magisk key. The
+ * unit needs internet the first time it is rooted; the verified copy is then kept for later retries.
  */
 object EasyRoot {
-    /** Official Magisk update channel: carries the latest version and the APK link. */
-    private const val MAGISK_CHANNEL = "https://raw.githubusercontent.com/topjohnwu/magisk-files/master/stable.json"
+    /** When changing the version, compare [MAGISK_TOOLS] with what its boot_patch.sh uses, and try it. */
+    private const val MAGISK_VERSION = "30.6"
+    private const val MAGISK_URL = "https://github.com/topjohnwu/Magisk/releases/download/v$MAGISK_VERSION/Magisk-v$MAGISK_VERSION.apk"
+    private const val MAGISK_SHA256 = "f1ffc3c9a5614c251ba6bada308163acc3c3d844cf01d33f55a8bc151adc34ce"
+
+    /** What boot_patch.sh needs next to it, by where it is in the APK. */
+    private val MAGISK_TOOLS = mapOf(
+        "lib/arm64-v8a/libmagiskboot.so" to "magiskboot",
+        "lib/arm64-v8a/libmagiskinit.so" to "magiskinit",
+        "lib/arm64-v8a/libmagisk.so" to "magisk",
+        "lib/arm64-v8a/libinit-ld.so" to "init-ld",
+        "assets/boot_patch.sh" to "boot_patch.sh",
+        "assets/util_functions.sh" to "util_functions.sh",
+        "assets/stub.apk" to "stub.apk"
+    )
 
     /** The signing certificate (SHA-256 of the DER cert) of the official Magisk app, CN=John Wu. A download
      *  whose signer doesn't match this is never used. */
@@ -52,18 +68,15 @@ object EasyRoot {
     /** Where the verified Magisk download is kept (in app storage). */
     private const val MAGISK_FILE = "magisk-downloaded.apk"
 
-    /** Scratch space on the unit. Durable backups also go to [SDCARD_BACKUP_DIR]. */
+    /** The only platform this was made for and tested with. Others may start differently, see [isSupported]. */
+    private const val SUPPORTED_HARDWARE = "uis7870"
+    private const val SUPPORTED_SDK = "33"
+
+    /** Scratch space on the unit. The backups that are used are in [BootImages.BACKUP_DIR]. */
     private const val WORK = "/data/local/tmp/fytplusplus_root"
+
+    /** A copy of the backup for the user to take off the unit. Never flashed from here. */
     private const val SDCARD_BACKUP_DIR = "/sdcard/FytPlusPlus"
-    private const val BACKUP_GLOB = "stock_boot_*.img"
-
-    /** The Magisk module that keeps dudu's in-app updater from bootlooping a rooted unit. */
-    private const val BOOTLOOP_MODULE = "fytplusplus_otaguard"
-    private const val BOOTLOOP_MODULE_DIR = "/data/adb/modules/$BOOTLOOP_MODULE"
-
-    /** The module drops this once it is up; it is in the dir the status shell can already read, so no root
-     *  is needed just to see whether protection is on. A disabled or removed module leaves it gone. */
-    private const val BOOTLOOP_SENTINEL = "$SDCARD_BACKUP_DIR/otaguard_active"
 
     /** The first 8 bytes of every Android boot image. A read-back that doesn't start with it is rejected. */
     private const val BOOT_MAGIC = "ANDROID!"
@@ -77,14 +90,16 @@ object EasyRoot {
     /** The unit's own adb daemon. A fresh connection per command, so it follows adbd across an `adb root`. */
     private val adb = AdbImpl("127.0.0.1", 5555)
 
+    private val images = BootImages(::sh)
+    private val guard = BootloopGuard(images, ::sh)
+
     enum class RootState { UNKNOWN, NOT_ROOTED, ROOTED }
 
     /**
-     * Whether the unit is protected against the in-app updater bootlooping it (see [bootloopProtectionActive]).
-     * [NOT_ROOTED] and [UNKNOWN] are shown small, since protection only applies once rooted; [INACTIVE] is
-     * shown like an error and [ACTIVE] like a success.
+     * Whether the unit is protected against the in-app updater bootlooping it (see [BootloopGuard]).
+     * [NOT_ROOTED] and [UNKNOWN] are shown small, since protection only applies once rooted.
      */
-    enum class BootloopProtection { UNKNOWN, NOT_ROOTED, INACTIVE, ACTIVE }
+    enum class BootloopProtection { UNKNOWN, NOT_ROOTED, INACTIVE, PENDING, NOT_RUNNING, ACTIVE }
 
     data class RootStatus(val state: RootState, val magiskVersion: String? = null)
 
@@ -132,28 +147,55 @@ object EasyRoot {
      * Protection only means anything once rooted, so anything short of [RootState.ROOTED] is reported as
      * [BootloopProtection.NOT_ROOTED]/[BootloopProtection.UNKNOWN] (shown small).
      */
-    fun bootloopProtection(status: RootState): BootloopProtection = when {
-        status == RootState.UNKNOWN -> BootloopProtection.UNKNOWN
-        status != RootState.ROOTED -> BootloopProtection.NOT_ROOTED
-        bootloopProtectionActive() -> BootloopProtection.ACTIVE
-        else -> BootloopProtection.INACTIVE
+    fun bootloopProtection(status: RootState): BootloopProtection = when (status) {
+        RootState.UNKNOWN -> BootloopProtection.UNKNOWN
+        RootState.NOT_ROOTED -> BootloopProtection.NOT_ROOTED
+        RootState.ROOTED -> when (guard.state()) {
+            BootloopGuard.State.OFF -> BootloopProtection.INACTIVE
+            BootloopGuard.State.PENDING -> BootloopProtection.PENDING
+            BootloopGuard.State.NOT_RUNNING -> BootloopProtection.NOT_RUNNING
+            BootloopGuard.State.RUNNING -> BootloopProtection.ACTIVE
+        }
     }
 
-    /** True if the OTA-survival module is installed and enabled on the unit. */
-    private fun bootloopProtectionActive(): Boolean {
-        // The module's sentinel lives where the unprivileged status shell can read it (same place as backups).
-        if (exists(BOOTLOOP_SENTINEL)) return true
-        // Fallback for a shell that happens to have root: the Magisk module dir, enabled and not pending removal.
-        val dir = "/data/adb/modules/$BOOTLOOP_MODULE"
-        return sh("su -c '[ -e $dir/module.prop ] && [ ! -e $dir/disable ] && [ ! -e $dir/remove ] && echo Y' 2>/dev/null")
-            .stdout.contains("Y")
+    /** A stock-boot backup of the running firmware, or null. Shown so [restore] can be offered. */
+    fun findBackup(): String? = images.backups().firstOrNull()?.path
+
+    /** What became of the last boot image written since the unit was started. */
+    internal fun lastFlash(): BootImages.Flash? = images.lastFlash()
+
+    /** Waits for a boot image that is still being written, for example by an earlier process of the app. */
+    internal fun awaitFlash(): BootImages.Flash? = images.awaitFlash()
+
+    /** Null if [flash] put the wanted image in place, otherwise what to tell the user. */
+    internal fun flashProblem(flash: BootImages.Flash): String? = when (flash.state) {
+        BootImages.FlashState.DONE -> null
+        BootImages.FlashState.RUNNING -> str(R.string.easy_root_flash_running)
+        BootImages.FlashState.REFUSED -> str(R.string.easy_root_flash_refused, flash.detail)
+        BootImages.FlashState.REVERTED -> str(R.string.easy_root_flash_reverted)
+        BootImages.FlashState.DAMAGED -> str(R.string.easy_root_flash_damaged)
     }
 
-    /** The newest stock-boot backup on the unit, or null. Shown so [restore] can be offered. */
-    fun findBackup(): String? {
-        val out = sh("ls -1t $SDCARD_BACKUP_DIR/$BACKUP_GLOB $WORK/$BACKUP_GLOB 2>/dev/null")
-        return out.stdout.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }
+    /** Why the unit must not be restarted after [flash], for the user; null if it may be. */
+    internal fun rebootProblem(flash: BootImages.Flash?): String? = when (flash?.state) {
+        BootImages.FlashState.RUNNING, BootImages.FlashState.DAMAGED -> flashProblem(flash)
+        else -> null
     }
+
+    fun isMagiskAppInstalled(): Boolean = sh("pm path $MAGISK_PACKAGE").stdout.contains("package:")
+
+    private fun flash(context: Context, kind: BootImages.FlashKind, image: String, sha256: String, device: String, stock: BootImages.Backup): BootImages.Flash =
+        images.flash(asset(context, "easyroot/bootflash.sh"), kind, image, sha256, device, stock)
+
+    /**
+     * Whether rooting is known to be safe on this platform. Older Android versions stop a detached write when
+     * adbd restarts, newer ones may boot from other partitions, and other units may insist on a signed boot
+     * image. A value that couldn't be read is empty, and so not supported.
+     *
+     * @param hardware `ro.hardware`; `ro.board.platform` names another chip (ums9620) on the UIS7870
+     */
+    internal fun isSupported(hardware: String, sdk: String): Boolean =
+        hardware.startsWith(SUPPORTED_HARDWARE, ignoreCase = true) && sdk == SUPPORTED_SDK
 
     /**
      * Reads everything that decides whether rooting this unit is safe. Only reads; changes nothing. The
@@ -175,8 +217,16 @@ object EasyRoot {
         val isFyt = exists("/odm/app/fyt.prop")
         checks += RootCheck(str(R.string.easy_root_fyt_head_unit), isFyt, "/odm/app/fyt.prop")
 
+        val hardware = prop("ro.hardware")
+        val sdk = prop("ro.build.version.sdk")
+        val supported = isSupported(hardware, sdk)
+        checks += RootCheck(
+            str(R.string.easy_root_supported_platform), supported,
+            "ro.hardware=${hardware.ifEmpty { "(unset)" }}, ro.build.version.sdk=${sdk.ifEmpty { "(unset)" }}"
+        )
+
         val secureBoot = prop("ro.secure_boot.state")
-        val secureBootOk = secureBoot == "0" || secureBoot.isEmpty()
+        val secureBootOk = secureBoot == "0"
         checks += RootCheck(str(R.string.easy_root_secure_boot_relaxed), secureBootOk, "ro.secure_boot.state=${secureBoot.ifEmpty { "(unset)" }}")
 
         val debuggableRaw = prop("ro.debuggable")
@@ -184,8 +234,12 @@ object EasyRoot {
         checks += RootCheck(str(R.string.easy_root_adb_root_allowed), debuggable, "ro.debuggable=${debuggableRaw.ifEmpty { "(unset)" }}")
 
         val adbSecure = prop("ro.adb.secure")
-        val adbSecureOk = adbSecure == "0" || adbSecure.isEmpty()
+        val adbSecureOk = adbSecure == "0"
         checks += RootCheck(str(R.string.easy_root_unsigned_adb_allowed), adbSecureOk, "ro.adb.secure=${adbSecure.ifEmpty { "(unset)" }}")
+
+        // A supported unit sets all of them, so an empty one is a failed read and says nothing.
+        val unread = listOf("ro.secure_boot.state" to secureBoot, "ro.debuggable" to debuggableRaw, "ro.adb.secure" to adbSecure)
+            .firstOrNull { (_, value) -> value.isEmpty() }?.first
 
         val slot = prop("ro.boot.slot_suffix")
         val bootDevice = "/dev/block/by-name/boot$slot"
@@ -196,15 +250,29 @@ object EasyRoot {
         val notRooted = status.state != RootState.ROOTED
         checks += RootCheck(str(R.string.common_not_rooted_yet), notRooted, if (notRooted) null else str(R.string.easy_root_magisk_already_installed))
 
-        val canRoot = isFyt && secureBootOk && debuggable && adbSecureOk && bootOk && notRooted
+        // A patched boot only shows as root after the reboot. Until then the boot partition isn't stock.
+        val flashBlocker = images.lastFlash()?.let { flash ->
+            when (flash.state) {
+                BootImages.FlashState.DONE -> str(R.string.easy_root_almost_done_reboot_finish)
+                BootImages.FlashState.RUNNING, BootImages.FlashState.DAMAGED -> flashProblem(flash)
+                BootImages.FlashState.REFUSED, BootImages.FlashState.REVERTED -> null
+            }
+        }
+
+        val canRoot = isFyt && supported && secureBootOk && debuggable && adbSecureOk && bootOk && notRooted && flashBlocker == null
         val blocker = when {
             !isFyt -> str(R.string.easy_root_this_doesnt_look_like_fyt)
+            !supported -> str(
+                R.string.easy_root_platform_not_supported,
+                hardware.ifEmpty { "?" }, prop("ro.build.version.release").ifEmpty { "?" }
+            )
+            unread != null -> str(R.string.easy_root_couldnt_read_value, unread)
             !secureBootOk -> str(R.string.easy_root_secure_boot_ro_secure_boot, secureBoot)
             !debuggable -> str(R.string.easy_root_unit_isnt_debuggable_ro_debuggable, debuggableRaw)
             !adbSecureOk -> str(R.string.easy_root_adb_requires_signed_keys_here)
             !bootOk -> str(R.string.easy_root_couldnt_find_boot_partition_at, bootDevice)
             !notRooted -> str(R.string.easy_root_this_unit_already_rooted_nothing)
-            else -> null
+            else -> flashBlocker
         }
         return Rootability(checks, canRoot, blocker, slot, bootDevice)
     }
@@ -215,8 +283,7 @@ object EasyRoot {
 
     /**
      * Installs Magisk permanently. Reports progress through [onStep] (a short label) and [log] (detail). On
-     * failure it returns a [Result] whose message is safe to show; whenever it stops after reading the boot
-     * image, a verified backup already exists and nothing was flashed unless the message says so.
+     * failure it returns a [Result] whose message is safe to show; nothing was flashed unless it says so.
      */
     fun install(context: Context, onStep: (String) -> Unit, log: (String) -> Unit): Result<InstallOutcome> {
         onStep(str(R.string.common_checking_unit))
@@ -245,24 +312,18 @@ object EasyRoot {
 
         val tag = sanitize(prop("ro.build.display.id").ifBlank { prop("ro.build.id") }.ifBlank { "boot" })
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-        val backupName = "stock_boot_${tag}_$stamp.img"
+        val backupName = "stock_boot_${tag}_$stamp"
 
         onStep(str(R.string.easy_root_reading_current_boot_image))
         sh("rm -rf $WORK; mkdir -p $WORK")
         val dump = sh("dd if=$bootDevice of=$WORK/boot.img", DD_TIMEOUT_MS)
-        if (!dump.isSuccess || !isBootImage("$WORK/boot.img")) {
+        val size = sh("blockdev --getsize64 $bootDevice").stdout.trim().toLongOrNull()
+        val stockSha = images.sha256("$WORK/boot.img")
+        // The checksum of the partition itself: a full storage leaves a file that is cut off.
+        if (!dump.isSuccess || !isBootImage("$WORK/boot.img") || size == null || stockSha == null || stockSha != images.sha256(bootDevice, size)) {
+            sh("rm -rf $WORK")
             return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_read_boot_partition_nothing)))
         }
-
-        onStep(str(R.string.easy_root_backing_up_stock_boot_image))
-        sh("cp $WORK/boot.img $WORK/$backupName")
-        sh("mkdir -p $SDCARD_BACKUP_DIR; cp $WORK/boot.img $SDCARD_BACKUP_DIR/$backupName")
-        val sdBackup = "$SDCARD_BACKUP_DIR/$backupName"
-        val backupOk = isBootImage(sdBackup) || isBootImage("$WORK/$backupName")
-        if (!backupOk) {
-            return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_make_backup_stock_boot)))
-        }
-        log("Backup saved to $sdBackup")
 
         onStep(str(R.string.easy_root_preparing_magisk))
         val tools = try {
@@ -270,73 +331,82 @@ object EasyRoot {
         } catch (e: Exception) {
             return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_unpack_magisk_nothing_was, e.message)))
         }
-        val copy = sh(
-            "cp ${tools}/magiskboot ${tools}/magiskinit ${tools}/magisk64 ${tools}/magisk32 " +
-                "${tools}/boot_patch.sh ${tools}/util_functions.sh ${tools}/stub.apk ${tools}/magisk.apk $WORK/ && " +
-                "chmod 0755 $WORK/magiskboot $WORK/magiskinit $WORK/magisk64 $WORK/magisk32 $WORK/boot_patch.sh"
-        )
+        val files = (MAGISK_TOOLS.values + "magisk.apk").joinToString(" ") { "$tools/$it" }
+        val copy = sh("cp $files $WORK/ && cd $WORK && chmod 0755 ${MAGISK_TOOLS.values.joinToString(" ")}")
         if (!copy.isSuccess) {
             return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_stage_magisk_unit_nothing)))
         }
 
+        onStep(str(R.string.easy_root_backing_up_stock_boot_image))
+        if (!images.isStock("$WORK/boot.img", WORK)) {
+            return Result.failure(IllegalStateException(str(R.string.easy_root_boot_not_stock)))
+        }
+        val backup = images.saveBackup("$WORK/boot.img", stockSha, backupName)
+            ?: return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_make_backup_stock_boot)))
+        log("Backup saved to ${backup.path}")
+        val sdBackup = "$SDCARD_BACKUP_DIR/$backupName.img"
+        sh("mkdir -p $SDCARD_BACKUP_DIR; cp $WORK/boot.img $sdBackup", DD_TIMEOUT_MS)
+        if (images.sha256(sdBackup) == stockSha) {
+            log("Copy for you to keep: $sdBackup")
+        } else {
+            sh("rm -f $sdBackup")
+            log("Couldn't put a copy on $SDCARD_BACKUP_DIR.")
+        }
+
         onStep(str(R.string.easy_root_patching_boot_image))
-        // The official Magisk patcher, run exactly as the Magisk app runs it. Keeps the stock verity and
-        // encryption flags so the unit boots as before.
+        // The official Magisk patcher, run as the Magisk app runs it. Keeps the stock verity and encryption
+        // flags so the unit boots as before. BOOTMODE must be true, as this is a running system: for a
+        // recovery, the script would unmount /system and /vendor when it fails.
         val patch = sh(
             "cd $WORK && KEEPVERITY=true KEEPFORCEENCRYPT=true PATCHVBMETAFLAG=false RECOVERYMODE=false " +
-                "BOOTMODE=false sh ./boot_patch.sh boot.img 2>&1",
+                "BOOTMODE=true sh ./boot_patch.sh boot.img 2>&1",
             PATCH_TIMEOUT_MS
         )
         patch.stdout.lineSequence().forEach { if (it.isNotBlank()) log(it.trimEnd()) }
-        if (!patch.isSuccess || !isBootImage("$WORK/new-boot.img")) {
+        val patchedSha = images.sha256("$WORK/new-boot.img")
+        if (!patch.isSuccess || !isBootImage("$WORK/new-boot.img") || patchedSha == null) {
             return Result.failure(IllegalStateException(str(R.string.easy_root_patching_failed_so_nothing_was)))
         }
 
         onStep(str(R.string.easy_root_writing_patched_boot_image))
-        val flash = sh("dd if=$WORK/new-boot.img of=$bootDevice", DD_TIMEOUT_MS)
-        if (!flash.isSuccess) {
-            return Result.failure(
-                IllegalStateException(
-                    str(R.string.easy_root_writing_boot_image_failed_use, flash.stderr.ifBlank { str(R.string.common_unknown_error) })
-                )
-            )
-        }
+        val flash = flash(context, BootImages.FlashKind.ROOT, "$WORK/new-boot.img", patchedSha, bootDevice, backup)
+        log("Flash: ${flash.state} ${flash.detail}".trim())
+        // If it is still running it needs the files in WORK, so nothing is cleaned up here.
+        flashProblem(flash)?.let { return Result.failure(IllegalStateException(it)) }
 
         onStep(str(R.string.easy_root_installing_magisk_app))
-        val size = sh("stat -c %s $WORK/magisk.apk").stdout.trim()
-        val appInstalled = if (size.toLongOrNull() != null) {
-            val inst = sh("cat $WORK/magisk.apk | pm install -r -S $size", INSTALL_TIMEOUT_MS)
+        val apkSize = sh("stat -c %s $WORK/magisk.apk").stdout.trim()
+        val appInstalled = if (apkSize.toLongOrNull() != null) {
+            val inst = sh("cat $WORK/magisk.apk | pm install -r -S $apkSize", INSTALL_TIMEOUT_MS)
             if (inst.isSuccess) log("Magisk app installed.")
             else log("Flashed, but installing the Magisk app failed (${inst.stderr.take(120)}). You can install it by hand.")
             inst.isSuccess
         } else false
 
-        // Keep only the backups; drop the rest of the scratch space.
-        sh("cd $WORK 2>/dev/null && rm -f boot.img new-boot.img ramdisk.cpio kernel* dtb* magiskboot magiskinit " +
-            "magisk32 magisk64 magisk*.xz stub* *.sh config* stock_boot.img 2>/dev/null")
-
-        return Result.success(InstallOutcome(sdBackup, appInstalled))
+        sh("rm -rf $WORK")
+        return Result.success(InstallOutcome(backup.path, appInstalled))
     }
 
-    /** Writes the newest stock-boot backup back to the boot partition. */
-    fun restore(onStep: (String) -> Unit, log: (String) -> Unit): Result<String> {
+    /** Writes the stock boot of the running firmware back to the boot partition. */
+    fun restore(context: Context, onStep: (String) -> Unit, log: (String) -> Unit): Result<String> {
+        images.lastFlash()?.takeIf { it.state == BootImages.FlashState.RUNNING }?.let {
+            return Result.failure(IllegalStateException(flashProblem(it)))
+        }
         onStep(str(R.string.easy_root_switching_adb_root))
         adb.restartAsRoot()
         if (!awaitRootShell()) {
             return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_get_root_shell_over)))
         }
-        val backup = findBackup()
+        val backup = images.intactBackup()
             ?: return Result.failure(IllegalStateException(str(R.string.easy_root_no_stock_boot_backup_was)))
-        if (!isBootImage(backup)) {
-            return Result.failure(IllegalStateException(str(R.string.easy_root_backup_doesnt_look_like_boot)))
-        }
         val slot = prop("ro.boot.slot_suffix")
         val bootDevice = "/dev/block/by-name/boot$slot"
         onStep(str(R.string.easy_root_restoring_stock_boot_image))
-        log("Writing $backup to $bootDevice")
-        val flash = sh("dd if=$backup of=$bootDevice", DD_TIMEOUT_MS)
-        return if (flash.isSuccess) Result.success(backup)
-        else Result.failure(IllegalStateException(str(R.string.easy_root_restore_failed, flash.stderr.ifBlank { str(R.string.common_unknown_error) })))
+        log("Writing ${backup.path} to $bootDevice")
+        val flash = flash(context, BootImages.FlashKind.RESTORE, backup.path, backup.sha256, bootDevice, backup)
+        log("Flash: ${flash.state} ${flash.detail}".trim())
+        val problem = flashProblem(flash) ?: return Result.success(backup.path)
+        return Result.failure(IllegalStateException(problem))
     }
 
     // endregion
@@ -344,108 +414,58 @@ object EasyRoot {
     // region bootloop protection
 
     /**
-     * Installs the OTA-survival Magisk module (["bootloop protection"][bootloopProtection]). The module runs a
-     * small root watcher at every boot that, the moment dudu's in-app updater starts applying a firmware
-     * update, writes the **stock** boot image back onto the active slot. A delta update reads the active boot
-     * as its patch source and checks its hash; Magisk changed that boot, so without this the update fails and
-     * can bootloop the unit. Restoring stock first makes the source hash match, so the update applies cleanly.
+     * Installs the module of [BootloopGuard]: when dudu's in-app updater begins an update, it writes the
+     * **stock** boot image back onto the active slot, which the update needs as its source. After the update
+     * the unit is on stock (unrooted) boot, so it must be rooted again. It never patches the inactive slot.
      *
-     * This is the minimal, bootloop-killing tier: after the update the unit is on stock (unrooted) boot, so
-     * root is lost and the unit must be rooted again (one tap here). It never patches the inactive slot.
-     *
-     * It needs a verified stock-boot backup to restore (the one [install] saved); without one it refuses,
-     * since there would be nothing to restore. The watcher only starts after the next reboot, but the module
-     * is armed (and [bootloopProtectionActive] true) as soon as this returns.
+     * It needs a verified stock-boot backup of the running firmware (the one [install] saved); without one it
+     * refuses, since there would be nothing to restore. It starts with the next reboot.
      */
     fun installBootloopProtection(context: Context, onStep: (String) -> Unit, log: (String) -> Unit): Result<Unit> {
         onStep(str(R.string.easy_root_switching_adb_root))
         adb.restartAsRoot()
         if (!awaitRootShell()) return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_get_root_shell_over)))
-
-        val backup = findBackup()
-        if (backup == null || !isBootImage(backup)) {
-            return Result.failure(IllegalStateException(str(R.string.easy_root_bootloop_no_backup)))
-        }
-
         onStep(str(R.string.easy_root_bootloop_enabling))
-        val dir = BOOTLOOP_MODULE_DIR
-        if (!sh("rm -rf $dir && mkdir -p $dir").isSuccess) {
-            return Result.failure(IllegalStateException(str(R.string.easy_root_bootloop_failed, "module dir")))
-        }
-        val wrote = try {
-            putAsset(context, "otaguard/module.prop", "$dir/module.prop") &&
-                putAsset(context, "otaguard/service.sh", "$dir/service.sh", "0755") &&
-                putAsset(context, "otaguard/otaguard.sh", "$dir/otaguard.sh", "0755") &&
-                putAsset(context, "otaguard/uninstall.sh", "$dir/uninstall.sh", "0755")
-        } catch (e: Exception) {
-            log("Couldn't read module assets: ${e.message}")
-            false
-        }
-        if (!wrote) {
-            sh("rm -rf $dir")
-            return Result.failure(IllegalStateException(str(R.string.easy_root_bootloop_failed, "write")))
-        }
-        // Copy the stock boot into the module and verify it, so protection never depends on /sdcard and the
-        // watcher has a known-good image to restore.
-        sh("cp \"$backup\" $dir/stock_boot.img")
-        if (!isBootImage("$dir/stock_boot.img")) {
-            sh("rm -rf $dir; rm -f $BOOTLOOP_SENTINEL")
-            return Result.failure(IllegalStateException(str(R.string.easy_root_bootloop_failed, "stock image")))
-        }
-        // Record exactly which firmware this stock boot belongs to. The watcher refuses to write boot unless
-        // the running firmware still matches this, so a wrong-version image can never be flashed — the whole
-        // point being zero bootloops. The format must match otaguard.sh's cur_build().
-        val stamp = "${prop("ro.build.fingerprint")}|${prop("ro.fota.version")}"
-        if (!putText("$dir/stock_build", stamp)) {
-            sh("rm -rf $dir; rm -f $BOOTLOOP_SENTINEL")
-            return Result.failure(IllegalStateException(str(R.string.easy_root_bootloop_failed, "stamp")))
-        }
-        // Arm now: the watcher rewrites this at every boot, but writing it here means the UI reflects
-        // protection immediately and the state survives even before the first reboot. Presence = on.
-        sh("mkdir -p $SDCARD_BACKUP_DIR && printf '1' > $BOOTLOOP_SENTINEL")
-        log("Bootloop protection installed at $dir for firmware: $stamp")
+        guard.install { asset(context, it) }?.let { return Result.failure(IllegalStateException(it)) }
+        log("Bootloop protection installed at ${BootloopGuard.MODULE_DIR}")
         return Result.success(Unit)
     }
 
-    /** Removes the OTA-survival module and disarms protection. */
+    /** Stops and removes the module of [BootloopGuard]. */
     fun removeBootloopProtection(onStep: (String) -> Unit, log: (String) -> Unit): Result<Unit> {
         onStep(str(R.string.easy_root_switching_adb_root))
         adb.restartAsRoot()
         if (!awaitRootShell()) return Result.failure(IllegalStateException(str(R.string.easy_root_couldnt_get_root_shell_over)))
         onStep(str(R.string.easy_root_bootloop_disabling))
-        val dir = BOOTLOOP_MODULE_DIR
-        // Stop the running watcher, tell Magisk to delete the module next boot, and drop the scripts and the
-        // sentinel now so nothing re-arms it in the meantime.
-        sh("pkill -f otaguard.sh 2>/dev/null; rm -f $dir/service.sh $dir/otaguard.sh; touch $dir/remove; rm -f $BOOTLOOP_SENTINEL")
+        guard.remove()?.let { return Result.failure(IllegalStateException(it)) }
         log("Bootloop protection turned off.")
         return Result.success(Unit)
     }
 
-    /** Copies an app asset to [destPath] on the unit (as the current shell), as LF text with mode [mode]. */
-    private fun putAsset(context: Context, assetPath: String, destPath: String, mode: String = "0644"): Boolean {
-        val bytes = context.assets.open(assetPath).use { it.readBytes() }
-        val lf = String(bytes, Charsets.UTF_8).replace("\r\n", "\n").replace("\r", "\n")
-        return putBytes(lf.toByteArray(Charsets.UTF_8), destPath, mode)
-    }
-
-    /** Writes [text] verbatim to [destPath] on the unit. Base64 on the wire, so any characters are safe. */
-    private fun putText(destPath: String, text: String): Boolean =
-        putBytes(text.toByteArray(Charsets.UTF_8), destPath, "0644")
-
-    private fun putBytes(bytes: ByteArray, destPath: String, mode: String): Boolean {
-        val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-        return sh("echo '$b64' | base64 -d > \"$destPath\" && chmod $mode \"$destPath\"").isSuccess
-    }
+    /** A script or text from the assets, with the line endings the unit's shell needs. */
+    private fun asset(context: Context, path: String): ByteArray =
+        context.assets.open(path).use { it.readBytes() }.toString(Charsets.UTF_8)
+            .replace("\r\n", "\n").replace("\r", "\n").toByteArray(Charsets.UTF_8)
 
     // endregion
 
     // region install
 
-    /** Reboots the unit (as root). The command never returns cleanly, so its result is ignored. */
-    fun reboot() {
+    /**
+     * Reboots the unit (as root), but never into a boot image that is damaged or only half written. The
+     * command never returns cleanly, so its result is ignored.
+     *
+     * @return why it wasn't tried, or null
+     */
+    fun reboot(): String? {
         adb.restartAsRoot()
         awaitRootShell()
+        // Checked last: the bootloop protection may have begun to write by itself in the meantime.
+        val last = images.lastFlash()
+        val flash = if (last?.state == BootImages.FlashState.RUNNING) images.awaitFlash() ?: last else last
+        rebootProblem(flash)?.let { return it }
         sh("reboot", 5_000L)
+        return null
     }
 
     // endregion
@@ -460,57 +480,48 @@ object EasyRoot {
     }
 
     /**
-     * Returns a Magisk APK that is proven to be the official one. A previously verified download is reused;
-     * otherwise the latest is fetched from the official channel over HTTPS. Throws (with a short message) on
-     * any network problem or if the download is not signed by Magisk's key.
+     * Returns the Magisk APK in the version this was tested with. An earlier download is reused. Throws (with
+     * a short message) on any network problem or if the download isn't exactly the expected file.
      */
     private fun obtainMagisk(context: Context, log: (String) -> Unit): File {
         val file = File(context.filesDir, MAGISK_FILE)
         if (file.exists() && verifyMagisk(context, file)) {
-            log("Using the Magisk already downloaded.")
+            log("Using the Magisk $MAGISK_VERSION already downloaded.")
             return file
         }
-        log("Looking up the latest Magisk…")
-        val channel = JSONObject(httpGet(MAGISK_CHANNEL)).getJSONObject("magisk")
-        val link = channel.getString("link")
-        val version = channel.optString("version")
-        log("Downloading Magisk ${version.ifBlank { "" }}".trim() + "…")
+        log("Downloading Magisk $MAGISK_VERSION…")
         val temp = File(context.filesDir, "$MAGISK_FILE.part")
-        download(link, temp)
-        if (!verifyMagisk(context, temp)) {
-            temp.delete()
-            error(str(R.string.easy_root_download_wasnt_signed_by_magisk))
-        }
-        if (!temp.renameTo(file)) {
+        try {
+            download(MAGISK_URL, temp)
+            if (!verifyMagisk(context, temp)) error(str(R.string.easy_root_download_wasnt_signed_by_magisk))
             file.delete()
             if (!temp.renameTo(file)) error(str(R.string.easy_root_couldnt_store_download))
+        } finally {
+            temp.delete()
         }
-        log("Magisk ${version.ifBlank { "" }} verified.".replace("  ", " "))
+        log("Magisk $MAGISK_VERSION verified.")
         return file
     }
 
-    /** True only if [file] is an APK named [MAGISK_PACKAGE] and signed by [MAGISK_CERT_SHA256]. */
+    /** True only if [file] is the release [MAGISK_SHA256] stands for, and signed by [MAGISK_CERT_SHA256]. */
     private fun verifyMagisk(context: Context, file: File): Boolean {
         return try {
-            @Suppress("DEPRECATION")
-            val flags = PackageManager.GET_SIGNING_CERTIFICATES
-            val info = context.packageManager.getPackageArchiveInfo(file.path, flags) ?: return false
+            val sha = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    sha.update(buffer, 0, count)
+                }
+            }
+            if (sha.digest().toHex() != MAGISK_SHA256) return false
+            val info = context.packageManager.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES) ?: return false
             if (info.packageName != MAGISK_PACKAGE) return false
             val signers = info.signingInfo?.apkContentsSigners ?: return false
-            val sha = MessageDigest.getInstance("SHA-256")
-            signers.any { sha.digest(it.toByteArray()).toHex().equals(MAGISK_CERT_SHA256, ignoreCase = true) }
+            signers.any { sha.digest(it.toByteArray()).toHex() == MAGISK_CERT_SHA256 }
         } catch (_: Exception) {
             false
-        }
-    }
-
-    private fun httpGet(url: String): String {
-        val conn = openFollowing(url)
-        try {
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) error(str(R.string.easy_root_server_answered, conn.responseCode))
-            return conn.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            conn.disconnect()
         }
     }
 
@@ -553,15 +564,6 @@ object EasyRoot {
 
     /** Unpacks the Magisk tools from [apk] into private storage; returns their directory. */
     private fun extractTools(context: Context, apk: File): String {
-        val entries = mapOf(
-            "lib/arm64-v8a/libmagiskboot.so" to "magiskboot",
-            "lib/arm64-v8a/libmagiskinit.so" to "magiskinit",
-            "lib/arm64-v8a/libmagisk64.so" to "magisk64",
-            "lib/armeabi-v7a/libmagisk32.so" to "magisk32",
-            "assets/boot_patch.sh" to "boot_patch.sh",
-            "assets/util_functions.sh" to "util_functions.sh",
-            "assets/stub.apk" to "stub.apk"
-        )
         val dir = File(context.filesDir, "magiskroot").apply { mkdirs() }
         // The whole app is needed once more for `pm install`.
         apk.copyTo(File(dir, "magisk.apk"), overwrite = true)
@@ -570,13 +572,13 @@ object EasyRoot {
             ZipInputStream(input).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
-                    val target = entries[entry.name] ?: continue
+                    val target = MAGISK_TOOLS[entry.name] ?: continue
                     File(dir, target).outputStream().use { zip.copyTo(it) }
                     found += entry.name
                 }
             }
         }
-        val missing = entries.keys - found
+        val missing = MAGISK_TOOLS.keys - found
         if (missing.isNotEmpty()) error(str(R.string.easy_root_missing, missing.joinToString()))
         return dir.absolutePath
     }

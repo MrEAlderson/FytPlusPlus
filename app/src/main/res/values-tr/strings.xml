@@ -1140,12 +1140,15 @@
     <string name="easy_root_no_answer_127_0_0">127.0.0.1:5555 üzerinde yanıt yok</string>
     <string name="easy_root_cant_reach_units_adb_open">Ünitenin adb\'sine ulaşılamıyor. Android geliştirici ayarlarını açın (PIN 7870), en üstteki ilk seçeneği (host/USB hata ayıklama ile ilgili olanı) açın, sonra denetimi yeniden çalıştırın.</string>
     <string name="easy_root_fyt_head_unit">FYT ünitesi</string>
+    <string name="easy_root_supported_platform">Desteklenen yonga ve Android sürümü</string>
     <string name="easy_root_secure_boot_relaxed">Secure boot gevşetilmiş</string>
     <string name="easy_root_adb_root_allowed">adb root\'a izin var</string>
     <string name="easy_root_unsigned_adb_allowed">İmzasız adb\'ye izin var</string>
     <string name="easy_root_boot_partition_found">Boot bölümü bulundu</string>
     <string name="easy_root_magisk_already_installed">Magisk zaten yüklü</string>
     <string name="easy_root_this_doesnt_look_like_fyt">Bu bir FYT ünitesine benzemiyor (/odm/app/fyt.prop yok). Easy Root yalnızca FYT ünitelerini destekler.</string>
+    <string name="easy_root_platform_not_supported">Easy Root yalnızca UIS7870 yongalı ve Android 13 yüklü üniteleri destekler. Bu ünite %1$s ve Android %2$s bildiriyor. Güvenlik için root engellendi.</string>
+    <string name="easy_root_couldnt_read_value">Üniteden %1$s okunamadı. Denetimi yeniden çalıştırın. O zamana kadar güvenlik için root engellendi.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure boot açık (ro.secure_boot.state=%1$s). Yamalı bir boot reddedilirdi, bu yüzden bu ünitede root engellendi.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Ünitede hata ayıklama yapılamıyor (ro.debuggable=%1$s), bu yüzden adb root olamaz. Root engellendi.</string>
     <string name="easy_root_adb_requires_signed_keys_here">adb burada imzalı anahtar istiyor (ro.adb.secure=1), bu desteklenmiyor. Root engellendi.</string>
@@ -1167,15 +1170,16 @@
     <string name="easy_root_patching_boot_image">Boot imajı yamalanıyor</string>
     <string name="easy_root_patching_failed_so_nothing_was">Yamalama başarısız oldu, bu yüzden hiçbir şey yazılmadı. Orijinal yedek güvende.</string>
     <string name="easy_root_writing_patched_boot_image">Yamalı boot imajı yazılıyor</string>
-    <string name="easy_root_writing_boot_image_failed_use">Boot imajı yazılamadı: %1$s. Yedeği geri koymak için “Orijinal boot\'u geri yükle”yi kullanın, sonra yeniden deneyin.</string>
+    <string name="easy_root_flash_running">Boot imajı hâlâ yazılıyor. Üniteyi kapatmayın.</string>
+    <string name="easy_root_flash_refused">Boot imajı yazılmadı (%1$s). Hiçbir şey değiştirilmedi.</string>
+    <string name="easy_root_flash_reverted">Yeni boot imajı sağlam yazılamadı, bu yüzden orijinal boot geri yüklendi. Ünite eskisi gibi açılır.</string>
+    <string name="easy_root_flash_damaged">Boot bölümü hasar görmüş olabilir. Üniteyi yeniden başlatmayın ve kapatmayın. Şimdi \"Orijinal boot\'u geri yükle\" seçeneğini kullanın.</string>
+    <string name="easy_root_boot_not_stock">Bu ünitedeki boot imajı orijinal değil, bu yüzden yedeklenemez. Hiçbir şey değiştirilmedi.</string>
     <string name="easy_root_installing_magisk_app">Magisk uygulaması yükleniyor</string>
-    <string name="easy_root_no_stock_boot_backup_was">Ünitede orijinal boot yedeği bulunamadı.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">Yedek bir boot imajına benzemiyor, bu yüzden yazılmadı.</string>
+    <string name="easy_root_no_stock_boot_backup_was">Ünitede yüklü ürün yazılımı için doğrulanmış orijinal boot yedeği bulunamadı.</string>
     <string name="easy_root_restoring_stock_boot_image">Orijinal boot imajı geri yükleniyor</string>
-    <string name="easy_root_restore_failed">Geri yükleme başarısız: %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">indirilen dosya Magisk tarafından imzalanmamış</string>
     <string name="easy_root_couldnt_store_download">indirilen dosya saklanamadı</string>
-    <string name="easy_root_server_answered">sunucunun yanıtı: %1$s</string>
     <string name="easy_root_download_answered">indirmenin yanıtı: %1$s</string>
     <string name="easy_root_download_was_too_small">indirilen dosya çok küçük</string>
     <string name="easy_root_refusing_non_https_link">HTTPS olmayan bağlantı reddedildi</string>
@@ -1188,7 +1192,7 @@
     <string name="easy_root_rooted">Root\'lu</string>
     <string name="easy_root_not_rooted">Root değil</string>
     <string name="easy_root_open_check">Denetlemek için açın</string>
-    <string name="easy_root_how_works_easy_root_downloads">Nasıl çalışır: Easy Root, resmi Magisk uygulamasını indirir (yani her zaman güncel sürümdür, eskimiş bir gömülü sürüm değil), gerçekten Magisk tarafından imzalandığını denetler, sonra ünitenizde zaten bulunan boot imajını okur, Magisk\'e tam olarak o imajı yamalatır ve aynı yuvaya geri yazar. Yama kendi yazılımınızdan oluşturulduğu için, root sonrası açılış döngüsüne yol açan “yanlış sürüm” olamaz. Ünitenin ilk seferde internete ihtiyacı vardır; doğrulanan indirme sonrası için saklanır.\n\nNeyi korur: herhangi bir şey yazmadan önce orijinal boot imajınızı üniteye ve dahili depolamaya (/sdcard/FytPlusPlus) kaydeder ve o yedek başarısız olduysa yazmayı reddeder. Önce yamalı imajın gerçek bir boot imajı olduğu denetlenir. Yalnızca etkin yuva değişir; diğer yuva orijinal boot\'unu korur.\n\nBir açılış takılırsa: Magisk\'in güvenli moduna girmek için DUDU logosu belirdiği anda direksiyondaki “ses kıs” tuşunu basılı tutun ya da buraya dönüp “Orijinal boot\'u geri yükle”yi kullanın.\n\nRoot sonrası: güncellemeleri uygulama içi güncelleyiciyle değil, USB bellekten yükleyin — güncelleyici root\'lu bir üniteyi açılış döngüsüne sokabilir. Her yazılım güncellemesinden sonra yeniden root yapmanız gerekir.</string>
+    <string name="easy_root_how_works_easy_root_downloads">Nasıl çalışır: Easy Root, resmi Magisk uygulamasını indirir (her zaman FYT++ ile denenmiş sürüm), gerçekten Magisk tarafından imzalandığını denetler, sonra ünitenizde zaten bulunan boot imajını okur, Magisk\'e tam olarak o imajı yamalatır ve aynı yuvaya geri yazar. Yama kendi yazılımınızdan oluşturulduğu için, root sonrası açılış döngüsüne yol açan “yanlış sürüm” olamaz. Ünitenin ilk seferde internete ihtiyacı vardır; doğrulanan indirme sonrası için saklanır.\n\nNeyi korur: herhangi bir şey yazmadan önce orijinal boot imajınızı üniteye ve dahili depolamaya (/sdcard/FytPlusPlus) kaydeder ve o yedek başarısız olduysa yazmayı reddeder. Önce yamalı imajın gerçek bir boot imajı olduğu denetlenir. Yalnızca etkin yuva değişir.\n\nBaşlamadan önce: tam resmi yazılımın bulunduğu bir USB bellek hazırlayın. Ünite artık açılmazsa onu kurtarmanın en güvenilir yolu budur. Aşağıdaki “Ünite açılmıyorsa” bölümüne bakın.\n\nRoot sonrası: güncellemeleri uygulama içi güncelleyiciyle değil, USB bellekten yükleyin — güncelleyici root\'lu bir üniteyi açılış döngüsüne sokabilir. Her yazılım güncellemesinden sonra yeniden root yapmanız gerekir.</string>
     <string name="easy_root_what_does_safety_net">Ne yapar ve güvenlik ağı</string>
     <string name="easy_root_this_head_unit_rooted">Bu ünite root\'lu</string>
     <string name="easy_root_run_safety_check_then_install">Güvenlik denetimini çalıştırın, sonra Magisk\'i yükleyin. Herhangi bir şey yazılmadan önce yedek alınır.</string>
@@ -1206,7 +1210,7 @@
     <string name="easy_root_almost_done_reboot_finish">Neredeyse bitti — bitirmek için yeniden başlatın</string>
     <string name="easy_root_reboot_now">Şimdi yeniden başlat</string>
     <string name="easy_root_root_this_head_unit_now">Bu ünite şimdi root yapılsın mı?</string>
-    <string name="easy_root_this_takes_minute_or_two">Bir iki dakika sürer ve Magisk\'i almak için ünitenin çevrimiçi olması gerekir. Bu sırada aracı kapatmayın.</string>
+    <string name="easy_root_this_takes_minute_or_two">Bir iki dakika sürer ve Magisk\'i almak için ünitenin çevrimiçi olması gerekir. Bu sırada aracı kapatmayın. Önce tam resmi yazılımın bulunduğu bir USB bellek hazırlayın: ünite sonrasında açılmazsa onu kurtarmanın en güvenilir yolu budur.</string>
     <string name="easy_root_download_verify_official_magisk_app">Resmi Magisk uygulamasını indirip doğrulamak.</string>
     <string name="easy_root_back_up_your_current_stock">Geçerli (orijinal) boot imajınızı üniteye yedeklemek.</string>
     <string name="easy_root_patch_image_magisk_write_back">O imajı Magisk ile yamalayıp geri yazmak.</string>
@@ -1217,7 +1221,7 @@
     <string name="easy_root_root_device">Cihazı root yap</string>
     <string name="easy_root_didnt_work">İşe yaramadı</string>
     <string name="easy_root_undo">Geri al</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">Ünitede orijinal boot\'un bir yedeği saklanır, böylece bir açılış başarısız olursa her şeyi eski hâline getirebilirsiniz.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">Ünitede orijinal boot\'un bir yedeği saklanır. Ünite hâlâ açılabildiği sürece onu geri yazabilirsiniz.</string>
     <string name="easy_root_restore_stock_boot_image">Orijinal boot imajı geri yüklensin mi?</string>
     <string name="easy_root_this_writes_your_backed_up">Yedeklenen orijinal boot\'unuzu geri yazar ve yeniden başlatmadan sonra Magisk\'i kaldırır.</string>
     <string name="easy_root_yes_restore">Evet, geri yükle</string>
@@ -1226,7 +1230,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Başlatılıyor</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Magisk yazıldı. Bitirmek için yeniden başlatın.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk yazıldı. Bitirmek için yeniden başlatın. Ardından Magisk uygulamasını bir kez açın ve kurulumunu tamamlamasına izin verin.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Ardından Magisk uygulamasını elle yükleyin."</string>
     <string name="easy_root_didnt_work_2">İşe yaramadı.</string>
     <string name="easy_root_rebooting">Yeniden başlatılıyor</string>
@@ -1749,17 +1753,21 @@
     <string name="easy_root_bootloop_off_title">Açılış döngüsü koruması kapalı</string>
     <string name="easy_root_bootloop_off_text">Uygulama içi otomatik güncelleyici root\'lu bir üniteyi açılış döngüsüne sokabilir. Koruma henüz etkin değil — dudu\'nun güncelleyicisiyle değil, USB bellekten güncelleyin.</string>
     <string name="easy_root_bootloop_on_title">Açılış döngüsü koruması etkin</string>
-    <string name="easy_root_bootloop_on_text">Etkin ve çalışıyor. Uygulama içi güncelleyici bir gün açılış döngüsüne yol açarsa bunun yakalanıp otomatik olarak düzeltilme olasılığı yüksektir.</string>
+    <string name="easy_root_bootloop_on_text">Çalışıyor. dudu\'nun güncelleyicisi bir güncellemeye başladığında, uygulanabilmesi için önce orijinal boot\'unuz geri yüklenir. Bundan sonra root gider. Bu deneyseldir: USB bellekten güncellemek hâlâ en güvenli yoldur.</string>
     <string name="easy_root_bootloop_turn_on">Korumayı aç</string>
     <string name="easy_root_bootloop_turn_off">Korumayı kapat</string>
-    <string name="easy_root_bootloop_enabling">Açılış döngüsü koruması açılıyor…</string>
-    <string name="easy_root_bootloop_disabling">Açılış döngüsü koruması kapatılıyor…</string>
+    <string name="easy_root_bootloop_enabling">Açılış döngüsü koruması açılıyor</string>
+    <string name="easy_root_bootloop_disabling">Açılış döngüsü koruması kapatılıyor</string>
     <string name="easy_root_bootloop_reboot_to_start">Koruma ayarlandı. Başlatmak için yeniden başlatın.</string>
     <string name="easy_root_bootloop_turned_off">Açılış döngüsü koruması kapatıldı.</string>
-    <string name="easy_root_bootloop_no_backup">Ünitede orijinal boot yedeği yok — yedek oluşması için önce yeniden root yapın, sonra bunu açın.</string>
+    <string name="easy_root_bootloop_no_backup">Ünitede yüklü ürün yazılımı için doğrulanmış orijinal boot yedeği yok — yedek oluşması için önce yeniden root yapın, sonra bunu açın.</string>
     <string name="easy_root_bootloop_failed">Koruma açılamadı: %1$s</string>
+    <string name="easy_root_bootloop_not_running">Koruma ayarlandı ama çalışmıyor. Açılıştan sonra bu bir dakika sürebilir. Böyle kalırsa Magisk uygulamasını açın, kurulumunu tamamlamasına izin verin, modülün açık olduğunu denetleyin ve yeniden başlatın.</string>
+    <string name="easy_root_bootloop_magisk_setup">Önce Magisk uygulamasını açın ve kurulumunu tamamlamasına izin verin; ünite bunun için yeniden başlar. Sonra bunu açın.</string>
+    <string name="easy_root_bootloop_off_failed">Koruma kapatılamadı: %1$s</string>
+    <string name="easy_root_reboot_failed">Ünite yeniden başlamadı. Kendiniz yeniden başlatın.</string>
     <string name="easy_root_if_wont_boot">Ünite açılmıyorsa</string>
-    <string name="easy_root_recovery_help">Bu ünitede iki açılış yuvası vardır, bu yüzden çoğu açılış döngüsü kendiliğinden düzelir. Şu sırayla deneyin:\n\n• Birkaç kez kapatıp açın (kontak kapalı/açık ya da gücü ~30 s kesin). Birkaç başarısız açılıştan sonra ünite kendiliğinden diğer yuvaya geçer.\n• DUDU logosunda direksiyondaki “ses kıs” tuşunu basılı tutarak Magisk\'i tüm modüller devre dışıyken başlatın — sonra soruna yol açan modülü kaldırın.\n• adb hâlâ yanıt veriyorsa orijinal boot yedeğinizi geri yazmak için yukarıdaki “Orijinal boot\'u geri yükle”yi kullanın.\n• En kesin çözüm: resmi tam yazılımı USB bellekten yükleyin. Tam imaj boot\'un tamamının üzerine yazar, bu yüzden üniteyi her durumdan orijinal hâline döndürür.\n\nAraçta yazılımın olduğu bir USB bellek bulundurun ve kurtarma notunu ünite dışında saklayın — açılış döngüsündeyken uygulama size yardım edemez. Tam bir özet fytroot klasöründedir (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">Ünite artık açılmıyorsa bu uygulama size yardım edemez. Şu sırayla deneyin:\n\n• Sorun bir Magisk modülü kurduktan sonra başladıysa: DUDU logosu belirdiğinde direksiyondaki “ses kıs” tuşunu basılı tutun. Magisk o zaman tüm modüller devre dışıyken başlar ve soruna yol açan modülü kaldırabilirsiniz. Boot imajı hasarlıysa bu işe yaramaz.\n• FYT++ hâlâ açılıyorsa: yukarıdaki “Orijinal boot\'u geri yükle”yi kullanın.\n• Aksi hâlde resmi tam yazılımı USB bellekten yükleyin. Boot imajını tamamen değiştirir ve orijinal hâline dönmenin en güvenilir yoludur.\n\nÜnitenin kendi kendini onarmasına güvenmeyin. İki açılış yuvası vardır, ancak başarısız bir açılıştan sonra normalde diğerine geçmez.\n\nAraçta tam yazılımın bulunduğu bir USB bellek bulundurun ve bu adımları ünite dışında da saklayın.</string>
     <string name="common_unit_km_h">km/sa</string>
 
     <plurals name="privacy_days_ago">

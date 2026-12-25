@@ -1140,12 +1140,15 @@
     <string name="easy_root_no_answer_127_0_0">sin respuesta en 127.0.0.1:5555</string>
     <string name="easy_root_cant_reach_units_adb_open">No se puede acceder al adb de la unidad. Abre los ajustes de desarrollador de Android (PIN 7870), activa la primera opción de arriba (la de host/depuración USB) y repite la comprobación.</string>
     <string name="easy_root_fyt_head_unit">Unidad FYT</string>
+    <string name="easy_root_supported_platform">Chip y versión de Android compatibles</string>
     <string name="easy_root_secure_boot_relaxed">Secure boot relajado</string>
     <string name="easy_root_adb_root_allowed">adb root permitido</string>
     <string name="easy_root_unsigned_adb_allowed">adb sin firmar permitido</string>
     <string name="easy_root_boot_partition_found">Partición boot encontrada</string>
     <string name="easy_root_magisk_already_installed">Magisk ya está instalado</string>
     <string name="easy_root_this_doesnt_look_like_fyt">Esto no parece una unidad FYT (no hay /odm/app/fyt.prop). Easy Root solo admite unidades FYT.</string>
+    <string name="easy_root_platform_not_supported">Easy Root solo admite unidades con el chip UIS7870 y Android 13. Esta indica %1$s y Android %2$s. El root está bloqueado por seguridad.</string>
+    <string name="easy_root_couldnt_read_value">No se pudo leer %1$s de la unidad. Repite la comprobación. Hasta entonces, el root está bloqueado por seguridad.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure boot está activo (ro.secure_boot.state=%1$s). Un boot parcheado sería rechazado, así que el root está bloqueado en esta unidad.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">La unidad no es depurable (ro.debuggable=%1$s), así que adb no puede ser root. El root está bloqueado.</string>
     <string name="easy_root_adb_requires_signed_keys_here">Aquí adb exige claves firmadas (ro.adb.secure=1), algo no compatible. El root está bloqueado.</string>
@@ -1167,15 +1170,16 @@
     <string name="easy_root_patching_boot_image">Parcheando la imagen boot</string>
     <string name="easy_root_patching_failed_so_nothing_was">El parcheo falló, así que no se flasheó nada. La copia original está a salvo.</string>
     <string name="easy_root_writing_patched_boot_image">Escribiendo la imagen boot parcheada</string>
-    <string name="easy_root_writing_boot_image_failed_use">Error al escribir la imagen boot: %1$s. Usa «Restaurar boot original» para reponer la copia e inténtalo de nuevo.</string>
+    <string name="easy_root_flash_running">La imagen de boot todavía se está escribiendo. No apagues la unidad.</string>
+    <string name="easy_root_flash_refused">No se escribió la imagen de boot (%1$s). No se cambió nada.</string>
+    <string name="easy_root_flash_reverted">La nueva imagen de boot no llegó intacta, así que se volvió a poner tu boot original. La unidad arranca como antes.</string>
+    <string name="easy_root_flash_damaged">La partición de boot puede estar dañada. No reinicies ni apagues la unidad. Usa ahora «Restaurar boot original».</string>
+    <string name="easy_root_boot_not_stock">La imagen de boot de esta unidad no es la original, así que no se puede hacer una copia. No se cambió nada.</string>
     <string name="easy_root_installing_magisk_app">Instalando la app Magisk</string>
-    <string name="easy_root_no_stock_boot_backup_was">No se encontró ninguna copia del boot original en la unidad.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">La copia no parece una imagen boot, así que no se escribió.</string>
+    <string name="easy_root_no_stock_boot_backup_was">No se encontró en la unidad ninguna copia verificada del boot original para el firmware instalado.</string>
     <string name="easy_root_restoring_stock_boot_image">Restaurando la imagen boot original</string>
-    <string name="easy_root_restore_failed">Error al restaurar: %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">la descarga no estaba firmada por Magisk</string>
     <string name="easy_root_couldnt_store_download">no se pudo guardar la descarga</string>
-    <string name="easy_root_server_answered">el servidor respondió %1$s</string>
     <string name="easy_root_download_answered">la descarga respondió %1$s</string>
     <string name="easy_root_download_was_too_small">la descarga era demasiado pequeña</string>
     <string name="easy_root_refusing_non_https_link">se rechaza un enlace que no es HTTPS</string>
@@ -1188,7 +1192,7 @@
     <string name="easy_root_rooted">Con root</string>
     <string name="easy_root_not_rooted">Sin root</string>
     <string name="easy_root_open_check">Abre para comprobar</string>
-    <string name="easy_root_how_works_easy_root_downloads">Cómo funciona: Easy Root descarga la app oficial de Magisk (así siempre es la versión actual, nunca una incluida y anticuada), comprueba que está firmada de verdad por Magisk, lee la imagen boot que ya hay en tu unidad, hace que Magisk parchee exactamente esa imagen y la escribe de vuelta en la misma ranura. Como el parche se crea a partir de tu propio firmware, no puede ser la «versión equivocada» que provoca un bucle de arranque. La unidad necesita internet la primera vez; la descarga verificada se conserva para después.\n\nQué protege: antes de escribir nada guarda tu imagen boot original en la unidad y en el almacenamiento interno (/sdcard/FytPlusPlus), y se niega a flashear si esa copia falló. Primero se comprueba que la imagen parcheada es una imagen boot real. Solo se cambia la ranura activa; la otra conserva su boot original.\n\nSi un arranque se cuelga: mantén pulsado «bajar volumen» en el volante justo cuando aparece el logotipo de DUDU para entrar en el modo seguro de Magisk, o vuelve aquí y usa «Restaurar boot original».\n\nTras rootear: instala las actualizaciones desde un USB, no con el actualizador integrado — puede dejar en bucle de arranque una unidad con root. Tendrás que rootear de nuevo tras cada actualización del firmware.</string>
+    <string name="easy_root_how_works_easy_root_downloads">Cómo funciona: Easy Root descarga la app oficial de Magisk (siempre la versión con la que se probó FYT++), comprueba que está firmada de verdad por Magisk, lee la imagen boot que ya hay en tu unidad, hace que Magisk parchee exactamente esa imagen y la escribe de vuelta en la misma ranura. Como el parche se crea a partir de tu propio firmware, no puede ser la «versión equivocada» que provoca un bucle de arranque. La unidad necesita internet la primera vez; la descarga verificada se conserva para después.\n\nQué protege: antes de escribir nada guarda tu imagen boot original en la unidad y en el almacenamiento interno (/sdcard/FytPlusPlus), y se niega a flashear si esa copia falló. Primero se comprueba que la imagen parcheada es una imagen boot real. Solo se cambia la ranura activa.\n\nAntes de empezar: ten preparado un USB con el firmware oficial completo. Si la unidad deja de arrancar, es la forma más fiable de recuperarla. Consulta «Si la unidad no arranca», más abajo.\n\nTras rootear: instala las actualizaciones desde un USB, no con el actualizador integrado — puede dejar en bucle de arranque una unidad con root. Tendrás que rootear de nuevo tras cada actualización del firmware.</string>
     <string name="easy_root_what_does_safety_net">Qué hace, y la red de seguridad</string>
     <string name="easy_root_this_head_unit_rooted">Esta unidad tiene root</string>
     <string name="easy_root_run_safety_check_then_install">Ejecuta la comprobación de seguridad y luego instala Magisk. Antes de escribir nada se hace una copia.</string>
@@ -1206,7 +1210,7 @@
     <string name="easy_root_almost_done_reboot_finish">Casi listo — reinicia para terminar</string>
     <string name="easy_root_reboot_now">Reiniciar ahora</string>
     <string name="easy_root_root_this_head_unit_now">¿Rootear esta unidad ahora?</string>
-    <string name="easy_root_this_takes_minute_or_two">Tarda uno o dos minutos y la unidad necesita conexión para obtener Magisk. No apagues el coche mientras tanto.</string>
+    <string name="easy_root_this_takes_minute_or_two">Tarda uno o dos minutos y la unidad necesita conexión para obtener Magisk. No apagues el coche mientras tanto. Ten preparado antes un USB con el firmware oficial completo: si la unidad no arranca después, es la forma más fiable de recuperarla.</string>
     <string name="easy_root_download_verify_official_magisk_app">Descargar y verificar la app oficial de Magisk.</string>
     <string name="easy_root_back_up_your_current_stock">Guardar en la unidad una copia de tu imagen boot actual (original).</string>
     <string name="easy_root_patch_image_magisk_write_back">Parchear esa imagen con Magisk y escribirla de vuelta.</string>
@@ -1217,7 +1221,7 @@
     <string name="easy_root_root_device">Rootear unidad</string>
     <string name="easy_root_didnt_work">No ha funcionado</string>
     <string name="easy_root_undo">Deshacer</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">En la unidad hay una copia del boot original, para que puedas dejar todo como estaba si un arranque falla.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">En la unidad hay una copia del boot original. Puedes reponerla mientras la unidad siga arrancando.</string>
     <string name="easy_root_restore_stock_boot_image">¿Restaurar la imagen boot original?</string>
     <string name="easy_root_this_writes_your_backed_up">Escribe de vuelta tu boot original guardado y quita Magisk tras un reinicio.</string>
     <string name="easy_root_yes_restore">Sí, restaurar</string>
@@ -1226,7 +1230,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Iniciando</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Magisk está flasheado. Reinicia para terminar.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk está flasheado. Reinicia para terminar. Después abre una vez la app de Magisk y deja que termine su configuración.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Después instala la app Magisk a mano."</string>
     <string name="easy_root_didnt_work_2">No ha funcionado.</string>
     <string name="easy_root_rebooting">Reiniciando</string>
@@ -1749,17 +1753,21 @@
     <string name="easy_root_bootloop_off_title">La protección contra bucles de arranque está desactivada</string>
     <string name="easy_root_bootloop_off_text">El actualizador automático integrado puede dejar en bucle de arranque una unidad con root. La protección aún no está activa — actualiza desde un USB, no con el actualizador de dudu.</string>
     <string name="easy_root_bootloop_on_title">La protección contra bucles de arranque está activa</string>
-    <string name="easy_root_bootloop_on_text">Activa y funcionando. Si el actualizador integrado provoca un bucle de arranque, es muy probable que se detecte y se recupere automáticamente.</string>
+    <string name="easy_root_bootloop_on_text">Está funcionando. Cuando el actualizador de dudu empieza una actualización, primero se vuelve a poner tu boot original para que se pueda aplicar. Después el root se pierde. Es experimental: actualizar con una memoria USB sigue siendo lo más seguro.</string>
     <string name="easy_root_bootloop_turn_on">Activar protección</string>
     <string name="easy_root_bootloop_turn_off">Desactivar protección</string>
-    <string name="easy_root_bootloop_enabling">Activando la protección contra bucles de arranque…</string>
-    <string name="easy_root_bootloop_disabling">Desactivando la protección contra bucles de arranque…</string>
+    <string name="easy_root_bootloop_enabling">Activando la protección contra bucles de arranque</string>
+    <string name="easy_root_bootloop_disabling">Desactivando la protección contra bucles de arranque</string>
     <string name="easy_root_bootloop_reboot_to_start">La protección está configurada. Reinicia para que empiece.</string>
     <string name="easy_root_bootloop_turned_off">Protección contra bucles de arranque desactivada.</string>
-    <string name="easy_root_bootloop_no_backup">No hay copia del boot original en la unidad — rootea de nuevo primero para que exista una y después activa esto.</string>
+    <string name="easy_root_bootloop_no_backup">No hay copia verificada del boot original para el firmware instalado en la unidad — rootea de nuevo primero para que exista una y después activa esto.</string>
     <string name="easy_root_bootloop_failed">No se pudo activar la protección: %1$s</string>
+    <string name="easy_root_bootloop_not_running">La protección está configurada, pero no está funcionando. Tras un arranque puede tardar un minuto. Si sigue así, abre la app de Magisk, deja que termine su configuración, comprueba que el módulo esté activado y reinicia.</string>
+    <string name="easy_root_bootloop_magisk_setup">Abre primero la app de Magisk y deja que termine su configuración; la unidad se reinicia para ello. Después activa esto.</string>
+    <string name="easy_root_bootloop_off_failed">No se pudo desactivar la protección: %1$s</string>
+    <string name="easy_root_reboot_failed">La unidad no se reinició. Reiníciala tú.</string>
     <string name="easy_root_if_wont_boot">Si la unidad no arranca</string>
-    <string name="easy_root_recovery_help">Esta unidad tiene dos ranuras de arranque, así que la mayoría de los bucles de arranque se arreglan solos. Prueba esto en orden:\n\n• Apágala y enciéndela varias veces (contacto quitado/dado, o corta la corriente ~30 s). Tras varios arranques fallidos la unidad pasa sola a la otra ranura.\n• Con el logotipo de DUDU, mantén pulsado «bajar volumen» en el volante para iniciar Magisk con todos los módulos desactivados — y quita después el que lo causó.\n• Si adb aún responde, usa «Restaurar boot original», arriba, para reponer tu copia del boot original.\n• Lo más seguro: flashea el firmware oficial completo desde un USB. Una imagen completa sobrescribe todo el boot, así que devuelve la unidad al estado original desde cualquier situación.\n\nLleva en el coche un USB con el firmware y guarda una nota de recuperación fuera de la unidad — durante un bucle de arranque la app no puede ayudarte. Hay una guía completa en la carpeta fytroot (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">Si la unidad ya no arranca, esta app no puede ayudarte. Prueba esto en orden:\n\n• Si empezó tras instalar un módulo de Magisk: cuando aparezca el logotipo de DUDU, mantén pulsado «bajar volumen» en el volante. Magisk se inicia entonces con todos los módulos desactivados y puedes quitar el que lo causó. No sirve si la imagen boot está dañada.\n• Si FYT++ aún se abre: usa «Restaurar boot original», arriba.\n• Si no, flashea el firmware oficial completo desde un USB. Sustituye por completo la imagen boot y es la forma más fiable de volver al estado original.\n\nNo cuentes con que la unidad se arregle sola. Tiene dos ranuras de arranque, pero normalmente no cambia a la otra tras un arranque fallido.\n\nLleva en el coche un USB con el firmware completo y guarda estos pasos también fuera de la unidad.</string>
     <string name="common_unit_km_h">km/h</string>
 
     <plurals name="privacy_days_ago">

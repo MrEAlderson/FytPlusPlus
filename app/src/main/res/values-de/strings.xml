@@ -1140,12 +1140,15 @@
     <string name="easy_root_no_answer_127_0_0">keine Antwort auf 127.0.0.1:5555</string>
     <string name="easy_root_cant_reach_units_adb_open">Das adb des Radios ist nicht erreichbar. Öffne die Android-Entwicklereinstellungen (PIN 7870), schalte ganz oben die erste Option ein (die zu Host/USB-Debugging) und starte die Prüfung erneut.</string>
     <string name="easy_root_fyt_head_unit">FYT-Radio</string>
+    <string name="easy_root_supported_platform">Unterstützter Chip und Android-Version</string>
     <string name="easy_root_secure_boot_relaxed">Secure Boot gelockert</string>
     <string name="easy_root_adb_root_allowed">adb root erlaubt</string>
     <string name="easy_root_unsigned_adb_allowed">Unsigniertes adb erlaubt</string>
     <string name="easy_root_boot_partition_found">Boot-Partition gefunden</string>
     <string name="easy_root_magisk_already_installed">Magisk ist bereits installiert</string>
     <string name="easy_root_this_doesnt_look_like_fyt">Das sieht nicht nach einem FYT-Radio aus (kein /odm/app/fyt.prop). Easy Root unterstützt nur FYT-Geräte.</string>
+    <string name="easy_root_platform_not_supported">Easy Root unterstützt nur Radios mit UIS7870-Chip und Android 13. Dieses meldet %1$s und Android %2$s. Rooten ist zur Sicherheit gesperrt.</string>
+    <string name="easy_root_couldnt_read_value">%1$s konnte nicht vom Radio gelesen werden. Starte die Prüfung noch einmal. Bis dahin ist das Rooten zur Sicherheit gesperrt.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure Boot ist an (ro.secure_boot.state=%1$s). Ein gepatchtes Boot-Image würde abgelehnt, darum ist das Rooten auf diesem Radio gesperrt.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Das Radio ist nicht debugfähig (ro.debuggable=%1$s), darum kann adb nicht zu Root werden. Rooten ist gesperrt.</string>
     <string name="easy_root_adb_requires_signed_keys_here">adb verlangt hier signierte Schlüssel (ro.adb.secure=1), das wird nicht unterstützt. Rooten ist gesperrt.</string>
@@ -1167,15 +1170,16 @@
     <string name="easy_root_patching_boot_image">Boot-Image wird gepatcht</string>
     <string name="easy_root_patching_failed_so_nothing_was">Das Patchen ist fehlgeschlagen, darum wurde nichts geflasht. Die Original-Sicherung ist unversehrt.</string>
     <string name="easy_root_writing_patched_boot_image">Gepatchtes Boot-Image wird geschrieben</string>
-    <string name="easy_root_writing_boot_image_failed_use">Das Schreiben des Boot-Images ist fehlgeschlagen: %1$s. Spiele mit „Original-Boot wiederherstellen“ die Sicherung zurück und versuche es dann erneut.</string>
+    <string name="easy_root_flash_running">Das Boot-Image wird noch geschrieben. Schalte das Radio nicht aus.</string>
+    <string name="easy_root_flash_refused">Das Boot-Image wurde nicht geschrieben (%1$s). Es wurde nichts geändert.</string>
+    <string name="easy_root_flash_reverted">Das neue Boot-Image kam nicht unbeschädigt an, deshalb wurde dein Original-Boot-Image zurückgeschrieben. Das Radio startet wie bisher.</string>
+    <string name="easy_root_flash_damaged">Die Boot-Partition ist möglicherweise beschädigt. Starte das Radio nicht neu und schalte es nicht aus. Nutze jetzt „Original-Boot wiederherstellen“.</string>
+    <string name="easy_root_boot_not_stock">Das Boot-Image auf diesem Radio ist nicht das Original und kann deshalb nicht gesichert werden. Es wurde nichts geändert.</string>
     <string name="easy_root_installing_magisk_app">Magisk-App wird installiert</string>
-    <string name="easy_root_no_stock_boot_backup_was">Auf dem Radio wurde keine Sicherung des Original-Boots gefunden.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">Die Sicherung sieht nicht wie ein Boot-Image aus, darum wurde sie nicht geschrieben.</string>
+    <string name="easy_root_no_stock_boot_backup_was">Auf dem Radio wurde keine geprüfte Sicherung des Original-Boots für die installierte Firmware gefunden.</string>
     <string name="easy_root_restoring_stock_boot_image">Original-Boot-Image wird wiederhergestellt</string>
-    <string name="easy_root_restore_failed">Wiederherstellen fehlgeschlagen: %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">der Download war nicht von Magisk signiert</string>
     <string name="easy_root_couldnt_store_download">der Download konnte nicht gespeichert werden</string>
-    <string name="easy_root_server_answered">der Server antwortete mit %1$s</string>
     <string name="easy_root_download_answered">der Download antwortete mit %1$s</string>
     <string name="easy_root_download_was_too_small">der Download war zu klein</string>
     <string name="easy_root_refusing_non_https_link">ein Link ohne HTTPS wird abgelehnt</string>
@@ -1188,7 +1192,7 @@
     <string name="easy_root_rooted">Gerootet</string>
     <string name="easy_root_not_rooted">Nicht gerootet</string>
     <string name="easy_root_open_check">Zum Prüfen öffnen</string>
-    <string name="easy_root_how_works_easy_root_downloads">So funktioniert es: Easy Root lädt die offizielle Magisk-App herunter (also immer die aktuelle Version, nie eine veraltete mitgelieferte), prüft, ob sie wirklich von Magisk signiert ist, liest dann das Boot-Image, das schon auf deinem Radio ist, lässt Magisk genau dieses Image patchen und schreibt es in denselben Slot zurück. Weil der Patch aus deiner eigenen Firmware entsteht, kann er nicht die „falsche Version“ sein, die beim Rooten eine Bootschleife auslöst. Beim ersten Mal braucht das Radio Internet; der geprüfte Download bleibt für später erhalten.\n\nWas es schützt: Bevor etwas geschrieben wird, sichert es dein Original-Boot-Image auf dem Radio und im internen Speicher (/sdcard/FytPlusPlus), und es flasht nicht, wenn diese Sicherung nicht geklappt hat. Vorher wird geprüft, ob das gepatchte Image ein echtes Boot-Image ist. Nur der aktive Slot wird geändert; der andere behält sein Original-Boot.\n\nFalls ein Start je hängen bleibt: Halte am Lenkrad „Leiser“ gedrückt, genau wenn das DUDU-Logo erscheint, um in den abgesicherten Modus von Magisk zu kommen, oder komm hierher zurück und nutze „Original-Boot wiederherstellen“.\n\nNach dem Rooten: Installiere Updates vom USB-Stick, nicht über den eingebauten Updater — der kann ein gerootetes Radio in eine Bootschleife bringen. Nach jedem Firmware-Update musst du erneut rooten.</string>
+    <string name="easy_root_how_works_easy_root_downloads">So funktioniert es: Easy Root lädt die offizielle Magisk-App herunter (immer in der Version, mit der FYT++ getestet wurde), prüft, ob sie wirklich von Magisk signiert ist, liest dann das Boot-Image, das schon auf deinem Radio ist, lässt Magisk genau dieses Image patchen und schreibt es in denselben Slot zurück. Weil der Patch aus deiner eigenen Firmware entsteht, kann er nicht die „falsche Version“ sein, die beim Rooten eine Bootschleife auslöst. Beim ersten Mal braucht das Radio Internet; der geprüfte Download bleibt für später erhalten.\n\nWas es schützt: Bevor etwas geschrieben wird, sichert es dein Original-Boot-Image auf dem Radio und im internen Speicher (/sdcard/FytPlusPlus), und es flasht nicht, wenn diese Sicherung nicht geklappt hat. Vorher wird geprüft, ob das gepatchte Image ein echtes Boot-Image ist. Nur der aktive Slot wird geändert.\n\nBevor du anfängst: Halte einen USB-Stick mit der vollständigen offiziellen Firmware bereit. Wenn das Radio nicht mehr startet, ist das der zuverlässigste Weg zurück. Siehe unten „Wenn das Radio nicht startet“.\n\nNach dem Rooten: Installiere Updates vom USB-Stick, nicht über den eingebauten Updater — der kann ein gerootetes Radio in eine Bootschleife bringen. Nach jedem Firmware-Update musst du erneut rooten.</string>
     <string name="easy_root_what_does_safety_net">Was es macht, und das Sicherheitsnetz</string>
     <string name="easy_root_this_head_unit_rooted">Dieses Radio ist gerootet</string>
     <string name="easy_root_run_safety_check_then_install">Führe die Sicherheitsprüfung aus und installiere dann Magisk. Bevor etwas geschrieben wird, wird eine Sicherung erstellt.</string>
@@ -1206,7 +1210,7 @@
     <string name="easy_root_almost_done_reboot_finish">Fast fertig — neu starten zum Abschließen</string>
     <string name="easy_root_reboot_now">Jetzt neu starten</string>
     <string name="easy_root_root_this_head_unit_now">Dieses Radio jetzt rooten?</string>
-    <string name="easy_root_this_takes_minute_or_two">Das dauert ein bis zwei Minuten, und das Radio muss online sein, um Magisk zu holen. Schalte das Auto währenddessen nicht aus.</string>
+    <string name="easy_root_this_takes_minute_or_two">Das dauert ein bis zwei Minuten, und das Radio muss online sein, um Magisk zu holen. Schalte das Auto währenddessen nicht aus. Halte vorher einen USB-Stick mit der vollständigen offiziellen Firmware bereit: Wenn das Radio danach nicht startet, ist das der zuverlässigste Weg zurück.</string>
     <string name="easy_root_download_verify_official_magisk_app">Offizielle Magisk-App herunterladen und prüfen.</string>
     <string name="easy_root_back_up_your_current_stock">Dein aktuelles (originales) Boot-Image auf dem Radio sichern.</string>
     <string name="easy_root_patch_image_magisk_write_back">Dieses Image mit Magisk patchen und zurückschreiben.</string>
@@ -1217,7 +1221,7 @@
     <string name="easy_root_root_device">Gerät rooten</string>
     <string name="easy_root_didnt_work">Es hat nicht geklappt</string>
     <string name="easy_root_undo">Rückgängig machen</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">Auf dem Radio liegt eine Sicherung des Original-Boots, damit du alles zurücksetzen kannst, falls ein Start je fehlschlägt.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">Auf dem Radio liegt eine Sicherung des Original-Boots. Du kannst sie zurückschreiben, solange das Radio noch startet.</string>
     <string name="easy_root_restore_stock_boot_image">Original-Boot-Image wiederherstellen?</string>
     <string name="easy_root_this_writes_your_backed_up">Das schreibt dein gesichertes Original-Boot zurück und entfernt Magisk nach einem Neustart.</string>
     <string name="easy_root_yes_restore">Ja, wiederherstellen</string>
@@ -1226,7 +1230,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Startet</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Magisk ist geflasht. Starte neu, um abzuschließen.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk ist geflasht. Starte neu, um abzuschließen. Öffne danach einmal die Magisk-App und lass sie ihre Einrichtung abschließen.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Installiere danach die Magisk-App von Hand."</string>
     <string name="easy_root_didnt_work_2">Es hat nicht geklappt.</string>
     <string name="easy_root_rebooting">Neustart</string>
@@ -1749,17 +1753,21 @@
     <string name="easy_root_bootloop_off_title">Schutz vor Bootschleifen ist aus</string>
     <string name="easy_root_bootloop_off_text">Der eingebaute Auto-Updater kann ein gerootetes Radio in eine Bootschleife bringen. Der Schutz ist noch nicht aktiv — aktualisiere vom USB-Stick, nicht mit dem Updater von dudu.</string>
     <string name="easy_root_bootloop_on_title">Schutz vor Bootschleifen ist aktiv</string>
-    <string name="easy_root_bootloop_on_text">Aktiv und funktioniert. Falls der eingebaute Updater je eine Bootschleife auslöst, wird sie mit guter Wahrscheinlichkeit erkannt und automatisch behoben.</string>
+    <string name="easy_root_bootloop_on_text">Er läuft. Wenn der Updater von dudu ein Update beginnt, wird zuerst dein Original-Boot-Image zurückgeschrieben, damit sich das Update installieren lässt. Root ist danach weg. Das ist experimentell: Ein Update per USB-Stick bleibt der sicherste Weg.</string>
     <string name="easy_root_bootloop_turn_on">Schutz einschalten</string>
     <string name="easy_root_bootloop_turn_off">Schutz ausschalten</string>
-    <string name="easy_root_bootloop_enabling">Schutz vor Bootschleifen wird eingeschaltet…</string>
-    <string name="easy_root_bootloop_disabling">Schutz vor Bootschleifen wird ausgeschaltet…</string>
+    <string name="easy_root_bootloop_enabling">Schutz vor Bootschleifen wird eingeschaltet</string>
+    <string name="easy_root_bootloop_disabling">Schutz vor Bootschleifen wird ausgeschaltet</string>
     <string name="easy_root_bootloop_reboot_to_start">Der Schutz ist eingerichtet. Starte neu, damit er beginnt.</string>
     <string name="easy_root_bootloop_turned_off">Schutz vor Bootschleifen ausgeschaltet.</string>
-    <string name="easy_root_bootloop_no_backup">Keine Sicherung des Original-Boots auf dem Radio — roote zuerst erneut, damit es eine gibt, und schalte das dann ein.</string>
+    <string name="easy_root_bootloop_no_backup">Keine geprüfte Sicherung des Original-Boots für die installierte Firmware auf dem Radio — roote zuerst erneut, damit es eine gibt, und schalte das dann ein.</string>
     <string name="easy_root_bootloop_failed">Schutz konnte nicht eingeschaltet werden: %1$s</string>
+    <string name="easy_root_bootloop_not_running">Der Schutz ist eingerichtet, läuft aber nicht. Nach einem Start kann das eine Minute dauern. Bleibt es dabei, öffne die Magisk-App, lass sie ihre Einrichtung abschließen, prüfe, ob das Modul eingeschaltet ist, und starte neu.</string>
+    <string name="easy_root_bootloop_magisk_setup">Öffne zuerst die Magisk-App und lass sie ihre Einrichtung abschließen; das Radio startet dafür neu. Schalte das hier danach ein.</string>
+    <string name="easy_root_bootloop_off_failed">Schutz konnte nicht ausgeschaltet werden: %1$s</string>
+    <string name="easy_root_reboot_failed">Das Radio wurde nicht neu gestartet. Starte es selbst neu.</string>
     <string name="easy_root_if_wont_boot">Wenn das Radio nicht startet</string>
-    <string name="easy_root_recovery_help">Dieses Radio hat zwei Boot-Slots, darum beheben sich die meisten Bootschleifen von selbst. Versuche es in dieser Reihenfolge:\n\n• Schalte es ein paar Mal aus und ein (Zündung aus/an oder Strom für ~30 s trennen). Nach mehreren fehlgeschlagenen Starts wechselt das Radio von selbst zum anderen Slot.\n• Halte beim DUDU-Logo am Lenkrad „Leiser“ gedrückt, um Magisk mit allen Modulen deaktiviert zu starten — entferne dann das Modul, das schuld war.\n• Wenn adb noch antwortet, nutze oben „Original-Boot wiederherstellen“, um deine Sicherung des Original-Boots zurückzuschreiben.\n• Sicherste Lösung: Flashe die offizielle vollständige Firmware vom USB-Stick. Ein volles Image überschreibt das Boot komplett und bringt das Radio so aus jedem Zustand zurück zum Original.\n\nHalte einen USB-Stick mit der Firmware im Auto bereit und bewahre eine Notiz zur Rettung außerhalb des Radios auf — in einer Bootschleife kann dir die App nicht helfen. Eine vollständige Kurzanleitung liegt im Ordner fytroot (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">Wenn das Radio nicht mehr startet, kann dir diese App nicht helfen. Versuche es in dieser Reihenfolge:\n\n• Wenn es nach der Installation eines Magisk-Moduls anfing: Halte beim DUDU-Logo am Lenkrad „Leiser“ gedrückt. Magisk startet dann mit allen Modulen deaktiviert, und du kannst das Modul entfernen, das schuld war. Bei einem beschädigten Boot-Image hilft das nicht.\n• Wenn sich FYT++ noch öffnen lässt: Nutze oben „Original-Boot wiederherstellen“.\n• Sonst flashe die offizielle vollständige Firmware vom USB-Stick. Sie ersetzt das Boot-Image komplett und ist der zuverlässigste Weg zurück zum Original.\n\nVerlass dich nicht darauf, dass sich das Radio selbst repariert. Es hat zwei Boot-Slots, wechselt nach einem fehlgeschlagenen Start aber normalerweise nicht zum anderen.\n\nHalte einen USB-Stick mit der vollständigen Firmware im Auto bereit und bewahre diese Schritte auch außerhalb des Radios auf.</string>
     <string name="common_unit_km_h">km/h</string>
 
     <plurals name="privacy_days_ago">

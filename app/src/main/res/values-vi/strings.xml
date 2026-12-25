@@ -1140,12 +1140,15 @@
     <string name="easy_root_no_answer_127_0_0">không có phản hồi ở 127.0.0.1:5555</string>
     <string name="easy_root_cant_reach_units_adb_open">Không kết nối được adb của đầu Android. Mở cài đặt nhà phát triển Android (PIN 7870), bật tùy chọn đầu tiên ở trên cùng (mục về host/gỡ lỗi USB), rồi chạy lại kiểm tra.</string>
     <string name="easy_root_fyt_head_unit">Đầu FYT</string>
+    <string name="easy_root_supported_platform">Chip và phiên bản Android được hỗ trợ</string>
     <string name="easy_root_secure_boot_relaxed">Secure boot đã nới lỏng</string>
     <string name="easy_root_adb_root_allowed">Cho phép adb root</string>
     <string name="easy_root_unsigned_adb_allowed">Cho phép adb không ký</string>
     <string name="easy_root_boot_partition_found">Tìm thấy phân vùng boot</string>
     <string name="easy_root_magisk_already_installed">Đã cài Magisk</string>
     <string name="easy_root_this_doesnt_look_like_fyt">Đây có vẻ không phải đầu FYT (không có /odm/app/fyt.prop). Easy Root chỉ hỗ trợ đầu FYT.</string>
+    <string name="easy_root_platform_not_supported">Easy Root chỉ hỗ trợ đầu Android dùng chip UIS7870 và Android 13. Đầu này báo %1$s và Android %2$s. Việc root bị chặn để đảm bảo an toàn.</string>
+    <string name="easy_root_couldnt_read_value">Không đọc được %1$s từ đầu Android. Hãy chạy lại kiểm tra. Cho đến lúc đó, việc root bị chặn để đảm bảo an toàn.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure boot đang bật (ro.secure_boot.state=%1$s). Boot đã vá sẽ bị từ chối, nên việc root bị chặn trên đầu Android này.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">Đầu Android không cho gỡ lỗi (ro.debuggable=%1$s) nên adb không thể thành root. Việc root bị chặn.</string>
     <string name="easy_root_adb_requires_signed_keys_here">adb ở đây đòi khóa đã ký (ro.adb.secure=1), điều này không được hỗ trợ. Việc root bị chặn.</string>
@@ -1167,15 +1170,16 @@
     <string name="easy_root_patching_boot_image">Đang vá ảnh boot</string>
     <string name="easy_root_patching_failed_so_nothing_was">Vá thất bại nên chưa nạp gì. Bản sao lưu nguyên bản vẫn an toàn.</string>
     <string name="easy_root_writing_patched_boot_image">Đang ghi ảnh boot đã vá</string>
-    <string name="easy_root_writing_boot_image_failed_use">Ghi ảnh boot thất bại: %1$s. Dùng “Khôi phục boot nguyên bản” để đưa bản sao lưu trở lại, rồi thử lại.</string>
+    <string name="easy_root_flash_running">Ảnh boot vẫn đang được ghi. Đừng tắt đầu Android.</string>
+    <string name="easy_root_flash_refused">Ảnh boot chưa được ghi (%1$s). Chưa có gì bị thay đổi.</string>
+    <string name="easy_root_flash_reverted">Ảnh boot mới không được ghi nguyên vẹn nên boot nguyên bản đã được đưa trở lại. Đầu Android khởi động như trước.</string>
+    <string name="easy_root_flash_damaged">Phân vùng boot có thể đã hỏng. Đừng khởi động lại hay tắt đầu Android. Hãy dùng \"Khôi phục boot nguyên bản\" ngay.</string>
+    <string name="easy_root_boot_not_stock">Ảnh boot trên đầu Android này không phải bản gốc nên không thể sao lưu. Chưa có gì bị thay đổi.</string>
     <string name="easy_root_installing_magisk_app">Đang cài ứng dụng Magisk</string>
-    <string name="easy_root_no_stock_boot_backup_was">Không tìm thấy bản sao lưu boot nguyên bản trên đầu Android.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">Bản sao lưu không giống ảnh boot nên không được ghi.</string>
+    <string name="easy_root_no_stock_boot_backup_was">Không tìm thấy bản sao lưu boot nguyên bản đã kiểm tra cho firmware đang cài trên đầu Android.</string>
     <string name="easy_root_restoring_stock_boot_image">Đang khôi phục ảnh boot nguyên bản</string>
-    <string name="easy_root_restore_failed">Khôi phục thất bại: %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">tệp tải xuống không được Magisk ký</string>
     <string name="easy_root_couldnt_store_download">không lưu được tệp tải xuống</string>
-    <string name="easy_root_server_answered">máy chủ trả về %1$s</string>
     <string name="easy_root_download_answered">việc tải trả về %1$s</string>
     <string name="easy_root_download_was_too_small">tệp tải xuống quá nhỏ</string>
     <string name="easy_root_refusing_non_https_link">từ chối liên kết không phải HTTPS</string>
@@ -1188,7 +1192,7 @@
     <string name="easy_root_rooted">Đã root</string>
     <string name="easy_root_not_rooted">Chưa root</string>
     <string name="easy_root_open_check">Mở để kiểm tra</string>
-    <string name="easy_root_how_works_easy_root_downloads">Cách hoạt động: Easy Root tải ứng dụng Magisk chính thức (nên luôn là phiên bản hiện tại, không bao giờ là bản cũ đính kèm), kiểm tra nó thực sự do Magisk ký, rồi đọc ảnh boot đã có trên đầu Android của bạn, để Magisk vá đúng ảnh đó và ghi lại vào cùng slot. Vì bản vá được tạo từ chính firmware của bạn, nó không thể là “sai phiên bản” gây lặp khởi động khi root. Lần đầu đầu Android cần internet; tệp đã kiểm tra được giữ lại cho sau này.\n\nNhững gì nó bảo vệ: trước khi ghi bất cứ thứ gì, nó lưu ảnh boot nguyên bản của bạn lên đầu Android và vào bộ nhớ trong (/sdcard/FytPlusPlus), và từ chối nạp nếu việc sao lưu không thành công. Ảnh đã vá được kiểm tra trước để chắc là ảnh boot thật. Chỉ slot đang dùng bị thay đổi; slot kia giữ boot nguyên bản.\n\nNếu khởi động bị treo: giữ nút “giảm âm lượng” trên vô lăng ngay khi logo DUDU xuất hiện để vào chế độ an toàn của Magisk, hoặc quay lại đây và dùng “Khôi phục boot nguyên bản”.\n\nSau khi root: hãy cài bản cập nhật từ USB, không dùng trình cập nhật trong ứng dụng — nó có thể khiến đầu đã root bị lặp khởi động. Bạn sẽ cần root lại sau mỗi lần cập nhật firmware.</string>
+    <string name="easy_root_how_works_easy_root_downloads">Cách hoạt động: Easy Root tải ứng dụng Magisk chính thức (luôn là phiên bản đã được thử với FYT++), kiểm tra nó thực sự do Magisk ký, rồi đọc ảnh boot đã có trên đầu Android của bạn, để Magisk vá đúng ảnh đó và ghi lại vào cùng slot. Vì bản vá được tạo từ chính firmware của bạn, nó không thể là “sai phiên bản” gây lặp khởi động khi root. Lần đầu đầu Android cần internet; tệp đã kiểm tra được giữ lại cho sau này.\n\nNhững gì nó bảo vệ: trước khi ghi bất cứ thứ gì, nó lưu ảnh boot nguyên bản của bạn lên đầu Android và vào bộ nhớ trong (/sdcard/FytPlusPlus), và từ chối nạp nếu việc sao lưu không thành công. Ảnh đã vá được kiểm tra trước để chắc là ảnh boot thật. Chỉ slot đang dùng bị thay đổi.\n\nTrước khi bắt đầu: hãy chuẩn bị sẵn USB chứa firmware chính thức đầy đủ. Nếu đầu Android không khởi động được nữa, đó là cách khôi phục đáng tin cậy nhất. Xem “Nếu đầu Android không khởi động được” bên dưới.\n\nSau khi root: hãy cài bản cập nhật từ USB, không dùng trình cập nhật trong ứng dụng — nó có thể khiến đầu đã root bị lặp khởi động. Bạn sẽ cần root lại sau mỗi lần cập nhật firmware.</string>
     <string name="easy_root_what_does_safety_net">Tính năng này làm gì, và lưới an toàn</string>
     <string name="easy_root_this_head_unit_rooted">Đầu Android này đã root</string>
     <string name="easy_root_run_safety_check_then_install">Chạy kiểm tra an toàn, rồi cài Magisk. Luôn sao lưu trước khi ghi bất cứ thứ gì.</string>
@@ -1206,7 +1210,7 @@
     <string name="easy_root_almost_done_reboot_finish">Sắp xong — khởi động lại để hoàn tất</string>
     <string name="easy_root_reboot_now">Khởi động lại ngay</string>
     <string name="easy_root_root_this_head_unit_now">Root đầu Android này ngay?</string>
-    <string name="easy_root_this_takes_minute_or_two">Mất một hai phút, và đầu Android cần có mạng để tải Magisk. Đừng tắt xe khi đang chạy.</string>
+    <string name="easy_root_this_takes_minute_or_two">Mất một hai phút, và đầu Android cần có mạng để tải Magisk. Đừng tắt xe khi đang chạy. Trước tiên hãy chuẩn bị sẵn USB chứa firmware chính thức đầy đủ: nếu sau đó đầu Android không khởi động được, đó là cách khôi phục đáng tin cậy nhất.</string>
     <string name="easy_root_download_verify_official_magisk_app">Tải và xác minh ứng dụng Magisk chính thức.</string>
     <string name="easy_root_back_up_your_current_stock">Sao lưu ảnh boot hiện tại (nguyên bản) lên đầu Android.</string>
     <string name="easy_root_patch_image_magisk_write_back">Vá ảnh đó bằng Magisk và ghi lại.</string>
@@ -1217,7 +1221,7 @@
     <string name="easy_root_root_device">Root thiết bị</string>
     <string name="easy_root_didnt_work">Không thành công</string>
     <string name="easy_root_undo">Hoàn tác</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">Bản sao lưu boot nguyên bản được lưu trên đầu Android, để bạn có thể khôi phục nếu khởi động thất bại.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">Bản sao lưu boot nguyên bản được lưu trên đầu Android. Bạn có thể ghi lại nó miễn là đầu Android vẫn còn khởi động được.</string>
     <string name="easy_root_restore_stock_boot_image">Khôi phục ảnh boot nguyên bản?</string>
     <string name="easy_root_this_writes_your_backed_up">Ghi lại boot nguyên bản đã sao lưu và gỡ Magisk sau khi khởi động lại.</string>
     <string name="easy_root_yes_restore">Có, khôi phục</string>
@@ -1226,7 +1230,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Đang bắt đầu</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Đã nạp Magisk. Khởi động lại để hoàn tất.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Đã nạp Magisk. Khởi động lại để hoàn tất. Sau đó hãy mở ứng dụng Magisk một lần và để nó hoàn tất thiết lập.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Sau đó hãy tự cài ứng dụng Magisk."</string>
     <string name="easy_root_didnt_work_2">Không thành công.</string>
     <string name="easy_root_rebooting">Đang khởi động lại</string>
@@ -1749,17 +1753,21 @@
     <string name="easy_root_bootloop_off_title">Chống lặp khởi động đang tắt</string>
     <string name="easy_root_bootloop_off_text">Trình tự động cập nhật trong ứng dụng có thể khiến đầu đã root bị lặp khởi động. Tính năng bảo vệ chưa hoạt động — hãy cập nhật từ USB, không dùng trình cập nhật của dudu.</string>
     <string name="easy_root_bootloop_on_title">Chống lặp khởi động đang hoạt động</string>
-    <string name="easy_root_bootloop_on_text">Đang bật và hoạt động. Nếu trình cập nhật trong ứng dụng gây lặp khởi động, nhiều khả năng nó sẽ được phát hiện và tự động khắc phục.</string>
+    <string name="easy_root_bootloop_on_text">Đang chạy. Khi trình cập nhật của dudu bắt đầu cập nhật, boot nguyên bản của bạn được đưa trở lại trước để bản cập nhật cài được. Sau đó root sẽ mất. Đây là tính năng thử nghiệm: cập nhật bằng USB vẫn là cách an toàn nhất.</string>
     <string name="easy_root_bootloop_turn_on">Bật bảo vệ</string>
     <string name="easy_root_bootloop_turn_off">Tắt bảo vệ</string>
-    <string name="easy_root_bootloop_enabling">Đang bật chống lặp khởi động…</string>
-    <string name="easy_root_bootloop_disabling">Đang tắt chống lặp khởi động…</string>
+    <string name="easy_root_bootloop_enabling">Đang bật chống lặp khởi động</string>
+    <string name="easy_root_bootloop_disabling">Đang tắt chống lặp khởi động</string>
     <string name="easy_root_bootloop_reboot_to_start">Đã thiết lập bảo vệ. Khởi động lại để bắt đầu.</string>
     <string name="easy_root_bootloop_turned_off">Đã tắt chống lặp khởi động.</string>
-    <string name="easy_root_bootloop_no_backup">Không có bản sao lưu boot nguyên bản trên đầu Android — hãy root lại trước để có bản sao lưu, rồi bật tính năng này.</string>
+    <string name="easy_root_bootloop_no_backup">Không có bản sao lưu boot nguyên bản đã kiểm tra cho firmware đang cài trên đầu Android — hãy root lại trước để có bản sao lưu, rồi bật tính năng này.</string>
     <string name="easy_root_bootloop_failed">Không bật được bảo vệ: %1$s</string>
+    <string name="easy_root_bootloop_not_running">Bảo vệ đã được thiết lập nhưng không chạy. Sau khi khởi động có thể mất một phút. Nếu vẫn vậy, hãy mở ứng dụng Magisk, để nó hoàn tất thiết lập, kiểm tra mô-đun đã được bật rồi khởi động lại.</string>
+    <string name="easy_root_bootloop_magisk_setup">Trước tiên hãy mở ứng dụng Magisk và để nó hoàn tất thiết lập; đầu Android sẽ khởi động lại. Sau đó bật tính năng này.</string>
+    <string name="easy_root_bootloop_off_failed">Không tắt được bảo vệ: %1$s</string>
+    <string name="easy_root_reboot_failed">Đầu Android không khởi động lại. Hãy tự khởi động lại.</string>
     <string name="easy_root_if_wont_boot">Nếu đầu Android không khởi động được</string>
-    <string name="easy_root_recovery_help">Đầu Android này có hai slot khởi động nên hầu hết các lần lặp khởi động sẽ tự khắc phục. Hãy thử theo thứ tự:\n\n• Tắt bật nguồn vài lần (tắt/bật khóa điện, hoặc ngắt nguồn ~30 giây). Sau vài lần khởi động thất bại, đầu Android tự chuyển sang slot kia.\n• Khi hiện logo DUDU, giữ nút giảm âm lượng trên vô lăng để khởi động Magisk với mọi mô-đun bị tắt — rồi gỡ mô-đun gây ra lỗi.\n• Nếu adb vẫn phản hồi, dùng “Khôi phục boot nguyên bản” ở trên để ghi lại bản sao lưu boot nguyên bản.\n• Cách chắc chắn nhất: nạp firmware đầy đủ chính thức từ USB. Bản đầy đủ ghi đè toàn bộ boot nên đưa đầu Android về nguyên bản từ mọi tình trạng.\n\nHãy để sẵn USB chứa firmware trong xe, và giữ ghi chú khôi phục ở nơi khác ngoài đầu Android — khi đang lặp khởi động, ứng dụng không giúp được bạn. Bản hướng dẫn đầy đủ nằm trong thư mục fytroot (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">Nếu đầu Android không khởi động được nữa, ứng dụng này không giúp được bạn. Hãy thử theo thứ tự:\n\n• Nếu lỗi bắt đầu sau khi cài một mô-đun Magisk: khi logo DUDU xuất hiện, giữ nút giảm âm lượng trên vô lăng. Khi đó Magisk khởi động với mọi mô-đun bị tắt và bạn có thể gỡ mô-đun gây lỗi. Cách này không giúp được nếu ảnh boot bị hỏng.\n• Nếu FYT++ vẫn mở được: dùng “Khôi phục boot nguyên bản” ở trên.\n• Nếu không, hãy nạp firmware chính thức đầy đủ từ USB. Nó thay thế hoàn toàn ảnh boot và là cách đáng tin cậy nhất để trở về nguyên bản.\n\nĐừng trông chờ đầu Android tự sửa. Nó có hai slot khởi động, nhưng thường không chuyển sang slot kia sau khi khởi động thất bại.\n\nHãy để sẵn USB chứa firmware đầy đủ trong xe, và giữ các bước này ở cả nơi khác ngoài đầu Android.</string>
     <string name="common_unit_km_h">km/h</string>
 
     <plurals name="privacy_days_ago">

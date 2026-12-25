@@ -1140,12 +1140,15 @@
     <string name="easy_root_no_answer_127_0_0">pas de réponse sur 127.0.0.1:5555</string>
     <string name="easy_root_cant_reach_units_adb_open">L\'adb de l\'autoradio est injoignable. Ouvrez les options développeur d\'Android (code PIN 7870), activez la première option tout en haut (celle sur host/débogage USB), puis relancez la vérification.</string>
     <string name="easy_root_fyt_head_unit">Autoradio FYT</string>
+    <string name="easy_root_supported_platform">Puce et version d\'Android prises en charge</string>
     <string name="easy_root_secure_boot_relaxed">Secure boot assoupli</string>
     <string name="easy_root_adb_root_allowed">adb root autorisé</string>
     <string name="easy_root_unsigned_adb_allowed">adb non signé autorisé</string>
     <string name="easy_root_boot_partition_found">Partition boot trouvée</string>
     <string name="easy_root_magisk_already_installed">Magisk est déjà installé</string>
     <string name="easy_root_this_doesnt_look_like_fyt">Cela ne ressemble pas à un autoradio FYT (pas de /odm/app/fyt.prop). Easy Root ne prend en charge que les appareils FYT.</string>
+    <string name="easy_root_platform_not_supported">Easy Root ne prend en charge que les autoradios avec la puce UIS7870 et Android 13. Celui-ci indique %1$s et Android %2$s. Le root est bloqué par sécurité.</string>
+    <string name="easy_root_couldnt_read_value">Impossible de lire %1$s sur l\'autoradio. Relancez la vérification. D\'ici là, le root est bloqué par sécurité.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure boot est actif (ro.secure_boot.state=%1$s). Un boot modifié serait rejeté, le root est donc bloqué sur cet autoradio.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">L\'autoradio n\'est pas débogable (ro.debuggable=%1$s), adb ne peut donc pas passer root. Le root est bloqué.</string>
     <string name="easy_root_adb_requires_signed_keys_here">adb exige ici des clés signées (ro.adb.secure=1), ce qui n\'est pas pris en charge. Le root est bloqué.</string>
@@ -1167,15 +1170,16 @@
     <string name="easy_root_patching_boot_image">Modification de l\'image boot</string>
     <string name="easy_root_patching_failed_so_nothing_was">La modification a échoué, rien n\'a donc été flashé. La sauvegarde d\'origine est intacte.</string>
     <string name="easy_root_writing_patched_boot_image">Écriture de l\'image boot modifiée</string>
-    <string name="easy_root_writing_boot_image_failed_use">Échec de l\'écriture de l\'image boot : %1$s. Utilisez « Restaurer le boot d\'origine » pour remettre la sauvegarde, puis réessayez.</string>
+    <string name="easy_root_flash_running">L\'image de boot est encore en cours d\'écriture. N\'éteignez pas l\'autoradio.</string>
+    <string name="easy_root_flash_refused">L\'image de boot n\'a pas été écrite (%1$s). Rien n\'a été modifié.</string>
+    <string name="easy_root_flash_reverted">La nouvelle image de boot n\'est pas arrivée intacte, votre boot d\'origine a donc été remis en place. L\'autoradio démarre comme avant.</string>
+    <string name="easy_root_flash_damaged">La partition de boot est peut-être endommagée. Ne redémarrez pas et n\'éteignez pas l\'autoradio. Utilisez maintenant « Restaurer le boot d\'origine ».</string>
+    <string name="easy_root_boot_not_stock">L\'image de boot de cet autoradio n\'est pas celle d\'origine et ne peut donc pas être sauvegardée. Rien n\'a été modifié.</string>
     <string name="easy_root_installing_magisk_app">Installation de l\'appli Magisk</string>
-    <string name="easy_root_no_stock_boot_backup_was">Aucune sauvegarde du boot d\'origine trouvée sur l\'autoradio.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">La sauvegarde ne ressemble pas à une image boot, elle n\'a donc pas été écrite.</string>
+    <string name="easy_root_no_stock_boot_backup_was">Aucune sauvegarde vérifiée du boot d\'origine pour le firmware installé n\'a été trouvée sur l\'autoradio.</string>
     <string name="easy_root_restoring_stock_boot_image">Restauration de l\'image boot d\'origine</string>
-    <string name="easy_root_restore_failed">Échec de la restauration : %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">le téléchargement n\'était pas signé par Magisk</string>
     <string name="easy_root_couldnt_store_download">le téléchargement n\'a pas pu être enregistré</string>
-    <string name="easy_root_server_answered">le serveur a répondu %1$s</string>
     <string name="easy_root_download_answered">le téléchargement a répondu %1$s</string>
     <string name="easy_root_download_was_too_small">le téléchargement était trop petit</string>
     <string name="easy_root_refusing_non_https_link">lien non HTTPS refusé</string>
@@ -1188,7 +1192,7 @@
     <string name="easy_root_rooted">Rooté</string>
     <string name="easy_root_not_rooted">Non rooté</string>
     <string name="easy_root_open_check">Ouvrir pour vérifier</string>
-    <string name="easy_root_how_works_easy_root_downloads">Fonctionnement : Easy Root télécharge l\'appli Magisk officielle (donc toujours la version actuelle, jamais une version intégrée périmée), vérifie qu\'elle est bien signée par Magisk, puis lit l\'image boot déjà présente sur votre autoradio, fait modifier exactement cette image par Magisk et la réécrit dans le même emplacement. Comme la modification part de votre propre firmware, elle ne peut pas être la « mauvaise version » qui provoque une boucle de démarrage. L\'autoradio a besoin d\'internet la première fois ; le téléchargement vérifié est conservé pour la suite.\n\nCe qu\'il protège : avant d\'écrire quoi que ce soit, il enregistre votre image boot d\'origine sur l\'autoradio et dans le stockage interne (/sdcard/FytPlusPlus), et il refuse de flasher si cette sauvegarde a échoué. Il vérifie d\'abord que l\'image modifiée est une vraie image boot. Seul l\'emplacement actif est modifié ; l\'autre garde son boot d\'origine.\n\nSi un démarrage se bloque un jour : maintenez « volume bas » au volant juste quand le logo DUDU apparaît pour entrer dans le mode sans échec de Magisk, ou revenez ici et utilisez « Restaurer le boot d\'origine ».\n\nAprès le root : installez les mises à jour depuis une clé USB, pas avec l\'outil intégré — il peut mettre un autoradio rooté en boucle de démarrage. Il faudra rooter à nouveau après chaque mise à jour du firmware.</string>
+    <string name="easy_root_how_works_easy_root_downloads">Fonctionnement : Easy Root télécharge l\'appli Magisk officielle (toujours la version avec laquelle FYT++ a été testé), vérifie qu\'elle est bien signée par Magisk, puis lit l\'image boot déjà présente sur votre autoradio, fait modifier exactement cette image par Magisk et la réécrit dans le même emplacement. Comme la modification part de votre propre firmware, elle ne peut pas être la « mauvaise version » qui provoque une boucle de démarrage. L\'autoradio a besoin d\'internet la première fois ; le téléchargement vérifié est conservé pour la suite.\n\nCe qu\'il protège : avant d\'écrire quoi que ce soit, il enregistre votre image boot d\'origine sur l\'autoradio et dans le stockage interne (/sdcard/FytPlusPlus), et il refuse de flasher si cette sauvegarde a échoué. Il vérifie d\'abord que l\'image modifiée est une vraie image boot. Seul l\'emplacement actif est modifié.\n\nAvant de commencer : préparez une clé USB avec le firmware officiel complet. Si l\'autoradio ne démarre plus, c\'est le moyen le plus fiable de le récupérer. Voir « Si l\'autoradio ne démarre plus » ci-dessous.\n\nAprès le root : installez les mises à jour depuis une clé USB, pas avec l\'outil intégré — il peut mettre un autoradio rooté en boucle de démarrage. Il faudra rooter à nouveau après chaque mise à jour du firmware.</string>
     <string name="easy_root_what_does_safety_net">Ce que ça fait, et le filet de sécurité</string>
     <string name="easy_root_this_head_unit_rooted">Cet autoradio est rooté</string>
     <string name="easy_root_run_safety_check_then_install">Lancez la vérification de sécurité, puis installez Magisk. Une sauvegarde est faite avant toute écriture.</string>
@@ -1206,7 +1210,7 @@
     <string name="easy_root_almost_done_reboot_finish">Presque fini — redémarrez pour terminer</string>
     <string name="easy_root_reboot_now">Redémarrer maintenant</string>
     <string name="easy_root_root_this_head_unit_now">Rooter cet autoradio maintenant ?</string>
-    <string name="easy_root_this_takes_minute_or_two">Cela prend une minute ou deux, et l\'autoradio doit être en ligne pour obtenir Magisk. N\'éteignez pas la voiture pendant ce temps.</string>
+    <string name="easy_root_this_takes_minute_or_two">Cela prend une minute ou deux, et l\'autoradio doit être en ligne pour obtenir Magisk. N\'éteignez pas la voiture pendant ce temps. Préparez d\'abord une clé USB avec le firmware officiel complet : si l\'autoradio ne démarre plus ensuite, c\'est le moyen le plus fiable de le récupérer.</string>
     <string name="easy_root_download_verify_official_magisk_app">Télécharger et vérifier l\'appli Magisk officielle.</string>
     <string name="easy_root_back_up_your_current_stock">Sauvegarder votre image boot actuelle (d\'origine) sur l\'autoradio.</string>
     <string name="easy_root_patch_image_magisk_write_back">Modifier cette image avec Magisk et la réécrire.</string>
@@ -1217,7 +1221,7 @@
     <string name="easy_root_root_device">Rooter l\'appareil</string>
     <string name="easy_root_didnt_work">Cela n\'a pas fonctionné</string>
     <string name="easy_root_undo">Revenir en arrière</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">Une sauvegarde du boot d\'origine est conservée sur l\'autoradio, pour tout remettre en place si un démarrage échoue un jour.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">Une sauvegarde du boot d\'origine est conservée sur l\'autoradio. Vous pouvez la réécrire tant que l\'autoradio démarre encore.</string>
     <string name="easy_root_restore_stock_boot_image">Restaurer l\'image boot d\'origine ?</string>
     <string name="easy_root_this_writes_your_backed_up">Réécrit votre boot d\'origine sauvegardé et supprime Magisk après un redémarrage.</string>
     <string name="easy_root_yes_restore">Oui, restaurer</string>
@@ -1226,7 +1230,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Démarrage</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Magisk est flashé. Redémarrez pour terminer.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk est flashé. Redémarrez pour terminer. Ouvrez ensuite une fois l\'appli Magisk et laissez-la terminer sa configuration.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Installez ensuite l\'appli Magisk à la main."</string>
     <string name="easy_root_didnt_work_2">Cela n\'a pas fonctionné.</string>
     <string name="easy_root_rebooting">Redémarrage</string>
@@ -1749,17 +1753,21 @@
     <string name="easy_root_bootloop_off_title">La protection contre les boucles de démarrage est désactivée</string>
     <string name="easy_root_bootloop_off_text">La mise à jour automatique intégrée peut mettre un autoradio rooté en boucle de démarrage. La protection n\'est pas encore active — mettez à jour depuis une clé USB, pas avec l\'outil de dudu.</string>
     <string name="easy_root_bootloop_on_title">La protection contre les boucles de démarrage est active</string>
-    <string name="easy_root_bootloop_on_text">Active et fonctionnelle. Si la mise à jour intégrée provoque un jour une boucle de démarrage, il y a de bonnes chances qu\'elle soit détectée et réparée automatiquement.</string>
+    <string name="easy_root_bootloop_on_text">Elle fonctionne. Quand la mise à jour intégrée de dudu commence, votre boot d\'origine est d\'abord remis en place pour qu\'elle puisse s\'installer. Le root est ensuite perdu. C\'est expérimental : la mise à jour par clé USB reste le moyen le plus sûr.</string>
     <string name="easy_root_bootloop_turn_on">Activer la protection</string>
     <string name="easy_root_bootloop_turn_off">Désactiver la protection</string>
-    <string name="easy_root_bootloop_enabling">Activation de la protection contre les boucles de démarrage…</string>
-    <string name="easy_root_bootloop_disabling">Désactivation de la protection contre les boucles de démarrage…</string>
+    <string name="easy_root_bootloop_enabling">Activation de la protection contre les boucles de démarrage</string>
+    <string name="easy_root_bootloop_disabling">Désactivation de la protection contre les boucles de démarrage</string>
     <string name="easy_root_bootloop_reboot_to_start">La protection est configurée. Redémarrez pour la lancer.</string>
     <string name="easy_root_bootloop_turned_off">Protection contre les boucles de démarrage désactivée.</string>
-    <string name="easy_root_bootloop_no_backup">Aucune sauvegarde du boot d\'origine sur l\'autoradio — rootez d\'abord à nouveau pour en créer une, puis activez ceci.</string>
+    <string name="easy_root_bootloop_no_backup">Aucune sauvegarde vérifiée du boot d\'origine pour le firmware installé sur l\'autoradio — rootez d\'abord à nouveau pour en créer une, puis activez ceci.</string>
     <string name="easy_root_bootloop_failed">Impossible d\'activer la protection : %1$s</string>
+    <string name="easy_root_bootloop_not_running">La protection est configurée mais ne fonctionne pas. Après un démarrage, cela peut prendre une minute. Si cela persiste, ouvrez l\'appli Magisk, laissez-la terminer sa configuration, vérifiez que le module est activé et redémarrez.</string>
+    <string name="easy_root_bootloop_magisk_setup">Ouvrez d\'abord l\'appli Magisk et laissez-la terminer sa configuration ; l\'autoradio redémarre pour cela. Activez ensuite ceci.</string>
+    <string name="easy_root_bootloop_off_failed">Impossible de désactiver la protection : %1$s</string>
+    <string name="easy_root_reboot_failed">L\'autoradio n\'a pas redémarré. Redémarrez-le vous-même.</string>
     <string name="easy_root_if_wont_boot">Si l\'autoradio ne démarre plus</string>
-    <string name="easy_root_recovery_help">Cet autoradio a deux emplacements de démarrage, la plupart des boucles de démarrage se réparent donc toutes seules. Essayez dans cet ordre :\n\n• Éteignez et rallumez plusieurs fois (contact coupé/mis, ou alimentation débranchée ~30 s). Après plusieurs démarrages échoués, l\'autoradio passe de lui-même à l\'autre emplacement.\n• Au logo DUDU, maintenez « volume bas » au volant pour démarrer Magisk avec tous les modules désactivés — puis retirez celui qui en est la cause.\n• Si adb répond encore, utilisez « Restaurer le boot d\'origine » ci-dessus pour réécrire votre sauvegarde du boot d\'origine.\n• Le plus sûr : flashez le firmware officiel complet depuis une clé USB. Une image complète écrase entièrement le boot et ramène donc l\'autoradio à l\'état d\'origine quel que soit son état.\n\nGardez une clé USB avec le firmware dans la voiture et une note de dépannage ailleurs que sur l\'autoradio — en pleine boucle de démarrage, l\'appli ne peut pas vous aider. Un aide-mémoire complet se trouve dans le dossier fytroot (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">Si l\'autoradio ne démarre plus, cette appli ne peut pas vous aider. Essayez dans cet ordre :\n\n• Si cela a commencé après l\'installation d\'un module Magisk : quand le logo DUDU apparaît, maintenez « volume bas » au volant. Magisk démarre alors avec tous les modules désactivés, et vous pouvez retirer celui qui en est la cause. Cela n\'aide pas si l\'image boot est endommagée.\n• Si FYT++ s\'ouvre encore : utilisez « Restaurer le boot d\'origine » ci-dessus.\n• Sinon, flashez le firmware officiel complet depuis une clé USB. Il remplace entièrement l\'image boot et c\'est le moyen le plus fiable de revenir à l\'état d\'origine.\n\nNe comptez pas sur l\'autoradio pour se réparer tout seul. Il a deux emplacements de démarrage, mais il ne passe normalement pas à l\'autre après un démarrage échoué.\n\nGardez dans la voiture une clé USB avec le firmware complet, et une copie de ces étapes ailleurs que sur l\'autoradio.</string>
     <string name="common_unit_km_h">km/h</string>
 
     <plurals name="privacy_days_ago">

@@ -1148,12 +1148,15 @@
     <string name="easy_root_no_answer_127_0_0">no answer on 127.0.0.1:5555</string>
     <string name="easy_root_cant_reach_units_adb_open">Can\'t reach the unit\'s adb. Open the Android developer settings (PIN 7870), turn on the first option at the top (the one about host/USB debugging), then run the check again.</string>
     <string name="easy_root_fyt_head_unit">FYT head unit</string>
+    <string name="easy_root_supported_platform">Supported chip and Android version</string>
     <string name="easy_root_secure_boot_relaxed">Secure boot relaxed</string>
     <string name="easy_root_adb_root_allowed">adb root allowed</string>
     <string name="easy_root_unsigned_adb_allowed">Unsigned adb allowed</string>
     <string name="easy_root_boot_partition_found">Boot partition found</string>
     <string name="easy_root_magisk_already_installed">Magisk is already installed</string>
     <string name="easy_root_this_doesnt_look_like_fyt">This doesn\'t look like a FYT head unit (no /odm/app/fyt.prop). Easy Root only supports FYT units.</string>
+    <string name="easy_root_platform_not_supported">Easy Root only supports units with the UIS7870 chip and Android 13. This one reports %1$s and Android %2$s. Rooting is blocked to stay safe.</string>
+    <string name="easy_root_couldnt_read_value">Couldn\'t read %1$s from the unit. Run the check again. Until then rooting is blocked to stay safe.</string>
     <string name="easy_root_secure_boot_ro_secure_boot">Secure boot is on (ro.secure_boot.state=%1$s). Flashing a patched boot would be rejected, so rooting is blocked on this unit.</string>
     <string name="easy_root_unit_isnt_debuggable_ro_debuggable">The unit isn\'t debuggable (ro.debuggable=%1$s), so adb can\'t become root. Rooting is blocked.</string>
     <string name="easy_root_adb_requires_signed_keys_here">adb requires signed keys here (ro.adb.secure=1), which isn\'t supported. Rooting is blocked.</string>
@@ -1175,15 +1178,16 @@
     <string name="easy_root_patching_boot_image">Patching the boot image</string>
     <string name="easy_root_patching_failed_so_nothing_was">Patching failed, so nothing was flashed. The stock backup is safe.</string>
     <string name="easy_root_writing_patched_boot_image">Writing the patched boot image</string>
-    <string name="easy_root_writing_boot_image_failed_use">Writing the boot image failed: %1$s. Use \"Restore stock boot\" to put the backup back, then try again.</string>
+    <string name="easy_root_flash_running">The boot image is still being written. Don\'t switch the unit off.</string>
+    <string name="easy_root_flash_refused">The boot image wasn\'t written (%1$s). Nothing was changed.</string>
+    <string name="easy_root_flash_reverted">The new boot image didn\'t arrive intact, so your stock boot image was put back. The unit starts as before.</string>
+    <string name="easy_root_flash_damaged">The boot partition may be damaged. Don\'t restart or switch off the unit. Use \"Restore stock boot\" now.</string>
+    <string name="easy_root_boot_not_stock">The boot image on this unit isn\'t the stock one, so it can\'t be backed up. Nothing was changed.</string>
     <string name="easy_root_installing_magisk_app">Installing the Magisk app</string>
-    <string name="easy_root_no_stock_boot_backup_was">No stock-boot backup was found on the unit.</string>
-    <string name="easy_root_backup_doesnt_look_like_boot">The backup doesn\'t look like a boot image, so it wasn\'t written.</string>
+    <string name="easy_root_no_stock_boot_backup_was">No verified stock-boot backup for the installed firmware was found on the unit.</string>
     <string name="easy_root_restoring_stock_boot_image">Restoring the stock boot image</string>
-    <string name="easy_root_restore_failed">Restore failed: %1$s</string>
     <string name="easy_root_download_wasnt_signed_by_magisk">the download wasn\'t signed by Magisk</string>
     <string name="easy_root_couldnt_store_download">couldn\'t store the download</string>
-    <string name="easy_root_server_answered">server answered %1$s</string>
     <string name="easy_root_download_answered">download answered %1$s</string>
     <string name="easy_root_download_was_too_small">the download was too small</string>
     <string name="easy_root_refusing_non_https_link">refusing a non-HTTPS link</string>
@@ -1196,7 +1200,7 @@
     <string name="easy_root_rooted">Rooted</string>
     <string name="easy_root_not_rooted">Not rooted</string>
     <string name="easy_root_open_check">Open to check</string>
-    <string name="easy_root_how_works_easy_root_downloads">How it works: Easy Root downloads the official Magisk app (so it\'s always the current version, never a stale bundled one), checks it is really signed by Magisk, then reads the boot image already on your unit, has Magisk patch that exact image, and writes it back to the same slot. Because the patch is built from your own firmware, it can\'t be the \"wrong version\" that causes a root bootloop. The unit needs internet the first time; the verified download is kept for later.\n\nWhat it protects: before writing anything it saves your stock boot image to the unit and to internal storage (/sdcard/FytPlusPlus), and it refuses to flash if that backup didn\'t work. The patched image is checked to be a real boot image first. Only the active slot is changed; the other slot keeps its stock boot.\n\nIf a boot ever hangs: hold \"volume down\" on the steering wheel right as the DUDU logo appears to get into Magisk\'s safe mode, or come back here and use \"Restore stock boot\".\n\nAfter rooting: install updates from a USB stick, not the in-app updater — the updater can bootloop a rooted unit. You will need to root again after every firmware update.</string>
+    <string name="easy_root_how_works_easy_root_downloads">How it works: Easy Root downloads the official Magisk app (always the version FYT++ was tested with), checks it is really signed by Magisk, then reads the boot image already on your unit, has Magisk patch that exact image, and writes it back to the same slot. Because the patch is built from your own firmware, it can\'t be the \"wrong version\" that causes a root bootloop. The unit needs internet the first time; the verified download is kept for later.\n\nWhat it protects: before writing anything it saves your stock boot image to the unit and to internal storage (/sdcard/FytPlusPlus), and it refuses to flash if that backup didn\'t work. The patched image is checked to be a real boot image first. Only the active slot is changed.\n\nBefore you start: have a USB stick with the full official firmware ready. If the unit doesn\'t start any more, that is the most reliable way back. See \"If the unit won\'t boot\" below.\n\nAfter rooting: install updates from a USB stick, not the in-app updater — the updater can bootloop a rooted unit. You will need to root again after every firmware update.</string>
     <string name="easy_root_what_does_safety_net">What it does, and the safety net</string>
     <string name="easy_root_this_head_unit_rooted">This head unit is rooted</string>
     <string name="easy_root_run_safety_check_then_install">Run the safety check, then install Magisk. A backup is made before anything is written.</string>
@@ -1214,7 +1218,7 @@
     <string name="easy_root_almost_done_reboot_finish">Almost done — reboot to finish</string>
     <string name="easy_root_reboot_now">Reboot now</string>
     <string name="easy_root_root_this_head_unit_now">Root this head unit now?</string>
-    <string name="easy_root_this_takes_minute_or_two">This takes a minute or two, and needs the unit online to fetch Magisk. Don\'t switch the car off while it runs.</string>
+    <string name="easy_root_this_takes_minute_or_two">This takes a minute or two, and needs the unit online to fetch Magisk. Don\'t switch the car off while it runs. Have a USB stick with the full official firmware ready first: if the unit doesn\'t start afterwards, that is the most reliable way back.</string>
     <string name="easy_root_download_verify_official_magisk_app">Download and verify the official Magisk app.</string>
     <string name="easy_root_back_up_your_current_stock">Back up your current (stock) boot image to the unit.</string>
     <string name="easy_root_patch_image_magisk_write_back">Patch that image with Magisk and write it back.</string>
@@ -1225,7 +1229,7 @@
     <string name="easy_root_root_device">Root device</string>
     <string name="easy_root_didnt_work">It didn\'t work</string>
     <string name="easy_root_undo">Undo</string>
-    <string name="easy_root_stock_boot_backup_saved_unit">A stock boot backup is saved on the unit, so you can put things back if a boot ever fails.</string>
+    <string name="easy_root_stock_boot_backup_saved_unit">A stock boot backup is saved on the unit. You can write it back as long as the unit still starts.</string>
     <string name="easy_root_restore_stock_boot_image">Restore the stock boot image?</string>
     <string name="easy_root_this_writes_your_backed_up">This writes your backed-up stock boot back and removes Magisk after a reboot.</string>
     <string name="easy_root_yes_restore">Yes, restore</string>
@@ -1234,7 +1238,7 @@
 
     <!-- EasyRootViewModel -->
     <string name="easy_root_starting">Starting</string>
-    <string name="easy_root_magisk_flashed_reboot_finish">Magisk is flashed. Reboot to finish.</string>
+    <string name="easy_root_magisk_flashed_reboot_finish">Magisk is flashed. Reboot to finish. After that, open the Magisk app once and let it finish its setup.</string>
     <string name="easy_root_install_magisk_app_by_hand">" Install the Magisk app by hand afterwards."</string>
     <string name="easy_root_didnt_work_2">It didn\'t work.</string>
     <string name="easy_root_rebooting">Rebooting</string>
@@ -1757,17 +1761,21 @@
     <string name="easy_root_bootloop_off_title">Bootloop protection is off</string>
     <string name="easy_root_bootloop_off_text">The in-app auto-updater can bootloop a rooted unit. Protection isn\'t active yet — update from a USB stick, not dudu\'s updater.</string>
     <string name="easy_root_bootloop_on_title">Bootloop protection is active</string>
-    <string name="easy_root_bootloop_on_text">Active and working. If the in-app updater ever triggers a bootloop, there\'s a good chance it\'s caught and recovered automatically.</string>
+    <string name="easy_root_bootloop_on_text">It is running. When dudu\'s updater begins an update, your stock boot image is put back first so that the update can apply. Root is gone after that. This is experimental: updating from a USB stick stays the safest way.</string>
     <string name="easy_root_bootloop_turn_on">Turn on protection</string>
     <string name="easy_root_bootloop_turn_off">Turn off protection</string>
-    <string name="easy_root_bootloop_enabling">Turning on bootloop protection…</string>
-    <string name="easy_root_bootloop_disabling">Turning off bootloop protection…</string>
+    <string name="easy_root_bootloop_enabling">Turning on bootloop protection</string>
+    <string name="easy_root_bootloop_disabling">Turning off bootloop protection</string>
     <string name="easy_root_bootloop_reboot_to_start">Protection is set up. Reboot to start it.</string>
     <string name="easy_root_bootloop_turned_off">Bootloop protection turned off.</string>
-    <string name="easy_root_bootloop_no_backup">No stock boot backup on the unit — root again first so a backup exists, then turn this on.</string>
+    <string name="easy_root_bootloop_no_backup">No verified stock boot backup for the installed firmware on the unit — root again first so a backup exists, then turn this on.</string>
     <string name="easy_root_bootloop_failed">Couldn\'t turn on protection: %1$s</string>
+    <string name="easy_root_bootloop_not_running">Protection is set up but isn\'t running. After a start this can take a minute. If it stays like this, open the Magisk app, let it finish its setup, check that the module is switched on, and restart.</string>
+    <string name="easy_root_bootloop_magisk_setup">Open the Magisk app first and let it finish its setup; the unit restarts for that. Then turn this on.</string>
+    <string name="easy_root_bootloop_off_failed">Couldn\'t turn off protection: %1$s</string>
+    <string name="easy_root_reboot_failed">The unit didn\'t restart. Restart it yourself.</string>
     <string name="easy_root_if_wont_boot">If the unit won\'t boot</string>
-    <string name="easy_root_recovery_help">This unit has two boot slots, so most bootloops fix themselves. Try these in order:\n\n• Power-cycle a few times (ignition off/on, or pull power ~30 s). After several failed boots the unit falls back to the other slot on its own.\n• At the DUDU logo, hold volume-down on the steering wheel to start Magisk with all modules disabled — then remove the one that caused it.\n• If adb still answers, use \"Restore stock boot\" above to write your stock boot backup back.\n• Surest fix: flash the official full firmware from a USB stick. A full image overwrites boot completely, so it revives the unit to stock from any state.\n\nKeep a firmware USB stick in the car, and keep a recovery note off the unit — when it\'s bootlooping the app can\'t help you. A full cheat-sheet is in the fytroot folder (RECOVERY.md).</string>
+    <string name="easy_root_recovery_help">If the unit doesn\'t start any more, this app can\'t help you. Try these in order:\n\n• If it began after installing a Magisk module: when the DUDU logo appears, hold volume-down on the steering wheel. Magisk then starts with all modules disabled, and you can remove the one that caused it. This doesn\'t help if the boot image is damaged.\n• If FYT++ still opens: use \"Restore stock boot\" above.\n• Otherwise flash the official full firmware from a USB stick. It replaces the boot image completely and is the most reliable way back to stock.\n\nDon\'t count on the unit repairing itself. It has two boot slots, but it normally doesn\'t switch to the other one after a failed start.\n\nKeep a USB stick with the full firmware in the car, and a copy of these steps somewhere other than on the unit.</string>
 
     <plurals name="privacy_days_ago">
         <item quantity="one">%1$s day ago</item>

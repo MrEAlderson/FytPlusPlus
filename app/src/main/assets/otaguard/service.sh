@@ -1,5 +1,4 @@
 #!/system/bin/sh
-# Magisk runs this at every boot (late_start service, as root). It starts the bootloop-protection
-# watcher once /data and /sdcard are ready.
+# Magisk runs this at every boot (late_start service, as root). It starts the bootloop-protection watcher.
 MODDIR=${0%/*}
-( "$MODDIR/otaguard.sh" ) >/dev/null 2>&1 &
+( "$MODDIR/otaguard.sh" ) </dev/null >/dev/null 2>&1 &
