@@ -2,7 +2,8 @@ package de.marcely.fytplusplus.speedfusion
 
 /**
  * How the app and [hook.GnssHook] in system_server talk: the app sends its motion as a GPS "extra
- * command" (LocationManager.sendExtraCommand), whose Bundle comes back with the module's answer.
+ * command" (LocationManager.sendExtraCommand). Android hands that to the GPS provider on another thread, so the
+ * module's answer can't come back in the same Bundle; it goes to the [REPLY_TO] sent along.
  * Locations the module changed or made carry extras so the app can tell them from the receiver's.
  */
 object FusionLink {
@@ -15,6 +16,8 @@ object FusionLink {
     const val YAW_RATE = "yaw_rate"
     const val FOLLOWS_TURNS = "follows_turns"
     const val ALLOWED = "allowed"
+    /** Messenger for the answer: a Message whose data holds the module -> app keys. */
+    const val REPLY_TO = "reply_to"
 
     // Module -> app
     const val ACTIVE = "de.marcely.fytplusplus.active"

@@ -40,6 +40,7 @@ import de.marcely.fytplusplus.speedfusion.Calibration
 import de.marcely.fytplusplus.speedfusion.Errors
 import de.marcely.fytplusplus.speedfusion.FusionController
 import de.marcely.fytplusplus.speedfusion.GnssFusion
+import de.marcely.fytplusplus.speedfusion.ModuleState
 import de.marcely.fytplusplus.speedfusion.SpeedFusionStatus
 import de.marcely.fytplusplus.ui.components.HeadUnitNotice
 import de.marcely.fytplusplus.ui.components.HelpSection
@@ -103,13 +104,14 @@ object SpeedFusionFeature : Feature {
         status.phase != FusionController.Phase.GPS || status.moduleMode == GnssFusion.Mode.ESTIMATE ->
             str(R.string.speed_fusion_bridging_gps_gap) to StatusTone.ACTIVE
         status.moduleMode == GnssFusion.Mode.BLEND -> str(R.string.speed_fusion_blending_into_gps) to StatusTone.ACTIVE
-        status.advanced && !status.moduleActive -> str(R.string.speed_fusion_basic_mode_vector_module_off) to StatusTone.WARNING
+        status.advanced && status.moduleState == ModuleState.CHECKING -> str(R.string.common_checking) to StatusTone.NEUTRAL
+        status.advanced && status.moduleState == ModuleState.MISSING -> str(R.string.speed_fusion_basic_mode_vector_module_off) to StatusTone.WARNING
         else -> str(R.string.common_ready) to StatusTone.ACTIVE
     }
 
     /** The module needs no mock location app; the basic mode does. */
     private val SpeedFusionStatus.needsSetup
-        get() = !hasLocationAccess || (!canReplaceLocation && !(advanced && moduleActive))
+        get() = !hasLocationAccess || (!canReplaceLocation && (!advanced || moduleState == ModuleState.MISSING))
 
     @Composable
     override fun Details(isUnlocked: Boolean) {
@@ -182,8 +184,8 @@ object SpeedFusionFeature : Feature {
                 onCheckedChange = viewModel::setAdvanced,
             )
             if (advanced) {
-                if (status.moduleActive) {
-                    Notice(
+                when (status.moduleState) {
+                    ModuleState.ACTIVE -> Notice(
                         title = stringResource(R.string.common_active),
                         text = when (status.moduleMode) {
                             GnssFusion.Mode.ESTIMATE -> stringResource(R.string.speed_fusion_bridging_gps_gap_2)
@@ -192,8 +194,13 @@ object SpeedFusionFeature : Feature {
                         },
                         tone = StatusTone.ACTIVE
                     )
-                } else {
-                    Notice(
+                    ModuleState.CHECKING -> Notice(
+                        title = stringResource(R.string.common_checking),
+                        text = null,
+                        tone = StatusTone.NEUTRAL,
+                        icon = Icons.Rounded.HourglassEmpty
+                    )
+                    ModuleState.MISSING -> Notice(
                         title = stringResource(R.string.common_not_active_yet),
                         text = stringResource(R.string.speed_fusion_until_then_basic_mode_used),
                         icon = Icons.Rounded.Extension,

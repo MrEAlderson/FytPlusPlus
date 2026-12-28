@@ -20,6 +20,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Messenger
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
@@ -53,8 +54,8 @@ data class SpeedFusionStatus(
     val headUnitReachable: Boolean = true,
     /** The advanced mode is chosen. */
     val advanced: Boolean = false,
-    /** The Vector module answers in Android's location service. */
-    val moduleActive: Boolean = false,
+    /** Whether the Vector module answers in Android's location service. Only asked in the advanced mode. */
+    val moduleState: ModuleState = ModuleState.CHECKING,
     /** What the module does right now; null without it. */
     val moduleMode: GnssFusion.Mode? = null,
     val handoverMs: Long = FusionController.DEFAULT_HANDOVER_MS,
@@ -115,9 +116,15 @@ object SpeedFusionEngine {
     /** Whether FYT++ is the mock location app, as of the last tick (a binder call to find out). */
     private var canReplace = false
     private val turns = TurnMeter()
-    private var moduleActive = false
+    private val module = ModuleWatch()
     private var moduleMode: GnssFusion.Mode? = null
     private var motionSentAt = 0L
+    private val moduleReplies by lazy {
+        Messenger(Handler(thread.looper) { message ->
+            guarded { onModuleAnswer(message.data) }
+            true
+        })
+    }
 
     /** Starts or stops to match the settings. Safe to call at any time. */
     fun apply(context: Context) {
@@ -198,6 +205,7 @@ object SpeedFusionEngine {
         canbus?.disconnect()
         canbus = null
         controller = null
+        forgetModule()
         speedSeenFor = null
         noSpeedFor = null
         drivingWithoutSpeedSince = 0L
@@ -213,6 +221,7 @@ object SpeedFusionEngine {
                 if (intent.action == Intent.ACTION_SCREEN_OFF) {
                     controller?.reset()
                     listen(false)
+                    forgetModule()
                 }
             }
         }
@@ -235,9 +244,11 @@ object SpeedFusionEngine {
                 current.handoverMs = preferences.speedFusionHandoverMs.toLong()
                     .coerceIn(FusionController.HANDOVER_RANGE_MS)
                 if (preferences.isSpeedFusionAdvanced && awake) sendMotion() else forgetModule()
-                // With the module at work the basic mode stays out of its way.
+                // The basic mode only stands in once the module is known to be missing: replacing GPS also cuts
+                // off a module that is there.
+                val moduleMissing = module.state(SystemClock.elapsedRealtime()) == ModuleState.MISSING
                 current.allowed = preferences.isSpeedFusionEnabled && support() == CanSpeed.Support.SUPPORTED &&
-                    canReplace && !moduleActive
+                    canReplace && (!preferences.isSpeedFusionAdvanced || moduleMissing)
                 if (awake) {
                     // At a steady speed 1031 stays quiet; the controller still needs it every tick.
                     feedSharedSpeed()
@@ -270,7 +281,7 @@ object SpeedFusionEngine {
         }
     }
 
-    /** Tells the module how the car moves; its answer says whether it is there. */
+    /** Tells the module how the car moves; its answer ([onModuleAnswer]) says whether it is there. */
     private fun sendMotion() {
         val now = SystemClock.elapsedRealtime()
         motionSentAt = now
@@ -284,24 +295,35 @@ object SpeedFusionEngine {
             putFloat(FusionLink.YAW_RATE, turns.rate)
             putBoolean(FusionLink.FOLLOWS_TURNS, current.followsTurns)
             putBoolean(FusionLink.ALLOWED, allowed)
+            putParcelable(FusionLink.REPLY_TO, moduleReplies)
         }
+        module.onAsked(now)
         try {
             context.getSystemService(LocationManager::class.java)
                 ?.sendExtraCommand(LocationManager.GPS_PROVIDER, FusionLink.COMMAND, extras)
+            // The module of an older FYT++, in use until the unit restarts, answers in here, if it is quick enough.
+            if (extras.getBoolean(FusionLink.ACTIVE)) onModuleAnswer(extras)
         } catch (e: Exception) {
             // No location permission, or GPS replaced by the basic mode right now.
             Log.w(TAG, "Sending to the module failed", e)
-            return
-        }
-        moduleActive = extras.getBoolean(FusionLink.ACTIVE)
-        moduleMode = extras.getString(FusionLink.MODE)?.let { name -> GnssFusion.Mode.entries.firstOrNull { it.name == name } }
-        extras.getDoubleArray(FusionLink.GAPS)?.let { gaps ->
-            for (i in 0 until gaps.size / 3) current.recordGap(gaps[i * 3], gaps[i * 3 + 1], gaps[i * 3 + 2])
         }
     }
 
+    private fun onModuleAnswer(answer: Bundle) {
+        // Too late: switched off meanwhile.
+        val current = controller ?: return
+        if (!PreferenceManager.getInstance(context).isSpeedFusionAdvanced) return
+        val wasActive = module.state(SystemClock.elapsedRealtime()) == ModuleState.ACTIVE
+        module.onAnswer()
+        moduleMode = answer.getString(FusionLink.MODE)?.let { name -> GnssFusion.Mode.entries.firstOrNull { it.name == name } }
+        answer.getDoubleArray(FusionLink.GAPS)?.let { gaps ->
+            for (i in 0 until gaps.size / 3) current.recordGap(gaps[i * 3], gaps[i * 3 + 1], gaps[i * 3 + 2])
+        }
+        if (!wasActive) publishStatus()
+    }
+
     private fun forgetModule() {
-        moduleActive = false
+        module.reset()
         moduleMode = null
     }
 
@@ -363,7 +385,8 @@ object SpeedFusionEngine {
             controller?.onSpeed(kmh, speedAt)
         }
         // A changing speed reaches the module twice a second, not only with the tick.
-        if (moduleActive && SystemClock.elapsedRealtime() - motionSentAt >= MOTION_MS) sendMotion()
+        val now = SystemClock.elapsedRealtime()
+        if (now - motionSentAt >= MOTION_MS && module.state(now) == ModuleState.ACTIVE) sendMotion()
     }
 
     private fun support(): CanSpeed.Support {
@@ -377,6 +400,7 @@ object SpeedFusionEngine {
         val now = SystemClock.elapsedRealtime()
         val current = controller
         val preferences = PreferenceManager.getInstance(context)
+        val moduleState = module.state(now)
         _status.value = SpeedFusionStatus(
             support = support(),
             canbusId = canbus?.canbusId?.value,
@@ -391,8 +415,8 @@ object SpeedFusionEngine {
                 it != SyuCanbusConnection.State.NOT_AVAILABLE && it != SyuCanbusConnection.State.FAILED
             },
             advanced = preferences.isSpeedFusionAdvanced,
-            moduleActive = moduleActive,
-            moduleMode = moduleMode,
+            moduleState = moduleState,
+            moduleMode = moduleMode.takeIf { moduleState == ModuleState.ACTIVE },
             handoverMs = preferences.speedFusionHandoverMs.toLong().coerceIn(FusionController.HANDOVER_RANGE_MS),
         )
     }

@@ -5,7 +5,10 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Message
+import android.os.Messenger
 import android.os.Process
+import android.os.RemoteException
 import android.os.SystemClock
 import android.util.Log
 import de.marcely.fytplusplus.canboxupdate.CanboxUpdateRetryHook
@@ -137,12 +140,20 @@ class GnssHook : XposedModule() {
             fusion.mode to gaps.toList().also { gaps.clear() }
         }
         startTicking()
-        // The Bundle goes back to the app.
-        extras.clear()
-        extras.putBoolean(FusionLink.ACTIVE, true)
-        extras.putString(FusionLink.MODE, mode.name)
-        if (done.isNotEmpty()) {
-            extras.putDoubleArray(FusionLink.GAPS, done.flatMap { listOf(it.driven, it.withSpeed, it.without) }.toDoubleArray())
+        // Not in the Bundle: this runs on the provider's thread, and the call of the app may have returned already.
+        @Suppress("DEPRECATION")
+        val replyTo = extras.getParcelable<Messenger>(FusionLink.REPLY_TO) ?: return
+        val answer = Bundle().apply {
+            putBoolean(FusionLink.ACTIVE, true)
+            putString(FusionLink.MODE, mode.name)
+            if (done.isNotEmpty()) {
+                putDoubleArray(FusionLink.GAPS, done.flatMap { listOf(it.driven, it.withSpeed, it.without) }.toDoubleArray())
+            }
+        }
+        try {
+            replyTo.send(Message.obtain().apply { data = answer })
+        } catch (_: RemoteException) {
+            // FYT++ is gone.
         }
     }
 
